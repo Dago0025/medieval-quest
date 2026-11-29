@@ -12,7 +12,7 @@ static func sections() -> Array:
 			[Lang.t("Rotella"), Lang.t("zoom")],
 			[Lang.t("P · Pagina su/giù"), Lang.t("prospettiva")],
 			[Lang.t("B · R · N"), Lang.t("confini · tinta della religione · nomi delle regioni")],
-			[Lang.t("Stemma nella barra in basso"), Lang.t("opzioni della mappa")],
+			[Lang.t("Stemma accanto al tesoro, in alto a sinistra") if OriginalHud.moderna else Lang.t("Stemma nella barra in basso"), Lang.t("opzioni della mappa")],
 			[Lang.t("Bussola sulla minimappa"), Lang.t("medaglioni di tutti i luoghi leggendari scoperti")],
 		]],
 		[Lang.t("Selezione"), [
@@ -25,8 +25,8 @@ static func sections() -> Array:
 			[Lang.t("Clic destro con un esercito"), Lang.t("muove o attacca; sulle province cerchiate trasporta via mare")],
 			[Lang.t("Trascina su un altro tuo esercito"), Lang.t("si uniscono, subito o all'arrivo")],
 			[Lang.t("Trascina su un castello"), Lang.t("tuo: le unità che ci stanno si barricano; nemico: assedio o assalto")],
-			[Lang.t("Clic sulle carte nella barra"), Lang.t("sceglie le unità; trascinale sulla mappa per separarle")],
-			[Lang.t("Comandi nella barra"), Lang.t("annulla ordini, barricati, assalta, riaddestra, comandante, congeda")],
+			[Lang.t("Clic sulle carte nella striscia in basso") if OriginalHud.moderna else Lang.t("Clic sulle carte nella barra"), Lang.t("sceglie le unità; trascinale sulla mappa per separarle")],
+			[Lang.t("Comandi nella striscia in basso") if OriginalHud.moderna else Lang.t("Comandi nella barra"), Lang.t("annulla ordini, barricati, assalta, riaddestra, comandante, congeda")],
 			[Lang.t("«Congeda»"), Lang.t("le unità scelte lasciano l'esercito senza rimborso e diventano mercenari")],
 			[Lang.t("Clic destro sulla carta del comandante"), Lang.t("la sua scheda; da lì anche la scheda della sua unità")],
 			[Lang.t("Crociata o jihad senza bersaglio"), Lang.t("il clic destro sceglie il bersaglio")],
@@ -38,7 +38,7 @@ static func sections() -> Array:
 		[Lang.t("Province e castelli"), [
 			[Lang.t("Clic sul castello"), Lang.t("le truppe dentro; secondo clic: gli eserciti del castello")],
 			[Lang.t("Clic su un edificio"), Lang.t("la sua scheda; le reclute nascono nel castello finché c'è posto")],
-			[Lang.t(", e . · frecce della barra"), Lang.t("provincia precedente o successiva (con Maiusc solo quelle con qualcosa in coda)")],
+			[Lang.t(", e . · frecce in alto a sinistra") if OriginalHud.moderna else Lang.t(", e . · frecce della barra"), Lang.t("provincia precedente o successiva (con Maiusc solo quelle con qualcosa in coda)")],
 			[Lang.t("Q"), Lang.t("le code di costruzione e addestramento di tutte le province")],
 		]],
 		[Lang.t("Partita e finestre"), [

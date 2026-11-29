@@ -1766,6 +1766,23 @@ static func fill_stack(state: GameState, faction_id: String, army_id: int, from_
 	return success(_with_retrain_refund({"uomini": moved, "pile_tolte": removed, "piena": target.men >= full, "pila": army.stacks.find(target)}, retrain))
 
 
+## «Serra i ranghi» (ADR-165, richiesta di Federico del 29/11/2026): accorpa le pile uguali dell'esercito come il tasto M del
+## manuale (p29), le piu' forti riempite con gli uomini delle piu' deboli, cosi' da avere quante piu' unita' possibile
+## all'organico pieno; le pile rimaste vuote spariscono. Se cambia qualcosa gli ordini di riaddestramento si annullano e si
+## rimborsano (gli indici cambiano). Esito: "uomini" spostati, "pile_tolte".
+static func close_ranks(state: GameState, faction_id: String, army_id: int) -> Dictionary:
+	var army := state.army(army_id)
+	var problem := _own_army_problem(state, faction_id, army)
+	if problem != "":
+		return failure(problem)
+	if not StackMerge.can_consolidate(state, army):
+		return failure(Lang.t("Nessuna unità da accorpare: servono almeno due unità uguali non al completo"))
+	var before := army.stacks.size()
+	var moved := StackMerge.consolidate(state, army)
+	var retrain := RetrainProcessor.cancel_army_orders(state, army.id) if moved > 0 else {}
+	return success(_with_retrain_refund({"uomini": moved, "pile_tolte": before - army.stacks.size()}, retrain))
+
+
 ## Unisce tutto l'esercito `from_id` nell'esercito `to_id` (stesse condizioni di transfer_stacks); `from_id` sparisce.
 static func merge_armies(state: GameState, faction_id: String, from_id: int, to_id: int) -> Dictionary:
 	var source := state.army(from_id)

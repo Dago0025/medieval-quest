@@ -31,8 +31,12 @@ La **Classifica** (tasto G) mostra in ogni momento province, reddito e quota di 
 ## 2. Lo schermo
 
 - **Plancia**: la mappa con province, mari, castelli, porti e pedine (eserciti, flotte, agenti). Si vede tutto nelle tue province, nelle regioni dove hai pedine e in quelle confinanti; il resto è coperto dalla nebbia.
-- **Barra in alto**: Corte, Diplomazia, Classifica, anno, tesoro, entrate e guerre in corso. In alto a destra: «Regnanti» e «Menu».
-- **Barra in basso**: minimappa (clic per spostare la vista; la bussola nell'angolo in basso a sinistra mostra tutti i luoghi leggendari scoperti), medaglioni informativi, carte della provincia, dell'esercito o della flotta scelti, comandi dell'esercito, tesoro e pulsante **Fine anno**. Sotto le carte di costruzione e addestramento, «H: comandi e tasti» apre l'elenco dei comandi.
+Sopra la plancia restano fissi solo due blocchi; tutto il resto compare quando serve.
+- **In alto a sinistra**: minimappa (clic per spostare la vista; la bussola nell'angolo in basso a sinistra mostra tutti i luoghi leggendari scoperti; + e - per avvicinare e allontanare), stemma (opzioni della mappa), tesoro con il saldo dell'ultimo anno (verde in attivo, rosso in passivo) e anno; sotto, i cinque medaglioni (Esercito, Diplomazia, Economia, Spie e messaggi, Famiglia reale), la corona (la sala dei regnanti), la campanella (le proposte in attesa, col numero; senza proposte apre i messaggi) e «Menu». Senza nulla di scelto, qui sotto compaiono anche le guerre in corso e l'avanzamento verso la vittoria.
+- **In basso a destra**: il pulsante **Fine anno** (anche con Invio).
+- **Scheda della regione**: clic su una tua provincia e accanto compare una scheda con rendita, commercio, lealtà, rischio di rivolta e lavori in corso, con **Costruisci**, **Arruola**, **Dettagli** e le frecce per passare alla provincia successiva; sparisce con Esc o con la ×.
+- **Striscia in basso al centro**: compare solo quando scegli un esercito, una flotta, un castello o un agente: a sinistra il comandante con ritratto, grado, forze e stato (pronto a muovere, in marcia, nel castello); al centro le carte delle unità, chiare e un po' accavallate in due file da dieci, ognuna con lo scudo d'oro che mostra armi·armatura e, a destra, gli uomini; a destra i comandi (Barricati, Assalta, Serra i ranghi, Congeda, Dettagli...). In un castello, le pillole in alto passano da un'armata alla guarnigione. Sparisce con Esc.
+- **Suggerimento in basso a sinistra**: ricorda come iniziare e scompare alla prima scelta.
 - **Passaggio del mouse**: su pedine, mari e province compare un riquadro con proprietario e rapporti. Colori: rosso per i nemici, blu per i neutrali, verde per gli alleati.
 
 ---
@@ -49,7 +53,7 @@ La **Classifica** (tasto G) mostra in ogni momento province, reddito e quota di 
 | Confini | **B** |
 | Tinta della religione | **R** |
 | Nomi delle regioni | **N** |
-| Opzioni della mappa | Clic sullo stemma nella barra in basso |
+| Opzioni della mappa | Clic sullo stemma accanto al tesoro, in alto a sinistra |
 | Tutti i luoghi leggendari scoperti | Clic sulla bussola della minimappa (di nuovo: tornano i pallini) |
 
 ### Selezione e ordini
@@ -122,11 +126,11 @@ Sulla mappa del mondo ci sono 39 luoghi storici e mitologici, su terra e in mare
 ## 6. Eserciti e flotte
 
 - **Movimento**: trascina l'esercito su una regione. Mentre trascini, le regioni raggiungibili quest'anno si colorano (verde a piedi o in mare, azzurro via mare, rosso attacco) e il resto si scurisce.
-- **Unire e separare**: trascina un esercito su un altro tuo per unirli. Per separarli scegli le carte nella barra in basso e trascinale sulla mappa.
-- **Unità uguali accorpate**: quando unisci due eserciti o sposti unità in un altro esercito, le unità dello stesso tipo si riempiono fino all'organico pieno con gli uomini di quelle più deboli (il valore diventa la media); le unità rimaste vuote spariscono. Lo stesso avviene da solo dopo ogni battaglia. Puoi anche trascinare una carta della barra su un'altra carta dello stesso tipo della stessa armata: quella di arrivo si riempie e gli uomini in più restano nella carta trascinata. I mercenari si accorpano solo tra loro.
+- **Unire e separare**: trascina un esercito su un altro tuo per unirli. Per separarli scegli le carte nella striscia in basso e trascinale sulla mappa.
+- **Unità uguali accorpate**: quando unisci due eserciti o sposti unità in un altro esercito, le unità dello stesso tipo si riempiono fino all'organico pieno con gli uomini di quelle più deboli (il valore diventa la media); le unità rimaste vuote spariscono. Lo stesso avviene da solo dopo ogni battaglia. Quando vuoi, il comando «Serra i ranghi» nella striscia dell'armata fa lo stesso dentro l'armata: le unità uguali più forti si riempiono con gli uomini delle più deboli, per averne quante più possibile al completo. I mercenari si accorpano solo tra loro.
 - **Attaccare**: trascina l'esercito su uno straniero. Se l'attacco apre una guerra nuova (pace, alleanza, tregua) il gioco chiede conferma.
 - **Castelli**: trascina un esercito sul tuo castello per barricarlo (entrano le unità che ci stanno: 16 posti, la cavalleria ne occupa due; in una fortezza entra un'intera armata di 20 unità). Su un castello nemico inizia l'assedio; con l'assedio in corso, lo stesso gesto ordina l'assalto.
-- **Comandi nella barra in basso**: annulla ordini, barricati, assalta, riaddestra, comandante, **Ripristina** (rimette in forze tutte le unità non piene, pagando subito) e **Congeda** (le unità lasciano l'esercito senza rimborso e diventano mercenari).
+- **Comandi nella striscia in basso**: annulla ordini, barricati, assalta, riaddestra, comandante, **Ripristina** (rimette in forze tutte le unità non piene, pagando subito) e **Congeda** (le unità lasciano l'esercito senza rimborso e diventano mercenari).
 - **Comandanti**: re, principi e generali guidano gli eserciti. Clic destro sulla carta del comandante apre la sua scheda con ritratto, stelle e tratti; il pulsante «Scheda dell'unità che guida» mostra uomini, valore, armi e attributi della sua unità.
 - **Flotte**: ogni flotta ha un ammiraglio che migliora vincendo. Le navi percorrono ogni anno tante zone di mare quanto il loro raggio. Le flotte non alleate, anche neutrali, bloccano il passaggio delle truppe via mare (blocco navale). Le tempeste possono affondare le navi più fragili.
 - **Vista da vicino**: vedi composizione e forze di eserciti e flotte stranieri nelle regioni che confinano con le tue province o dove hai navi vicine. Per edifici, lealtà e rendite delle province altrui servono le spie.
@@ -169,7 +173,7 @@ La scheda **Agenti** della finestra spie e messaggi elenca tutti i tuoi agenti; 
 ## 10. Salvataggi
 
 - **F5** salvataggio rapido, **F9** caricamento rapido.
-- Dal **Menu** (in alto a destra o Esc): salva, carica, torna al menu iniziale, esci dal gioco.
+- Dal **Menu** (pulsante in alto a sinistra o Esc): salva, carica, torna al menu iniziale, esci dal gioco.
 - I file stanno in `%APPDATA%\Godot\app_userdata\MTW Remake` e restano anche dopo la disinstallazione.
 - Le partite salvate prima della versione 2026.11.28 non hanno le regioni nuove della mappa del mondo: per giocarle serve una nuova campagna.
 

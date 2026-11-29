@@ -2173,3 +2173,82 @@ Acume del governatore	Governor's acumen
 %s (%d%%) · lealtà %s	%s (%d%%) · loyalty %s
  · provincia %s	 · province %s
 Il livello di tassa modifica il reddito agricolo della provincia e, subito, la sua lealtà.	The tax level changes the province's farming income and, at once, its loyalty.
+%d/%d unità · %d uomini	%d/%d units · %d men
+%s l'anno	%s a year
+%s\nGià costruito. Clic: la scheda dell'edificio, da cui si può anche demolire.	%s\nAlready built. Click: the building sheet, where it can also be demolished.
+, e . · frecce in alto a sinistra	, and . · arrows at the top left
+A.D. %d	A.D. %d
+A.D. %d · %d sovrani in carica · clic su un regnante: la sua scheda	A.D. %d · %d reigning rulers · click a ruler for their sheet
+Addestramento: la finestra della provincia, scheda Arruolamento	Training: the province window, Recruitment tab
+Allontana (rotella del mouse)	Zoom out (mouse wheel)
+Arruola	Recruit
+Avvicina (rotella del mouse)	Zoom in (mouse wheel)
+Chiude la scheda e seleziona l'esercito sulla mappa.	Closes the sheet and selects the army on the map.
+Chiudi l'avviso	Close the notice
+Clic su una pedina o una regione per i comandi ·	Click a piece or a region for commands ·
+Clic su una pedina o una regione per i comandi · H: tasti	Click a piece or a region for commands · H: keys
+Clic sulle carte nella striscia in basso	Click the cards in the bottom strip
+Comandi nella striscia in basso	Commands in the bottom strip
+contesa	contested
+Costruisci	Build
+Costruzione: la finestra della provincia, scheda Costruzione	Building: the province window, Building tab
+Da dove arrivano	Where it comes from
+denari	denarii
+denari disponibili	denarii available
+Denari l'anno dal commercio	Denarii a year from trade
+Denari l'anno: agricoltura %d, miniere %d, commercio %d	Denarii a year: farming %d, mines %d, trade %d
+denari quest'anno	denarii this year
+Dove vanno	Where it goes
+Economia	Economy
+Erede designato	Designated heir
+Eroe	Hero
+Esc per chiudere	Esc to close
+Esc per chiudere · trascina una carta su un'altra uguale per unirle	Esc to close · drag a card onto a matching one to merge them
+eserciti, flotte e agenti	armies, fleets and agents
+Esercito: %s	Army: %s
+fedeltà alla corona	loyalty to the crown
+Fine dei lavori: A.D. %d	Works complete: A.D. %d
+governo delle province	governing provinces
+La pergamena completa della provincia (doppio clic o clic destro sulla provincia)	The full province scroll (double click or right click on the province)
+mantenimento e spese dell'anno scorso	upkeep and last year's spending
+Nel castello	In the castle
+Nessun edificio in coda: clic su una tessera a sinistra.	No buildings queued: click a tile on the left.
+nessun rischio di rivolta	no revolt risk
+Nessuna unità in coda: clic su una tessera a sinistra.	No units queued: click a tile on the left.
+nessuno per ora	none yet
+Niente da costruire qui per ora.	Nothing to build here for now.
+Notifiche: le proposte delle altre fazioni e i messaggi dell'anno	Notifications: proposals from other factions and the year's messages
+Passa il puntatore su una tessera	Hover over a tile
+paura che incute ai nemici	fear struck into enemies
+peso del sovrano in diplomazia	the ruler's weight in diplomacy
+primo anno: nessun confronto	first year: no comparison
+Pronta a muovere	Ready to move
+Proventi previsti	Expected income
+Provincia assediata o con eserciti nemici: non rende	Province under siege or with enemy armies: no income
+Provincia precedente (,)	Previous province (,)
+Provincia successiva (.)	Next province (.)
+Qui compaiono costo, tempi, effetti e requisiti. Clic: in coda · clic destro: la scheda completa.	Cost, time, effects and requirements appear here. Click: queue it · right click: the full sheet.
+rischio di rivolta %s	revolt risk %s
+Sala dei regnanti	Hall of rulers
+saldo reale dell'anno scorso %s	last year's actual balance %s
+Sangue reale	Royal blood
+Senza castello	No castle
+Spesa della coda: %d denari	Queue spending: %d denarii
+stelle di comando in battaglia	command stars in battle
+Stemma accanto al tesoro, in alto a sinistra	Shield next to the treasury, top left
+tasti	keys
+Ultima unità pronta: A.D. %d	Last unit ready: A.D. %d
+Un clic su una voce la toglie dalla coda.	Click an entry to remove it from the queue.
+VIZI E VIRTÙ	VICES AND VIRTUES
+Voi	You
+zelo religioso	religious zeal
+abilità nelle missioni	skill in missions
+IN CORSO	IN PROGRESS
+Nessun viaggio e nessuna missione in corso.	No journey and no mission in progress.
+Serra i ranghi	Close ranks
+Accorpa le unità uguali dell'esercito: le più forti si riempiono con gli uomini delle più deboli, per averne quante più possibile al completo; quelle rimaste vuote si sciolgono.	Merges the army's identical units: the strongest are filled with men from the weakest, to get as many full units as possible; those left empty are disbanded.
+Nessuna unità da accorpare: servono almeno due unità uguali non al completo.	No units to merge: at least two identical units below full strength are needed.
+Nessuna unità da accorpare: servono almeno due unità uguali non al completo	No units to merge: at least two identical units below full strength are needed
+Ranghi serrati: %d uomini spostati	Ranks closed: %d men moved
+Esc per chiudere · trascina una carta sulla mappa per separarla	Esc to close · drag a card onto the map to split it off
+Clic: scegli · trascina sulla mappa per separare · «Serra i ranghi» riempie le unità uguali · «Congeda» per scioglierla · clic destro: scheda	Click: select · drag onto the map to split off · “Close ranks” fills identical units · “Disband” to dismiss it · right click: sheet

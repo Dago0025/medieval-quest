@@ -32,20 +32,34 @@ const PAPER := Color("efe4c8")
 const PAPER_LIGHT := Color("f6efdc")
 const PAPER_DARK := Color("d8c7a0")
 const LEATHER := Color("6b4a2a")
-const PANEL_BORDER := Color("8a6a3f")     ## bordo dei pannelli: cuoio chiaro, si sposa con la pietra e i pulsanti rossi
-const PANEL_RADIUS := 12
+const PANEL_BORDER := Color("a9843f")     ## bordo dei pannelli: filo d'ottone sottile (veste moderna, ADR-161)
+const PANEL_EDGE := Color("4a2f17")       ## cornice marrone scuro attorno ai pannelli di carta (ADR-164): si distinguono anche sovrapposti
+const PANEL_EDGE_WIDTH := 2
+const PANEL_RADIUS := 14
 const FRAME_EDGE := 16                    ## margine della cornice a nove parti (tools/genera_pannello.py: MARGIN)
 const FRAME_PADDING := 8                  ## spazio in piu' tra la cornice e il contenuto rispetto al pannello piatto
 ## Pulsanti (richiesta di Federico: piu' contrasto): rosso scuro con testo bianco. Contrasto del testo bianco sul fondo
 ## normale 11,9:1, al passaggio del mouse 9,1:1, sul premuto 15:1 (WCAG AA chiede 4,5:1).
-const BUTTON_BG := Color("6e1410")
-const BUTTON_BG_HOVER := Color("8c1d16")
-const BUTTON_BG_PRESSED := Color("4f0d0a")
-const BUTTON_BG_DISABLED := Color("7a5a52")
-const BUTTON_BORDER := Color("2e0806")
-const BUTTON_BORDER_HOVER := Color("d9b45a")
-const BUTTON_TEXT := Color("ffffff")
-const BUTTON_TEXT_DISABLED := Color("e4d6cf")
+## Veste moderna (ADR-161, scelta di Federico del 29/11/2026): noce scuro con filo d'ottone e testo color oro chiaro.
+## Contrasto del testo sul fondo normale 11,2:1, al passaggio del mouse 9,4:1, spento 4,6:1 (WCAG AA 4,5:1).
+const BUTTON_BG := Color("3a2a1a")
+const BUTTON_BG_HOVER := Color("4f3a23")
+const BUTTON_BG_PRESSED := Color("261a10")
+const BUTTON_BG_DISABLED := Color("6b5d4b")
+const BUTTON_BORDER := Color("a9843f")
+const BUTTON_BORDER_HOVER := Color("e3c06f")
+const BUTTON_TEXT := Color("f3e3b8")
+const BUTTON_TEXT_DISABLED := Color("e9dfca")
+## Legno scuro dei blocchi sopra la mappa (gruppo in alto a sinistra, striscia della selezione, fine anno).
+const WOOD := Color(0.13, 0.09, 0.055, 0.95)
+const WOOD_BORDER := Color(0.79, 0.64, 0.36, 0.6)
+const WOOD_TEXT := Color("ead9b0")
+const WOOD_TEXT_FAINT := Color("c3b08a")
+const GOLD := Color("f0dca8")
+const GOLD_DEEP := Color("a5781f")
+## Veste moderna: pannelli color carta con filo d'ottone, caratteri nitidi ovunque, schede sottolineate. false = veste
+## dell'11/11 (cornice di legno a nove parti, pulsanti rossi in Fondamento).
+static var modern := true
 ## Testo sopra la mappa.
 const MAP_TEXT := Color("f4ead2")
 const MAP_OUTLINE := Color("1b120a")
@@ -68,6 +82,14 @@ static func build(use_assets: bool = true) -> Theme:
 	var t := Theme.new()
 	var text_font := _font(FONT_TEXT, 500)
 	var title_font := _font(FONT_TITLE, 0)
+	if modern:
+		# caratteri a campo di distanza (MSDF) ovunque: definiti a ogni misura e scala, senza puntini (ADR-033)
+		var crisp_text := crisp_font(FONT_TEXT_CRISP)
+		var crisp_title := crisp_font(FONT_TITLE_CRISP)
+		if crisp_text != null:
+			text_font = crisp_text
+		if crisp_title != null:
+			title_font = crisp_title
 	if text_font != null:
 		t.default_font = text_font
 	t.default_font_size = TEXT_SIZE
@@ -201,7 +223,117 @@ static func build(use_assets: bool = true) -> Theme:
 	t.set_color("font_color", "LineEdit", INK)
 	t.set_color("caret_color", "LineEdit", INK_TITLE)
 	t.set_color("selection_color", "LineEdit", Color(0.86, 0.74, 0.42, 0.6))
+	if modern:
+		_modern_overrides(t, text_font, title_font)
 	return t
+
+
+## Veste moderna (ADR-161): pulsanti di noce con filo d'ottone e testo in grassetto, schede sottolineate, suggerimenti e
+## menu color carta stondati, barre di scorrimento sottili. Le varianti "Wood" (PanelContainer) e "HudButton" (Button)
+## servono ai blocchi scuri sopra la mappa.
+static func _modern_overrides(t: Theme, text_font: Font, title_font: Font) -> void:
+	var bold := crisp_font(FONT_BOLD_CRISP)
+	for type_name in ["Button", "OptionButton", "MenuButton"]:
+		t.set_stylebox("normal", type_name, _flat(BUTTON_BG, BUTTON_BORDER, 1, 10, 14, 6))
+		t.set_stylebox("hover", type_name, _flat(BUTTON_BG_HOVER, BUTTON_BORDER_HOVER, 1, 10, 14, 6))
+		t.set_stylebox("pressed", type_name, _flat(BUTTON_BG_PRESSED, BUTTON_BORDER_HOVER, 1, 10, 14, 6))
+		t.set_stylebox("hover_pressed", type_name, _flat(BUTTON_BG_PRESSED, BUTTON_BORDER_HOVER, 1, 10, 14, 6))
+		t.set_stylebox("disabled", type_name, _flat(BUTTON_BG_DISABLED, Color(BUTTON_BORDER, 0.5), 1, 10, 14, 6))
+		var focus := _flat(Color(0, 0, 0, 0), BUTTON_BORDER_HOVER, 2, 10, 14, 6)
+		focus.draw_center = false
+		t.set_stylebox("focus", type_name, focus)
+		t.set_font_size("font_size", type_name, 16)
+		if bold != null:
+			t.set_font("font", type_name, bold)
+	# pulsanti chiari sui blocchi di legno sopra la mappa
+	t.set_type_variation("HudButton", "Button")
+	t.set_stylebox("normal", "HudButton", _flat(Color(1.0, 0.93, 0.75, 0.06), Color(WOOD_BORDER, 0.55), 1, 9, 10, 4))
+	t.set_stylebox("hover", "HudButton", _flat(Color(1.0, 0.93, 0.75, 0.16), BUTTON_BORDER_HOVER, 1, 9, 10, 4))
+	t.set_stylebox("pressed", "HudButton", _flat(Color(0.89, 0.75, 0.44, 0.24), BUTTON_BORDER_HOVER, 1, 9, 10, 4))
+	t.set_stylebox("hover_pressed", "HudButton", _flat(Color(0.89, 0.75, 0.44, 0.24), BUTTON_BORDER_HOVER, 1, 9, 10, 4))
+	t.set_stylebox("disabled", "HudButton", _flat(Color(1.0, 0.93, 0.75, 0.03), Color(WOOD_BORDER, 0.25), 1, 9, 10, 4))
+	for color_name in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color", "icon_normal_color", "icon_hover_color", "icon_pressed_color"]:
+		t.set_color(color_name, "HudButton", WOOD_TEXT)
+	t.set_color("font_disabled_color", "HudButton", Color(WOOD_TEXT, 0.45))
+	t.set_type_variation("Wood", "PanelContainer")
+	t.set_stylebox("panel", "Wood", wood_box(14, 10))
+	# carta: pannelli, tessere, carte
+	t.set_stylebox("panel", "PanelContainer", _panel_box(PANEL_RADIUS, 18))
+	t.set_stylebox("panel", "Panel", _panel_box(PANEL_RADIUS, 18))
+	t.set_stylebox("panel", "TopBar", _panel_box(10, 8))
+	t.set_stylebox("normal", "Tile", _flat(Color(1.0, 0.98, 0.92, 0.6), Color(LEATHER, 0.45), 1, 10, 6, 4))
+	t.set_stylebox("hover", "Tile", _flat(Color(1.0, 0.98, 0.92, 0.9), GOLD_DEEP, 1, 10, 6, 4))
+	t.set_stylebox("pressed", "Tile", _flat(PAPER_DARK, GOLD_DEEP, 2, 10, 6, 4))
+	t.set_stylebox("hover_pressed", "Tile", _flat(PAPER_DARK, GOLD_DEEP, 2, 10, 6, 4))
+	t.set_stylebox("disabled", "Tile", _flat(Color("e3d8bd"), Color("b5a283"), 1, 10, 6, 4))
+	if bold != null:
+		t.set_font("font", "Tile", bold)
+	t.set_font_size("font_size", "Tile", 14)
+	t.set_stylebox("panel", "Card", _flat(Color(1.0, 0.98, 0.92, 0.55), Color(LEATHER, 0.4), 1, 10, 4))
+	# schede sottolineate: la scelta ha un filo d'oro sotto, le altre sono testo semplice
+	var tab_on := _flat(Color(1.0, 0.98, 0.92, 0.0), GOLD_DEEP, 0, 0, 14, 8)
+	tab_on.border_width_bottom = 3
+	var tab_off := _flat(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0, 0, 14, 8)
+	tab_off.border_width_bottom = 3
+	var tab_hover := _flat(Color(1.0, 0.98, 0.92, 0.35), Color(GOLD_DEEP, 0.45), 0, 0, 14, 8)
+	tab_hover.border_width_bottom = 3
+	t.set_stylebox("tab_selected", "TabContainer", tab_on)
+	t.set_stylebox("tab_unselected", "TabContainer", tab_off)
+	t.set_stylebox("tab_hovered", "TabContainer", tab_hover)
+	t.set_stylebox("tabbar_background", "TabContainer", StyleBoxEmpty.new())
+	t.set_stylebox("panel", "TabContainer", _flat(Color(1.0, 0.98, 0.92, 0.45), Color(LEATHER, 0.35), 1, 12, 10))
+	t.set_color("font_selected_color", "TabContainer", INK)
+	t.set_color("font_unselected_color", "TabContainer", INK_FAINT)
+	t.set_color("font_hovered_color", "TabContainer", INK)
+	t.set_font_size("font_size", "TabContainer", 16)
+	if bold != null:
+		t.set_font("font", "TabContainer", bold)
+	for tb_state in ["tab_selected", "tab_unselected", "tab_hovered"]:
+		t.set_stylebox(tb_state, "TabBar", t.get_stylebox(tb_state, "TabContainer"))
+	t.set_color("font_selected_color", "TabBar", INK)
+	t.set_color("font_unselected_color", "TabBar", INK_FAINT)
+	t.set_color("font_hovered_color", "TabBar", INK)
+	# suggerimenti, menu a tendina, elenchi
+	t.set_stylebox("panel", "TooltipPanel", _flat(PAPER_LIGHT, PANEL_BORDER, 1, 9, 10, 7))
+	t.set_stylebox("panel", "PopupMenu", _flat(PAPER, PANEL_BORDER, 1, 10, 6))
+	t.set_stylebox("hover", "PopupMenu", _flat(Color(GOLD_DEEP, 0.22), Color(0, 0, 0, 0), 0, 6, 4))
+	t.set_stylebox("panel", "ItemList", _flat(Color(1.0, 0.98, 0.92, 0.6), Color(LEATHER, 0.45), 1, 10, 6))
+	var sel := _flat(Color(0.89, 0.75, 0.44, 0.35), GOLD_DEEP, 1, 6, 4)
+	t.set_stylebox("selected", "ItemList", sel)
+	t.set_stylebox("selected_focus", "ItemList", sel)
+	t.set_stylebox("normal", "LineEdit", _flat(Color(1.0, 0.98, 0.92, 0.85), Color(LEATHER, 0.55), 1, 8, 10, 5))
+	t.set_stylebox("focus", "LineEdit", _flat(Color(1.0, 0.99, 0.95), GOLD_DEEP, 2, 8, 10, 5))
+	# barre di scorrimento sottili
+	for bar in ["VScrollBar", "HScrollBar"]:
+		t.set_stylebox("grabber", bar, _flat(Color(LEATHER, 0.55), Color(0, 0, 0, 0), 0, 4, 3))
+		t.set_stylebox("grabber_highlight", bar, _flat(GOLD_DEEP, Color(0, 0, 0, 0), 0, 4, 3))
+		t.set_stylebox("grabber_pressed", bar, _flat(GOLD_DEEP, Color(0, 0, 0, 0), 0, 4, 3))
+		t.set_stylebox("scroll", bar, _flat(Color(LEATHER, 0.08), Color(0, 0, 0, 0), 0, 4, 3))
+	# cursori (impostazioni): binario sottile color cuoio, parte piena d'oro
+	var rail := _flat(Color(LEATHER, 0.3), Color(0, 0, 0, 0), 0, 3, 0)
+	rail.content_margin_top = 3
+	rail.content_margin_bottom = 3
+	t.set_stylebox("slider", "HSlider", rail)
+	var filled := _flat(GOLD_DEEP, Color(0, 0, 0, 0), 0, 3, 0)
+	filled.content_margin_top = 3
+	filled.content_margin_bottom = 3
+	t.set_stylebox("grabber_area", "HSlider", filled)
+	t.set_stylebox("grabber_area_highlight", "HSlider", filled)
+	t.set_color("font_color", "CheckButton", INK)
+	t.set_color("font_color", "Label", INK)
+	t.set_constant("line_spacing", "Label", 2)
+	if title_font != null:
+		t.set_font("font", "Section", title_font)
+
+
+## Blocco scuro sopra la mappa (veste moderna): legno quasi opaco, filo d'ottone sottile, angoli stondati, ombra morbida.
+static func wood_box(radius: int = 14, margin: int = 10) -> StyleBoxFlat:
+	var s := _flat(WOOD, WOOD_BORDER, 1, radius, margin)
+	s.shadow_color = Color(0, 0, 0, 0.45)
+	s.shadow_size = 0   # niente ombre portate (richiesta di Federico, 29/11/2026: «troppe ombreggiature»)
+	s.shadow_offset = Vector2(0, 5)
+	s.anti_aliasing = true
+	return s
 
 
 ## Applica il tema a tutta l'applicazione: lo fonde nel tema predefinito di Godot, che vale anche per i controlli sotto un
@@ -323,6 +455,11 @@ static func crisp_bold_font() -> Font:
 ## Riquadro dei messaggi brevi in alto sulla mappa (richiesta di Federico del 2026-11-13): stessa cornice di menu e
 ## finestre, angoli stondati, margini piu' stretti perche' di solito e' una riga sola.
 static func toast_box() -> StyleBox:
+	if modern:
+		var wood := wood_box(12, 10)   # notifica scura sopra la mappa, come il gruppo in alto (ADR-162)
+		wood.content_margin_left = 18
+		wood.content_margin_right = 18
+		return wood
 	var box := _panel_box(10, 8)
 	if box is StyleBoxTexture:
 		box.content_margin_left = FRAME_EDGE + 10
@@ -372,10 +509,18 @@ const PORTRAIT_BRASS := Color("d9b354")
 const PORTRAIT_BRASS_DARK := Color("8a6a2a")
 const PORTRAIT_INK := Color("120b06")
 static func portrait(tex: Texture2D, size: Vector2) -> Control:
-	var holder := Control.new()
+	var holder: Control = Panel.new() if modern else Control.new()
 	holder.name = "Ritratto"
 	holder.custom_minimum_size = size
-	holder.clip_contents = true
+	if modern:
+		# veste moderna: angoli stondati e un filo d'ottone sottile, niente cornice a borchie
+		var back := StyleBoxFlat.new()
+		back.bg_color = Color("1d140c")
+		back.set_corner_radius_all(portrait_radius(size))
+		holder.add_theme_stylebox_override("panel", back)
+		holder.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	else:
+		holder.clip_contents = true
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var pic := picture(tex, size)
 	pic.name = "Immagine"
@@ -395,8 +540,21 @@ static func portrait_frame_width(size: Vector2) -> float:
 	return clampf(roundf(size.x * 0.03), 2.0, 6.0)
 
 
+static func portrait_radius(size: Vector2) -> int:
+	return clampi(roundi(size.x * 0.045), 3, 12)
+
+
 static func draw_portrait_frame(c: Control) -> void:
 	var s := c.size
+	if modern:
+		var line := StyleBoxFlat.new()
+		line.draw_center = false
+		line.border_color = Color("c9a35c")
+		line.set_border_width_all(2 if s.x >= 150.0 else 1)
+		line.set_corner_radius_all(portrait_radius(s))
+		line.anti_aliasing = true
+		c.draw_style_box(line, Rect2(Vector2.ZERO, s))
+		return
 	var w := portrait_frame_width(s)
 	c.draw_rect(Rect2(0.5, 0.5, s.x - 1.0, s.y - 1.0), PORTRAIT_INK, false, 1.0)                            # filo scuro esterno
 	c.draw_rect(Rect2(1.0 + w / 2.0, 1.0 + w / 2.0, s.x - 2.0 - w, s.y - 2.0 - w), PORTRAIT_BRASS_DARK, false, w)  # ottone
@@ -437,6 +595,14 @@ static func _font(path: String, weight: int) -> Font:
 ## bordi si ripetono senza giunte; si rigenera con tools/genera_pannello.py). Senza la veste nuova, o se l'immagine
 ## manca, resta il pannello color carta di ADR-023.
 static func _panel_box(radius: int, margin: int) -> StyleBox:
+	if modern:
+		# carta piena con un filo d'ottone, angoli stondati e ombra morbida sulla mappa (ADR-161)
+		var paper := _flat(PAPER, PANEL_EDGE, PANEL_EDGE_WIDTH, maxi(radius, 10), margin)
+		paper.shadow_color = Color(0, 0, 0, 0.4)
+		paper.shadow_size = 0   # niente ombre portate (richiesta di Federico, 29/11/2026: «troppe ombreggiature»)
+		paper.shadow_offset = Vector2(0, 6)
+		paper.anti_aliasing = true
+		return paper
 	var frame := OriginalHud.skin_texture("pannello") if OriginalHud.veste_nuova else null
 	if frame != null:
 		var box := StyleBoxTexture.new()
@@ -449,7 +615,7 @@ static func _panel_box(radius: int, margin: int) -> StyleBox:
 	var s := _flat(PAPER, PANEL_BORDER, 2, radius, margin)
 	s.border_blend = false
 	s.shadow_color = Color(0, 0, 0, 0.35)
-	s.shadow_size = 10
+	s.shadow_size = 0 if modern else 10   # veste moderna: niente ombre portate (29/11/2026)
 	s.shadow_offset = Vector2(0, 3)
 	s.anti_aliasing = true
 	return s
@@ -532,3 +698,70 @@ static func _check_icon(checked: bool) -> ImageTexture:
 				img.set_pixel(clampi(i + d, 0, n - 1), i, INK_TITLE)
 				img.set_pixel(clampi(n - 1 - i + d, 0, n - 1), i, INK_TITLE)
 	return ImageTexture.create_from_image(img)
+
+
+## Chiusura a × delle finestre (tavola approvata): quadratino di 32 px con filo marrone, al posto di «Chiudi (Esc)».
+static func close_x(action: Callable, dark: bool = false) -> Button:
+	var b := Button.new()
+	b.name = "Chiudi"
+	b.text = "×"
+	b.tooltip_text = Lang.t("Chiudi (Esc)")
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(32, 32)
+	b.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	b.size_flags_horizontal = Control.SIZE_SHRINK_END
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.add_theme_font_size_override("font_size", 22)
+	for state in ["normal", "hover", "pressed"]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0, 0, 0, 0) if state == "normal" else (Color(1.0, 0.93, 0.75, 0.12) if dark else Color(0.47, 0.35, 0.18, 0.12))
+		sb.border_color = Color(0.79, 0.64, 0.36, 0.35) if dark else Color(0.47, 0.35, 0.18, 0.45)
+		sb.set_border_width_all(1)
+		sb.set_corner_radius_all(8)
+		sb.anti_aliasing = true
+		sb.content_margin_bottom = 3
+		b.add_theme_stylebox_override(state, sb)
+	var ink := Color("cdbb94") if dark else Color("5e4a33")
+	for key in ["font_color", "font_hover_color", "font_pressed_color"]:
+		b.add_theme_color_override(key, ink)
+	if action.is_valid():
+		b.pressed.connect(action)
+	return b
+
+
+## Pillola di filtro su carta (tavola: «Tutti · 9»): scura con l'oro se scelta, chiara se no.
+static func style_filter_chip(b: Button, on: bool) -> void:
+	for state in ["normal", "hover", "pressed"]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color("3a2a1a") if on else Color(1.0, 0.98, 0.92, 0.5 if state == "normal" else 0.8)
+		sb.border_color = Color("a9843f") if on else Color(0.55, 0.41, 0.22, 0.45)
+		sb.set_border_width_all(1)
+		sb.set_corner_radius_all(18)
+		sb.anti_aliasing = true
+		sb.content_margin_left = 14
+		sb.content_margin_right = 14
+		b.add_theme_stylebox_override(state, sb)
+	for key in ["font_color", "font_hover_color", "font_pressed_color"]:
+		b.add_theme_color_override(key, Color("f0dca8") if on else Color("3d2b1a"))
+	if on and crisp_text_bold() != null:
+		b.add_theme_font_override("font", crisp_text_bold())
+
+
+## Pulsante secondario su carta (tavola: fondo chiaro velato, filo d'ottone, testo scuro), accanto al principale di noce.
+static func style_secondary(b: Button) -> void:
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(1.0, 0.98, 0.92, 0.3 if state == "disabled" else (0.6 if state == "normal" else 0.85))
+		sb.border_color = Color(0.66, 0.52, 0.25, 0.45) if state == "disabled" else Color("a9843f")
+		sb.set_border_width_all(1)
+		sb.set_corner_radius_all(10)
+		sb.anti_aliasing = true
+		sb.content_margin_left = 18
+		sb.content_margin_right = 18
+		sb.content_margin_top = 6
+		sb.content_margin_bottom = 8
+		b.add_theme_stylebox_override(state, sb)
+	for key in ["font_color", "font_hover_color", "font_pressed_color"]:
+		b.add_theme_color_override(key, Color("2a1c10"))
+	b.add_theme_color_override("font_disabled_color", Color(0.16, 0.11, 0.06, 0.4))
+

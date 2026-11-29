@@ -87,6 +87,23 @@ static func consolidate(state: GameState, army: Army, receivers: int = 0) -> int
 	return moved
 
 
+## Vero se `consolidate` sposterebbe degli uomini: in qualche gruppo uguale ci sono almeno due pile non al completo (le
+## piene non ricevono, una sola non piena non ha da chi ricevere).
+static func can_consolidate(state: GameState, army: Army) -> bool:
+	if army == null or army.stacks.size() < 2:
+		return false
+	var open := {}
+	for st in army.stacks:
+		var full := full_men(state, st)
+		if full <= 0 or st.men >= full:
+			continue
+		var k := _key(st)
+		open[k] = int(open.get(k, 0)) + 1
+		if int(open[k]) >= 2:
+			return true
+	return false
+
+
 ## Pile che resterebbero accorpando `stacks` (senza modificarle): per ogni gruppo uguale, gli uomini divisi per l'organico
 ## pieno arrotondati per eccesso, mai piu' delle pile di partenza.
 static func merged_count(state: GameState, stacks: Array[UnitStack]) -> int:

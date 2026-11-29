@@ -4,6 +4,7 @@ extends RefCounted
 
 
 func test_i_pulsanti_informativi_stanno_nella_fascia_alta(t: TestContext) -> void:
+	OriginalHud.moderna = false   # barra in basso della veste nuova; la veste moderna ha test_ui_veste_moderna.gd
 	t.assert_true(OriginalHud.INFO_X >= 6.0, "dentro il bordo sinistro")
 	t.assert_true(OriginalHud.INFO_X + 5.0 * 35.0 <= 219.0, "dentro il bordo destro")
 	t.assert_true(absf((OriginalHud.INFO_X - 6.0) - (219.0 - OriginalHud.INFO_X - 5.0 * 35.0)) <= 1.0, "centrati")
@@ -20,6 +21,7 @@ func test_i_pulsanti_informativi_stanno_nella_fascia_alta(t: TestContext) -> voi
 
 
 func test_carte_ai_lati_dello_scudo_dentro_la_fascia_bassa(t: TestContext) -> void:
+	OriginalHud.moderna = false   # barra in basso della veste nuova; la veste moderna ha test_ui_veste_moderna.gd
 	var shield := OriginalHud.SHIELD_RECT
 	var build := Rect2(OriginalHud.BUILD_POS, OriginalHud.CARD_SIZE)
 	var train := Rect2(OriginalHud.TRAIN_POS, OriginalHud.CARD_SIZE)
@@ -31,10 +33,12 @@ func test_carte_ai_lati_dello_scudo_dentro_la_fascia_bassa(t: TestContext) -> vo
 
 
 func test_le_frecce_formano_la_colonna_di_destra(t: TestContext) -> void:
+	OriginalHud.moderna = false   # barra in basso della veste nuova; la veste moderna ha test_ui_veste_moderna.gd
 	t.assert_eq(58.0 + 57.0, OriginalHud.BAR_H, "ipprev 20x58 sopra, ipnext 20x57 sotto")
 
 
 func test_medaglione_rotondo_dei_pulsanti(t: TestContext) -> void:
+	OriginalHud.moderna = false   # barra in basso della veste nuova; la veste moderna ha test_ui_veste_moderna.gd
 	var img := Image.create(35, 33, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0.2, 0.2, 0.2, 1.0))
 	var round_tex := OriginalHud._round(ImageTexture.create_from_image(img))
@@ -47,6 +51,7 @@ func test_medaglione_rotondo_dei_pulsanti(t: TestContext) -> void:
 
 ## Medaglioni dipinti (ADR-038): cinque pulsanti per tre stati, 140x132 (4 volte il 35x33 dell'originale), rotondi.
 func test_i_medaglioni_dipinti_ci_sono_tutti(t: TestContext) -> void:
+	OriginalHud.moderna = false   # barra in basso della veste nuova; la veste moderna ha test_ui_veste_moderna.gd
 	for name in OriginalHud.INFO_BUTTONS:
 		for state in ["", "_sopra", "_premuto"]:
 			var tex := OriginalHud.medallion_texture(str(name), state)
@@ -65,6 +70,7 @@ func test_i_medaglioni_dipinti_ci_sono_tutti(t: TestContext) -> void:
 ## Con la veste nuova i pulsanti informativi usano i medaglioni dipinti, con uno stato per il puntatore sopra e uno per il
 ## clic; con la barra dell'originale restano le immagini dell'installazione.
 func test_i_pulsanti_informativi_usano_i_medaglioni_dipinti(t: TestContext) -> void:
+	OriginalHud.moderna = false   # barra in basso della veste nuova; la veste moderna ha test_ui_veste_moderna.gd
 	var before := OriginalHud.veste_nuova
 	OriginalHud.veste_nuova = true
 	var hud := OriginalHud.new()
@@ -89,6 +95,7 @@ func test_i_pulsanti_informativi_usano_i_medaglioni_dipinti(t: TestContext) -> v
 
 ## Veste nuova (ADR-027): stessa geometria, barra piu' grande; la veste originale resta disponibile.
 func test_scala_della_veste_nuova_e_di_quella_originale(t: TestContext) -> void:
+	OriginalHud.moderna = false   # barra in basso della veste nuova; la veste moderna ha test_ui_veste_moderna.gd
 	var before := OriginalHud.veste_nuova
 	OriginalHud.veste_nuova = true
 	t.assert_eq(OriginalHud.scale_for(900.0), 1.5, "a 900 di altezza la barra e' 1200x172")
@@ -101,6 +108,7 @@ func test_scala_della_veste_nuova_e_di_quella_originale(t: TestContext) -> void:
 
 
 func test_la_barra_si_costruisce_in_entrambe_le_vesti(t: TestContext) -> void:
+	OriginalHud.moderna = false   # barra in basso della veste nuova; la veste moderna ha test_ui_veste_moderna.gd
 	var before := OriginalHud.veste_nuova
 	for nuova in [true, false]:
 		OriginalHud.veste_nuova = nuova
@@ -120,6 +128,7 @@ func test_la_barra_si_costruisce_in_entrambe_le_vesti(t: TestContext) -> void:
 
 
 func test_il_riquadro_delle_carte_nuove_sta_dentro_la_carta(t: TestContext) -> void:
+	OriginalHud.moderna = false   # barra in basso della veste nuova; la veste moderna ha test_ui_veste_moderna.gd
 	var card := Rect2(Vector2.ZERO, OriginalHud.CARD_SIZE)
 	t.assert_true(card.encloses(OriginalHud.NEW_CARD_WELL), "la cornice d'ottone non esce dalla carta 80x61")
 	t.assert_true(OriginalHud.NEW_CARD_WELL.size.x >= OriginalHud.CARD_INNER.size.x, "non piu' piccolo del riquadro dell'originale")
@@ -128,6 +137,7 @@ func test_il_riquadro_delle_carte_nuove_sta_dentro_la_carta(t: TestContext) -> v
 ## Richiesta di Federico dell'11/11/2026: il castello scelto ha nella barra la sua icona, il nome del tipo in grassetto e le
 ## armate accanto. La colonna dell'icona c'e' solo quando serve.
 func test_la_rassegna_con_l_icona_a_fianco(t: TestContext) -> void:
+	OriginalHud.moderna = false   # barra in basso della veste nuova; la veste moderna ha test_ui_veste_moderna.gd
 	var hud := OriginalHud.new()
 	hud._ready()
 	hud.layout(Vector2(1600, 900))
@@ -148,6 +158,7 @@ func test_la_rassegna_con_l_icona_a_fianco(t: TestContext) -> void:
 
 
 func test_il_pulsante_congeda_si_accende_e_si_spegne(t: TestContext) -> void:
+	OriginalHud.moderna = false   # barra in basso della veste nuova; la veste moderna ha test_ui_veste_moderna.gd
 	var hud := OriginalHud.new()
 	hud._ready()
 	t.assert_false(hud._dismiss_button.visible, "nascosto finche' non serve")
@@ -163,6 +174,7 @@ func test_il_pulsante_congeda_si_accende_e_si_spegne(t: TestContext) -> void:
 
 ## ADR-035: i comandi dell'esercito stanno nella barra, non in una pergamena a parte.
 func test_i_comandi_dell_esercito_nella_barra(t: TestContext) -> void:
+	OriginalHud.moderna = false   # barra in basso della veste nuova; la veste moderna ha test_ui_veste_moderna.gd
 	var hud := OriginalHud.new()
 	hud._ready()
 	var got := []
@@ -182,6 +194,7 @@ func test_i_comandi_dell_esercito_nella_barra(t: TestContext) -> void:
 
 
 func test_il_pennacchio_del_comandante_sta_in_alto_a_sinistra(t: TestContext) -> void:
+	OriginalHud.moderna = false   # barra in basso della veste nuova; la veste moderna ha test_ui_veste_moderna.gd
 	var hud := OriginalHud.new()
 	hud._ready()
 	var img := Image.create(14, 31, false, Image.FORMAT_RGBA8)
@@ -196,6 +209,7 @@ func test_il_pennacchio_del_comandante_sta_in_alto_a_sinistra(t: TestContext) ->
 
 ## Carte, freccia e pennacchi dipinti (ADR-040): ci sono tutti, alla loro misura e con le riduzioni intermedie.
 func test_le_immagini_dipinte_della_barra_ci_sono(t: TestContext) -> void:
+	OriginalHud.moderna = false   # barra in basso della veste nuova; la veste moderna ha test_ui_veste_moderna.gd
 	var sizes := {"carta_build": Vector2(232, 212), "carta_trainunit": Vector2(232, 212), "freccia": Vector2(64, 208),
 		"pennacchio_king": Vector2(112, 248), "pennacchio_heir": Vector2(112, 248), "pennacchio_noble": Vector2(112, 248),
 		"pennacchio_merc": Vector2(112, 248)}
@@ -210,6 +224,7 @@ func test_le_immagini_dipinte_della_barra_ci_sono(t: TestContext) -> void:
 
 ## Il pennacchio del comandante: dipinto con la veste nuova, dell'installazione con la barra dell'originale.
 func test_il_pennacchio_dipinto_per_ruolo(t: TestContext) -> void:
+	OriginalHud.moderna = false   # barra in basso della veste nuova; la veste moderna ha test_ui_veste_moderna.gd
 	var before := OriginalHud.veste_nuova
 	OriginalHud.veste_nuova = true
 	for kind in ["king", "heir", "noble"]:
@@ -224,6 +239,7 @@ func test_il_pennacchio_dipinto_per_ruolo(t: TestContext) -> void:
 ## Con la veste nuova le due carte mostrano il disegno dipinto (o l'icona della prima voce in coda) e le frecce la punta
 ## d'ottone dipinta, una in su e una in giu'.
 func test_carte_e_frecce_dipinte_nella_veste_nuova(t: TestContext) -> void:
+	OriginalHud.moderna = false   # barra in basso della veste nuova; la veste moderna ha test_ui_veste_moderna.gd
 	var before := OriginalHud.veste_nuova
 	OriginalHud.veste_nuova = true
 	var hud := OriginalHud.new()
@@ -245,6 +261,7 @@ func test_carte_e_frecce_dipinte_nella_veste_nuova(t: TestContext) -> void:
 
 ## Richiesta di Federico del 22/11/2026: nella barra le carte di armate e flotte stanno 10 per fila, al massimo 2 file.
 func test_carte_delle_armate_dieci_per_fila_due_file(t: TestContext) -> void:
+	OriginalHud.moderna = false   # barra in basso della veste nuova; la veste moderna ha test_ui_veste_moderna.gd
 	var hud := OriginalHud.new()
 	hud._ready()
 	var items: Array = []
@@ -268,6 +285,7 @@ func test_carte_delle_armate_dieci_per_fila_due_file(t: TestContext) -> void:
 ## (gruppo 366x87 nello spazio 327x65 accanto all'icona e sotto il nome). Ora ogni armata sta su al massimo due file con le
 ## voci divise a meta', carte da 30, senza etichetta: la guarnigione piena (16) entra tutta anche divisa in 2 o 3 armate.
 func test_armate_nel_castello_dentro_il_pannello(t: TestContext) -> void:
+	OriginalHud.moderna = false   # barra in basso della veste nuova; la veste moderna ha test_ui_veste_moderna.gd
 	var width := OriginalHud.BAR_W - OriginalHud.LEFT_W - OriginalHud.RIGHT_W - 6.0 - 28.0 - OriginalHud.SIDE_ICON.x - 8.0
 	var height := 84.0 - 19.0   # sotto il nome del castello e la nota della guarnigione
 	var card := OriginalHud.CASTLE_CARD
@@ -299,6 +317,7 @@ func test_armate_nel_castello_dentro_il_pannello(t: TestContext) -> void:
 
 # emblema unico dei potenziamenti (richiesta di Federico, 2026-11-26): bordo = armatura, spada = armi
 func test_emblema_dei_potenziamenti(t: TestContext) -> void:
+	OriginalHud.moderna = false   # barra in basso della veste nuova; la veste moderna ha test_ui_veste_moderna.gd
 	t.assert_true(OriginalHud.upgrade_emblem(0, 0) == null, "senza potenziamenti niente emblema")
 	var gold_gold := OriginalHud.upgrade_emblem_svg(4, 4)
 	t.assert_true(gold_gold.count("#e0a91e") >= 2, "oro sul bordo e sulla spada")
@@ -312,6 +331,7 @@ func test_emblema_dei_potenziamenti(t: TestContext) -> void:
 ## «H: comandi e tasti» in piccolo sotto le due carte della barra (richiesta di Federico del 27/11/2026): il clic apre
 ## la finestra dei comandi, che ha le sezioni con i tasti in grassetto.
 func test_scritta_dei_comandi_sotto_le_carte(t: TestContext) -> void:
+	OriginalHud.moderna = false   # barra in basso della veste nuova; la veste moderna ha test_ui_veste_moderna.gd
 	var hud := OriginalHud.new()
 	hud._ready()
 	var hint := hud.help_hint()

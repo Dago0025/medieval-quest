@@ -31,8 +31,12 @@ The **Standings** (G key) show at any time the provinces, income and share of ea
 ## 2. The screen
 
 - **Board**: the map with provinces, seas, castles, ports and pieces (armies, fleets, agents). You see everything in your own provinces, in the regions where you have pieces and in the neighbouring ones; the rest is hidden by the fog.
-- **Top bar**: Court, Diplomacy, Standings, year, treasury, income and wars in progress. Top right: "Rulers" and "Menu".
-- **Bottom bar**: minimap (click to move the view; the compass in its bottom-left corner shows all the discovered legendary places), information medallions, cards of the selected province, army or fleet, army commands, treasury and the **End Year** button. Below the building and recruitment cards, "H: commands and keys" opens the list of controls.
+Only two blocks stay fixed over the board; everything else appears when needed.
+- **Top left**: minimap (click to move the view; the compass in its bottom-left corner shows all discovered legendary places; + and - to zoom in and out), coat of arms (map options), treasury with last year's balance (green in surplus, red in deficit) and year; below, the five medallions (Military, Diplomacy, Economy, Spies and messages, Royal family), the crown (the hall of rulers), the bell (pending proposals, with their count; with none it opens the messages) and "Menu". With nothing selected, the wars in progress and the progress towards victory also appear here.
+- **Bottom right**: the **End year** button (also Enter).
+- **Region card**: click one of your provinces and a card appears next to it with income, trade, loyalty, revolt risk and work in progress, plus **Build**, **Recruit**, **Details** and the arrows to move to the next province; Esc or the × hides it.
+- **Strip at the bottom centre**: appears only when you select an army, fleet, castle or agent: on the left the commander with portrait, rank, forces and status (ready to move, marching, in the castle); in the middle the unit cards, light and slightly overlapping in two rows of ten, each with a gold shield showing weapons·armour and, on the right, the men; on the right the commands (Barricade, Assault, Close ranks, Disband, Details...). In a castle, the pills at the top switch between an army and the garrison. Esc hides it.
+- **Hint at the bottom left**: reminds you how to start and disappears at your first selection.
 - **Mouse hover**: over pieces, seas and provinces a box appears with the owner and relations. Colours: red for enemies, blue for neutrals, green for allies.
 
 ---
@@ -49,7 +53,7 @@ The **Standings** (G key) show at any time the provinces, income and share of ea
 | Borders | **B** |
 | Religion tint | **R** |
 | Region names | **N** |
-| Map options | Click the coat of arms in the bottom bar |
+| Map options | Click the coat of arms next to the treasury, top left |
 | All discovered legendary places | Click the compass on the minimap (click again to bring back the dots) |
 
 ### Selection and orders
@@ -122,11 +126,11 @@ The world map holds 39 historical and mythological places, on land and at sea: r
 ## 6. Armies and fleets
 
 - **Movement**: drag the army onto a region. While you drag, the regions you can reach this year are coloured (green on foot or at sea, light blue by sea transport, red for an attack) and the rest is darkened.
-- **Merging and splitting**: drag an army onto another of yours to merge them. To split them, select the cards in the bottom bar and drag them onto the map.
-- **Identical units are merged**: when you merge two armies or move units into another army, units of the same type are topped up to full strength with the men of the weaker ones (their valour becomes the average); units left empty disappear. The same happens automatically after every battle. You can also drag a card in the bar onto another card of the same type in the same army: the target card fills up and any extra men stay in the dragged card. Mercenaries are only merged with each other.
+- **Merging and splitting**: drag an army onto another of yours to merge them. To split them, select the cards in the bottom strip and drag them onto the map.
+- **Identical units are merged**: when you merge two armies or move units into another army, units of the same type are topped up to full strength with the men of the weaker ones (their valour becomes the average); units left empty disappear. The same happens automatically after every battle. Whenever you like, the “Close ranks” command in the army strip does the same inside the army: the strongest identical units are filled with the men of the weakest, to get as many full units as possible. Mercenaries are only merged with each other.
 - **Attacking**: drag the army onto a foreign one. If the attack starts a new war (from peace, alliance or ceasefire) the game asks for confirmation.
 - **Castles**: drag an army onto your own castle to withdraw into it (the units that fit go in: 16 places, cavalry takes two; a fortress holds a whole army of 20 units). On an enemy castle this starts a siege; with the siege under way, the same gesture orders the assault.
-- **Commands in the bottom bar**: cancel orders, withdraw, assault, retrain, commander, **Replenish** (brings all under-strength units back to full strength, paying at once) and **Disband** (the units leave the army without a refund and become mercenaries).
+- **Commands in the bottom strip**: cancel orders, withdraw, assault, retrain, commander, **Replenish** (brings all under-strength units back to full strength, paying at once) and **Disband** (the units leave the army without a refund and become mercenaries).
 - **Commanders**: kings, princes and generals lead armies. A right click on the commander's card opens his sheet with portrait, stars and traits; the "Sheet of the unit they lead" button shows the men, valour, weapons and attributes of his unit.
 - **Fleets**: each fleet has an admiral who improves by winning. Every year ships cross as many sea zones as their range. Non-allied fleets, even neutral ones, stop troops from crossing by sea (naval blockade). Storms can sink the weaker ships.
 - **Close view**: you see the make-up and strength of foreign armies and fleets in the regions bordering your provinces or where you have ships nearby. For the buildings, loyalty and income of other factions' provinces you need spies.
@@ -169,7 +173,7 @@ The **Agents** tab of the spies and messages window lists all your agents; "Go t
 ## 10. Saving
 
 - **F5** quick save, **F9** quick load.
-- From the **Menu** (top right, or Esc): save, load, back to the main menu, quit the game.
+- From the **Menu** (button at the top left, or Esc): save, load, back to the main menu, quit the game.
 - Save files are in `%APPDATA%\Godot\app_userdata\MTW Remake` and are kept even after uninstalling.
 - Games saved before version 2026.11.28 do not have the new regions of the world map: to play with them you need a new campaign.
 

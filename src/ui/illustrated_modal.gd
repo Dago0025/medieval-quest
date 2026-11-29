@@ -22,10 +22,15 @@ var _shade: TextureRect
 var _category: Label
 var _title: Label
 var _width := 760.0
+var _header: Panel                      ## veste moderna: l'immagine in testa, il testo sotto su carta piena
+const HEADER_RATIO := 0.36
 
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	if UiTheme.modern:
+		_build_modern()
+		return
 	add_theme_stylebox_override("panel", frame_box())
 	_stage = MarginContainer.new()
 	_stage.clip_contents = true
@@ -87,9 +92,96 @@ func _init() -> void:
 	set_width(_width)
 
 
+## Veste moderna (ADR-162, tavola «Esito della battaglia» approvata): in testa l'immagine con una sfumatura scura e, sopra,
+## categoria e titolo in chiaro; sotto, su carta piena, il resto (`body`). Senza immagine la testata resta di cuoio scuro.
+func _build_modern() -> void:
+	var sheet := StyleBoxFlat.new()
+	sheet.bg_color = UiTheme.PAPER
+	sheet.border_color = UiTheme.PANEL_EDGE
+	sheet.set_border_width_all(UiTheme.PANEL_EDGE_WIDTH)
+	sheet.set_corner_radius_all(14)
+	sheet.shadow_color = Color(0, 0, 0, 0.45)
+	sheet.shadow_size = 0   # niente ombre portate (richiesta di Federico, 29/11/2026: «troppe ombreggiature»)
+	sheet.shadow_offset = Vector2(0, 6)
+	sheet.anti_aliasing = true
+	sheet.set_content_margin_all(frame_box().get_content_margin(SIDE_LEFT))   # l'immagine aderisce alla cornice
+	add_theme_stylebox_override("panel", sheet)
+	var root := VBoxContainer.new()
+	root.add_theme_constant_override("separation", 0)
+	add_child(root)
+	_header = Panel.new()
+	var top := StyleBoxFlat.new()
+	top.bg_color = Color("2a1d12")
+	top.corner_radius_top_left = 13
+	top.corner_radius_top_right = 13
+	top.anti_aliasing = true
+	_header.add_theme_stylebox_override("panel", top)
+	_header.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	_header.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_header)
+	_picture = TextureRect.new()
+	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_header.add_child(_picture)
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.4, 1.0])
+	g.colors = PackedColorArray([Color(0.08, 0.05, 0.02, 0.15), Color(0.08, 0.05, 0.02, 0.0), Color(0.08, 0.05, 0.02, 0.88)])
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill_from = Vector2(0, 0)
+	gt.fill_to = Vector2(0, 1)
+	_shade = TextureRect.new()
+	_shade.texture = gt
+	_shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_shade.stretch_mode = TextureRect.STRETCH_SCALE
+	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_header.add_child(_shade)
+	var words := VBoxContainer.new()
+	words.add_theme_constant_override("separation", 2)
+	words.alignment = BoxContainer.ALIGNMENT_END
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	words.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	words.offset_left = 26
+	words.offset_right = -26
+	words.offset_bottom = -18
+	_header.add_child(words)
+	_category = Label.new()
+	_category.add_theme_font_size_override("font_size", 14)
+	_category.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
+	_category.add_theme_constant_override("outline_size", 3)
+	words.add_child(_category)
+	_title = Label.new()
+	_title.theme_type_variation = "Title"
+	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_title.add_theme_font_size_override("font_size", 38)
+	_title.add_theme_color_override("font_color", TITLE_COLOR)
+	_title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
+	_title.add_theme_constant_override("shadow_offset_y", 2)
+	words.add_child(_title)
+	var pad := MarginContainer.new()
+	pad.add_theme_constant_override("margin_left", 26)
+	pad.add_theme_constant_override("margin_right", 26)
+	pad.add_theme_constant_override("margin_top", 18)
+	pad.add_theme_constant_override("margin_bottom", 20)
+	root.add_child(pad)
+	body = VBoxContainer.new()
+	body.add_theme_constant_override("separation", 10)
+	pad.add_child(body)
+	set_width(_width)
+
+
 ## Larghezza della finestra: l'immagine resta in 16:9 (l'altezza cresce solo se il testo non ci sta).
 func set_width(width: float) -> void:
 	_width = width
+	if _header != null:
+		_header.custom_minimum_size = Vector2(width, roundf(width * HEADER_RATIO))
+		body.custom_minimum_size.x = width - 52.0
+		reset_size()
+		return
 	_stage.custom_minimum_size = Vector2(width, roundf(width * RATIO))
 	reset_size()
 
@@ -163,7 +255,7 @@ static func plate_box() -> StyleBoxFlat:
 	box.set_border_width_all(1)
 	box.set_corner_radius_all(10)
 	box.shadow_color = Color(0, 0, 0, 0.35)
-	box.shadow_size = 6
+	box.shadow_size = 0 if UiTheme.modern else 6   # veste moderna: niente ombre portate (29/11/2026)
 	box.content_margin_left = 16
 	box.content_margin_right = 16
 	box.content_margin_top = 12

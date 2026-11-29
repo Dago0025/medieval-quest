@@ -32,6 +32,17 @@ static func signed(value: int) -> String:
 	return "%d" % value
 
 
+## Intero con il separatore delle migliaia: 4.694.232 (in inglese 4,694,232).
+static func thousands(value: int) -> String:
+	var digits := str(absi(value))
+	var sep := Lang.pick(".", ",")
+	var out := ""
+	while digits.length() > 3:
+		out = sep + digits.right(3) + out
+		digits = digits.left(digits.length() - 3)
+	return ("-" if value < 0 else "") + digits + out
+
+
 ## Nome mostrato di una regione: il nome italiano (data/province.cfg) se c'è, poi quello dei dati, altrimenti l'ID.
 static func region_name(state: GameState, region_id: String) -> String:
 	var italian := RegionNames.italian(region_id)

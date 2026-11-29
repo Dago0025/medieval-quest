@@ -169,3 +169,31 @@ func test_carta_su_carta_diversa_o_piena(t: TestContext) -> void:
 	a.stacks[2].mercenary = true
 	t.assert_false(bool(GameCommands.fill_stack(s, W.A, a.id, PackedInt32Array([2]), 0)["ok"]), "mercenari a parte")
 	t.assert_eq(_men(a), [["Spearmen", 40], ["Archers", 20], ["Spearmen", 30]], "nessuna modifica dopo i rifiuti")
+
+
+# --- ADR-165: «Serra i ranghi» -----------------------------------------------------------------------------------------
+
+
+func test_serra_i_ranghi_riempie_quante_piu_unita_possibile(t: TestContext) -> void:
+	var s := _world()
+	var full := _full(s, "Spearmen")
+	var a := _army(s, W.A, W.BASSA, [["Spearmen", full - 40], ["Archers", 20], ["Spearmen", 30], ["Spearmen", full], ["Spearmen", 25]])
+	t.assert_true(StackMerge.can_consolidate(s, a), "tre lance non al completo")
+	var r := GameCommands.close_ranks(s, W.A, a.id)
+	t.assert_true(bool(r["ok"]), str(r.get("errore", "")))
+	t.assert_eq(int(r["uomini"]), 40, "alla prima mancavano 40 uomini")
+	t.assert_eq(int(r["pile_tolte"]), 1, "la piu' debole si svuota e sparisce")
+	t.assert_eq(_men(a), [["Spearmen", full], ["Archers", 20], ["Spearmen", 15], ["Spearmen", full]])
+	t.assert_false(StackMerge.can_consolidate(s, a), "resta una sola lancia non al completo")
+	t.assert_false(bool(GameCommands.close_ranks(s, W.A, a.id)["ok"]), "niente da accorpare")
+
+
+func test_serra_i_ranghi_rispetta_tipi_mercenari_e_proprietario(t: TestContext) -> void:
+	var s := _world()
+	var a := _army(s, W.A, W.BASSA, [["Spearmen", 30], ["Archers", 20], ["Spearmen", 30]])
+	a.stacks[2].mercenary = true
+	t.assert_false(StackMerge.can_consolidate(s, a), "mercenari e non mercenari non si accorpano")
+	t.assert_false(bool(GameCommands.close_ranks(s, W.A, a.id)["ok"]))
+	a.stacks[2].mercenary = false
+	t.assert_false(bool(GameCommands.close_ranks(s, W.B, a.id)["ok"]), "esercito altrui")
+	t.assert_eq(_men(a), [["Spearmen", 30], ["Archers", 20], ["Spearmen", 30]], "nessuna modifica dopo i rifiuti")

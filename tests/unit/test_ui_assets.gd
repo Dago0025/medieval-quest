@@ -321,23 +321,25 @@ func test_pannelli_rifiniti_con_gli_angoli_stondati_anche_con_le_immagini(t: Tes
 		t.assert_eq(panel.bg_color, UiTheme.PAPER)
 		t.assert_true(panel.corner_radius_top_left >= 8 and panel.corner_radius_bottom_right >= 8, "angoli stondati")
 		t.assert_true(panel.border_width_left >= 1, "bordo")
-		t.assert_true(panel.shadow_size > 0, "ombra")
+		t.assert_eq(panel.shadow_size, 0 if UiTheme.modern else panel.shadow_size, "veste moderna: niente ombre portate (29/11/2026)")
 	t.assert_true(theme.get_stylebox("panel", "TopBar") is StyleBoxFlat, "anche la barra in alto")
 	t.assert_false(UiTheme.divider() is TextureRect, "separatore a linea, non il fregio")
 	_teardown()
 
 
-func test_pulsanti_rosso_scuro_con_testo_bianco(t: TestContext) -> void:
+## Veste moderna (ADR-161): pulsanti di noce con filo d'ottone e testo color oro chiaro (prima rosso scuro e bianco).
+func test_pulsanti_di_noce_con_testo_chiaro(t: TestContext) -> void:
 	var theme := UiTheme.build(false)
 	for type_name in ["Button", "OptionButton"]:
 		var normal := theme.get_stylebox("normal", type_name) as StyleBoxFlat
 		t.assert_eq(normal.bg_color, UiTheme.BUTTON_BG, type_name)
-		t.assert_eq(theme.get_color("font_color", type_name), Color.WHITE, type_name)
-		t.assert_eq(theme.get_color("font_hover_color", type_name), Color.WHITE, type_name)
-		t.assert_eq(theme.get_color("font_pressed_color", type_name), Color.WHITE, type_name)
-	# contrasto WCAG del testo bianco sul fondo rosso scuro: almeno 4,5:1 (AA), qui oltre 7:1
+		t.assert_eq(theme.get_color("font_color", type_name), UiTheme.BUTTON_TEXT, type_name)
+		t.assert_eq(theme.get_color("font_hover_color", type_name), UiTheme.BUTTON_TEXT, type_name)
+		t.assert_eq(theme.get_color("font_pressed_color", type_name), UiTheme.BUTTON_TEXT, type_name)
+	# contrasto WCAG del testo sul fondo: almeno 4,5:1 (AA), qui oltre 7:1; spento almeno 4,5:1
 	for bg in [UiTheme.BUTTON_BG, UiTheme.BUTTON_BG_HOVER, UiTheme.BUTTON_BG_PRESSED]:
-		t.assert_true(_contrast(Color.WHITE, bg) >= 7.0, "contrasto %.1f" % _contrast(Color.WHITE, bg))
+		t.assert_true(_contrast(UiTheme.BUTTON_TEXT, bg) >= 7.0, "contrasto %.1f" % _contrast(UiTheme.BUTTON_TEXT, bg))
+	t.assert_true(_contrast(UiTheme.BUTTON_TEXT_DISABLED, UiTheme.BUTTON_BG_DISABLED) >= 4.5, "spento %.1f" % _contrast(UiTheme.BUTTON_TEXT_DISABLED, UiTheme.BUTTON_BG_DISABLED))
 	# le tessere con immagine e le intestazioni richiudibili restano d'inchiostro
 	t.assert_eq(theme.get_type_variation_base("Tile"), &"Button")
 	t.assert_eq(theme.get_color("font_color", "Tile"), UiTheme.INK)
@@ -367,8 +369,11 @@ func test_pannelli_con_la_cornice_della_veste_nuova(t: TestContext) -> void:
 		t.skip("assets/ui/veste/pannello.png non importata")
 		return
 	var before := OriginalHud.veste_nuova
+	var was_modern := UiTheme.modern
 	OriginalHud.veste_nuova = true
+	UiTheme.modern = false   # la cornice di legno e' della veste dell'11/11; la veste moderna usa la carta piena
 	var theme := UiTheme.build(false)
+	UiTheme.modern = was_modern
 	OriginalHud.veste_nuova = before
 	for type_name in ["PanelContainer", "Panel", "TopBar"]:
 		var box := theme.get_stylebox("panel", type_name) as StyleBoxTexture

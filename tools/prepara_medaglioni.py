@@ -10,6 +10,8 @@ assets/ui/veste tre stati da 140x132 (4 volte il 35x33 dell'originale, cerchio d
 - medaglione_<nome>_sopra.png    col puntatore sopra, fondo rosso come nell'originale;
 - medaglione_<nome>_premuto.png  premuto, rosso piu' cupo e simbolo abbassato.
 Con --prova salva anche un foglio di confronto (misura piena e misura a schermo sul legno).
+Con --simboli scrive anche simbolo_<nome>.png (128x128): il solo simbolo scontornato, senza disco ne' anello, per i
+pulsanti quadrati della veste moderna (ADR-164: «le icone vanno tolte da quei cerchi d'ottone»).
 """
 import argparse
 import os
@@ -161,6 +163,15 @@ def medallion(symbol, state, tweaks=None):
     return base.resize(SIZE, Image.LANCZOS)
 
 
+def bare(symbol, side=128, pad=4):
+    """Il simbolo da solo, centrato in un quadrato trasparente di `side` punti (margine `pad`)."""
+    k = (side - 2 * pad) / float(max(symbol.width, symbol.height))
+    art = symbol.resize((max(1, round(symbol.width * k)), max(1, round(symbol.height * k))), Image.LANCZOS)
+    out = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+    out.alpha_composite(art, ((side - art.width) // 2, (side - art.height) // 2))
+    return out
+
+
 def proof(done, path):
     """Foglio di prova: sopra i tre stati a misura piena, sotto a 52x50 e 63x59 (schermi alti 900 e 1080) sul legno."""
     here = os.path.dirname(os.path.abspath(__file__))
@@ -187,6 +198,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("cartella")
     ap.add_argument("--prova")
+    ap.add_argument("--simboli", action="store_true")
     args = ap.parse_args()
     here = os.path.dirname(os.path.abspath(__file__))
     dest = os.path.join(here, "..", "assets", "ui", "veste")
@@ -199,6 +211,8 @@ def main():
             img.save(os.path.join(dest, "medaglione_%s%s.png" % (name, state)), optimize=True)
             done[name + state] = img
         print("medaglione_%s: simbolo %dx%d" % (name, symbol.width, symbol.height))
+        if args.simboli:
+            bare(symbol).save(os.path.join(dest, "simbolo_%s.png" % name), optimize=True)
     if args.prova:
         proof(done, args.prova)
 
