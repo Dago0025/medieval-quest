@@ -66,7 +66,7 @@ var king_acumen := 0.02            ## per punto di acume del re (agricoltura e c
 ## generali, principi, principesse e agenti, da `vecchiaia_minima`/`vecchiaia_massima`).
 ## Le chiavi mancanti nel file non compaiono.
 var fixed := {
-	"FN_DANISH": {"command": 9, "loyalty": 9, "influence": 9, "immortal_king": true, "invulnerable_king": true,
+	"FN_DANISH": {"command": 10, "loyalty": 10, "influence": 10, "leader_max": true, "immortal_king": true, "invulnerable_king": true,
 		"king_refuge": "ID_ATLANTIS", "leader_name": "Darkos", "leader_title": "Imperatore Dio",
 		"longevity_min": 100, "longevity_max": 150,
 		"remarry_min": 20, "remarry_max": 30, "remarry_fertile": 10, "same_sex_max": 2},
@@ -135,6 +135,15 @@ func fixed_value(faction_id: String, attr: String) -> int:
 		return -1
 	var d: Dictionary = entry
 	return int(d.get(attr, -1))
+
+
+## Vero se il capo della fazione ha tutti gli attributi al massimo (`capo_al_massimo`).
+func is_leader_maxed(faction_id: String) -> bool:
+	var entry: Variant = fixed.get(faction_id.strip_edges().to_upper())
+	if typeof(entry) != TYPE_DICTIONARY:
+		return false
+	var d: Dictionary = entry
+	return bool(d.get("leader_max", false))
 
 
 ## Vero se il capo della fazione non muore di vecchiaia (`re_immortale`).
@@ -304,6 +313,9 @@ func _read_fixed(auror_path: String) -> void:
 		v = cfg.get_value(section, "influenza_fissa", null)
 		if typeof(v) == TYPE_INT or typeof(v) == TYPE_FLOAT:
 			entry["influence"] = int(v)
+		v = cfg.get_value(section, "capo_al_massimo", null)
+		if typeof(v) == TYPE_BOOL:
+			entry["leader_max"] = bool(v)
 		v = cfg.get_value(section, "re_immortale", null)
 		if typeof(v) == TYPE_BOOL:
 			entry["immortal_king"] = bool(v)

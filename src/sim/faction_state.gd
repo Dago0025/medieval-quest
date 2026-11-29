@@ -14,6 +14,10 @@ var alive := true
 var is_player := false
 ## Dettaglio dell'ultimo fine anno: agricoltura, miniere, commercio, mantenimento, netto.
 var last_income := {}
+## Reddito netto degli ultimi anni (al massimo `HISTORY_YEARS`), dal piu' vecchio: [{"anno", "netto"}]. Serve al grafico
+## del saldo nella finestra Economia (veste moderna, ADR-168); i salvataggi precedenti partono vuoti.
+var income_history: Array[Dictionary] = []
+const HISTORY_YEARS := 10
 ## Spese dell'anno in corso per voce, in denari (i rimborsi tolgono): "costruzioni", "arruolamenti", "riaddestramento",
 ## "mercenari", "corruzione" (segnalazione di Federico, 2026-11-13: il tesoro scendeva con il reddito netto in attivo, perche'
 ## il reddito non conta le spese, per esempio le code ripetute). A fine anno vanno in `last_income["spese"]`.
@@ -58,6 +62,13 @@ func refund(amount: int, category: String) -> void:
 	spent[category] = int(spent.get(category, 0)) - amount
 
 
+## Registra il reddito netto di un fine anno nello storico (tiene gli ultimi `HISTORY_YEARS`).
+func record_income(year: int, net: int) -> void:
+	income_history.append({"anno": year, "netto": net})
+	while income_history.size() > HISTORY_YEARS:
+		income_history.pop_front()
+
+
 ## Chiude l'anno: saldo reale (variazione del tesoro dall'ultima chiusura, se nota) e spese per voce in `last_income`.
 func close_year() -> void:
 	if treasury_mark >= 0:
@@ -86,6 +97,8 @@ func to_dict() -> Dictionary:
 		d["rotte_ia"] = {"anno": ai_trade_year, "zone": Array(ai_trade_zones)}
 	if not intel.is_empty():
 		d["spionaggio"] = intel.duplicate()
+	if not income_history.is_empty():
+		d["storico_redditi"] = income_history.duplicate(true)
 	if dead_years > 0:
 		d["anni_estinta"] = dead_years
 	if uprisings > 0:
@@ -106,6 +119,11 @@ static func from_dict(d: Dictionary) -> FactionState:
 	f.treasury_mark = int(d.get("tesoro_chiusura", f.treasury))
 	f.excommunicated = bool(d.get("scomunicata", false))
 	f.dead_years = int(d.get("anni_estinta", 0))
+	var hist: Variant = d.get("storico_redditi", [])
+	if typeof(hist) == TYPE_ARRAY:
+		for h in hist:
+			if typeof(h) == TYPE_DICTIONARY:
+				f.income_history.append({"anno": int(h.get("anno", 0)), "netto": int(h.get("netto", 0))})
 	f.uprisings = int(d.get("insurrezioni", 0))
 	if f.excommunicated:
 		f.excommunication_year = int(d.get("anno_scomunica", 0))

@@ -2252,3 +2252,71 @@ Nessuna unità da accorpare: servono almeno due unità uguali non al completo	No
 Ranghi serrati: %d uomini spostati	Ranks closed: %d men moved
 Esc per chiudere · trascina una carta sulla mappa per separarla	Esc to close · drag a card onto the map to split it off
 Clic: scegli · trascina sulla mappa per separare · «Serra i ranghi» riempie le unità uguali · «Congeda» per scioglierla · clic destro: scheda	Click: select · drag onto the map to split off · “Close ranks” fills identical units · “Disband” to dismiss it · right click: sheet
+In missione	On a mission
+Ammiraglio	Admiral
+stelle dell'ammiraglio in battaglia navale	admiral's stars in naval battle
+Battaglie vinte	Battles won
+Battaglie perse	Battles lost
+Vai alla flotta	Go to the fleet
+Metti in coda	Queue it
+Da costruire · clic: metti in coda · clic destro: scheda	To build · click: queue · right click: sheet
+Tutte	All
+Militari	Military
+Porto e navi	Port and ships
+Corte e agenti	Court and agents
+Altro	Other
+Clic: metti in coda · clic destro: scheda	Click: queue · right click: sheet
+Niente da mostrare quest'anno.	Nothing to show this year.
+eserciti, flotte e luoghi	armies, fleets and sites
+%s già spesi quest'anno	%s already spent this year
+Entrate	Income
+Uscite	Expenses
+nessun confronto con il %d	no comparison with %d
+come nel %d	same as in %d
+%s%% rispetto al %d	%s%% compared with %d
+il migliore degli ultimi %d anni	the best of the last %d years
+netto dell'anno scorso %s	last year's net %s
+Saldo, ultimi %d anni	Balance, last %d years
+Saldo degli ultimi anni	Balance of recent years
+denari l'anno	denarii a year
+Il grafico si riempie anno dopo anno: servono almeno due fine anno.	The chart fills in year after year: it needs at least two year ends.
+%d: %s denari	%d: %s denarii
+Province più redditizie	Most profitable provinces
+Tutte e %d	All %d
+Commercio marittimo	Sea trade
+%d porti raggiunti	%d ports reached
+Nessun porto straniero raggiunto: servono un porto e una flotta che tenga aperte le rotte.	No foreign port reached: you need a port and a fleet keeping the routes open.
+Ogni porto vale secondo la ricchezza della sua regione.	Each port is worth as much as its region is rich.
+Vedi tutti i porti	See all ports
+Porti stranieri raggiunti	Foreign ports reached
+%d porti	%d ports
+Nessun porto straniero raggiunto.	No foreign port reached.
+da %d prov.	from %d prov.
+da 1 prov.	from 1 prov.
+Quante tue province raggiungono questo porto	How many of your provinces reach this port
+Commercio per provincia	Trade by province
+Locale	Local
+Via mare	By sea
+Importazioni	Imports
+Tasse e lealtà	Taxes and loyalty
+la tassa pesa sull'agricoltura e, subito, sulla lealtà	tax weighs on farming and, at once, on loyalty
+Rivolta a fine anno	Revolt at year end
+nessun rischio	no risk
+Proventi delle province	Province income
+%d province · denari previsti quest'anno	%d provinces · denarii expected this year
+e altri %d porti	and %d more ports
+Flotte	Fleets
+Luoghi leggendari	Legendary sites
+Novità del turno	Turn news
+Segna come lette	Mark as read
++%d altre: chiudi quelle lette per vederle	+%d more: close the ones you have read to see them
+Segna come letta	Mark as read
+Resoconto	Report
+Clic: riapri il resoconto dell'anno	Click: reopen the year's report
+Clic: rivedi la finestra	Click: see the window again
+Clic: rivedi la finestra e porta la mappa su %s	Click: see the window again and move the map to %s
+A.D. %d · bilancio dell'anno	A.D. %d · the year's balance
+Agenti: dove sono e cosa fanno	Agents: where they are and what they are doing
+Notifiche: le proposte delle altre fazioni e il resoconto dell'anno	Notifications: proposals from other factions and the year's report
+%d agenti in campo	%d agents in the field
+Nessuna proposta in attesa e nessun resoconto dell'anno da rivedere.	No pending proposals and no year report to review.

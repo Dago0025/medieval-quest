@@ -61,6 +61,47 @@ static func icon_flow(section: String, names: PackedStringArray) -> HFlowContain
 	return flow
 
 
+## Veste moderna (ADR-168, tavola «Regione selezionata»): ogni voce e' una pillola con l'icona e il nome scritto, non solo
+## l'icona con il nome nel suggerimento.
+static func pill_flow(section: String, names: PackedStringArray) -> HFlowContainer:
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 6)
+	flow.add_theme_constant_override("v_separation", 6)
+	for n in names:
+		var label := label_for(section, n)
+		var pill := PanelContainer.new()
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(1.0, 0.98, 0.92, 0.55)
+		sb.border_color = Color(0.55, 0.41, 0.22, 0.35)
+		sb.set_border_width_all(1)
+		sb.set_corner_radius_all(18)
+		sb.anti_aliasing = true
+		sb.content_margin_left = 4
+		sb.content_margin_right = 12
+		sb.content_margin_top = 2
+		sb.content_margin_bottom = 2
+		pill.add_theme_stylebox_override("panel", sb)
+		pill.tooltip_text = label
+		pill.mouse_filter = Control.MOUSE_FILTER_PASS
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pill.add_child(row)
+		var tex := texture(section, n)
+		if tex != null:
+			var pic := UiTheme.picture(tex, Vector2(30, 30))
+			pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			row.add_child(pic)
+		var l := Label.new()
+		l.text = label
+		l.add_theme_font_size_override("font_size", 14)
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(l)
+		flow.add_child(pill)
+	return flow
+
+
 ## Attributo con icona e valore accanto ("acume 8" -> penna e 8); il nome per esteso nel suggerimento.
 static func attribute(attr: String, value: int, tooltip: String) -> HBoxContainer:
 	var box := HBoxContainer.new()

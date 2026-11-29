@@ -338,6 +338,7 @@ static func _income_and_upkeep(state: GameState, errors: Array[String], warnings
 			"mantenimento": upkeep,
 			"netto": net,
 		}
+		f.record_income(state.year, net)
 		if f.treasury < 0:
 			warnings.append("%s: tesoro negativo (%d) nell'anno %d" % [f.id, f.treasury, state.year])
 			state.add_event(GameState.EV_NEGATIVE_TREASURY, {"fazione": f.id, "tesoro": f.treasury})

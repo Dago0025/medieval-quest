@@ -28,7 +28,7 @@ var min_factor := 0.1
 ## f: peso di una stella di comando (catalogo r.119: ogni due stelle +1 attacco e +1 difesa).
 var star_weight := 0.05
 ## Fazione -> stelle di tutti i suoi capi (da `comando_fisso` di auror.cfg).
-var fixed_command := {"FN_DANISH": 9}
+var fixed_command := {"FN_DANISH": 10}
 ## Fazione -> valore con cui nasce ogni sua pila (da `valore_iniziale` di auror.cfg; assente = 0).
 var start_valour := {"FN_DANISH": 9}
 ## Fazione -> livello di armi e armatura (0-4) di ogni sua pila di terra (da `armi_armatura_iniziali` di auror.cfg; assente = 0).

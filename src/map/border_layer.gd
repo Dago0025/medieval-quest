@@ -25,6 +25,12 @@ const PIECE_POINTS := 256                     ## punti massimi di un pezzo di po
 const LOD_STEPS := [0.0, 2.0, 6.0, 18.0]      ## distanza minima tra i punti di ogni versione (0 = tutti i punti)
 const SCREEN_STEP := 2.5                      ## distanza a schermo sotto cui i punti in piu' non si notano
 const VIEW_MARGIN := 0.15                     ## margine della vista (frazione) entro cui i riquadri si tengono aggiornati
+## Fasce del colore del proprietario lungo i confini tra regni diversi (ADR-168, richiesta di Federico del 29/11/2026:
+## «serve un modo piu' fluido e meno pixelato per i confini colorati degli imperi»): prima le disegnava lo shader dalla
+## bitmap delle regioni, a scalini visibili da vicino; ora sono polilinee spostate di mezza fascia verso l'interno di
+## ciascuna regione, levigate e con l'antialiasing, di spessore costante a schermo come i confini.
+const BAND_PX := 9.0
+const BAND_ALPHA := 0.62
 
 var borders: Array[BorderExtractor.Border] = []
 var zoom := 1.0
@@ -33,6 +39,52 @@ var _by_group := {}     ## gruppo -> PackedInt32Array con gli indici delle polil
 var _tiles := {}        ## Vector2i -> BorderTile
 var _view := Rect2()    ## rettangolo della mappa in vista (vuoto = sconosciuto: si ridisegna tutto)
 var _highlight: Node2D
+var owner_colors := {}  ## gruppo -> colore del proprietario (fasce); vuoto = nessuna fascia
+var bands_on := false
+var _band_tiles := {}   ## Vector2i -> BandTile
+
+
+## Pezzo di confine terra-terra per le fasce: i due gruppi e da che lato (sinistro rispetto al verso) sta group_a.
+class BandPiece:
+	var group_a := 0
+	var group_b := 0
+	var a_left := true
+	var lods: Array[PackedVector2Array] = []
+
+
+## Riquadro delle fasce: per ogni pezzo tra proprietari diversi, una striscia del colore di ciascuno dal suo lato.
+class BandTile extends Node2D:
+	var layer: BorderLayer
+	var pieces: Array = []
+	var bounds := Rect2()
+	var drawn_zoom := -1.0
+	var draw_zoom := 1.0
+
+	func refresh(z: float) -> void:
+		if z != drawn_zoom:
+			draw_zoom = z
+			drawn_zoom = z
+			queue_redraw()
+
+	func _draw() -> void:
+		if layer == null or not layer.bands_on:
+			return
+		var band := BorderLayer.BAND_PX / draw_zoom
+		var lod := BorderLayer.lod_for(draw_zoom)
+		for p: BorderLayer.BandPiece in pieces:
+			var ca: Color = layer.owner_colors.get(p.group_a, Color(0, 0, 0, 0))
+			var cb: Color = layer.owner_colors.get(p.group_b, Color(0, 0, 0, 0))
+			if ca.a <= 0.0 and cb.a <= 0.0 or ca.is_equal_approx(cb):
+				continue
+			var pts: PackedVector2Array = p.lods[mini(lod, p.lods.size() - 1)]
+			if pts.size() < 2:
+				continue
+			if ca.a > 0.0:
+				var left := BorderLayer.offset_line(pts, band * 0.5 * (1.0 if p.a_left else -1.0))
+				draw_polyline(left, Color(ca, BorderLayer.BAND_ALPHA), band, true)
+			if cb.a > 0.0:
+				var right := BorderLayer.offset_line(pts, band * 0.5 * (-1.0 if p.a_left else 1.0))
+				draw_polyline(right, Color(cb, BorderLayer.BAND_ALPHA), band, true)
 
 
 ## Pezzo di polilinea con le sue versioni semplificate.
@@ -100,6 +152,23 @@ static func width_for(kind: int) -> float:
 		BorderExtractor.KIND_SEA_SEA, BorderExtractor.KIND_SEA_NONE:
 			return SEA_WIDTH
 	return LAND_WIDTH
+
+
+## Polilinea spostata di `d` lungo la normale sinistra (-dy, dx) di ogni vertice (media dei due segmenti vicini).
+static func offset_line(points: PackedVector2Array, d: float) -> PackedVector2Array:
+	var n := points.size()
+	var out := PackedVector2Array()
+	out.resize(n)
+	for i in n:
+		var prev := points[maxi(i - 1, 0)]
+		var next := points[mini(i + 1, n - 1)]
+		var dir := (next - prev)
+		if dir.length_squared() < 1e-8:
+			out[i] = points[i]
+			continue
+		dir = dir.normalized()
+		out[i] = points[i] + Vector2(-dir.y, dir.x) * d
+	return out
 
 
 ## Versione da disegnare allo zoom `z`: la piu' semplificata i cui punti distano a schermo meno di SCREEN_STEP.
@@ -172,6 +241,85 @@ func _add_pieces(b: BorderExtractor.Border) -> void:
 		start = end
 
 
+## Prepara i pezzi delle fasce dai confini terra-terra; `region_map` serve a capire da che lato sta ciascun gruppo.
+func build_bands(region_map: RegionMap) -> void:
+	for t in _band_tiles.values():
+		(t as Node).queue_free()
+	_band_tiles.clear()
+	if region_map == null:
+		return
+	for b in borders:
+		if b.kind != BorderExtractor.KIND_LAND_LAND or b.points.size() < 2:
+			continue
+		var a_left := _a_on_left(b, region_map)
+		var n := b.points.size()
+		var start := 0
+		while start < n - 1:
+			var end := mini(start + PIECE_POINTS, n - 1)
+			var pts := b.points.slice(start, end + 1)
+			var p := BandPiece.new()
+			p.group_a = b.group_a
+			p.group_b = b.group_b
+			p.a_left = a_left
+			for step in LOD_STEPS:
+				p.lods.append(decimate(pts, float(step)))
+			var key := Vector2i(floori(pts[0].x / TILE), floori(pts[0].y / TILE))
+			var tile: BandTile = _band_tiles.get(key)
+			if tile == null:
+				tile = BandTile.new()
+				tile.name = "Band_%d_%d" % [key.x, key.y]
+				tile.layer = self
+				tile.bounds = Rect2(pts[0], Vector2.ZERO)
+				_band_tiles[key] = tile
+				add_child(tile)
+				move_child(tile, 0)   # sotto le linee dei confini
+			tile.pieces.append(p)
+			for q in pts:
+				tile.bounds = tile.bounds.expand(q)
+			start = end
+	_refresh_tiles()
+
+
+## Vero se, percorrendo il confine, group_a sta a sinistra: si guarda la bitmap un pixel e mezzo a lato del segmento piu'
+## lungo (sui confini molto corti si prova anche l'altro lato).
+func _a_on_left(b: BorderExtractor.Border, region_map: RegionMap) -> bool:
+	var best := 0
+	var best_len := -1.0
+	for i in range(b.points.size() - 1):
+		var l := b.points[i].distance_squared_to(b.points[i + 1])
+		if l > best_len:
+			best_len = l
+			best = i
+	var a := b.points[best]
+	var c := b.points[best + 1]
+	var mid := (a + c) * 0.5
+	var dir := (c - a).normalized()
+	var left := Vector2(-dir.y, dir.x)
+	for k in [1.5, 2.5, 4.0]:
+		var gl := RegionMap.group_for_index(region_map.lbm.index_at(floori(mid.x + left.x * k), floori(mid.y + left.y * k)))
+		if gl == b.group_a:
+			return true
+		if gl == b.group_b:
+			return false
+		var gr := RegionMap.group_for_index(region_map.lbm.index_at(floori(mid.x - left.x * k), floori(mid.y - left.y * k)))
+		if gr == b.group_a:
+			return false
+		if gr == b.group_b:
+			return true
+	return true
+
+
+## Colori dei proprietari per gruppo (fasce); `on` = le fasce si vedono (tinta dei proprietari, confini vettoriali).
+func set_owner_colors(colors: Dictionary, on: bool) -> void:
+	if on == bands_on and colors.hash() == owner_colors.hash():
+		return   # stessa tinta (ad esempio scegliendo una provincia): niente da ridisegnare
+	owner_colors = colors
+	bands_on = on
+	for t in _band_tiles.values():
+		(t as BandTile).drawn_zoom = -1.0
+	_refresh_tiles()
+
+
 func set_zoom(new_zoom: float) -> void:
 	# Evita di ricostruire la geometria per variazioni impercettibili.
 	if absf(new_zoom - zoom) > zoom * 0.002:
@@ -202,6 +350,11 @@ func _refresh_tiles() -> void:
 		if _view.has_area() and not view.intersects(tile.bounds.grow(4.0)):
 			continue
 		tile.refresh(zoom)
+	for t in _band_tiles.values():
+		var band := t as BandTile
+		if _view.has_area() and not view.intersects(band.bounds.grow(16.0)):
+			continue
+		band.refresh(zoom)
 
 
 ## Riquadri (per i test): numero totale e quanti sono aggiornati allo zoom attuale.

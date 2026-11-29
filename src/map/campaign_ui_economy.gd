@@ -8,7 +8,8 @@ extends RefCounted
 ## {"righe": [{"provincia", "nome", "agricoltura", "miniere", "commercio", "commercio_locale", "commercio_marittimo",
 ## "importazioni", "porti" (vedi `port_lines`), "totale", "tassa", "nota"}] ordinate per totale
 ## decrescente, "agricoltura", "miniere", "commercio", "totale", "mantenimento", "saldo", "tesoro", "anno_scorso"
-## (le voci di Faction.last_income, vuoto prima del primo fine anno)}.
+## (le voci di Faction.last_income, vuoto prima del primo fine anno), "storico" (Faction.income_history), "mantenimento_voci"
+## (`upkeep_parts`), "spese_anno" (spese di quest'anno finora per voce)}.
 static func report(state: GameState, player_id: String) -> Dictionary:
 	var acumen := Economy.acumen_table(state)
 	var rows: Array[Dictionary] = []
@@ -36,6 +37,9 @@ static func report(state: GameState, player_id: String) -> Dictionary:
 	var f := state.faction(player_id)
 	var out := {"righe": rows, "mantenimento": upkeep, "saldo": int(sums["totale"]) - upkeep,
 		"tesoro": f.treasury if f != null else 0, "anno_scorso": f.last_income.duplicate() if f != null else {}}
+	out["storico"] = f.income_history.duplicate(true) if f != null else []
+	out["mantenimento_voci"] = upkeep_parts(state, player_id)
+	out["spese_anno"] = f.spent.duplicate() if f != null else {}
 	for key in sums:
 		out[key] = sums[key]
 	return out
@@ -63,3 +67,40 @@ static func wealth_label(weight: float) -> String:
 		return Lang.t("medio")
 	return Lang.t("povero")
 
+
+
+## Voci del mantenimento previsto (veste moderna, ADR-168): [[nome, denari]] di eserciti, flotte e luoghi leggendari, solo
+## quelle non nulle. La somma e' `Economy.faction_upkeep`: l'arrotondamento resta sugli eserciti.
+static func upkeep_parts(state: GameState, player_id: String) -> Array:
+	var fleets := 0
+	for a in state.armies_of(player_id):
+		if a.is_fleet:
+			fleets += Economy.army_support_sum(state, a)
+	var fleet_cost := roundi(float(fleets) * state.rules.upkeep_multiplier)
+	var sites := LegendarySites.upkeep(state, player_id)
+	var army_cost := Economy.faction_upkeep(state, player_id) - fleet_cost - sites
+	var out: Array = []
+	for pair in [[Lang.t("Eserciti"), army_cost], [Lang.t("Flotte"), fleet_cost], [Lang.t("Luoghi leggendari"), sites]]:
+		if int(pair[1]) != 0:
+			out.append(pair)
+	return out
+
+
+## Porti stranieri raggiunti da tutte le province del rapporto, sommati per porto e dal piu' redditizio: [{"provincia",
+## "nome", "fazione", "fazione_nome", "denari", "province" (quante province proprie lo raggiungono)}].
+static func ports_summary(report_data: Dictionary) -> Array[Dictionary]:
+	var by_port := {}
+	for row in report_data.get("righe", []):
+		for port in (row as Dictionary).get("porti", []):
+			var id := str(port["provincia"])
+			if not by_port.has(id):
+				by_port[id] = {"provincia": id, "nome": str(port["nome"]), "fazione": str(port["fazione"]),
+					"fazione_nome": str(port["fazione_nome"]), "denari": 0, "province": 0}
+			by_port[id]["denari"] = int(by_port[id]["denari"]) + int(port["denari"])
+			by_port[id]["province"] = int(by_port[id]["province"]) + 1
+	var out: Array[Dictionary] = []
+	for id in by_port:
+		out.append(by_port[id])
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a["denari"]) > int(b["denari"]) or (int(a["denari"]) == int(b["denari"]) and str(a["nome"]) < str(b["nome"])))
+	return out

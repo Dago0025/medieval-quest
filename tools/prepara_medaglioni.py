@@ -163,8 +163,16 @@ def medallion(symbol, state, tweaks=None):
     return base.resize(SIZE, Image.LANCZOS)
 
 
-def bare(symbol, side=128, pad=4):
-    """Il simbolo da solo, centrato in un quadrato trasparente di `side` punti (margine `pad`)."""
+# Simboli senza anello ingranditi su una parte (richiesta di Federico del 29/11/2026: «la spada... zoomala e mostra solo
+# manico, elsa e parte di lama»): frazione alta del simbolo da tenere.
+BARE_CROP = {"military": 0.46}
+
+
+def bare(symbol, side=128, pad=4, crop=1.0):
+    """Il simbolo da solo, centrato in un quadrato trasparente di `side` punti (margine `pad`); `crop` < 1 tiene solo la
+    parte alta del simbolo (per la spada: pomo, elsa e il primo tratto di lama)."""
+    if crop < 1.0:
+        symbol = symbol.crop((0, 0, symbol.width, max(1, round(symbol.height * crop))))
     k = (side - 2 * pad) / float(max(symbol.width, symbol.height))
     art = symbol.resize((max(1, round(symbol.width * k)), max(1, round(symbol.height * k))), Image.LANCZOS)
     out = Image.new("RGBA", (side, side), (0, 0, 0, 0))
@@ -212,7 +220,7 @@ def main():
             done[name + state] = img
         print("medaglione_%s: simbolo %dx%d" % (name, symbol.width, symbol.height))
         if args.simboli:
-            bare(symbol).save(os.path.join(dest, "simbolo_%s.png" % name), optimize=True)
+            bare(symbol, crop=BARE_CROP.get(name, 1.0)).save(os.path.join(dest, "simbolo_%s.png" % name), optimize=True)
     if args.prova:
         proof(done, args.prova)
 

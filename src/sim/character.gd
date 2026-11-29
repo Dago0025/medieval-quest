@@ -133,10 +133,12 @@ func set_base_value(attr: String, value: int) -> void:
 			influence = value
 
 
-## Valore usato dalle regole: valore fisso della fazione (Auror: comando, fedelta' e, per il
-## capo, influenza) oppure base + titolo + carica + vizi e virtu', limitato a 0..massimo.
+## Valore usato dalle regole: tutto al massimo per il capo di una fazione con `capo_al_massimo`, valore fisso della
+## fazione (Auror: comando, fedelta' e, per il capo, influenza) oppure base + titolo + carica + vizi e virtu', limitato a 0..massimo.
 func effective(attr: String, rules: Rules, campaign: CampaignData) -> int:
 	var dr := rules.dynasty
+	if role == ROLE_LEADER and dr.is_leader_maxed(faction):
+		return dr.max_attribute   # capo_al_massimo (auror.cfg): Darkos ha tutto al massimo
 	var fixed := dr.fixed_value(faction, attr)
 	if fixed >= 0 and (attr != ATTR_INFLUENCE or role == ROLE_LEADER):
 		return clampi(fixed, 0, dr.max_attribute)

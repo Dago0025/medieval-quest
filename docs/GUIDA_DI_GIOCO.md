@@ -32,7 +32,8 @@ La **Classifica** (tasto G) mostra in ogni momento province, reddito e quota di 
 
 - **Plancia**: la mappa con province, mari, castelli, porti e pedine (eserciti, flotte, agenti). Si vede tutto nelle tue province, nelle regioni dove hai pedine e in quelle confinanti; il resto è coperto dalla nebbia.
 Sopra la plancia restano fissi solo due blocchi; tutto il resto compare quando serve.
-- **In alto a sinistra**: minimappa (clic per spostare la vista; la bussola nell'angolo in basso a sinistra mostra tutti i luoghi leggendari scoperti; + e - per avvicinare e allontanare), stemma (opzioni della mappa), tesoro con il saldo dell'ultimo anno (verde in attivo, rosso in passivo) e anno; sotto, i cinque medaglioni (Esercito, Diplomazia, Economia, Spie e messaggi, Famiglia reale), la corona (la sala dei regnanti), la campanella (le proposte in attesa, col numero; senza proposte apre i messaggi) e «Menu». Senza nulla di scelto, qui sotto compaiono anche le guerre in corso e l'avanzamento verso la vittoria.
+- **In alto a sinistra**: minimappa (clic per spostare la vista; la bussola nell'angolo in basso a sinistra mostra tutti i luoghi leggendari scoperti; + e - per avvicinare e allontanare), stemma (opzioni della mappa), tesoro con il saldo dell'ultimo anno (verde in attivo, rosso in passivo) e anno; sotto, i cinque medaglioni (Esercito, Diplomazia, Economia, Agenti, Famiglia reale), la corona (la sala dei regnanti), la campanella (le proposte in attesa, col numero; senza proposte riapre il resoconto dell'anno) e «Menu». Senza nulla di scelto, qui sotto compaiono anche le guerre in corso e l'avanzamento verso la vittoria.
+- **Novità del turno**: a fine anno, sotto il gruppo in alto a sinistra, una carta per ogni avvenimento (battaglie, assedi, eventi storici, notizie) e per il resoconto dell'anno (il resoconto si apre da qui o dalla campanella; il medaglione Agenti mostra solo gli agenti, con il ritratto grande, dove sono, cosa fanno e «Raggiungi»), con immagine, categoria e titolo. Un clic riapre la finestra (e porta la mappa sul luogo) o il resoconto; la × la segna come letta, «Segna come lette» le toglie tutte.
 - **In basso a destra**: il pulsante **Fine anno** (anche con Invio).
 - **Scheda della regione**: clic su una tua provincia e accanto compare una scheda con rendita, commercio, lealtà, rischio di rivolta e lavori in corso, con **Costruisci**, **Arruola**, **Dettagli** e le frecce per passare alla provincia successiva; sparisce con Esc o con la ×.
 - **Striscia in basso al centro**: compare solo quando scegli un esercito, una flotta, un castello o un agente: a sinistra il comandante con ritratto, grado, forze e stato (pronto a muovere, in marcia, nel castello); al centro le carte delle unità, chiare e un po' accavallate in due file da dieci, ognuna con lo scudo d'oro che mostra armi·armatura e, a destra, gli uomini; a destra i comandi (Barricati, Assalta, Serra i ranghi, Congeda, Dettagli...). In un castello, le pillole in alto passano da un'armata alla guarnigione. Sparisce con Esc.
@@ -73,7 +74,7 @@ Sopra la plancia restano fissi solo due blocchi; tutto il resto compare quando s
 | Tasto | Finestra |
 |---|---|
 | **Invio** | Fine anno |
-| **F1** | Economia: entrate e spese di ogni provincia |
+| **F1** | Economia: riepilogo del bilancio (entrate, uscite, saldo degli ultimi anni, province più redditizie, commercio marittimo), province, commercio e tasse |
 | **C** | Corte: capo, erede, principi, principesse, generali e cariche |
 | **D** | Diplomazia: guerre, alleanze, tregue, religione |
 | **G** | Classifica |

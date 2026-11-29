@@ -255,16 +255,21 @@ func test_valori_fissi_dei_auror(t: TestContext) -> void:
 	king.command = 2
 	king.loyalty = 3
 	king.influence = 4
-	t.assert_eq(king.effective(Character.ATTR_COMMAND, rules, campaign), 9)
-	t.assert_eq(king.stars(rules, campaign), 9)
-	t.assert_eq(king.effective(Character.ATTR_LOYALTY, rules, campaign), 9)
-	t.assert_eq(king.effective(Character.ATTR_INFLUENCE, rules, campaign), 9, "influenza fissa per il capo")
+	t.assert_eq(king.effective(Character.ATTR_COMMAND, rules, campaign), 10)
+	t.assert_eq(king.stars(rules, campaign), 10)
+	t.assert_eq(king.effective(Character.ATTR_LOYALTY, rules, campaign), 10)
+	t.assert_eq(king.effective(Character.ATTR_INFLUENCE, rules, campaign), 10, "influenza fissa per il capo")
+	for attr in [Character.ATTR_DREAD, Character.ATTR_PIETY, Character.ATTR_ACUMEN]:
+		t.assert_eq(king.effective(attr, rules, campaign), 10, "capo_al_massimo: tutto a 10 (%s)" % attr)
 	var general := Character.new(2)
 	general.faction = "FN_DANISH"
 	general.role = Character.ROLE_GENERAL
 	general.command = 0
 	general.influence = 4
-	t.assert_eq(general.effective(Character.ATTR_COMMAND, rules, campaign), 9, "comando 9 per tutti gli Auror")
+	t.assert_eq(general.effective(Character.ATTR_COMMAND, rules, campaign), 10, "comando 10 per tutti gli Auror")
+	t.assert_eq(general.effective(Character.ATTR_LOYALTY, rules, campaign), 10, "fedelta' 10")
+	general.acumen = 3
+	t.assert_eq(general.effective(Character.ATTR_ACUMEN, rules, campaign), 3, "il resto dei generali resta il suo")
 	t.assert_eq(general.effective(Character.ATTR_INFLUENCE, rules, campaign), 4, "l'influenza fissa vale solo per il capo")
 	var other := Character.new(3)
 	other.faction = "FN_ALPHA"

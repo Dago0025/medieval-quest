@@ -87,11 +87,11 @@ func test_forza_delle_navi(t: TestContext) -> void:
 
 func test_forza_dell_esercito_e_stelle_dei_auror(t: TestContext) -> void:
 	var s := _world()
-	t.assert_eq(s.rules.combat.command_stars("FN_DANISH"), 9, "comando_fisso di auror.cfg")
+	t.assert_eq(s.rules.combat.command_stars("FN_DANISH"), 10, "comando_fisso di auror.cfg")
 	t.assert_eq(s.rules.combat.command_stars("FN_ALPHA"), 0)
 	_near(t, Combat.army_strength(s, s.army(1)), 160.0, "ALPHA: nessuna stella")
 	var danish := _army(s, "FN_DANISH", "ID_ALTA", "Spearmen", 160)
-	_near(t, Combat.army_strength(s, danish), 232.0, "160 x (1 + 0,05 x 9)")
+	_near(t, Combat.army_strength(s, danish), 240.0, "160 x (1 + 0,05 x 10)")
 	_near(t, Combat.side_strength(s, _list([s.army(1), s.army(3)])), 240.0, "somma degli eserciti")
 
 

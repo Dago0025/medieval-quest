@@ -41,7 +41,7 @@ func test_la_striscia_compare_con_una_scelta(t: TestContext) -> void:
 func test_regnanti_menu_e_comandi_dal_gruppo(t: TestContext) -> void:
 	var hud := _hud()
 	var hits := {}
-	for sig in ["rulers_pressed", "menu_pressed", "help_pressed"]:
+	for sig in ["rulers_pressed", "menu_pressed", "help_pressed", "report_pressed"]:
 		hud.connect(sig, func() -> void: hits[sig] = int(hits.get(sig, 0)) + 1)
 	var steps := []
 	hud.cycle_province.connect(func(step: int) -> void: steps.append(step))
@@ -55,8 +55,8 @@ func test_regnanti_menu_e_comandi_dal_gruppo(t: TestContext) -> void:
 	t.assert_eq(int(hits.get("menu_pressed", 0)), 1, "menu")
 	t.assert_eq(int(hits.get("help_pressed", 0)), 1, "aiuto")
 	t.assert_eq(steps, [-1, 1], "frecce delle province (nascoste: stanno nella scheda della regione)")
-	t.assert_eq(infos[0], 3, "la campana senza proposte apre i messaggi dell'anno")
-	t.assert_eq(infos.slice(1), [0, 1, 2, 3, 4], "i cinque medaglioni")
+	t.assert_eq(int(hits.get("report_pressed", 0)), 1, "la campana senza proposte riapre il resoconto dell'anno (29/11/2026)")
+	t.assert_eq(infos, [0, 1, 2, 3, 4], "i cinque medaglioni (il quarto apre solo gli agenti)")
 	hud.free()
 
 

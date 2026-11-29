@@ -32,7 +32,8 @@ The **Standings** (G key) show at any time the provinces, income and share of ea
 
 - **Board**: the map with provinces, seas, castles, ports and pieces (armies, fleets, agents). You see everything in your own provinces, in the regions where you have pieces and in the neighbouring ones; the rest is hidden by the fog.
 Only two blocks stay fixed over the board; everything else appears when needed.
-- **Top left**: minimap (click to move the view; the compass in its bottom-left corner shows all discovered legendary places; + and - to zoom in and out), coat of arms (map options), treasury with last year's balance (green in surplus, red in deficit) and year; below, the five medallions (Military, Diplomacy, Economy, Spies and messages, Royal family), the crown (the hall of rulers), the bell (pending proposals, with their count; with none it opens the messages) and "Menu". With nothing selected, the wars in progress and the progress towards victory also appear here.
+- **Top left**: minimap (click to move the view; the compass in its bottom-left corner shows all discovered legendary places; + and - to zoom in and out), coat of arms (map options), treasury with last year's balance (green in surplus, red in deficit) and year; below, the five medallions (Military, Diplomacy, Economy, Agents, Royal family), the crown (the hall of rulers), the bell (pending proposals, with their count; with none it reopens the year's report) and "Menu". With nothing selected, the wars in progress and the progress towards victory also appear here.
+- **Turn news**: at the end of the year, below the top-left group, one card for each event (battles, sieges, historical events, news) and for the year's report (the report opens from here or from the bell; the Agents medallion shows only the agents, with a large portrait, where they are, what they are doing and "Reach"), with picture, category and title. A click reopens the window (and moves the map to the place) or the report; the × marks it as read, "Mark as read" clears them all.
 - **Bottom right**: the **End year** button (also Enter).
 - **Region card**: click one of your provinces and a card appears next to it with income, trade, loyalty, revolt risk and work in progress, plus **Build**, **Recruit**, **Details** and the arrows to move to the next province; Esc or the × hides it.
 - **Strip at the bottom centre**: appears only when you select an army, fleet, castle or agent: on the left the commander with portrait, rank, forces and status (ready to move, marching, in the castle); in the middle the unit cards, light and slightly overlapping in two rows of ten, each with a gold shield showing weapons·armour and, on the right, the men; on the right the commands (Barricade, Assault, Close ranks, Disband, Details...). In a castle, the pills at the top switch between an army and the garrison. Esc hides it.
@@ -73,7 +74,7 @@ Only two blocks stay fixed over the board; everything else appears when needed.
 | Key | Window |
 |---|---|
 | **Enter** | End Year |
-| **F1** | Economy: income and expenses of each province |
+| **F1** | Economy: balance summary (income, expenses, balance of recent years, most profitable provinces, sea trade), provinces, trade and taxes |
 | **C** | Court: faction leader, heir, princes, princesses, generals and offices |
 | **D** | Diplomacy: wars, alliances, ceasefires, religion |
 | **G** | Standings |

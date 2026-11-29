@@ -39,6 +39,10 @@ signal help_pressed                      ## clic su «H: comandi e tasti» sotto
 signal rulers_pressed                    ## veste moderna: la sala dei regnanti (prima pulsante in alto a destra)
 signal menu_pressed                      ## veste moderna: il menu di gioco (prima pulsante in alto a destra)
 signal zoom_pressed(step: int)           ## veste moderna: + e - sulla minimappa (tavola approvata)
+signal news_pressed(index: int)           ## veste moderna: clic su una carta delle «Novità del turno» (ADR-168)
+signal news_dismissed(index: int)         ## × su una carta delle novità
+signal news_cleared                       ## «Segna come lette»
+signal report_pressed                     ## veste moderna: campanella senza proposte, l'ultimo resoconto dell'anno
 
 const BAR_W := 800.0
 const BAR_H := 115.0
@@ -113,6 +117,9 @@ static var veste_nuova := true
 ## comandi: la plancia, le pedine e il trascinamento non cambiano. false = barra in basso della veste nuova.
 static var moderna := true
 const MOD_CLUSTER_W := 232.0             ## larghezza del gruppo in alto a sinistra (unita' della barra, scalate)
+const MOD_NEWS_MAX := 5                   ## carte delle «Novità del turno» mostrate sotto il gruppo (le altre: «+N»)
+const MOD_NEWS_THUMB := Vector2(40, 29)   ## miniatura dell'evento nella carta
+const MOD_NEWS_GAP := 5.0                 ## spazio tra il gruppo e le novità
 const MOD_MINI_W := 220.0                ## larghezza della minimappa dentro il gruppo
 const MOD_STRIP := Vector2(684, 174)     ## striscia della selezione in basso al centro: larghezza e altezza massima
 const MOD_UNIT_CARD := Vector2(52, 68)   ## carta di un'unita' nella striscia, chiara (ADR-165: 94x122 a 1080 righe)
@@ -205,6 +212,7 @@ var _group_grids: Array = []
 var _group_pick := 0
 var _group_title := ""
 var _cmd_status: Label
+var _strip_compact := false              ## striscia senza carte (agente, castello vuoto): larga quanto il contenuto
 var _side_frame: PanelContainer         ## cornice dell'icona a fianco della rassegna (il castello scelto)
 var _side_icon: TextureRect
 var _side_head: HBoxContainer           ## nome in grassetto e nota, sopra le voci
@@ -218,6 +226,7 @@ var _card_dragging := false
 ## Veste moderna
 var _cluster: Control                    ## gruppo in alto a sinistra (scalato)
 var _cluster_panel: PanelContainer
+var _news: VBoxContainer                 ## veste moderna: «Novità del turno» sotto il gruppo (ADR-168)
 var _mini_slot: Control
 var _summary: Label                      ## stato della guerra e della vittoria quando non c'e' niente di scelto
 var _proposals_cluster: Button
@@ -350,7 +359,7 @@ func set_proposals(count: int) -> void:
 	if _bell_badge != null:
 		_bell_badge.text = str(count)
 		_bell_badge.visible = count > 0
-		_bell.tooltip_text = (Lang.t("Proposte (%d)") % count + " · " if count > 0 else "") + Lang.t("Notifiche: le proposte delle altre fazioni e i messaggi dell'anno")
+		_bell.tooltip_text = (Lang.t("Proposte (%d)") % count + " · " if count > 0 else "") + (Lang.t("Notifiche: le proposte delle altre fazioni e il resoconto dell'anno") if moderna else Lang.t("Notifiche: le proposte delle altre fazioni e i messaggi dell'anno"))
 
 
 ## Pannello di rassegna: titolo, immagini (Texture2D, con suggerimento e didascalia) o, senza immagini, righe di testo.
@@ -419,6 +428,11 @@ func show_review(title: String, items: Array, lines: PackedStringArray, details:
 		_summary.text = "" if chosen else "\n".join(lines)
 		_summary.visible = _summary.text != ""
 		_finish_group_chips()
+		_strip_compact = true
+		for it in items:
+			if (it as Dictionary).has("armi") or (it as Dictionary).has("armatura"):
+				_strip_compact = false
+				break
 		_fit_strip()
 
 
@@ -915,8 +929,12 @@ func _fit_strip() -> void:
 		return
 	var body_h := _review_box.get_combined_minimum_size().y
 	_review_scroll.custom_minimum_size.y = minf(body_h, MOD_STRIP_BODY_MAX)
+	# senza carte la striscia e' larga quanto serve (agente: ritratto, nome e «Dettagli»)
+	_strip_panel.custom_minimum_size.x = 0.0 if _strip_compact else MOD_STRIP.x
+	_review_text.custom_minimum_size.x = 260.0 if _strip_compact else MOD_STRIP.x - 2.0 * MOD_ACTIONS_W - 40.0
 	_strip_panel.reset_size()
-	_strip_size = Vector2(MOD_STRIP.x, minf(_strip_panel.get_combined_minimum_size().y, MOD_STRIP.y))
+	var min_size := _strip_panel.get_combined_minimum_size()
+	_strip_size = Vector2(minf(min_size.x, MOD_STRIP.x) if _strip_compact else MOD_STRIP.x, minf(min_size.y, MOD_STRIP.y))
 	_strip_panel.size = _strip_size
 	if is_inside_tree() and _strip != null:
 		_layout_modern(get_viewport().get_visible_rect().size)
@@ -1260,7 +1278,13 @@ func _build_modern() -> void:
 	# tesoro e anno, con lo stemma della fazione (clic: opzioni della mappa)
 	var status := HBoxContainer.new()
 	status.add_theme_constant_override("separation", 6)
-	col.add_child(status)
+	# l'ultima cifra dell'anno finisce sul bordo interno della minimappa (richiesta di Federico del 29/11/2026): la riga e'
+	# larga quanto la minimappa meno il filo della cornice
+	var status_box := MarginContainer.new()
+	status_box.add_theme_constant_override("margin_right", int(MOD_CLUSTER_W - 10.0 - MOD_MINI_W) )
+	status_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	status_box.add_child(status)
+	col.add_child(status_box)
 	_shield = TextureRect.new()
 	_shield.custom_minimum_size = Vector2(15, 18)
 	_shield.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -1303,7 +1327,7 @@ func _build_modern() -> void:
 	money.add_child(_balance)
 	_year = Label.new()
 	_year.theme_type_variation = "Title"
-	_year.add_theme_font_size_override("font_size", 10)
+	_year.add_theme_font_size_override("font_size", 8)
 	_year.add_theme_color_override("font_color", UiTheme.GOLD)
 	_year.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_year.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -1332,7 +1356,7 @@ func _build_modern() -> void:
 		b.custom_minimum_size = MOD_MEDAL
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		b.tooltip_text = Lang.t(str(INFO_TIPS[i]))
+		b.tooltip_text = Lang.t("Agenti: dove sono e cosa fanno") if i == 3 else Lang.t(str(INFO_TIPS[i]))
 		b.focus_mode = Control.FOCUS_NONE
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		b.pressed.connect(func() -> void: info_pressed.emit(i))
@@ -1358,7 +1382,7 @@ func _build_modern() -> void:
 	div_box.add_child(divider)
 	row.add_child(div_box)
 	row.add_child(_icon_button("corona", Lang.t("La sala dei regnanti: i sovrani in carica di tutte le fazioni (K)"), func() -> void: rulers_pressed.emit()))
-	_bell = _icon_button("campana", Lang.t("Notifiche: le proposte delle altre fazioni e i messaggi dell'anno"), _on_bell)
+	_bell = _icon_button("campana", Lang.t("Notifiche: le proposte delle altre fazioni e il resoconto dell'anno"), _on_bell)
 	row.add_child(_bell)
 	_bell_badge = Label.new()
 	_bell_badge.add_theme_font_size_override("font_size", 6)
@@ -1461,6 +1485,14 @@ func _build_modern() -> void:
 	_hint.theme = crisp
 	_hint.pressed.connect(func() -> void: help_pressed.emit())
 	add_child(_hint)
+	# --- novita' del turno, sotto il gruppo (ADR-168) ---
+	_news = VBoxContainer.new()
+	_news.name = "Novita"
+	_news.add_theme_constant_override("separation", 3)
+	_news.custom_minimum_size = Vector2(MOD_CLUSTER_W, 0)
+	_news.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_news.visible = false
+	_cluster.add_child(_news)
 	# --- striscia della selezione ---
 	_strip = Control.new()
 	_strip.name = "Striscia"
@@ -1486,9 +1518,9 @@ func _build_modern() -> void:
 	_end_button.pressed.connect(func() -> void: end_year_pressed.emit())
 	_end_root.add_child(_end_button)
 	_end_button.add_child(_end_plate(_end_button))
-	var end_row := HBoxContainer.new()
+	var end_row := VBoxContainer.new()   # titolo al centro, «Invio» piccolo sotto (richiesta di Federico del 29/11/2026)
 	end_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	end_row.add_theme_constant_override("separation", 8)
+	end_row.add_theme_constant_override("separation", -1)
 	end_row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	end_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_end_button.add_child(end_row)
@@ -1496,11 +1528,15 @@ func _build_modern() -> void:
 	_end_label.text = Lang.t("Fine anno")
 	_end_label.theme_type_variation = "Title"
 	_end_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_end_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_end_label.add_theme_font_size_override("font_size", 13)
 	_end_label.add_theme_color_override("font_color", Color("fff3d6"))
 	_end_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	end_row.add_child(_end_label)
-	end_row.add_child(key_cap(Lang.t("Invio")))
+	var enter := key_cap(Lang.t("Invio"))
+	enter.add_theme_font_size_override("font_size", 5)
+	enter.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	end_row.add_child(enter)
 
 
 ## Minimappa dentro il gruppo: larga MOD_MINI_W, con le proporzioni della mappa (Europa o mondo).
@@ -1525,6 +1561,8 @@ func _layout_modern(view: Vector2) -> void:
 	_fit_minimap_slot()
 	_cluster.scale = Vector2(k, k)
 	_cluster.position = Vector2(roundf(MOD_MARGIN * k), roundf(MOD_MARGIN * k))
+	if _news != null:
+		_news.position = Vector2(0, _cluster_panel.size.max(_cluster_panel.get_combined_minimum_size()).y + MOD_NEWS_GAP)
 	_strip.scale = Vector2(k, k)
 	_strip.size = _strip_size
 	_strip.position = Vector2(roundf((view.x - _strip_size.x * k) / 2.0), roundf(view.y - (_strip_size.y + MOD_MARGIN) * k))
@@ -1538,6 +1576,177 @@ func _layout_modern(view: Vector2) -> void:
 		_hint.position = Vector2(roundf(MOD_MARGIN * k), roundf(view.y - (_hint.get_combined_minimum_size().y + MOD_MARGIN) * k))
 
 
+## Rettangolo dello schermo delle «Novità del turno».
+func news_rect() -> Rect2:
+	if _news == null:
+		return Rect2()
+	return Rect2(_cluster.position + _news.position * ui_scale, _news.size.max(_news.get_combined_minimum_size()) * ui_scale)
+
+
+## «Novità del turno» sotto il gruppo in alto a sinistra (veste moderna, ADR-168; immagine di riferimento di Federico del
+## 29/11/2026): intestazione con «Segna come lette», poi una carta per novita' con miniatura, categoria colorata in maiuscolo,
+## titolo, sottotitolo e ×. `items`: [{"immagine": Texture2D o null, "intera" (vero: l'immagine si vede tutta, per gli
+## stemmi), "categoria", "colore": Color, "titolo", "sottotitolo", "suggerimento"}]. Vuoto: le novita' spariscono.
+func set_news(items: Array) -> void:
+	if _news == null:
+		return
+	for c in _news.get_children():
+		c.queue_free()
+	_news.visible = not items.is_empty()
+	if items.is_empty():
+		return
+	var head_panel := PanelContainer.new()
+	head_panel.add_theme_stylebox_override("panel", _news_box(false))
+	head_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	_news.add_child(head_panel)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 4)
+	head_panel.add_child(head)
+	var title := Label.new()
+	title.text = Lang.t("Novità del turno") + ("  · %d" % items.size() if items.size() > 1 else "")
+	title.add_theme_font_size_override("font_size", 8)
+	title.add_theme_color_override("font_color", Color("f0dca8"))
+	if UiTheme.crisp_text_bold() != null:
+		title.add_theme_font_override("font", UiTheme.crisp_text_bold())
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	head.add_child(title)
+	var clear := Button.new()
+	clear.flat = true
+	clear.text = Lang.t("Segna come lette")
+	clear.focus_mode = Control.FOCUS_NONE
+	clear.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	clear.add_theme_font_size_override("font_size", 6)
+	clear.add_theme_color_override("font_color", Color("e3c06f"))
+	clear.add_theme_color_override("font_hover_color", Color("f6e6bd"))
+	for st in ["normal", "hover", "pressed", "focus"]:
+		clear.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	clear.pressed.connect(func() -> void: news_cleared.emit())
+	head.add_child(clear)
+	for i in mini(MOD_NEWS_MAX, items.size()):
+		_news.add_child(_news_card(items[i], i))
+	if items.size() > MOD_NEWS_MAX:
+		var more := Label.new()
+		more.text = Lang.t("+%d altre: chiudi quelle lette per vederle") % (items.size() - MOD_NEWS_MAX)
+		more.add_theme_font_size_override("font_size", 6)
+		more.add_theme_color_override("font_color", Color("ead9b0"))
+		more.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.02, 0.9))
+		more.add_theme_constant_override("outline_size", 2)
+		more.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_news.add_child(more)
+	if is_inside_tree():
+		_layout_modern(get_viewport().get_visible_rect().size)
+
+
+func _news_box(hover: bool) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.2, 0.14, 0.08, 0.96) if hover else Color(0.13, 0.09, 0.05, 0.94)
+	sb.border_color = Color(0.89, 0.75, 0.44, 0.75) if hover else Color(0.79, 0.64, 0.36, 0.5)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(6)
+	sb.anti_aliasing = true
+	sb.content_margin_left = 5
+	sb.content_margin_right = 4
+	sb.content_margin_top = 4
+	sb.content_margin_bottom = 4
+	return sb
+
+
+func _news_card(item: Dictionary, index: int) -> PanelContainer:
+	var card := PanelContainer.new()
+	card.name = "Novita%d" % index
+	var normal := _news_box(false)
+	var over := _news_box(true)
+	card.add_theme_stylebox_override("panel", normal)
+	card.mouse_filter = Control.MOUSE_FILTER_STOP
+	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	card.tooltip_text = str(item.get("suggerimento", ""))
+	card.mouse_entered.connect(func() -> void: card.add_theme_stylebox_override("panel", over))
+	card.mouse_exited.connect(func() -> void: card.add_theme_stylebox_override("panel", normal))
+	card.gui_input.connect(func(ev: InputEvent) -> void:
+		var mb := ev as InputEventMouseButton
+		if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			news_pressed.emit(index)
+			card.accept_event())
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 5)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(row)
+	var frame := Panel.new()
+	var fs := StyleBoxFlat.new()
+	fs.bg_color = Color("1d140c")
+	fs.set_corner_radius_all(4)
+	fs.anti_aliasing = true
+	frame.add_theme_stylebox_override("panel", fs)
+	frame.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	frame.custom_minimum_size = MOD_NEWS_THUMB
+	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(frame)
+	var tex: Texture2D = item.get("immagine", null)
+	if tex != null:
+		var thumb := TextureRect.new()
+		thumb.texture = tex
+		thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if bool(item.get("intera", false)) else TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		thumb.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		thumb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 3 if bool(item.get("intera", false)) else 0)
+		thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		frame.add_child(thumb)
+	var text := VBoxContainer.new()
+	text.add_theme_constant_override("separation", 0)
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.alignment = BoxContainer.ALIGNMENT_CENTER
+	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(text)
+	var cat := Label.new()
+	cat.text = str(item.get("categoria", "")).to_upper()
+	cat.add_theme_font_size_override("font_size", 5)
+	cat.add_theme_color_override("font_color", item.get("colore", Color("e3c06f")))
+	if UiTheme.crisp_text_bold() != null:
+		cat.add_theme_font_override("font", UiTheme.crisp_text_bold())
+	cat.clip_text = true
+	cat.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	text.add_child(cat)
+	var t := Label.new()
+	t.text = str(item.get("titolo", ""))
+	t.add_theme_font_size_override("font_size", 7)
+	t.add_theme_color_override("font_color", Color("f6e6bd"))
+	if UiTheme.crisp_text_bold() != null:
+		t.add_theme_font_override("font", UiTheme.crisp_text_bold())
+	t.clip_text = true
+	t.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	text.add_child(t)
+	var sub := Label.new()
+	sub.text = str(item.get("sottotitolo", ""))
+	sub.add_theme_font_size_override("font_size", 6)
+	sub.add_theme_color_override("font_color", Color("bfae88"))
+	sub.clip_text = true
+	sub.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sub.visible = sub.text != ""
+	text.add_child(sub)
+	var x := Button.new()
+	x.flat = true
+	x.text = "×"
+	x.tooltip_text = Lang.t("Segna come letta")
+	x.focus_mode = Control.FOCUS_NONE
+	x.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	x.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	x.add_theme_font_size_override("font_size", 11)
+	x.add_theme_color_override("font_color", Color("cdbb94"))
+	x.add_theme_color_override("font_hover_color", Color("f6e6bd"))
+	for st in ["normal", "hover", "pressed", "focus"]:
+		var e := StyleBoxEmpty.new()
+		e.content_margin_left = 2
+		e.content_margin_right = 2
+		x.add_theme_stylebox_override(st, e)
+	x.pressed.connect(func() -> void: news_dismissed.emit(index))
+	row.add_child(x)
+	return card
+
+
 ## Rettangoli dello schermo occupati dai blocchi fissi e dalla striscia (per tenerci fuori la scheda della regione).
 func blocked_rects() -> Array:
 	var out: Array = []
@@ -1545,6 +1754,8 @@ func blocked_rects() -> Array:
 		return out
 	if _cluster_panel != null:
 		out.append(Rect2(_cluster.position, _cluster_panel.size.max(_cluster_panel.get_combined_minimum_size()) * ui_scale))
+	if _news != null and _news.visible:
+		out.append(news_rect())
 	if _strip != null and _strip.visible:
 		out.append(Rect2(_strip.position, _strip_size * ui_scale))
 	if _end_root != null:
@@ -1587,11 +1798,15 @@ func set_commander(d: Dictionary) -> void:
 	if _cmd_status != null:
 		_cmd_status.text = str(d.get("stato", ""))
 		_cmd_status.visible = _cmd_status.text != ""
+	if moderna:
+		_fit_strip()
 
 
 func _on_bell() -> void:
 	if _bell_count > 0:
 		proposals_pressed.emit()
+	elif moderna:
+		report_pressed.emit()   # il medaglione delle spie apre solo gli agenti: il resoconto passa dalla campanella e dalle novita'
 	else:
 		info_pressed.emit(3)   # spie e messaggi: il registro dell'anno
 
@@ -2343,6 +2558,8 @@ func covers(point: Vector2) -> bool:
 	if moderna:
 		var group := _cluster_panel.size.max(_cluster_panel.get_combined_minimum_size()) if _cluster_panel != null else Vector2.ZERO
 		if _cluster_panel != null and Rect2(_cluster.position, group * ui_scale).has_point(point):
+			return true
+		if _news != null and _news.visible and news_rect().has_point(point):
 			return true
 		if _end_root != null and Rect2(_end_root.position, MOD_END * ui_scale).has_point(point):
 			return true

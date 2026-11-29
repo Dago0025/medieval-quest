@@ -133,9 +133,9 @@ func test_il_capo_dei_auror(t: TestContext) -> void:
 	t.assert_true(king != null, "gli Auror hanno un capo")
 	if king == null:
 		return
-	t.assert_eq(king.stars(s.rules, s.campaign), 9, "comando fisso")
-	t.assert_eq(king.effective(Character.ATTR_LOYALTY, s.rules, s.campaign), 9)
-	t.assert_eq(king.effective(Character.ATTR_INFLUENCE, s.rules, s.campaign), 9)
+	t.assert_eq(king.stars(s.rules, s.campaign), 10, "comando fisso")
+	for attr in [Character.ATTR_LOYALTY, Character.ATTR_INFLUENCE, Character.ATTR_DREAD, Character.ATTR_PIETY, Character.ATTR_ACUMEN]:
+		t.assert_eq(king.effective(attr, s.rules, s.campaign), 10, "Darkos ha tutto a 10 (%s)" % attr)
 	t.assert_eq(king.forename, "Darkos", "unico nome reale")
 	t.assert_true(king.numeral >= 1)
 

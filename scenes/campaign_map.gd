@@ -68,7 +68,7 @@ const DRAG_TARGET_ATTACK := Color(0.9, 0.22, 0.15)   ## attacco
 const DRAG_TARGET_FAR := Color(0.62, 0.6, 0.56)      ## fuori portata quest'anno (flotta: rotta di piu' anni; agente: si avvia)
 const DRAG_TARGET_AGENT := Color(0.45, 0.7, 0.95)    ## missione di un agente        ## pixel oltre i quali il tasto sinistro trascina invece di cliccare
 const TILT_STEP := 0.1             ## variazione dell'inclinazione con Pagina su/giù
-const PANEL_WIDTH := 540.0          ## pergamena della provincia (richiesta di Federico del 2026-11-15: piu' larga, era 420)
+const PANEL_WIDTH := 1080.0         ## pergamena della provincia (richiesta di Federico del 2026-11-15: piu' larga, era 420)
 const TOP_BAR_HEIGHT := 48.0       ## spazio sotto la barra in alto occupato dai pannelli
 const TOAST_SECONDS := 4.0
 const SECTION_COLOR := UiTheme.INK_TITLE
@@ -83,8 +83,12 @@ const CARD_SIZE := Vector2(56, 56)                     ## carta di un'unita' nel
 const BUILT_ICON_SIZE := Vector2(88, 65)               ## tessera di un edificio costruito nel pannello (originale 68x50)
 const MODAL_ICON_SIZE := Vector2(136, 100)             ## tessera nella finestra di costruzione
 const MODAL_CARD_SIZE := Vector2(100, 100)             ## carta nella finestra di arruolamento
+const MODAL_ICON_SIZE_MODERN := Vector2(150, 110)      ## veste moderna (ADR-168): tessere piu' grandi
+const MODAL_CARD_SIZE_MODERN := Vector2(150, 130)
 const MODAL_TILE_WIDTH := 150.0                        ## larghezza minima di una tessera della finestra della provincia
 const MODAL_SIZE := Vector2(1110, 600)                 ## area delle schede della finestra della provincia (era 760x520)
+const MODAL_SIZE_MODERN := Vector2(1480, 720)          ## veste moderna (ADR-168): piu' grande, sei tessere per fila
+const MODAL_QUEUE_WIDTH := 380.0                       ## colonna della coda a destra (tavola «Costruzioni»)
 ## La pergamena dell'esercito non si mostra piu' (richiesta di Federico dell'11/11/2026, ADR-035): i suoi comandi stanno
 ## nella barra in basso (`_refresh_army_actions`). Con `true` torna, per confronto.
 const ARMY_PANEL := false
@@ -137,7 +141,8 @@ var _drag_target_hostile := false     ## la provincia evidenziata sarebbe un att
 var _drag_target_group := -1      ## provincia evidenziata sotto la pedina trascinata (gruppo della regione), -1 = nessuna
 var _piece_drag_kind := ""
 var _hud: OriginalHud                ## barra in basso e minimappa dell'originale (src/ui/original_hud.gd)
-var _region_card: RegionCard        ## veste moderna (ADR-162): scheda rapida accanto alla regione scelta
+var _region_card: RegionCard
+var _region_card_dismissed := ""        ## provincia la cui scheda rapida e' stata chiusa da un suo comando        ## veste moderna (ADR-162): scheda rapida accanto alla regione scelta
 var _details := false               ## pergamena informativa della pedina selezionata aperta (secondo clic, Dettagli)
 var _province_details := false      ## pergamena della provincia aperta (clic destro sulla provincia, Dettagli)
 var _commander_menu: PopupMenu       ## comandanti possibili per l'esercito scelto (pulsante «Comandante» della barra)
@@ -181,6 +186,9 @@ var _mode_label: Label                ## stato della mappa nel menu delle opzion
 var _economy_panel: PanelContainer   ## proventi delle province nel dettaglio (pulsante Economia, F1)
 var _economy_box: VBoxContainer
 var _economy_open := ""   ## provincia della finestra Economia con il dettaglio dei porti aperto ("" = nessuna)
+var _economy_tab := "riepilogo"   # veste moderna (ADR-168): riepilogo, province, commercio, tasse
+var _economy_tab_row: HBoxContainer
+var _economy_kicker: Label
 var _map_options: PanelContainer      ## menu delle opzioni della mappa (richiesta di Federico, 2026-11-10)
 var _map_borders_button: Button
 var _map_tint_button: Button
@@ -255,7 +263,13 @@ var _command_names := {}           ## nomi dei comandi di GameCommands (riempito
 var _events_panel: PanelContainer
 var _events_tabs: TabContainer           ## «Messaggi» e «Agenti» (18/11/2026)
 var _recruit_group := -1                 ## scheda dell'arruolamento: 0 truppe, 1 flotta, 2 agenti (18/11/2026)
+var _build_category := ""                 ## veste moderna (ADR-168): categoria degli edifici scelta ("" = tutti)
+var _troop_category := ""                 ## veste moderna (ADR-168): categoria delle truppe scelta ("" = tutte)
 var _agents_scroll: ScrollContainer
+var _agents_panel: PanelContainer         ## veste moderna: finestra degli agenti, separata dal resoconto (29/11/2026)
+var _agents_grid: GridContainer
+var _agents_kicker: Label
+var _last_report := {}                    ## veste moderna: ultimo resoconto dell'anno (campanella senza proposte)
 var _agents_list: VBoxContainer
 var _events_title: Label
 var _events_subtitle: Label
@@ -326,6 +340,7 @@ var _alert_return := {}                ## camera e zoom prima del primo avviso d
 var _alert_tween: Tween = null
 var _report_pending := {}              ## resoconto dell'anno da aprire dopo le finestre: {"anno", "sezioni", "fine"}
 var _history_queue: Array[Dictionary] = []   ## finestre ancora da mostrare, nell'ordine del registro
+var _news_items: Array[Dictionary] = []      ## veste moderna: «Novità del turno» (finestre dell'anno e resoconto, ADR-168)
 var _prisoner_panel: PanelContainer  ## finestra dei prigionieri (ADR-073): libera, riscatto, giustizia; paga o rifiuta
 var _prisoner_title: Label
 var _prisoner_text: Label
@@ -345,6 +360,10 @@ var _proposals_button: Button          ## barra in alto: «Proposte (N)», riapr
 const END_PICTURE_SIZE := Vector2(600, 450)  ## immagine di fine partita (640x480 dell'originale)
 var _province_modal: PanelContainer   ## finestra della provincia (fase 8d): schede Costruzione e Arruolamento
 var _province_modal_title: Label
+var _province_modal_icon: TextureRect     ## veste moderna: castello della provincia nell'intestazione
+var _province_modal_kicker: Label
+var _modal_detail_action: Button          ## tessera di cui il riquadro mostra i dettagli: «Metti in coda» la preme
+var _modal_detail_queue: Button
 var _province_tabs: TabContainer
 var _modal_build_box: VBoxContainer
 var _modal_recruit_box: VBoxContainer
@@ -635,6 +654,8 @@ func _unhandled_input(event: InputEvent) -> void:
 					_court_panel.visible = false
 				elif _events_panel.visible:
 					_hide_events()
+				elif _agents_panel != null and _agents_panel.visible:
+					_agents_panel.visible = false
 				elif _game_menu != null and _game_menu.visible:
 					_game_menu.visible = false
 				elif _agent_sheet != null and _agent_sheet.visible:
@@ -830,10 +851,30 @@ func _finish_border_job() -> void:
 	var list: Array[BorderExtractor.Border] = []
 	list.assign(result["borders"])
 	_border_layer.set_borders(list)
+	_border_layer.build_bands(_region_map)
 	_border_layer.set_zoom(_zoom)
 	_borders_ready = not list.is_empty()
 	print("Confini vettoriali: %d polilinee in %d ms (%s)" % [list.size(), result["ms"], "cache" if result["from_cache"] else "estratti"])
 	_update_border_mode()
+
+
+## Fasce del colore dei proprietari (ADR-168): con i confini vettoriali le disegna il livello dei confini, levigate; lo
+## shader le disegna solo finche' i vettoriali non sono pronti (o con il tasto B).
+func _update_owner_bands() -> void:
+	if _border_layer == null or _state == null or _region_map == null:
+		return
+	var use_vector := _vector_borders and _borders_ready
+	var colors := {}
+	for p in _state.provinces:
+		var region: CampaignData.Region = _region_map.data.region(p.id)
+		if region == null or region.is_sea:
+			continue
+		var tint := StateTint.owner_color(_region_map, p.owner)
+		for idx in _region_map.indices_for_region(region):
+			colors[RegionMap.group_for_index(idx)] = tint
+	_border_layer.set_owner_colors(colors, use_vector and not _religion_tint)
+	if _map_material != null:
+		_map_material.set_shader_parameter("owner_band_alpha", 0.0 if use_vector else 0.72)
 
 
 func _update_border_mode() -> void:
@@ -841,6 +882,7 @@ func _update_border_mode() -> void:
 	if _map_material != null:
 		_map_material.set_shader_parameter("draw_borders", not use_vector)
 	_border_layer.visible = use_vector
+	_update_owner_bands()
 	if _mode_label == null:
 		return
 	var borders := Lang.t("shader (estrazione dei vettoriali in corso)") if _vector_borders and not _borders_ready else (Lang.t("vettoriali") if use_vector else Lang.t("shader"))
@@ -1191,6 +1233,7 @@ func _apply_tint() -> void:
 	if _map_material != null:
 		# stile dell'originale con la tinta dei proprietari; la religione resta a riempimento (con la legenda)
 		_map_material.set_shader_parameter("original_style", not _religion_tint)
+	_update_owner_bands()
 
 
 ## R: alterna la tinta dei proprietari e quella della religione maggioritaria (legenda a sinistra).
@@ -1512,7 +1555,74 @@ func _on_end_year() -> void:
 	_prisoner_queue = CampaignUiPrisoners.queue_ids(_state, _player_id)
 	_site_choice_queue = CampaignUiSites.queue_ids(_state, _player_id)
 	_end_pending = CampaignUiVictory.has_end_screen(_state)
+	if OriginalHud.moderna:
+		_last_report = _report_pending.duplicate(true)
+		_set_news(_history_queue, _report_pending)
 	_show_next_popup()
+
+
+## «Novità del turno» (veste moderna, ADR-168): le finestre dell'anno appena giocato (avvisi, eventi storici, notizie) e il
+## resoconto restano come carte sotto il gruppo in alto a sinistra finche' non si segnano come lette; un clic riapre la
+## finestra (con la mappa sul luogo) o il resoconto. Il fine anno successivo le sostituisce.
+func _set_news(windows: Array, report: Dictionary) -> void:
+	_news_items.clear()
+	for w in windows:
+		_news_items.append((w as Dictionary).duplicate(true))
+	if not report.is_empty():
+		_news_items.append({"resoconto": report.duplicate(true)})
+	_refresh_news()
+
+
+func _refresh_news() -> void:
+	if _hud == null:
+		return
+	var items: Array = []
+	for item in _news_items:
+		items.append(_news_card_data(item))
+	_hud.set_news(items)
+
+
+## Dati di una carta delle novita': miniatura, categoria colorata secondo l'esito, titolo e una riga di sottotitolo.
+func _news_card_data(item: Dictionary) -> Dictionary:
+	if item.has("resoconto"):
+		var r: Dictionary = item["resoconto"]
+		var secs: Array[Dictionary] = []
+		secs.assign(r["sezioni"])
+		var shield: Texture2D = AssetLibrary.faction_shield(_player_id, false) if AssetLibrary.is_available() else null
+		return {"immagine": shield, "intera": true, "categoria": Lang.t("Resoconto"), "colore": Color("9fc3e6"),
+			"titolo": Lang.t("Anno %d concluso") % int(r["anno"]), "sottotitolo": CampaignUiReport.subtitle(_state.year, secs),
+			"suggerimento": Lang.t("Clic: riapri il resoconto dell'anno")}
+	var category := str(item.get("categoria", ""))
+	if category == "":
+		category = Lang.t("Evento storico") if int(item.get("indice", -1)) >= 0 else Lang.t("Notizia")
+	var outcome := str(item.get("esito", ""))
+	var color := Color("a9d48a") if outcome == CampaignUiAlerts.ESITO_GOOD else (Color("e8866a") if outcome == CampaignUiAlerts.ESITO_BAD else Color("e3c06f"))
+	var sub := str(item.get("effetto", "")).strip_edges()
+	if sub == "":
+		sub = str(item.get("testo", "")).strip_edges().get_slice("\n", 0)
+		var stop := sub.find(". ")
+		if stop > 0:
+			sub = sub.substr(0, stop + 1)
+	sub = CampaignUiText.humanize_ids(_state, sub)
+	var place := str(item.get("luogo", ""))
+	var hint := Lang.t("Clic: rivedi la finestra")
+	if place != "" and _anchors.has(place):
+		hint = Lang.t("Clic: rivedi la finestra e porta la mappa su %s") % CampaignUiText.region_name(_state, place)
+	return {"immagine": EventArt.window_texture(item), "categoria": category, "colore": color,
+		"titolo": str(item.get("titolo", "")), "sottotitolo": sub, "suggerimento": hint}
+
+
+func _on_news_pressed(index: int) -> void:
+	if index < 0 or index >= _news_items.size():
+		return
+	var item := _news_items[index]
+	if item.has("resoconto"):
+		var r: Dictionary = item["resoconto"]
+		var secs: Array[Dictionary] = []
+		secs.assign(r["sezioni"])
+		_show_events(int(r["anno"]), secs, str(r["fine"]))
+		return
+	_show_illustrated(item)
 
 
 ## Finestra del resoconto di fine anno, impaginato da CampaignUiReport; `finished` = riga di fine campagna ("" = nessuna).
@@ -1690,6 +1800,11 @@ func _load_named(save_name: String) -> void:
 	_history_panel.visible = false
 	_history_queue.clear()
 	_report_pending = {}
+	_last_report = {}
+	_news_items.clear()
+	_refresh_news()
+	if _agents_panel != null:
+		_agents_panel.visible = false
 	_alert_return = {}
 	_end_alerts()
 	_proposal_panel.visible = false
@@ -3157,6 +3272,15 @@ func _build_hud() -> void:
 	_hud.menu_pressed.connect(_open_game_menu)
 	_hud.zoom_pressed.connect(func(step: int) -> void:
 		_zoom_at(_view_size() / 2.0, _zoom * (ZOOM_STEP if step > 0 else 1.0 / ZOOM_STEP)))
+	_hud.news_pressed.connect(_on_news_pressed)
+	_hud.report_pressed.connect(_open_last_report)
+	_hud.news_dismissed.connect(func(index: int) -> void:
+		if index >= 0 and index < _news_items.size():
+			_news_items.remove_at(index)
+		_refresh_news())
+	_hud.news_cleared.connect(func() -> void:
+		_news_items.clear()
+		_refresh_news())
 	_build_game_menu()
 	if OriginalHud.moderna:
 		# veste moderna (ADR-161): regnanti e menu stanno nel gruppo in alto a sinistra, niente pulsanti in alto a destra
@@ -3166,9 +3290,16 @@ func _build_hud() -> void:
 		_region_card = RegionCard.new()
 		_region_card.z_index = 4
 		_ui.add_child(_region_card)
-		_region_card.build_pressed.connect(func() -> void: _open_modal_for_hud(0))
-		_region_card.train_pressed.connect(func() -> void: _open_modal_for_hud(1))
-		_region_card.details_pressed.connect(_on_details_pressed)
+		# un comando della scheda rapida la chiude (richiesta di Federico del 29/11/2026); la provincia resta scelta
+		_region_card.build_pressed.connect(func() -> void:
+			_dismiss_region_card()
+			_open_modal_for_hud(0))
+		_region_card.train_pressed.connect(func() -> void:
+			_dismiss_region_card()
+			_open_modal_for_hud(1))
+		_region_card.details_pressed.connect(func() -> void:
+			_dismiss_region_card()
+			_on_details_pressed())
 		_region_card.cycle.connect(func(step: int) -> void: _cycle_province(step))
 		_region_card.close_pressed.connect(_clear_selection)
 
@@ -3206,6 +3337,9 @@ func _on_info_button(index: int) -> void:
 		2:
 			_toggle_economy()
 		3:
+			if OriginalHud.moderna:
+				_toggle_agents_panel()
+				return
 			_events_panel.visible = not _events_panel.visible
 			if _events_panel.visible:
 				if _events_title.text == "":
@@ -3518,11 +3652,17 @@ func _refresh_review() -> void:
 		_refresh_army_actions(army)
 	elif agent != null:
 		title = CampaignUiAgents.title(agent)
-		lines.append(CampaignUiAgents.describe_agent(_state, agent).get_slice("\n", 0))
-		var piece := PieceArt.agent_piece(_data, agent.faction, agent.type_name, false) if AssetLibrary.is_available() else null
-		if piece != null:
-			items.append({"immagine": piece, "misura": Vector2(40, 60), "suggerimento": CampaignUiAgents.describe_agent(_state, agent)})
-		_hud.show_review(title, items, lines, true)
+		if OriginalHud.moderna:
+			# striscia compatta (richiesta di Federico del 29/11/2026: «la barra scura sotto e' fin troppo grande»): ritratto,
+			# nome, valore e dove si trova, accanto «Dettagli»; nient'altro
+			_hud.show_review(title, items, lines, true)
+			_hud.set_commander(_agent_strip_info(agent))
+		else:
+			lines.append(CampaignUiAgents.describe_agent(_state, agent).get_slice("\n", 0))
+			var piece := PieceArt.agent_piece(_data, agent.faction, agent.type_name, false) if AssetLibrary.is_available() else null
+			if piece != null:
+				items.append({"immagine": piece, "misura": Vector2(40, 60), "suggerimento": CampaignUiAgents.describe_agent(_state, agent)})
+			_hud.show_review(title, items, lines, true)
 	elif _selected != null and _selected_castle == _selected.id:
 		var info := CampaignUiCastle.review(_state, _selected_castle, _player_id, _seen.has(_selected_castle))
 		title = str(info["titolo"])
@@ -3561,8 +3701,9 @@ func _refresh_review() -> void:
 		_hud.show_review(title, items, lines, true, side)
 	elif _selected != null and _region_card != null:
 		# veste moderna (ADR-162): la provincia si mostra nella scheda rapida accanto al suo punto, la striscia sparisce
-		_region_card.show_for(_region_card_data(_selected))
-		_place_region_card()
+		if _region_card_dismissed != _selected.id:
+			_region_card.show_for(_region_card_data(_selected))
+			_place_region_card()
 		_hud.show_review("", items, _idle_lines(), false)
 	elif _selected != null:
 		title = CampaignUiText.region_name(_state, _selected.id)
@@ -3617,12 +3758,37 @@ func _commander_info(army: Army) -> Dictionary:
 	for st in army.stacks:
 		men += st.men
 	var lines := PackedStringArray([Lang.t("%d/%d unità · %d uomini") % [army.stacks.size(), _state.rules.max_stacks, men]])
+	if army.is_fleet and not army.admiral.is_empty():
+		c = null   # flotta: sempre l'ammiraglio, come nella sua scheda (anche se a bordo c'e' un personaggio)
 	if c == null:
 		if army.is_fleet:
-			return {"nome": CampaignUiText.army_title(army), "stelle": Combat.command_stars(_state, army), "righe": lines}
+			# flotta: l'ammiraglio con il suo ritratto (richiesta di Federico del 29/11/2026: «la foto degli ammiragli non si vede»)
+			var adm_tex := PortraitArt.admiral_portrait(_data, army) if AssetLibrary.is_available() else null
+			var adm_name := str(army.admiral.get("nome", ""))   # il nome dato alla flotta (Admirals.new_admiral), lo stesso del titolo
+			return {"ritratto": adm_tex, "nome": adm_name if adm_name != "" else CampaignUiText.army_title(army),
+				"stelle": Admirals.stars(_state, army), "righe": lines, "stato": _army_status(army)}
 		return {}
 	var tex := PortraitArt.portrait(_data, c) if AssetLibrary.is_available() else null
 	return {"ritratto": tex, "nome": c.full_name(), "stelle": Combat.command_stars(_state, army), "righe": lines, "stato": _army_status(army)}
+
+
+## Blocco dell'agente scelto nella striscia: ritratto, nome, valore in stelle, posizione e (in verde) viaggio o missione.
+func _agent_strip_info(agent: AgentState) -> Dictionary:
+	var tex: Texture2D = null
+	if AssetLibrary.is_available():
+		var ch := _state.character(agent.character_id) if agent.character_id > 0 else null
+		if ch != null:
+			tex = PortraitArt.portrait(_data, ch)
+		if tex == null:
+			tex = PortraitArt.agent_portrait(_data, agent)
+	var status := ""
+	if not agent.path.is_empty():
+		status = Lang.t("In viaggio verso %s") % CampaignUiText.region_name(_state, agent.path[agent.path.size() - 1])
+	elif agent.has_mission():
+		status = Lang.t("In missione")
+	return {"ritratto": tex, "nome": agent.name if agent.name != "" else CampaignUiAgents.agent_label(agent),
+		"stelle": maxi(agent.valour, 0), "stato": status,
+		"righe": PackedStringArray([CampaignUiAgents.agent_label(agent) + " · " + CampaignUiText.region_name(_state, agent.region)])}
 
 
 ## Riga verde sotto il comandante (tavola approvata): dove sta andando l'armata o se e' pronta a muovere.
@@ -3874,6 +4040,9 @@ func _build_game_menu() -> void:
 ## Scheda dell'ammiraglio della flotta (ADR-059): ritratto della serie della sua religione, stelle e battaglie.
 func _show_admiral_sheet(army: Army) -> void:
 	_ensure_character_panel()
+	if UiTheme.modern:
+		_show_admiral_sheet_modern(army)
+		return
 	_clear_children(_character_box)
 	var head := HBoxContainer.new()
 	_character_box.add_child(head)
@@ -3918,6 +4087,90 @@ func _show_admiral_sheet(army: Army) -> void:
 	_character_panel.visible = true
 
 
+
+## Scheda dell'ammiraglio nella veste moderna (richiesta di Federico del 29/11/2026: «la foto degli ammiragli non si vede»):
+## come quella dei generali, con il ritratto da bordo a bordo, le stelle su tacche e le battaglie navali in due tessere.
+func _show_admiral_sheet_modern(army: Army) -> void:
+	_clear_children(_character_box)
+	var tex := PortraitArt.admiral_portrait(_data, army) if AssetLibrary.is_available() else null
+	var pad := _portrait_sheet(_character_panel, _character_box, tex, army.faction)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 12)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pad.add_child(col)
+	var head := HBoxContainer.new()
+	col.add_child(head)
+	var names := VBoxContainer.new()
+	names.add_theme_constant_override("separation", 2)
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(names)
+	var kicker := Label.new()
+	kicker.text = ("%s · %s" % [Lang.t("Ammiraglio"), CampaignUiText.faction_name(army.faction)]).to_upper()
+	kicker.add_theme_font_size_override("font_size", 12)
+	kicker.add_theme_color_override("font_color", UiTheme.INK_FAINT)
+	names.add_child(kicker)
+	var title := Label.new()
+	var name := str(army.admiral.get("nome", ""))
+	title.text = name if name != "" else CampaignUiText.army_title(army)
+	title.theme_type_variation = "Title"
+	title.add_theme_font_size_override("font_size", 40)
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	names.add_child(title)
+	var sub := Label.new()
+	sub.text = "%s · %d %s · %s" % [CampaignUiText.army_title(army), army.stack_count(), Lang.t("nave") if army.stack_count() == 1 else Lang.t("navi"),
+		CampaignUiText.region_name(_state, army.region)]
+	sub.add_theme_font_size_override("font_size", 15)
+	sub.add_theme_color_override("font_color", UiTheme.INK_FAINT)
+	names.add_child(sub)
+	head.add_child(UiTheme.close_x(func() -> void: _character_panel.visible = false))
+	var stars := Admirals.stars(_state, army)
+	if stars >= 0:
+		col.add_child(_pip_row(Lang.t("Comando"), stars, Lang.t("stelle dell'ammiraglio in battaglia navale")))
+	var tiles := HBoxContainer.new()
+	tiles.add_theme_constant_override("separation", 8)
+	col.add_child(tiles)
+	for pair in [[Lang.t("Battaglie vinte"), int(army.admiral.get("vinte", 0))], [Lang.t("Battaglie perse"), int(army.admiral.get("perse", 0))]]:
+		var tile := PanelContainer.new()
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(1.0, 0.98, 0.92, 0.55)
+		sb.border_color = Color(UiTheme.LEATHER, 0.35)
+		sb.set_border_width_all(1)
+		sb.set_corner_radius_all(10)
+		sb.content_margin_left = 12
+		sb.content_margin_right = 12
+		sb.content_margin_top = 8
+		sb.content_margin_bottom = 8
+		tile.add_theme_stylebox_override("panel", sb)
+		tile.custom_minimum_size = Vector2(170, 0)
+		tiles.add_child(tile)
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 1)
+		tile.add_child(v)
+		var lb := Label.new()
+		lb.text = str(pair[0]).to_upper()
+		lb.add_theme_font_size_override("font_size", 12)
+		lb.add_theme_color_override("font_color", Color("6b5438"))
+		v.add_child(lb)
+		var val := Label.new()
+		val.text = str(pair[1])
+		val.add_theme_font_size_override("font_size", 20)
+		if UiTheme.crisp_text_bold() != null:
+			val.add_theme_font_override("font", UiTheme.crisp_text_bold())
+		v.add_child(val)
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(spacer)
+	if army.faction == _player_id:
+		var actions := HBoxContainer.new()
+		actions.alignment = BoxContainer.ALIGNMENT_END
+		col.add_child(actions)
+		var go := _make_button(Lang.t("Vai alla flotta") + "  →")
+		go.pressed.connect(func() -> void:
+			_character_panel.visible = false
+			_on_court_army_pressed(army.id))
+		actions.add_child(go)
+	_character_panel.visible = true
+	GameAudio.play_sfx("pergamena")
 
 ## Schede sovrapposte (segnalazione di Federico del 28/11/2026: aperta la scheda di un re dalla sala dei regnanti, non la
 ## si poteva chiudere senza chiudere prima la sala). Godot sceglie il destinatario del clic dall'ordine dei nodi, non da
@@ -5247,7 +5500,16 @@ func _select_at(world: Vector2) -> void:
 	_select(region)
 
 
+## Chiude la scheda rapida della regione finche' non si sceglie un'altra provincia (o di nuovo la stessa).
+func _dismiss_region_card() -> void:
+	if _selected != null:
+		_region_card_dismissed = _selected.id
+	if _region_card != null:
+		_region_card.visible = false
+
+
 func _select(region: CampaignData.Region) -> void:
+	_region_card_dismissed = ""   # una nuova scelta riapre la scheda rapida
 	_selected = region
 	_apply_tint()
 	if region == null:
@@ -5890,6 +6152,17 @@ func _add_goods_rows(region: CampaignData.Region) -> void:
 	for entry in [[Lang.t("Merci"), "merci", region.trade_goods], [Lang.t("Giacimenti"), "risorse", region.resources]]:
 		var names := PackedStringArray(entry[2])
 		if names.is_empty():
+			continue
+		if UiTheme.modern:
+			# risorse ben definite (richiesta di Federico del 29/11/2026): titolo con il numero, poi pillole con icona e nome
+			var head := Label.new()
+			head.text = ("%s · %d" % [str(entry[0]), names.size()]).to_upper()
+			head.add_theme_font_size_override("font_size", 12)
+			head.add_theme_color_override("font_color", Color("6b5438"))
+			_province_box.add_child(head)
+			var pills := UiIcons.pill_flow(str(entry[1]), names)
+			pills.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			_province_box.add_child(pills)
 			continue
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
@@ -6875,6 +7148,8 @@ func _build_events_panel() -> void:
 		_refresh_agents_tab()
 		_fit_events_panel())
 	box.add_child(_events_tabs)
+	if OriginalHud.moderna:
+		_events_tabs.tabs_visible = false   # il resoconto da solo: gli agenti hanno la loro finestra (29/11/2026)
 	_events_scroll = ScrollContainer.new()
 	_events_scroll.name = Lang.t("Messaggi")
 	_events_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -7446,10 +7721,39 @@ func _build_province_modal() -> void:
 	margin.add_child(box)
 	var head := HBoxContainer.new()
 	box.add_child(head)
+	if UiTheme.modern:
+		# tavola «Costruzioni»: icona del castello, regione e titolo a sinistra, schede a destra nella stessa riga
+		head.add_theme_constant_override("separation", 12)
+		_province_modal_icon = TextureRect.new()
+		_province_modal_icon.custom_minimum_size = Vector2(92, 68)
+		_province_modal_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_province_modal_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_province_modal_icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		head.add_child(_province_modal_icon)
+		var titles := VBoxContainer.new()
+		titles.add_theme_constant_override("separation", 0)
+		titles.alignment = BoxContainer.ALIGNMENT_CENTER
+		head.add_child(titles)
+		_province_modal_kicker = Label.new()
+		_province_modal_kicker.add_theme_font_size_override("font_size", 12)
+		_province_modal_kicker.add_theme_color_override("font_color", Color("6b5438"))
+		titles.add_child(_province_modal_kicker)
 	_province_modal_title = Label.new()
 	_province_modal_title.theme_type_variation = "Title"
 	_province_modal_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(_province_modal_title)
+	if UiTheme.modern:
+		_province_modal_title.add_theme_font_size_override("font_size", 30)
+		head.get_child(1).add_child(_province_modal_title)
+		var gap := Control.new()
+		gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		head.add_child(gap)
+	else:
+		head.add_child(_province_modal_title)
+	if UiTheme.modern:
+		_modal_tab_row = HBoxContainer.new()
+		_modal_tab_row.add_theme_constant_override("separation", 4)
+		_modal_tab_row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		head.add_child(_modal_tab_row)
 	# scorrere le province restando sulla stessa scheda (richiesta di Federico, 2026-11-10)
 	var prev := _make_button("◀")
 	prev.tooltip_text = Lang.t("Provincia precedente (tasto ,; con Maiusc solo quelle con qualcosa in coda)")
@@ -7463,13 +7767,22 @@ func _build_province_modal() -> void:
 	all_queues.tooltip_text = Lang.t("Le code di costruzione e addestramento di tutte le tue province")
 	all_queues.pressed.connect(_toggle_queues_panel)
 	head.add_child(all_queues)
+	if UiTheme.modern:
+		for b in [prev, next, all_queues]:
+			UiTheme.style_secondary(b)
+			(b as Button).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var close := _close_button()
 	close.pressed.connect(func() -> void: _province_modal.visible = false)
+	if UiTheme.modern:
+		close.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(close)
-	# richiesta di Federico (2026-11-11): le stesse schede della pergamena della provincia, non le linguette di Godot
-	_modal_tab_row = HBoxContainer.new()
-	_modal_tab_row.add_theme_constant_override("separation", 2)
-	box.add_child(_modal_tab_row)
+	if UiTheme.modern:
+		box.add_child(UiTheme.divider())
+	else:
+		# richiesta di Federico (2026-11-11): le stesse schede della pergamena della provincia, non le linguette di Godot
+		_modal_tab_row = HBoxContainer.new()
+		_modal_tab_row.add_theme_constant_override("separation", 2)
+		box.add_child(_modal_tab_row)
 	_province_tabs = TabContainer.new()
 	_province_tabs.tabs_visible = false
 	_province_tabs.custom_minimum_size = MODAL_SIZE
@@ -7616,6 +7929,13 @@ func _open_queue_province(region_id: String, tab: int) -> void:
 
 
 func _modal_tab(title: String) -> VBoxContainer:
+	if UiTheme.modern:
+		# niente scorrimento della pagina intera: scorre solo la griglia delle tessere, il riquadro dei dettagli resta sotto
+		var page := VBoxContainer.new()
+		page.name = title
+		page.add_theme_constant_override("separation", 6)
+		_province_tabs.add_child(page)
+		return page
 	var scroll := ScrollContainer.new()
 	scroll.name = title
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -7633,7 +7953,8 @@ func _open_province_modal(tab: int) -> void:
 	_province_tabs.current_tab = tab
 	# finestra grande ma sempre dentro lo schermo (sopra la barra in basso)
 	var view := get_viewport().get_visible_rect().size
-	_province_tabs.custom_minimum_size = Vector2(minf(MODAL_SIZE.x, view.x - 120.0), minf(MODAL_SIZE.y, view.y - 300.0))
+	var wanted := MODAL_SIZE_MODERN if UiTheme.modern else MODAL_SIZE
+	_province_tabs.custom_minimum_size = Vector2(minf(wanted.x, view.x - 120.0), minf(wanted.y, view.y - (200.0 if UiTheme.modern else 300.0)))
 	_refresh_province_modal()
 	_province_modal.visible = true
 	_recenter.call_deferred(_province_modal)
@@ -7646,6 +7967,10 @@ func _refresh_province_modal() -> void:
 		_province_modal.visible = false
 		return
 	_province_modal_title.text = CampaignUiText.region_name(_state, province.id)
+	if _province_modal_kicker != null:
+		var card := _region_card_data(_selected)
+		_province_modal_kicker.text = str(card.get("sottotitolo", "")).to_upper()
+		_province_modal_icon.texture = card.get("icona")
 	_refresh_modal_tab_row()
 	_clear_children(_modal_build_box)
 	_clear_children(_modal_recruit_box)
@@ -7914,7 +8239,7 @@ func _fill_merc_tab(province: ProvinceState) -> void:
 		none.text = Lang.t("Nessuna compagnia di mercenari in questa provincia quest'anno.")
 		box.add_child(none)
 		return
-	var flow := _modal_flow(box)
+	var flow: Container = _modal_grid(box, MODAL_CARD_SIZE_MODERN.x + 16.0) if UiTheme.modern else _modal_flow(box)
 	for o in options:
 		var unit_id := str(o["unita"])
 		var tex := PieceArt.unit_card(_data, _player_id, unit_id) if AssetLibrary.is_available() else null
@@ -7922,7 +8247,7 @@ func _fill_merc_tab(province: ProvinceState) -> void:
 		var tip := Lang.t("%s, %d uomini\nIngaggio: %d denari") % [CampaignUiText.unit_name(unit_id), int(o["uomini"]), int(o["costo"])]
 		if not bool(o["ok"]):
 			tip += "\n" + str(o["errore"])
-		var tile := _modal_tile(tex, MODAL_CARD_SIZE, caption, tip + Lang.t("\nClic destro: scheda dell'unità"), bool(o["ok"]))
+		var tile := _modal_tile(tex, MODAL_CARD_SIZE_MODERN if UiTheme.modern else MODAL_CARD_SIZE, caption, tip + Lang.t("\nClic destro: scheda dell'unità"), bool(o["ok"]))
 		tile.pressed.connect(_on_hire_mercenary.bind(int(o["indice"])))
 		tile.gui_input.connect(_on_recruit_tile_input.bind(unit_id))
 		flow.add_child(tile)
@@ -8996,6 +9321,8 @@ func _on_reach_agent_pressed(agent_id: int) -> void:
 	if agent == null:
 		return
 	_events_panel.visible = false
+	if _agents_panel != null:
+		_agents_panel.visible = false
 	var region: CampaignData.Region = _data.region(agent.region)
 	if region != null:
 		_select(region)
@@ -9004,6 +9331,138 @@ func _on_reach_agent_pressed(agent_id: int) -> void:
 		var target: Vector2 = _anchors[agent.region]
 		_camera.position = target
 		_clamp_camera()
+
+
+## Veste moderna: la finestra degli agenti (medaglione delle spie), separata dal resoconto dell'anno che sta nelle
+## «Novità del turno» (richiesta di Federico del 29/11/2026). Una carta per agente con il ritratto grande, valore, luogo,
+## attivita' e «Raggiungi».
+func _toggle_agents_panel() -> void:
+	if _agents_panel == null:
+		_agents_panel = PanelContainer.new()
+		_agents_panel.visible = false
+		_agents_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		_agents_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_agents_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+		_ui.add_child(_agents_panel)
+		_stack_sheet(_agents_panel)
+		var margin := _margin()
+		_agents_panel.add_child(margin)
+		var box := VBoxContainer.new()
+		box.add_theme_constant_override("separation", 8)
+		margin.add_child(box)
+		var head := HBoxContainer.new()
+		head.add_theme_constant_override("separation", 14)
+		box.add_child(head)
+		var icon_path := "res://assets/ui/veste/simbolo_spy.png"
+		if ResourceLoader.exists(icon_path):
+			var icon := UiTheme.picture(load(icon_path), Vector2(52, 49))
+			icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			head.add_child(icon)
+		var titles := VBoxContainer.new()
+		titles.add_theme_constant_override("separation", 0)
+		titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		head.add_child(titles)
+		_agents_kicker = EconomyView.kicker("")
+		titles.add_child(_agents_kicker)
+		var title := Label.new()
+		title.text = Lang.t("Agenti")
+		title.theme_type_variation = "Title"
+		title.add_theme_font_size_override("font_size", 30)
+		titles.add_child(title)
+		var close := UiTheme.close_x(func() -> void: _agents_panel.visible = false)
+		close.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		head.add_child(close)
+		box.add_child(UiTheme.divider())
+		var scroll := ScrollContainer.new()
+		scroll.name = "Scorrimento"
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		box.add_child(scroll)
+		_agents_grid = GridContainer.new()
+		_agents_grid.columns = AGENT_CARD_COLUMNS
+		_agents_grid.add_theme_constant_override("h_separation", 12)
+		_agents_grid.add_theme_constant_override("v_separation", 12)
+		scroll.add_child(_agents_grid)
+	_agents_panel.visible = not _agents_panel.visible
+	if _agents_panel.visible:
+		_refresh_agents_panel()
+
+
+const AGENT_CARD_COLUMNS := 5
+const AGENT_PORTRAIT_SIZE := Vector2(150, 214)
+
+
+func _refresh_agents_panel() -> void:
+	if _agents_panel == null or not _agents_panel.visible or _state == null:
+		return
+	_clear_children(_agents_grid)
+	var rows := CampaignUiAgents.roster(_state, _player_id)
+	_agents_kicker.text = ("%s · %s" % [CampaignUiText.faction_name(_player_id), Lang.t("%d agenti in campo") % rows.size()]).to_upper()
+	if rows.is_empty():
+		_agents_grid.add_child(EconomyView.label(Lang.t("Nessun agente in campo."), 16, UiTheme.INK_FAINT))
+	for row in rows:
+		_agents_grid.add_child(_agent_card(row))
+	var sc := _agents_panel.find_child("Scorrimento", true, false) as ScrollContainer
+	var view := get_viewport().get_visible_rect().size
+	var need := _agents_grid.get_combined_minimum_size()
+	sc.custom_minimum_size = Vector2(minf(need.x, view.x - 120.0), clampf(need.y + 4.0, 120.0, maxf(120.0, view.y - 220.0)))
+	_agents_panel.reset_size()
+	_recenter(_agents_panel)
+
+
+func _agent_card(row: Dictionary) -> Control:
+	var card := EconomyView.card(12)
+	card.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	card.custom_minimum_size.x = AGENT_PORTRAIT_SIZE.x + 32.0
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
+	card.add_child(col)
+	var agent := _state.agent(int(row["id"]))
+	var tex := PortraitArt.agent_portrait(_data, agent) if agent != null and AssetLibrary.is_available() else null
+	if tex == null and agent != null and agent.character_id > 0:
+		var who := _state.character(agent.character_id)   # principesse: il ritratto del personaggio
+		if who != null:
+			tex = PortraitArt.portrait(_data, who)
+	var pic: Control
+	if tex != null:
+		pic = UiTheme.portrait(tex, AGENT_PORTRAIT_SIZE)
+	else:
+		pic = Panel.new()
+		var back := StyleBoxFlat.new()
+		back.bg_color = Color("1d140c")
+		back.set_corner_radius_all(UiTheme.portrait_radius(AGENT_PORTRAIT_SIZE))
+		pic.add_theme_stylebox_override("panel", back)
+		pic.custom_minimum_size = AGENT_PORTRAIT_SIZE
+	pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(pic)
+	var name_label := EconomyView.label(str(row["titolo"]), 15, UiTheme.INK, true)
+	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	name_label.custom_minimum_size.x = AGENT_PORTRAIT_SIZE.x
+	col.add_child(name_label)
+	col.add_child(EconomyView.label(str(row["stelle"]), 14, UiTheme.GOLD_DEEP))
+	var where := EconomyView.label(str(row["dove"]), 14, UiTheme.INK)
+	where.clip_text = true
+	where.custom_minimum_size.x = AGENT_PORTRAIT_SIZE.x
+	col.add_child(where)
+	var doing := EconomyView.label(str(row["attivita"]), 13, UiTheme.INK_FAINT)
+	doing.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	doing.custom_minimum_size.x = AGENT_PORTRAIT_SIZE.x
+	col.add_child(doing)
+	var go := _make_button(Lang.t("Raggiungi"))
+	UiTheme.style_secondary(go)
+	go.tooltip_text = Lang.t("Chiude la finestra, centra la mappa sull'agente e lo seleziona.")
+	go.pressed.connect(_on_reach_agent_pressed.bind(int(row["id"])))
+	col.add_child(go)
+	return card
+
+
+## Veste moderna: la campanella senza proposte riapre l'ultimo resoconto dell'anno (che sta anche nelle novita').
+func _open_last_report() -> void:
+	if _last_report.is_empty():
+		_toast_show(Lang.t("Nessuna proposta in attesa e nessun resoconto dell'anno da rivedere."))
+		return
+	var secs: Array[Dictionary] = []
+	secs.assign(_last_report["sezioni"])
+	_show_events(int(_last_report["anno"]), secs, str(_last_report["fine"]))
 
 
 ## Chiude il resoconto dell'anno; se la partita e' finita, dopo il resoconto si apre la schermata di fine partita.
@@ -9045,14 +9504,18 @@ func _toggle_economy() -> void:
 		margin.add_child(outer)
 		var head := HBoxContainer.new()
 		outer.add_child(head)
-		var title := Label.new()
-		title.text = Lang.t("Economia") if UiTheme.modern else Lang.t("Economia: proventi delle province")
-		title.theme_type_variation = "Title"
-		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		head.add_child(title)
-		var close := _close_button("Chiudi (F1)")
-		close.pressed.connect(func() -> void: _economy_panel.visible = false)
-		head.add_child(close)
+		if UiTheme.modern:
+			_economy_header_modern(head)
+			outer.add_child(UiTheme.divider())
+		else:
+			var title := Label.new()
+			title.text = Lang.t("Economia: proventi delle province")
+			title.theme_type_variation = "Title"
+			title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			head.add_child(title)
+			var close := _close_button("Chiudi (F1)")
+			close.pressed.connect(func() -> void: _economy_panel.visible = false)
+			head.add_child(close)
 		var scroll := ScrollContainer.new()
 		scroll.custom_minimum_size = Vector2(1100, 640) if UiTheme.modern else Vector2(880, 470)
 		scroll.name = "Scorrimento"
@@ -9070,7 +9533,7 @@ func _toggle_economy() -> void:
 			var sc := _economy_panel.find_child("Scorrimento", true, false) as ScrollContainer
 			var view := get_viewport().get_visible_rect().size
 			if sc != null:
-				sc.custom_minimum_size = Vector2(minf(1100.0, view.x - 140.0), minf(640.0, view.y - 230.0))
+				sc.custom_minimum_size = Vector2(minf(1480.0, view.x - 140.0), minf(800.0, view.y - 200.0))
 			_economy_panel.reset_size()
 			_recenter.call_deferred(_economy_panel)
 		_refresh_economy()
@@ -9082,7 +9545,32 @@ func _refresh_economy() -> void:
 	_clear_children(_economy_box)
 	var r := CampaignUiEconomy.report(_state, _player_id)
 	if UiTheme.modern:
-		_economy_overview(r)
+		_refresh_economy_tabs()
+		if _economy_kicker != null:
+			_economy_kicker.text = (Lang.t("A.D. %d · bilancio dell'anno") % _state.year).to_upper()
+		var on_province := func(region_id: String) -> void: _economy_go_to(region_id)
+		var on_tab := func(tab: String) -> void:
+			_economy_tab = tab
+			_refresh_economy()
+		var page: Control = null
+		match _economy_tab:
+			"riepilogo":
+				page = EconomyView.summary(_state, r, on_province, on_tab)
+			"province":
+				page = EconomyView.province_tab(_state, r, _economy_open, on_province, func(region_id: String) -> void:
+					_economy_open = "" if _economy_open == region_id else region_id
+					_refresh_economy())
+			"commercio":
+				page = EconomyView.trade_tab(r, on_province)
+			"tasse":
+				page = EconomyView.tax_tab(_state, r, on_province, func(region_id: String, level: int) -> void:
+					var res := GameCommands.set_tax(_state, _player_id, region_id, level)
+					_after_command(res, Lang.t("Tassa %s.") % CampaignUiText.tax_name(level).to_lower())
+					_refresh_economy.call_deferred())
+		if page != null:
+			_economy_box.add_child(page)
+			_fit_economy_height.call_deferred()
+			return
 	# righe a colonne fisse (non una griglia): sotto una riga si apre il dettaglio dei porti raggiunti (richiesta di Federico
 	# del 2026-11-13: niente elenco lungo di rotte in una riga)
 	var head := _economy_row()
@@ -9110,15 +9598,7 @@ func _refresh_economy() -> void:
 		name_button.add_theme_color_override("font_color", UiTheme.INK_TITLE)
 		name_button.add_theme_color_override("font_hover_color", UiTheme.INK_BAD)
 		name_button.tooltip_text = Lang.t("Mostra la provincia")
-		name_button.pressed.connect(func() -> void:
-			var region := _state.campaign.region(region_id)
-			if region == null:
-				return
-			_selected_castle = ""
-			_select(region)
-			if _anchors.has(region_id):
-				_camera.position = _anchors[region_id]
-				_clamp_camera())
+		name_button.pressed.connect(func() -> void: _economy_go_to(region_id))
 		row.add_child(name_button)
 		var keys := ["agricoltura", "miniere", "commercio", "totale"]
 		for i in keys.size():
@@ -9193,6 +9673,86 @@ func _refresh_economy() -> void:
 	hint.add_theme_font_size_override("font_size", 15)
 	hint.add_theme_color_override("font_color", UiTheme.INK_FAINT)
 	_economy_box.add_child(hint)
+	if UiTheme.modern:
+		_fit_economy_height.call_deferred()
+
+
+## Veste moderna: la finestra Economia e' alta quanto il contenuto della scheda (entro lo schermo), senza fondo vuoto.
+func _fit_economy_height() -> void:
+	if _economy_panel == null or not _economy_panel.visible:
+		return
+	var sc := _economy_panel.find_child("Scorrimento", true, false) as ScrollContainer
+	if sc == null:
+		return
+	var view := get_viewport().get_visible_rect().size
+	var need := _economy_box.get_combined_minimum_size().y + 4.0
+	sc.custom_minimum_size.y = clampf(need, 260.0, maxf(260.0, view.y - 200.0))
+	_economy_panel.reset_size()
+	_recenter(_economy_panel)
+
+
+## Porta la mappa su una provincia dalla finestra Economia e la sceglie.
+func _economy_go_to(region_id: String) -> void:
+	var region := _state.campaign.region(region_id)
+	if region == null:
+		return
+	_selected_castle = ""
+	_select(region)
+	if _anchors.has(region_id):
+		_camera.position = _anchors[region_id]
+		_clamp_camera()
+
+
+## Testata della finestra Economia nella veste moderna (tavola «Economia»): simbolo del tesoro, anno e titolo a sinistra,
+## schede Riepilogo/Province/Commercio/Tasse e chiusura a destra.
+func _economy_header_modern(head: HBoxContainer) -> void:
+	head.add_theme_constant_override("separation", 14)
+	var icon_path := "res://assets/ui/veste/simbolo_economy.png"
+	if ResourceLoader.exists(icon_path):
+		var icon := UiTheme.picture(load(icon_path), Vector2(52, 49))
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		head.add_child(icon)
+	var titles := VBoxContainer.new()
+	titles.add_theme_constant_override("separation", 0)
+	titles.alignment = BoxContainer.ALIGNMENT_CENTER
+	head.add_child(titles)
+	_economy_kicker = EconomyView.kicker("")
+	titles.add_child(_economy_kicker)
+	var title := Label.new()
+	title.text = Lang.t("Economia")
+	title.theme_type_variation = "Title"
+	title.add_theme_font_size_override("font_size", 30)
+	titles.add_child(title)
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(gap)
+	_economy_tab_row = HBoxContainer.new()
+	_economy_tab_row.add_theme_constant_override("separation", 4)
+	_economy_tab_row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(_economy_tab_row)
+	var spacer := Control.new()
+	spacer.custom_minimum_size.x = 8
+	head.add_child(spacer)
+	var close := UiTheme.close_x(func() -> void: _economy_panel.visible = false)
+	close.tooltip_text = Lang.t("Chiudi (F1)")
+	close.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(close)
+
+
+func _refresh_economy_tabs() -> void:
+	if _economy_tab_row == null:
+		return
+	_clear_children(_economy_tab_row)
+	for pair in EconomyView.TABS:
+		var key := str(pair[0])
+		var b := _make_button(Lang.t(str(pair[1])))
+		_style_tab_button(b, key == _economy_tab)
+		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		b.custom_minimum_size.x = 0
+		b.pressed.connect(func() -> void:
+			_economy_tab = key
+			_refresh_economy())
+		_economy_tab_row.add_child(b)
 
 
 ## Colonne della finestra Economia: titolo e larghezza minima.
@@ -9716,18 +10276,39 @@ var _modal_detail_text: Label
 
 func _modal_columns(box: VBoxContainer) -> Array:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 18)
+	row.add_theme_constant_override("separation", 20)
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(row)
 	var left := VBoxContainer.new()
-	left.add_theme_constant_override("separation", 10)
+	left.add_theme_constant_override("separation", 12)
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(left)
+	var right_scroll := ScrollContainer.new()
+	right_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	right_scroll.custom_minimum_size = Vector2(MODAL_QUEUE_WIDTH, 0)
+	row.add_child(right_scroll)
 	var right := VBoxContainer.new()
 	right.add_theme_constant_override("separation", 8)
-	right.custom_minimum_size = Vector2(360, 0)
-	row.add_child(right)
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_scroll.add_child(right)
 	return [left, right]
+
+
+## Griglia delle tessere a sinistra (veste moderna, ADR-168): scorre da sola e prende tutta la larghezza; le colonne
+## dipendono da quanto e' larga la finestra (sei a 1480 punti). Sotto resta il riquadro dei dettagli.
+func _modal_grid(left: VBoxContainer, tile_width: float) -> GridContainer:
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left.add_child(scroll)
+	var grid := GridContainer.new()
+	var width := _province_tabs.custom_minimum_size.x - MODAL_QUEUE_WIDTH - 40.0
+	grid.columns = clampi(int((width + 10.0) / (tile_width + 10.0)), 3, 8)
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	scroll.add_child(grid)
+	return grid
 
 
 func _modal_detail_panel(box: VBoxContainer) -> void:
@@ -9744,7 +10325,7 @@ func _modal_detail_panel(box: VBoxContainer) -> void:
 	row.add_theme_constant_override("separation", 12)
 	panel.add_child(row)
 	_modal_detail_icon = TextureRect.new()
-	_modal_detail_icon.custom_minimum_size = Vector2(96, 72)
+	_modal_detail_icon.custom_minimum_size = Vector2(170, 125) if UiTheme.modern else Vector2(96, 72)
 	_modal_detail_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_modal_detail_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_modal_detail_icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -9764,6 +10345,19 @@ func _modal_detail_panel(box: VBoxContainer) -> void:
 	_modal_detail_text.add_theme_font_size_override("font_size", 14)
 	_modal_detail_text.text = Lang.t("Qui compaiono costo, tempi, effetti e requisiti. Clic: in coda · clic destro: la scheda completa.")
 	col.add_child(_modal_detail_text)
+	if UiTheme.modern:
+		_modal_detail_title.add_theme_font_size_override("font_size", 26)
+		_modal_detail_text.add_theme_font_size_override("font_size", 15)
+		_modal_detail_action = null
+		var queue := _make_button(Lang.t("Metti in coda"))
+		queue.name = "MettiInCoda"
+		queue.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		queue.disabled = true
+		queue.pressed.connect(func() -> void:
+			if _modal_detail_action != null and is_instance_valid(_modal_detail_action) and not _modal_detail_action.disabled:
+				_modal_detail_action.pressed.emit())
+		row.add_child(queue)
+		_modal_detail_queue = queue
 
 
 func _modal_hover(tile: Button, tex: Texture2D, tip: String) -> void:
@@ -9772,7 +10366,11 @@ func _modal_hover(tile: Button, tex: Texture2D, tip: String) -> void:
 			return
 		_modal_detail_icon.texture = tex
 		_modal_detail_title.text = tip.get_slice("\n", 0)
-		_modal_detail_text.text = tip.substr(tip.find("\n") + 1) if tip.contains("\n") else "")
+		_modal_detail_text.text = tip.substr(tip.find("\n") + 1) if tip.contains("\n") else ""
+		if UiTheme.modern and _modal_detail_queue != null and is_instance_valid(_modal_detail_queue):
+			_modal_detail_action = tile
+			_modal_detail_queue.disabled = tile.disabled
+			_modal_detail_queue.visible = tile.has_meta("in_coda"))
 
 
 ## Voce della coda nella colonna di destra: icona, nome, tempo; clic = via dalla coda (se si puo').
@@ -9846,9 +10444,40 @@ func _fill_build_tab_modern(province: ProvinceState) -> void:
 	var left: VBoxContainer = cols[0]
 	var right: VBoxContainer = cols[1]
 	# da costruire: prima i possibili, poi quelli spenti con il motivo
-	var entries := CampaignUiQueues.not_queued(_building_entries(province), province)
-	_modal_header(left, Lang.t("Da costruire"))
-	var flow := _modal_flow(left)
+	var all_entries := CampaignUiQueues.not_queued(_building_entries(province), province)
+	# categorie a pillola (tavola «Costruzioni»): Tutti, Militari, Economia, Fede, Difesa, Porto e navi, Corte, Altro
+	var counts := {}
+	for e in all_entries:
+		var k := _building_category(str(e["family"]))
+		counts[k] = int(counts.get(k, 0)) + 1
+	if _build_category != "" and not counts.has(_build_category):
+		_build_category = ""
+	var chips_row := HBoxContainer.new()
+	chips_row.add_theme_constant_override("separation", 8)
+	left.add_child(chips_row)
+	chips_row.add_child(_category_chip("%s · %d" % [Lang.t("Tutti"), all_entries.size()], _build_category == "", func() -> void:
+		_build_category = ""
+		_refresh_province_modal()))
+	for cat in BUILDING_CATEGORIES:
+		var key := str(cat[0])
+		if not counts.has(key):
+			continue
+		chips_row.add_child(_category_chip("%s · %d" % [Lang.t(str(cat[1])), int(counts[key])], _build_category == key, func() -> void:
+			_build_category = key
+			_refresh_province_modal()))
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	chips_row.add_child(spacer)
+	var hint := Label.new()
+	hint.text = Lang.t("Clic: metti in coda · clic destro: scheda")
+	hint.add_theme_font_size_override("font_size", 14)
+	hint.add_theme_color_override("font_color", Color("5e4a33"))
+	chips_row.add_child(hint)
+	var entries: Array = []
+	for e in all_entries:
+		if _build_category == "" or _building_category(str(e["family"])) == _build_category:
+			entries.append(e)
+	var flow := _modal_grid(left, MODAL_ICON_SIZE_MODERN.x + 16.0)
 	for pass_index in range(2):
 		var wanted_ok := pass_index == 0
 		for e in entries:
@@ -9857,7 +10486,8 @@ func _fill_build_tab_modern(province: ProvinceState) -> void:
 			var caption := Lang.t("%s\n%d f · %d a") % [_building_caption(str(e["family"]), int(e["level"])), int(e["cost"]), int(e["years"])]
 			var tex := _building_icon(str(e["family"]), int(e["level"]), province.id) if AssetLibrary.is_available() else null
 			var tip := str(e["tip"]) + Lang.t("\nClic destro: scheda dell'edificio")
-			var tile := _modal_tile(tex, MODAL_ICON_SIZE, caption, tip, wanted_ok)
+			var tile := _modal_tile(tex, MODAL_ICON_SIZE_MODERN, caption, tip, wanted_ok)
+			tile.set_meta("in_coda", true)
 			tile.pressed.connect(_on_queue_building.bind(str(e["family"])))
 			tile.gui_input.connect(_on_building_tile_input.bind(str(e["family"]), int(e["level"])))
 			_modal_hover(tile, tex, tip)
@@ -9866,7 +10496,7 @@ func _fill_build_tab_modern(province: ProvinceState) -> void:
 		var none := Label.new()
 		none.text = Lang.t("Niente da costruire qui per ora.")
 		left.add_child(none)
-	_modal_detail_panel(right)
+	_modal_detail_panel(left)
 	# coda a destra
 	_modal_header(right, Lang.t("In costruzione (%d/%d)") % [province.building_queue.size(), _rules.max_building_queue])
 	var total_years := 0
@@ -9947,11 +10577,38 @@ func _fill_recruit_tab_modern(province: ProvinceState) -> void:
 		b.pressed.connect(_on_recruit_group_pressed.bind(i))
 		chips.add_child(b)
 	var list: Array = groups[_recruit_group]["voci"]
+	if _recruit_group == 0 and not list.is_empty():
+		# truppe divise per categoria (tavola): fanteria, tiratori, cavalleria, assedio
+		var tcounts := {}
+		for item in list:
+			var k := _troop_category_of(str((item as Dictionary)["unit"]))
+			tcounts[k] = int(tcounts.get(k, 0)) + 1
+		if _troop_category != "" and not tcounts.has(_troop_category):
+			_troop_category = ""
+		var sub := HBoxContainer.new()
+		sub.add_theme_constant_override("separation", 6)
+		left.add_child(sub)
+		sub.add_child(_category_chip("%s · %d" % [Lang.t("Tutte"), list.size()], _troop_category == "", func() -> void:
+			_troop_category = ""
+			_refresh_province_modal(), true))
+		for cat in TROOP_CATEGORIES:
+			var key := str(cat[0])
+			if not tcounts.has(key):
+				continue
+			sub.add_child(_category_chip("%s · %d" % [Lang.t(str(cat[1])), int(tcounts[key])], _troop_category == key, func() -> void:
+				_troop_category = key
+				_refresh_province_modal(), true))
+		if _troop_category != "":
+			var kept: Array = []
+			for item in list:
+				if _troop_category_of(str((item as Dictionary)["unit"])) == _troop_category:
+					kept.append(item)
+			list = kept
 	if list.is_empty():
 		var empty := Label.new()
 		empty.text = Lang.t("Niente da arruolare qui.")
 		left.add_child(empty)
-	var flow := _modal_flow(left)
+	var flow := _modal_grid(left, MODAL_CARD_SIZE_MODERN.x + 16.0)
 	for pass_index in range(2):
 		var wanted_ok := pass_index == 0
 		for item in list:
@@ -9962,12 +10619,13 @@ func _fill_recruit_tab_modern(province: ProvinceState) -> void:
 			var caption := Lang.t("%s\n%d f · %d a") % [str(e["name"]), int(e["cost"]), int(e["years"])]
 			var men_text := Lang.t("%d uomini") % int(e["uomini"]) if int(e.get("uomini", 0)) > 0 else ""
 			var tip := str(e["tip"]) + Lang.t("\nClic destro: scheda dell'unità")
-			var tile := _modal_tile(tex, MODAL_CARD_SIZE, caption, tip, wanted_ok, men_text)
+			var tile := _modal_tile(tex, MODAL_CARD_SIZE_MODERN, caption, tip, wanted_ok, men_text)
+			tile.set_meta("in_coda", true)
 			tile.pressed.connect(_on_queue_unit.bind(str(e["unit"])))
 			tile.gui_input.connect(_on_recruit_tile_input.bind(str(e["unit"])))
 			_modal_hover(tile, tex, tip)
 			flow.add_child(tile)
-	_modal_detail_panel(right)
+	_modal_detail_panel(left)
 	_modal_header(right, Lang.t("In arruolamento (%d/%d)") % [province.unit_queue_load(), _rules.max_unit_queue])
 	var total_years := 0
 	var spent := 0
@@ -9991,6 +10649,61 @@ func _fill_recruit_tab_modern(province: ProvinceState) -> void:
 		_modal_summary(right, PackedStringArray([Lang.t("Spesa della coda: %d denari") % spent, Lang.t("Ultima unità pronta: A.D. %d") % (_state.year + total_years),
 			Lang.t("Un clic su una voce la toglie dalla coda.")]))
 	right.add_child(_repeat_toggle(province))
+
+
+const BUILDING_CATEGORIES := [["militari", "Militari"], ["economia", "Economia"], ["fede", "Fede"], ["difesa", "Difesa"],
+	["porto", "Porto e navi"], ["corte", "Corte e agenti"], ["altro", "Altro"]]
+const TROOP_CATEGORIES := [["fanteria", "Fanteria"], ["tiratori", "Tiratori"], ["cavalleria", "Cavalleria"], ["assedio", "Assedio"]]
+
+
+## Categoria di un edificio per le pillole della finestra della provincia (dai tipi del file degli edifici).
+func _building_category(family_id: String) -> String:
+	var fam := _buildings.get_family(family_id) if _buildings != null else null
+	if fam == null:
+		return "altro"
+	if fam.has_type("CASTLE") or fam.frontier:
+		return "difesa"
+	if fam.has_type("PORT") or fam.has_type("SHIP_PRODUCER"):
+		return "porto"
+	if fam.has_type("TROOP_PRODUCER"):
+		return "militari"
+	if fam.has_type("CATHEDRAL_INCOME") or not fam.religions.is_empty():
+		return "fede"
+	if fam.has_type("AGENT_PRODUCER"):
+		return "corte"
+	for t in fam.types:
+		if str(t).ends_with("_INCOME") or str(t) == "TRADING_POST":
+			return "economia"
+	return "altro"
+
+
+## Categoria di una truppa: assedio (artiglieria), cavalleria (a cavallo), tiratori (con proiettili), fanteria.
+func _troop_category_of(unit_id: String) -> String:
+	var u := _units.get_unit(unit_id) if _units != null else null
+	if u == null:
+		return "fanteria"
+	var kind := u.type_name.strip_edges().to_upper()
+	if kind == "ARTILLERY" or kind == "SIEGE":
+		return "assedio"
+	if kind == "CAVALRY" or u.mount_type.strip_edges() != "":
+		return "cavalleria"
+	var proj := u.projectile.strip_edges().to_upper()
+	if proj != "" and proj != "NONE":
+		return "tiratori"
+	return "fanteria"
+
+
+## Pillola di categoria (tavola): scura con l'oro se scelta, chiara se no; `small` per la seconda fila.
+func _category_chip(text: String, on: bool, action: Callable, small: bool = false) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.focus_mode = Control.FOCUS_NONE
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.custom_minimum_size = Vector2(0, 30 if small else 36)
+	b.add_theme_font_size_override("font_size", 13 if small else 14)
+	UiTheme.style_filter_chip(b, on)
+	b.pressed.connect(action)
+	return b
 
 
 ## Pillola di scelta (gruppi dell'arruolamento): piena se scelta, chiara se no.
@@ -10206,126 +10919,3 @@ func _trait_chip(text: String) -> Label:
 	return l
 
 
-# --- veste moderna: riepilogo dell'economia (ADR-162, tavola «Economia» approvata) -----------------------------------
-# In testa quattro riquadri (proventi, mantenimento, saldo previsto, tesoro) e due barre (da dove arrivano i denari, dove
-# vanno), poi la tabella delle province di sempre con il dettaglio dei porti.
-
-func _economy_overview(r: Dictionary) -> void:
-	var tiles := HBoxContainer.new()
-	tiles.add_theme_constant_override("separation", 10)
-	_economy_box.add_child(tiles)
-	var last: Dictionary = r["anno_scorso"]
-	var real_note := Lang.t("saldo reale dell'anno scorso %s") % CampaignUiText.signed(int(last["saldo"])) if last.has("saldo") else Lang.t("primo anno: nessun confronto")
-	tiles.add_child(_econ_tile(Lang.t("Proventi previsti"), str(int(r["totale"])), Lang.t("denari quest'anno"), UiTheme.INK_FAINT))
-	tiles.add_child(_econ_tile(Lang.t("Mantenimento"), str(-int(r["mantenimento"])), Lang.t("eserciti, flotte e agenti"), UiTheme.INK_FAINT))
-	tiles.add_child(_econ_tile(Lang.t("Saldo previsto"), CampaignUiText.signed(int(r["saldo"])), real_note, UiTheme.INK_GOOD if int(r["saldo"]) >= 0 else UiTheme.INK_BAD))
-	tiles.add_child(_econ_tile(Lang.t("Tesoro"), str(int(r["tesoro"])), Lang.t("denari disponibili"), UiTheme.INK_FAINT))
-	var charts := HBoxContainer.new()
-	charts.add_theme_constant_override("separation", 10)
-	_economy_box.add_child(charts)
-	charts.add_child(_econ_bars(Lang.t("Da dove arrivano"), Lang.t("%d denari") % int(r["totale"]),
-		[[Lang.t("Agricoltura"), int(r["agricoltura"])], [Lang.t("Commercio"), int(r["commercio"])], [Lang.t("Miniere"), int(r["miniere"])]], UiTheme.GOLD_DEEP))
-	var out_rows := [[Lang.t("Mantenimento"), int(r["mantenimento"])]]
-	var spent: Dictionary = last.get("spese", {})
-	for pair in CampaignUiText.SPEND_NAMES:
-		var v := int(spent.get(pair[0], 0))
-		if v > 0:
-			out_rows.append([Lang.t(str(pair[1])), v])
-	charts.add_child(_econ_bars(Lang.t("Dove vanno"), Lang.t("mantenimento e spese dell'anno scorso"), out_rows, UiTheme.INK_BAD))
-	_economy_box.add_child(UiTheme.divider())
-
-
-func _econ_card() -> PanelContainer:
-	var p := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(1.0, 0.98, 0.92, 0.6)
-	sb.border_color = Color(UiTheme.LEATHER, 0.4)
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(12)
-	sb.content_margin_left = 16
-	sb.content_margin_right = 16
-	sb.content_margin_top = 10
-	sb.content_margin_bottom = 12
-	p.add_theme_stylebox_override("panel", sb)
-	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	return p
-
-
-func _econ_tile(label: String, value: String, note: String, note_color: Color) -> Control:
-	var p := _econ_card()
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 0)
-	p.add_child(col)
-	var l := Label.new()
-	l.text = label.to_upper()
-	l.add_theme_font_size_override("font_size", 12)
-	l.add_theme_color_override("font_color", UiTheme.INK_FAINT)
-	col.add_child(l)
-	var v := Label.new()
-	v.text = value
-	v.add_theme_font_size_override("font_size", 30)
-	if UiTheme.bold_font() != null:
-		v.add_theme_font_override("font", UiTheme.bold_font())
-	col.add_child(v)
-	var n := Label.new()
-	n.text = note
-	n.add_theme_font_size_override("font_size", 13)
-	n.add_theme_color_override("font_color", note_color)
-	n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	col.add_child(n)
-	return p
-
-
-## Barre orizzontali di una sola serie (un colore), con il valore scritto a fianco: niente legenda, il titolo dice cosa sono.
-func _econ_bars(title: String, total: String, rows: Array, color: Color) -> Control:
-	var p := _econ_card()
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 8)
-	p.add_child(col)
-	var head := HBoxContainer.new()
-	col.add_child(head)
-	var t := Label.new()
-	t.text = title
-	t.theme_type_variation = "Subtitle"
-	t.add_theme_font_size_override("font_size", 20)
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(t)
-	var tl := Label.new()
-	tl.text = total
-	tl.add_theme_font_size_override("font_size", 13)
-	tl.add_theme_color_override("font_color", UiTheme.INK_FAINT)
-	head.add_child(tl)
-	var top := 1
-	for row in rows:
-		top = maxi(top, int(row[1]))
-	for row in rows:
-		var line := HBoxContainer.new()
-		line.add_theme_constant_override("separation", 10)
-		col.add_child(line)
-		var name_label := Label.new()
-		name_label.text = str(row[0])
-		name_label.custom_minimum_size = Vector2(130, 0)
-		name_label.add_theme_font_size_override("font_size", 14)
-		line.add_child(name_label)
-		var track := Control.new()
-		track.custom_minimum_size = Vector2(160, 18)
-		track.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var share := float(int(row[1])) / float(top)
-		track.draw.connect(func() -> void:
-			var w := maxf(2.0, track.size.x * share)
-			var bar := StyleBoxFlat.new()
-			bar.bg_color = color
-			bar.corner_radius_top_right = 4
-			bar.corner_radius_bottom_right = 4
-			track.draw_style_box(bar, Rect2(0, 1, w, track.size.y - 2)))
-		track.tooltip_text = "%s: %d" % [str(row[0]), int(row[1])]
-		line.add_child(track)
-		var v := Label.new()
-		v.text = str(int(row[1]))
-		v.custom_minimum_size = Vector2(70, 0)
-		v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		v.add_theme_font_size_override("font_size", 14)
-		if UiTheme.bold_font() != null:
-			v.add_theme_font_override("font", UiTheme.bold_font())
-		line.add_child(v)
-	return p
