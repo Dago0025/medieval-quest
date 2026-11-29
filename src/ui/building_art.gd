@@ -27,18 +27,19 @@ static func reset() -> void:
 
 
 ## Icona dell'edificio al livello `label` della famiglia, con la variante preferita per `religion` (CATHOLIC, MUSLIM...).
-static func icon(label: String, family_id: String, religion: String = "") -> Texture2D:
-	var key := "%s|%s|%s" % [label.to_lower(), family_id.to_lower(), religion.to_lower()]
+## `style`: cartella dello stile della cultura (edifici per cultura, 28/11/2026: CultureBuildings), provata per prima.
+static func icon(label: String, family_id: String, religion: String = "", style: String = "") -> Texture2D:
+	var key := "%s|%s|%s|%s" % [label.to_lower(), family_id.to_lower(), religion.to_lower(), style.to_lower()]
 	if _cache.has(key):
 		return _cache[key]
-	var path := icon_path(label, family_id, religion)
+	var path := icon_path(label, family_id, religion, style)
 	var tex: Texture2D = AssetLibrary.texture(path) if path != "" else null
 	_cache[key] = tex
 	return tex
 
 
 ## Percorso originale dell'icona, "" se nessun nome corrisponde.
-static func icon_path(label: String, family_id: String, religion: String = "") -> String:
+static func icon_path(label: String, family_id: String, religion: String = "", style: String = "") -> String:
 	_ensure()
 	var plain := label.strip_edges().to_lower()
 	var no_digits := plain.rstrip("0123456789").strip_edges()
@@ -46,7 +47,7 @@ static func icon_path(label: String, family_id: String, religion: String = "") -
 	for name in [plain, no_digits, family]:
 		if name == "" or not _by_name.has(name):
 			continue
-		return choose(_by_name[name], religion)
+		return choose(_by_name[name], religion, ROOT, style)
 	return ""
 
 
@@ -92,9 +93,14 @@ static func religion_folders(religion: String) -> PackedStringArray:
 ## Percorso scelto tra le varianti dello stesso nome: la cartella della religione (poi Christian), poi le varianti delle
 ## altre religioni (una moschea vista da un cattolico, una chiesa da un musulmano), poi la cartella principale, poi la
 ## prima. Dove esistono varianti l'immagine della cartella principale e' quasi sempre un segnaposto.
-static func choose(paths: Array, religion: String, root: String = ROOT) -> String:
+static func choose(paths: Array, religion: String, root: String = ROOT, style: String = "") -> String:
 	if paths.is_empty():
 		return ""
+	if style != "":
+		for p in paths:
+			if str(p).to_lower().contains("/%s/" % style.to_lower()):
+				return str(p)
+	var styled := CultureBuildings.styles()   # le cartelle degli stili non fanno mai da ripiego
 	var order := religion_folders(religion)
 	for other in VARIANT_FOLDERS:
 		if not order.has(other):
@@ -107,8 +113,17 @@ static func choose(paths: Array, religion: String, root: String = ROOT) -> Strin
 		if str(p).trim_prefix(root).find("/") < 0:
 			return str(p)
 	for p in paths:
-		if not str(p).to_lower().contains("/%s/" % AUROR_FOLDER):
-			return str(p)
+		var low := str(p).to_lower()
+		if low.contains("/%s/" % AUROR_FOLDER):
+			continue
+		var in_style := false
+		for st in styled:   # PackedStringArray non ha any(): bloccava la compilazione della mappa
+			if low.contains("/%s/" % st):
+				in_style = true
+				break
+		if in_style:
+			continue
+		return str(p)
 	return str(paths[0])
 
 

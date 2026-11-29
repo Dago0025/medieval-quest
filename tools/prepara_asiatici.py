@@ -12,6 +12,8 @@ Codici (un file per codice, quelli che mancano si saltano):
   KC_KEEP ... KC_FORTRESS                                  castelli saheliani del Kanem (stile «kanem», ADR-125)
   MC_FORT ... MC_FORTRESS                                  castelli mississippiani (stile «mississippian», ADR-126)
   HC_*, XC_*                                               castelli di Chola (stile «indian») e Khmer («khmer»)
+  AC_*, TC_*                                               castelli arabo-moreschi (stile «arab») e turco-selgiuchidi
+                                                           («turkic»), 29/11/2026
   <prefisso>_FORT                                          forte di ogni stile; RC_FORT villaggio dei ribelli (ADR-126)
   AK_<AGENTE>, AM_<AGENTE>                                 carte degli agenti del Kanem e dei Mississippiani
   CC_KEEP, CC_CASTLE, CC_CITADEL, CC_FORTRESS              castelli cinesi (stile «chinese»), 1024x768 su grigio:
@@ -36,7 +38,7 @@ AGENTS = {"AG_EMISSARY": "emissary", "AG_SPY": "spy", "AG_ASSASSIN": "assassin",
           "AG_PRINCESS": "princess"}
 DHARMA = {"DH_TEMPLE": "dharma temple", "DH_MONASTERY": "dharma monastery", "DH_PAGODA": "great pagoda"}
 STYLES = {"JC": "japanese", "CC": "chinese", "ZC": "aztec", "IC": "inca", "KC": "kanem", "MC": "mississippian",
-          "RC": "rebel", "HC": "indian", "XC": "khmer"}
+          "RC": "rebel", "HC": "indian", "XC": "khmer", "AC": "arab", "TC": "turkic"}
 # carte degli agenti per cultura: prefisso -> cartella di review_panel/agents
 AGENT_CULTURES = {"AG": "asian", "AK": "african", "AM": "mississippian", "AI": "indian", "AX": "khmer", "AA": "aztec", "AN": "inca"}
 AGENT_NAMES = ["EMISSARY", "SPY", "ASSASSIN", "MONK", "PRINCESS", "MULLAH", "ULAMA", "SHAMAN"]

@@ -67,6 +67,24 @@ static func building_religion(state: GameState, region_id: String, family: Build
 	return family.religions[0]
 
 
+## Cartella dello stile degli edifici nella regione (edifici per cultura, 28/11/2026, CultureBuildings): lo stile della
+## fazione di cui la regione usa i castelli (castle_faction: quella d'origine, o l'occupante per le terre dei ribelli), ""
+## per le regioni degli Auror e per gli edifici di una religione che la cultura d'origine non ha (una chiesa cattolica
+## costruita da un conquistatore cristiano resta cattolica). Senza regione: lo stile della fazione `owner_id`.
+static func building_style(state: GameState, region_id: String, family: BuildingType, owner_id: String) -> String:
+	if region_id == "":
+		return CultureBuildings.style_of(owner_id)
+	if is_auror_home(state, region_id):
+		return ""
+	var style := CultureBuildings.style_of(castle_faction(state, region_id))
+	if style == "" or family == null or family.religions.is_empty():
+		return style
+	var native := native_religion(state, region_id)
+	if native != "" and not GameCommands.building_allows_religion(family, native):
+		return ""
+	return style
+
+
 ## Religione con cui BuildingArt sceglie le icone degli Auror (cartella «auror»).
 const AUROR_RELIGION := "IMPERIAL"
 

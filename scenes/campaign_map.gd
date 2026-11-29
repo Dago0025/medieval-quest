@@ -5198,7 +5198,9 @@ func _building_icon(family_id: String, level: int, province_id: String = "") -> 
 	var religion := _player_religion()
 	if province_id != "":
 		religion = RegionStyle.building_religion(_state, province_id, fam, owner_id, religion)
-	return BuildingArt.icon(lv.label if lv != null else family_id, family_id, religion)
+	# edifici nello stile della cultura della regione (28/11/2026, data/edifici_culture.cfg)
+	var style := RegionStyle.building_style(_state, province_id, fam, owner_id)
+	return BuildingArt.icon(lv.label if lv != null else family_id, family_id, religion, style)
 
 
 ## Pulsanti che aprono la finestra della provincia sulla scheda della costruzione o dell'arruolamento (richiesta di Federico:

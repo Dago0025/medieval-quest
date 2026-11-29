@@ -96,3 +96,4 @@ static func add_to_buildings(table: BuildingProdLoader.BuildingTable) -> void:
 			for lv in fam.levels:
 				if lv.factions.has(model) and not lv.factions.has(fid):
 					lv.factions.append(fid)
+	CultureBuildings.apply(table)   # edifici per cultura (28/11/2026): famiglie e livelli tolti agli stili

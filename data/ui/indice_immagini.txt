@@ -6831,3 +6831,797 @@
 03_Illustrazioni_Info;campmap/review_panel/Buildings/Auror/swordsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Auror/swordsmiths guild.BIF.png;68;50;1;rifatta-auror
 03_Illustrazioni_Info;campmap/review_panel/Buildings/Auror/swordsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Auror/swordsmiths workshop.BIF.png;68;50;1;rifatta-auror
 03_Illustrazioni_Info;campmap/review_panel/Buildings/Auror/watch towers.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Auror/watch towers.BIF.png;68;50;1;rifatta-auror
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/Admiralty.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/Admiralty.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/Bank.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/Bank.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/Border fort.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/Border fort.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/College of Surgeons.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/College of Surgeons.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/Constables Palace.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/Constables Palace.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/Copper Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/Copper Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/Copper Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/Copper Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/County Militia.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/County Militia.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/FOREST CLEARING.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/FOREST CLEARING.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/Gold Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/Gold Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/Gold Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/Gold Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/Hospital.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/Hospital.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/Inn.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/Inn.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/Marshals Palace.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/Marshals Palace.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/Master merchant.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/Master merchant.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/Merchant.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/Merchant.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/Merchants guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/Merchants guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/Military Academy.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/Military Academy.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/PAGAN SACRIFICIAL SHRINE.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/PAGAN SACRIFICIAL SHRINE.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/PAGAN SHRINE.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/PAGAN SHRINE.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/Pagan Monument.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/Pagan Monument.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/Port.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/Port.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/Royal Bank.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/Royal Bank.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/Royal Palace.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/Royal Palace.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/Salt Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/Salt Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/Salt Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/Salt Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/Shipyard1.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/Shipyard1.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/Silver Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/Silver Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/Silver Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/Silver Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/Town Guard.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/Town Guard.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/Town Militia.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/Town Militia.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/Town Watch.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/Town Watch.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/Trading post.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/Trading post.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/University.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/University.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/armourer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/armourer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/armourers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/armourers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/armourers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/armourers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/bowyer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/bowyer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/bowyers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/bowyers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/bowyers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/bowyers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/gunsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/gunsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/gunsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/gunsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/gunsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/gunsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/master armourer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/master armourer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/master bowyer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/master bowyer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/master gunsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/master gunsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/master metalsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/master metalsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/master siege engineer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/master siege engineer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/master spearmaker.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/master spearmaker.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/master swordsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/master swordsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/metalsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/metalsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/metalsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/metalsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/metalsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/metalsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/siege engineer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/siege engineer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/siege engineers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/siege engineers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/siege engineers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/siege engineers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/spearmaker.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/spearmaker.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/spearmakers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/spearmakers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/spearmakers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/spearmakers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/swordsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/swordsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/swordsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/swordsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/swordsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/swordsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Aztec/watch towers.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Aztec/watch towers.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Admiralty.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Admiralty.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/BROTHEL1.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/BROTHEL1.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/BROTHEL2.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/BROTHEL2.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/BROTHEL3.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/BROTHEL3.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Bank.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Bank.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Bell Foundry.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Bell Foundry.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Border fort.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Border fort.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Cannon Foundry.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Cannon Foundry.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/College of Surgeons.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/College of Surgeons.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Constables Palace.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Constables Palace.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Copper Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Copper Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Copper Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Copper Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/County Militia.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/County Militia.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/FOREST CLEARING.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/FOREST CLEARING.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Gold Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Gold Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Gold Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Gold Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Horse Breeder.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Horse Breeder.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Horse Breeders Guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Horse Breeders Guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Horse Farmer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Horse Farmer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Hospital.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Hospital.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Inn.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Inn.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Marshals Palace.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Marshals Palace.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Master Foundry.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Master Foundry.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Master Horse Breeder.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Master Horse Breeder.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Master merchant.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Master merchant.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Merchant.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Merchant.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Merchants guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Merchants guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Military Academy.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Military Academy.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Port.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Port.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Royal Bank.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Royal Bank.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Royal Palace.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Royal Palace.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Salt Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Salt Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Salt Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Salt Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Shipyard1.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Shipyard1.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Shipyard2.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Shipyard2.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Shipyard3.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Shipyard3.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Shipyard4.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Shipyard4.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Silver Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Silver Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Silver Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Silver Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/TAVERN1.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/TAVERN1.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/TAVERN2.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/TAVERN2.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/TAVERN3.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/TAVERN3.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/TAVERN4.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/TAVERN4.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Town Guard.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Town Guard.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Town Militia.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Town Militia.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Town Watch.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Town Watch.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/Trading post.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/Trading post.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/University.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/University.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/armourer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/armourer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/armourers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/armourers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/armourers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/armourers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/bowyer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/bowyer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/bowyers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/bowyers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/bowyers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/bowyers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/gunsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/gunsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/gunsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/gunsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/gunsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/gunsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/master armourer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/master armourer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/master bowyer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/master bowyer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/master gunsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/master gunsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/master metalsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/master metalsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/master siege engineer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/master siege engineer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/master spearmaker.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/master spearmaker.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/master swordsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/master swordsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/metalsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/metalsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/metalsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/metalsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/metalsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/metalsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/siege engineer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/siege engineer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/siege engineers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/siege engineers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/siege engineers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/siege engineers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/spearmaker.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/spearmaker.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/spearmakers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/spearmakers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/spearmakers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/spearmakers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/swordsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/swordsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/swordsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/swordsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/swordsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/swordsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Chinese/watch towers.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Chinese/watch towers.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/Admiralty.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/Admiralty.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/Bank.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/Bank.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/Border fort.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/Border fort.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/College of Surgeons.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/College of Surgeons.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/Constables Palace.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/Constables Palace.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/Copper Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/Copper Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/Copper Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/Copper Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/County Militia.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/County Militia.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/FOREST CLEARING.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/FOREST CLEARING.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/Gold Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/Gold Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/Gold Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/Gold Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/Hospital.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/Hospital.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/Inn.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/Inn.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/Marshals Palace.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/Marshals Palace.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/Master merchant.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/Master merchant.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/Merchant.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/Merchant.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/Merchants guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/Merchants guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/Military Academy.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/Military Academy.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/PAGAN SACRIFICIAL SHRINE.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/PAGAN SACRIFICIAL SHRINE.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/PAGAN SHRINE.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/PAGAN SHRINE.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/Pagan Monument.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/Pagan Monument.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/Port.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/Port.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/Royal Bank.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/Royal Bank.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/Royal Palace.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/Royal Palace.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/Salt Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/Salt Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/Salt Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/Salt Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/Shipyard1.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/Shipyard1.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/Silver Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/Silver Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/Silver Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/Silver Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/Town Guard.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/Town Guard.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/Town Militia.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/Town Militia.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/Town Watch.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/Town Watch.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/Trading post.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/Trading post.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/University.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/University.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/armourer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/armourer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/armourers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/armourers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/armourers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/armourers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/bowyer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/bowyer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/bowyers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/bowyers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/bowyers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/bowyers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/gunsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/gunsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/gunsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/gunsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/gunsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/gunsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/master armourer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/master armourer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/master bowyer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/master bowyer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/master gunsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/master gunsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/master metalsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/master metalsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/master siege engineer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/master siege engineer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/master spearmaker.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/master spearmaker.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/master swordsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/master swordsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/metalsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/metalsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/metalsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/metalsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/metalsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/metalsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/siege engineer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/siege engineer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/siege engineers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/siege engineers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/siege engineers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/siege engineers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/spearmaker.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/spearmaker.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/spearmakers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/spearmakers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/spearmakers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/spearmakers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/swordsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/swordsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/swordsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/swordsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/swordsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/swordsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Inca/watch towers.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Inca/watch towers.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Admiralty.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Admiralty.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/BROTHEL1.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/BROTHEL1.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/BROTHEL2.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/BROTHEL2.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/BROTHEL3.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/BROTHEL3.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Bank.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Bank.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Bell Foundry.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Bell Foundry.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Border fort.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Border fort.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Cannon Foundry.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Cannon Foundry.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/College of Surgeons.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/College of Surgeons.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Constables Palace.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Constables Palace.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Copper Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Copper Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Copper Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Copper Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/County Militia.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/County Militia.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/FOREST CLEARING.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/FOREST CLEARING.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Gold Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Gold Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Gold Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Gold Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Horse Breeder.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Horse Breeder.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Horse Breeders Guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Horse Breeders Guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Horse Farmer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Horse Farmer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Hospital.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Hospital.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Inn.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Inn.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Marshals Palace.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Marshals Palace.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Master Foundry.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Master Foundry.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Master Horse Breeder.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Master Horse Breeder.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Master merchant.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Master merchant.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Merchant.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Merchant.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Merchants guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Merchants guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Military Academy.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Military Academy.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Port.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Port.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Royal Bank.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Royal Bank.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Royal Palace.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Royal Palace.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Salt Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Salt Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Salt Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Salt Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Shipyard1.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Shipyard1.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Shipyard2.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Shipyard2.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Shipyard3.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Shipyard3.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Shipyard4.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Shipyard4.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Silver Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Silver Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Silver Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Silver Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/TAVERN1.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/TAVERN1.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/TAVERN2.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/TAVERN2.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/TAVERN3.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/TAVERN3.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/TAVERN4.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/TAVERN4.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Town Guard.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Town Guard.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Town Militia.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Town Militia.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Town Watch.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Town Watch.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/Trading post.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/Trading post.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/University.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/University.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/armourer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/armourer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/armourers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/armourers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/armourers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/armourers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/bowyer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/bowyer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/bowyers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/bowyers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/bowyers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/bowyers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/dharma monastery.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/dharma monastery.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/dharma temple.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/dharma temple.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/great pagoda.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/great pagoda.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/gunsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/gunsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/gunsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/gunsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/gunsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/gunsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/master armourer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/master armourer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/master bowyer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/master bowyer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/master gunsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/master gunsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/master metalsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/master metalsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/master siege engineer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/master siege engineer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/master spearmaker.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/master spearmaker.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/master swordsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/master swordsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/metalsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/metalsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/metalsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/metalsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/metalsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/metalsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/siege engineer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/siege engineer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/siege engineers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/siege engineers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/siege engineers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/siege engineers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/spearmaker.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/spearmaker.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/spearmakers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/spearmakers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/spearmakers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/spearmakers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/swordsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/swordsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/swordsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/swordsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/swordsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/swordsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Indian/watch towers.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Indian/watch towers.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Admiralty.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Admiralty.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/BROTHEL1.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/BROTHEL1.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/BROTHEL2.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/BROTHEL2.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/BROTHEL3.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/BROTHEL3.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Bank.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Bank.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Bell Foundry.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Bell Foundry.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Border fort.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Border fort.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Cannon Foundry.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Cannon Foundry.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/College of Surgeons.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/College of Surgeons.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Constables Palace.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Constables Palace.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Copper Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Copper Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Copper Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Copper Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/FOREST CLEARING.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/FOREST CLEARING.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Gold Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Gold Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Gold Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Gold Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Horse Breeder.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Horse Breeder.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Horse Breeders Guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Horse Breeders Guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Horse Farmer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Horse Farmer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Hospital.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Hospital.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Inn.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Inn.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Marshals Palace.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Marshals Palace.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Master Foundry.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Master Foundry.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Master Horse Breeder.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Master Horse Breeder.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Master merchant.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Master merchant.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Merchant.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Merchant.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Merchants guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Merchants guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Military Academy.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Military Academy.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Port.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Port.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Royal Palace.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Royal Palace.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Salt Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Salt Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Salt Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Salt Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Shipyard1.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Shipyard1.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Shipyard2.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Shipyard2.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Shipyard3.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Shipyard3.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Shipyard4.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Shipyard4.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Silver Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Silver Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Silver Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Silver Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/TAVERN1.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/TAVERN1.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/TAVERN2.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/TAVERN2.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/TAVERN3.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/TAVERN3.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/TAVERN4.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/TAVERN4.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Town Guard.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Town Guard.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Town Militia.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Town Militia.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Town Watch.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Town Watch.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/Trading post.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/Trading post.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/University.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/University.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/armourer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/armourer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/armourers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/armourers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/armourers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/armourers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/bowyer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/bowyer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/bowyers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/bowyers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/bowyers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/bowyers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/dharma monastery.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/dharma monastery.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/dharma temple.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/dharma temple.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/great pagoda.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/great pagoda.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/gunsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/gunsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/gunsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/gunsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/gunsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/gunsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/master armourer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/master armourer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/master bowyer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/master bowyer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/master gunsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/master gunsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/master metalsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/master metalsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/master siege engineer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/master siege engineer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/master spearmaker.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/master spearmaker.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/master swordsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/master swordsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/metalsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/metalsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/metalsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/metalsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/metalsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/metalsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/siege engineer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/siege engineer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/siege engineers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/siege engineers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/siege engineers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/siege engineers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/spearmaker.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/spearmaker.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/spearmakers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/spearmakers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/spearmakers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/spearmakers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/swordsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/swordsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/swordsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/swordsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/swordsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/swordsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Japanese/watch towers.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Japanese/watch towers.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Admiralty.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Admiralty.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/BROTHEL1.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/BROTHEL1.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/BROTHEL2.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/BROTHEL2.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/BROTHEL3.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/BROTHEL3.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Bank.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Bank.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Bell Foundry.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Bell Foundry.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Border fort.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Border fort.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Cannon Foundry.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Cannon Foundry.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Chancellery.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Chancellery.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/College of Surgeons.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/College of Surgeons.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Constables Palace.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Constables Palace.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Copper Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Copper Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Copper Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Copper Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/County Militia.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/County Militia.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/FOREST CLEARING.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/FOREST CLEARING.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Gold Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Gold Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Gold Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Gold Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Grand Mosque.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Grand Mosque.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Horse Breeder.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Horse Breeder.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Horse Breeders Guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Horse Breeders Guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Horse Farmer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Horse Farmer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Hospital.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Hospital.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Inn.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Inn.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Marshals Palace.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Marshals Palace.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Master Horse Breeder.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Master Horse Breeder.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Master merchant.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Master merchant.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Merchant.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Merchant.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Merchants guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Merchants guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Military Academy.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Military Academy.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Monastery.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Monastery.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Mosque.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Mosque.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/PAGAN SACRIFICIAL SHRINE.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/PAGAN SACRIFICIAL SHRINE.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/PAGAN SHRINE.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/PAGAN SHRINE.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Pagan Monument.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Pagan Monument.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Port.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Port.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/ROYAL COURT.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/ROYAL COURT.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Ribat.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Ribat.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Royal Bank.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Royal Bank.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Royal Palace.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Royal Palace.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Salt Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Salt Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Salt Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Salt Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Shipyard1.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Shipyard1.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Silver Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Silver Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Silver Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Silver Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/TAVERN1.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/TAVERN1.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/TAVERN2.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/TAVERN2.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/TAVERN3.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/TAVERN3.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/TAVERN4.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/TAVERN4.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Town Guard.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Town Guard.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Town Militia.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Town Militia.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Town Watch.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Town Watch.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/Trading post.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/Trading post.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/University.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/University.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/armourer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/armourer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/armourers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/armourers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/armourers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/armourers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/bowyer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/bowyer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/bowyers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/bowyers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/bowyers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/bowyers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/gunsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/gunsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/gunsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/gunsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/gunsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/gunsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/master armourer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/master armourer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/master bowyer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/master bowyer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/master gunsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/master gunsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/master metalsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/master metalsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/master siege engineer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/master siege engineer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/master spearmaker.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/master spearmaker.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/master swordsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/master swordsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/metalsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/metalsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/metalsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/metalsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/metalsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/metalsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/siege engineer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/siege engineer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/siege engineers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/siege engineers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/siege engineers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/siege engineers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/spearmaker.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/spearmaker.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/spearmakers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/spearmakers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/spearmakers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/spearmakers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/swordsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/swordsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/swordsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/swordsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/swordsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/swordsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Kanem/watch towers.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Kanem/watch towers.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Admiralty.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Admiralty.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/BROTHEL1.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/BROTHEL1.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/BROTHEL2.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/BROTHEL2.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/BROTHEL3.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/BROTHEL3.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Bank.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Bank.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Bell Foundry.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Bell Foundry.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Border fort.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Border fort.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Cannon Foundry.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Cannon Foundry.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/College of Surgeons.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/College of Surgeons.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Constables Palace.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Constables Palace.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Copper Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Copper Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Copper Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Copper Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/County Militia.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/County Militia.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/FOREST CLEARING.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/FOREST CLEARING.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Gold Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Gold Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Gold Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Gold Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Horse Breeder.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Horse Breeder.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Horse Breeders Guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Horse Breeders Guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Horse Farmer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Horse Farmer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Hospital.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Hospital.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Inn.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Inn.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Marshals Palace.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Marshals Palace.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Master Horse Breeder.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Master Horse Breeder.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Master merchant.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Master merchant.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Merchant.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Merchant.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Merchants guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Merchants guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Military Academy.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Military Academy.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Port.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Port.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Royal Bank.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Royal Bank.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Royal Palace.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Royal Palace.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Salt Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Salt Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Salt Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Salt Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Shipyard1.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Shipyard1.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Shipyard2.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Shipyard2.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Silver Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Silver Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Silver Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Silver Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/TAVERN1.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/TAVERN1.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/TAVERN2.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/TAVERN2.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/TAVERN3.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/TAVERN3.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/TAVERN4.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/TAVERN4.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Town Guard.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Town Guard.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Town Militia.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Town Militia.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Town Watch.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Town Watch.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/Trading post.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/Trading post.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/University.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/University.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/armourer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/armourer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/armourers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/armourers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/armourers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/armourers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/bowyer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/bowyer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/bowyers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/bowyers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/bowyers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/bowyers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/dharma monastery.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/dharma monastery.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/dharma temple.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/dharma temple.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/great pagoda.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/great pagoda.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/gunsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/gunsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/gunsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/gunsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/gunsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/gunsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/master armourer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/master armourer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/master bowyer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/master bowyer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/master gunsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/master gunsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/master metalsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/master metalsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/master siege engineer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/master siege engineer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/master spearmaker.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/master spearmaker.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/master swordsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/master swordsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/metalsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/metalsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/metalsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/metalsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/metalsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/metalsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/siege engineer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/siege engineer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/siege engineers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/siege engineers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/siege engineers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/siege engineers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/spearmaker.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/spearmaker.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/spearmakers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/spearmakers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/spearmakers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/spearmakers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/swordsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/swordsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/swordsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/swordsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/swordsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/swordsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Khmer/watch towers.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Khmer/watch towers.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/Admiralty.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/Admiralty.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/Bank.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/Bank.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/Border fort.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/Border fort.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/College of Surgeons.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/College of Surgeons.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/Constables Palace.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/Constables Palace.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/Copper Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/Copper Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/Copper Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/Copper Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/County Militia.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/County Militia.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/FOREST CLEARING.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/FOREST CLEARING.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/Gold Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/Gold Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/Gold Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/Gold Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/Horse Breeder.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/Horse Breeder.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/Horse Breeders Guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/Horse Breeders Guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/Horse Farmer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/Horse Farmer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/Hospital.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/Hospital.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/Marshals Palace.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/Marshals Palace.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/Master Horse Breeder.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/Master Horse Breeder.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/Merchant.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/Merchant.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/Merchants guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/Merchants guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/Military Academy.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/Military Academy.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/PAGAN SACRIFICIAL SHRINE.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/PAGAN SACRIFICIAL SHRINE.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/PAGAN SHRINE.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/PAGAN SHRINE.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/Pagan Monument.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/Pagan Monument.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/Port.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/Port.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/Royal Bank.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/Royal Bank.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/Royal Palace.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/Royal Palace.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/Salt Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/Salt Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/Salt Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/Salt Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/Shipyard1.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/Shipyard1.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/Silver Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/Silver Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/Silver Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/Silver Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/Town Guard.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/Town Guard.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/Town Militia.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/Town Militia.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/Town Watch.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/Town Watch.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/Trading post.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/Trading post.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/University.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/University.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/armourer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/armourer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/armourers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/armourers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/armourers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/armourers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/bowyer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/bowyer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/bowyers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/bowyers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/bowyers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/bowyers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/gunsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/gunsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/gunsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/gunsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/gunsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/gunsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/master armourer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/master armourer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/master bowyer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/master bowyer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/master gunsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/master gunsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/master metalsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/master metalsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/master siege engineer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/master siege engineer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/master spearmaker.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/master spearmaker.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/master swordsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/master swordsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/metalsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/metalsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/metalsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/metalsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/metalsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/metalsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/siege engineer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/siege engineer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/siege engineers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/siege engineers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/siege engineers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/siege engineers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/spearmaker.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/spearmaker.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/spearmakers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/spearmakers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/spearmakers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/spearmakers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/swordsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/swordsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/swordsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/swordsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/swordsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/swordsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mississippian/watch towers.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mississippian/watch towers.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/Admiralty.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/Admiralty.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/BROTHEL1.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/BROTHEL1.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/BROTHEL2.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/BROTHEL2.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/BROTHEL3.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/BROTHEL3.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/Bank.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/Bank.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/Border fort.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/Border fort.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/College of Surgeons.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/College of Surgeons.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/Constables Palace.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/Constables Palace.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/Copper Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/Copper Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/Copper Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/Copper Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/FOREST CLEARING.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/FOREST CLEARING.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/Gold Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/Gold Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/Gold Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/Gold Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/Horse Breeder.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/Horse Breeder.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/Horse Breeders Guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/Horse Breeders Guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/Horse Farmer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/Horse Farmer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/Hospital.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/Hospital.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/Inn.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/Inn.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/Marshals Palace.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/Marshals Palace.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/Master Horse Breeder.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/Master Horse Breeder.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/Master merchant.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/Master merchant.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/Merchant.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/Merchant.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/Merchants guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/Merchants guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/Military Academy.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/Military Academy.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/Port.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/Port.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/Royal Palace.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/Royal Palace.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/Salt Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/Salt Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/Salt Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/Salt Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/Shipyard1.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/Shipyard1.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/Silver Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/Silver Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/Silver Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/Silver Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/TAVERN1.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/TAVERN1.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/TAVERN2.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/TAVERN2.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/TAVERN3.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/TAVERN3.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/TAVERN4.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/TAVERN4.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/Town Guard.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/Town Guard.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/Town Militia.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/Town Militia.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/Town Watch.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/Town Watch.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/Trading post.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/Trading post.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/University.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/University.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/armourer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/armourer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/armourers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/armourers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/armourers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/armourers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/bowyer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/bowyer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/bowyers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/bowyers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/bowyers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/bowyers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/dharma monastery.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/dharma monastery.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/dharma temple.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/dharma temple.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/great pagoda.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/great pagoda.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/gunsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/gunsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/gunsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/gunsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/gunsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/gunsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/master armourer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/master armourer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/master bowyer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/master bowyer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/master gunsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/master gunsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/master metalsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/master metalsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/master siege engineer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/master siege engineer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/master spearmaker.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/master spearmaker.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/master swordsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/master swordsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/metalsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/metalsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/metalsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/metalsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/metalsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/metalsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/siege engineer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/siege engineer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/siege engineers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/siege engineers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/siege engineers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/siege engineers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/spearmaker.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/spearmaker.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/spearmakers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/spearmakers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/spearmakers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/spearmakers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/swordsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/swordsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/swordsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/swordsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/swordsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/swordsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Mongol/watch towers.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Mongol/watch towers.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/BROTHEL1.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/BROTHEL1.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/BROTHEL2.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/BROTHEL2.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/BROTHEL3.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/BROTHEL3.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/Bank.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/Bank.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/Bell Foundry.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/Bell Foundry.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/Border fort.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/Border fort.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/Cannon Foundry.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/Cannon Foundry.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/Copper Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/Copper Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/Copper Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/Copper Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/FOREST CLEARING.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/FOREST CLEARING.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/Gold Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/Gold Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/Gold Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/Gold Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/Master Foundry.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/Master Foundry.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/Port.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/Port.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/Royal Bank.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/Royal Bank.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/Salt Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/Salt Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/Salt Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/Salt Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/Shipyard1.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/Shipyard1.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/Shipyard2.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/Shipyard2.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/Shipyard3.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/Shipyard3.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/Shipyard4.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/Shipyard4.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/Silver Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/Silver Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/Silver Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/Silver Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/TAVERN1.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/TAVERN1.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/TAVERN2.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/TAVERN2.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/TAVERN3.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/TAVERN3.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/TAVERN4.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/TAVERN4.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/armourer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/armourer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/armourers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/armourers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/armourers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/armourers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/bowyer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/bowyer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/bowyers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/bowyers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/bowyers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/bowyers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/gunsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/gunsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/gunsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/gunsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/gunsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/gunsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/master armourer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/master armourer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/master bowyer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/master bowyer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/master gunsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/master gunsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/master metalsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/master metalsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/master siege engineer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/master siege engineer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/master spearmaker.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/master spearmaker.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/master swordsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/master swordsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/metalsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/metalsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/metalsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/metalsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/metalsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/metalsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/siege engineer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/siege engineer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/siege engineers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/siege engineers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/siege engineers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/siege engineers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/spearmaker.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/spearmaker.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/spearmakers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/spearmakers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/spearmakers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/spearmakers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/swordsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/swordsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/swordsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/swordsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/swordsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/swordsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Arab/watch towers.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Arab/watch towers.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Admiralty.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Admiralty.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/BROTHEL1.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/BROTHEL1.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/BROTHEL2.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/BROTHEL2.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/BROTHEL3.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/BROTHEL3.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Bank.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Bank.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Bell Foundry.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Bell Foundry.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Border fort.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Border fort.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Cannon Foundry.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Cannon Foundry.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/College of Surgeons.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/College of Surgeons.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Constables Palace.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Constables Palace.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Copper Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Copper Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Copper Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Copper Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/County Militia.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/County Militia.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/FOREST CLEARING.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/FOREST CLEARING.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Gold Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Gold Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Gold Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Gold Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Grand Mosque.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Grand Mosque.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Horse Breeder.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Horse Breeder.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Horse Breeders Guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Horse Breeders Guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Horse Farmer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Horse Farmer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Hospital.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Hospital.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Inn.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Inn.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Marshals Palace.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Marshals Palace.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Master Foundry.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Master Foundry.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Master Horse Breeder.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Master Horse Breeder.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Master merchant.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Master merchant.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Merchant.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Merchant.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Merchants guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Merchants guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Military Academy.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Military Academy.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Monastery.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Monastery.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Mosque.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Mosque.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Port.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Port.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Ribat.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Ribat.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Royal Bank.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Royal Bank.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Royal Palace.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Royal Palace.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Salt Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Salt Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Salt Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Salt Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Shipyard1.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Shipyard1.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Shipyard2.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Shipyard2.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Shipyard3.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Shipyard3.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Shipyard4.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Shipyard4.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Silver Mine.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Silver Mine.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Silver Mine Complex.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Silver Mine Complex.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/TAVERN1.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/TAVERN1.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/TAVERN2.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/TAVERN2.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/TAVERN3.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/TAVERN3.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/TAVERN4.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/TAVERN4.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Town Guard.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Town Guard.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Town Militia.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Town Militia.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Town Watch.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Town Watch.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/Trading post.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/Trading post.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/University.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/University.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/armourer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/armourer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/armourers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/armourers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/armourers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/armourers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/bowyer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/bowyer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/bowyers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/bowyers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/bowyers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/bowyers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/gunsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/gunsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/gunsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/gunsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/gunsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/gunsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/master armourer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/master armourer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/master bowyer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/master bowyer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/master gunsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/master gunsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/master metalsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/master metalsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/master siege engineer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/master siege engineer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/master spearmaker.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/master spearmaker.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/master swordsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/master swordsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/metalsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/metalsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/metalsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/metalsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/metalsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/metalsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/siege engineer.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/siege engineer.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/siege engineers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/siege engineers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/siege engineers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/siege engineers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/spearmaker.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/spearmaker.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/spearmakers guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/spearmakers guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/spearmakers workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/spearmakers workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/swordsmith.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/swordsmith.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/swordsmiths guild.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/swordsmiths guild.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/swordsmiths workshop.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/swordsmiths workshop.BIF.png;68;50;1;rifatta-cultura
+03_Illustrazioni_Info;campmap/review_panel/Buildings/Turkic/watch towers.BIF;03_Illustrazioni_Info/campmap/review_panel/Buildings/Turkic/watch towers.BIF.png;68;50;1;rifatta-cultura

@@ -22,6 +22,7 @@ class Level:
 	var tech_level := 0              ## col. 17
 	var resources := PackedStringArray()     ## col. 18: risorse richieste nella regione
 	var factions := PackedStringArray()      ## col. 19: vuoto = tutte le fazioni
+	var excluded := PackedStringArray()      ## fazioni a cui il livello e' tolto (CultureBuildings, edifici per cultura)
 	var glory_goals := PackedStringArray()   ## col. 20
 	var faith := 0.0                 ## col. 21: propagazione della fede
 	var income := 0                  ## col. 22: rendita generata (0 = nessuna)
@@ -53,7 +54,10 @@ class Level:
 
 	## Fazioni vuote = aperto a tutte.
 	func allows_faction(faction_id: String) -> bool:
-		return factions.is_empty() or factions.has(faction_id.strip_edges().to_upper())
+		var fid := faction_id.strip_edges().to_upper()
+		if excluded.has(fid):
+			return false
+		return factions.is_empty() or factions.has(fid)
 
 
 var id: String                           ## col. 1
