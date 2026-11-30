@@ -16,6 +16,11 @@ const NEW_EMBLEM := "res://assets/ui/logo.png"
 const HOME_SKETCH := "Credits/Out/pic_03.tga"   ## schizzo a matita dei titoli di coda: un guerriero senza insegne
 ## ADR-068: tre clic sul logo (emblema o titolo) entro questo tempo attivano o spengono la modalita' Auror.
 const TRIPLE_CLICK_MS := 900
+## Logo della pagina iniziale a cavallo del bordo della scheda (30/11/2026): lato in pixel e respiro sotto il logo.
+const HOME_LOGO_SIZE := 240.0
+const HOME_LOGO_GAP := 4.0
+## Margine interno delle pagine (_box).
+const BOX_MARGIN := 22
 
 var _data: CampaignData = null
 var _home: Control
@@ -117,7 +122,7 @@ func _page(width: float) -> PanelContainer:
 func _box(panel: Control, separation: int = 10) -> VBoxContainer:
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 22)
+		margin.add_theme_constant_override("margin_" + side, BOX_MARGIN)
 	panel.add_child(margin)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", separation)
@@ -161,23 +166,37 @@ func _left_shade() -> TextureRect:
 	return r
 
 
-## Pagina iniziale della veste nuova: colonna a sinistra con emblema, titolo e i cinque comandi.
+## Pagina iniziale della veste nuova: colonna a sinistra con emblema, titolo e i cinque comandi. Dal 30/11/2026 (richiesta
+## di Federico) la scheda e' piu' in basso e il logo sta a cavallo del suo bordo superiore: meta' dentro, meta' sporge fuori.
+## Il logo e' un fratello della scheda (una PanelContainer impagina tutti i figli) e lo riposiziona _place_home_logo.
 func _build_home_column() -> Control:
+	var page := Control.new()
+	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(400, 0)
 	panel.anchor_top = 0.5
 	panel.anchor_bottom = 0.5
 	panel.offset_left = 90
+	# la scheda scende di un quarto del logo: logo e scheda insieme restano centrati in altezza
+	panel.offset_top = HOME_LOGO_SIZE * 0.25
+	panel.offset_bottom = HOME_LOGO_SIZE * 0.25
 	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	page.add_child(panel)
 	var box := _box(panel, 12)
 	if ResourceLoader.exists(NEW_EMBLEM):
+		var slot := Control.new()   # spazio per la meta' inferiore del logo, dentro la scheda
+		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(slot)
 		var emblem := TextureRect.new()
 		emblem.texture = load(NEW_EMBLEM) as Texture2D
-		emblem.custom_minimum_size = Vector2(0, 190)
 		emblem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		emblem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		emblem.size = Vector2(HOME_LOGO_SIZE, HOME_LOGO_SIZE)
 		_make_logo(emblem)
-		box.add_child(emblem)
+		page.add_child(emblem)
+		panel.item_rect_changed.connect(_place_home_logo.bind(panel, emblem, slot))
+		_place_home_logo.call_deferred(panel, emblem, slot)
 	var title := Label.new()
 	title.text = UiTheme.GAME_NAME
 	title.theme_type_variation = "Title"
@@ -198,7 +217,19 @@ func _build_home_column() -> Control:
 		if b is Button:
 			(b as Button).custom_minimum_size = Vector2(290, 46)
 			(b as Button).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	return panel
+	return page
+
+
+## Logo a cavallo del bordo superiore della scheda: centrato in orizzontale, il suo centro sul bordo. Lo spazio vuoto in
+## cima alla scheda e' alto quanto la meta' del logo che entra, meno i margini (cornice del tema e _box).
+func _place_home_logo(panel: PanelContainer, emblem: TextureRect, slot: Control) -> void:
+	var style := panel.get_theme_stylebox("panel")
+	var inside := (style.get_margin(SIDE_TOP) if style != null else 0.0) + BOX_MARGIN
+	var room := maxf(0.0, HOME_LOGO_SIZE * 0.5 - inside + HOME_LOGO_GAP)
+	if not is_equal_approx(slot.custom_minimum_size.y, room):
+		slot.custom_minimum_size = Vector2(0, room)
+	emblem.size = Vector2(HOME_LOGO_SIZE, HOME_LOGO_SIZE)
+	emblem.position = panel.position + Vector2((panel.size.x - HOME_LOGO_SIZE) * 0.5, -HOME_LOGO_SIZE * 0.5)
 
 
 func _build_home() -> Control:

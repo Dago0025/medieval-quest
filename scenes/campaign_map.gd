@@ -279,6 +279,10 @@ var _court_panel: PanelContainer
 var _court_title: Label
 var _court_box: VBoxContainer
 var _court_shield: TextureRect
+var _court_tab := CampaignUiCourt.TAB_COUNCIL   ## ADR-174: scheda aperta della Corte moderna (consiglio, dinastia, generali)
+var _court_seat := ""                            ## seggio scelto nella sala del consiglio (edificio della carica)
+var _court_filter := "tutti"                     ## filtro della tabella dei generali
+var _court_sort := CampaignUiCourt.DEFAULT_SORT  ## colonna di ordinamento della tabella dei generali
 var _court_button: Button
 var _agent_panel: PanelContainer
 var _agent_sheet: PanelContainer    ## scheda dell'agente con il ritratto (Dettagli, richiesta di Federico del 2026-11-13)
@@ -7212,6 +7216,9 @@ func _build_events_panel() -> void:
 
 
 func _build_court_panel() -> void:
+	if UiTheme.modern:
+		_build_court_modern()
+		return
 	_court_panel = PanelContainer.new()
 	_court_panel.visible = false
 	_court_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -8999,8 +9006,92 @@ func _war_cell(row: Dictionary) -> Control:
 
 
 ## Ricostruisce il pannello della corte dallo stato attuale (solo se è aperto).
+# --- Corte moderna (ADR-174) --------------------------------------------------------------------------------------------
+
+## Corte della veste moderna, fedele alle tavole «Consiglio», «Dinastia» e «Generali» del 30/11/2026 (CourtView).
+func _build_court_modern() -> void:
+	_court_panel = PanelContainer.new()
+	_court_panel.name = "Corte"
+	_court_panel.visible = false
+	_detail_shell(_court_panel)
+	_ui.add_child(_court_panel)
+	_stack_sheet(_court_panel)
+
+
+func _refresh_court_modern() -> void:
+	for c in _court_panel.get_children():
+		_court_panel.remove_child(c)
+		c.queue_free()
+	if not _state.has_dynasty(_player_id):
+		var none := DetailViews.vbox(12)
+		none.custom_minimum_size = Vector2(640, 160)
+		var pad := MarginContainer.new()
+		for side in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+			pad.add_theme_constant_override(side, 24)
+		pad.add_child(none)
+		none.add_child(DetailViews.title_label(Lang.t("Corte"), 30))
+		none.add_child(DetailViews.label(Lang.t("Questa partita non ha dinastie: nessun personaggio da mostrare."), 15, UiTheme.INK_FAINT))
+		none.add_child(DetailViews.button(Lang.t("Chiudi"), _toggle_court, false, 36))
+		_court_panel.add_child(pad)
+		DetailViews.add_rim(_court_panel)
+		_fit_detail_panel(_court_panel, Vector2(688, 208))
+		return
+	var opts := {"tab": _court_tab, "seggio": _court_seat, "filtro": _court_filter, "ordina": _court_sort}
+	_court_panel.add_child(CourtView.build(_state, _player_id, opts, _court_actions()))
+	DetailViews.add_rim(_court_panel)
+	_fit_detail_panel(_court_panel, CourtView.SIZE)
+
+
+## Comandi della Corte moderna per CourtView: schede, seggio scelto, cariche, schede dei personaggi, salti sulla mappa.
+func _court_actions() -> Dictionary:
+	return {
+		"tab": func(key: String) -> void:
+			_court_tab = key
+			_refresh_court_panel(),
+		"chiudi": _toggle_court,
+		"personaggio": func(cid: int) -> void: _show_character_info(cid),
+		"seggio": func(building: String) -> void:
+			_court_seat = building
+			_refresh_court_panel(),
+		"concedi": func(anchor: Control, building: String, where: String) -> void:
+			_court_seat = building
+			_open_office_menu(anchor, building, where),
+		"nomina": func(cid: int, building: String) -> void:
+			_court_seat = building
+			_assign_office(cid, building),
+		"revoca": func(cid: int) -> void: _on_revoke_office(cid),
+		"esercito": func(army_id: int) -> void: _on_court_army_pressed(army_id),
+		"regione": func(region_id: String) -> void: _on_court_region_pressed(region_id),
+		"agente": func(agent_id: int) -> void:
+			_court_panel.visible = false
+			_on_reach_agent_pressed(agent_id),
+		"filtro": func(key: String) -> void:
+			_court_filter = key
+			_refresh_court_panel(),
+		"ordina": func(key: String) -> void:
+			_court_sort = key
+			_refresh_court_panel(),
+		"icona_edificio": func(building: String) -> Texture2D: return _building_icon(building, 1, ""),
+	}
+
+
+## Dalla corte alla mappa: seleziona la regione dove si trova il personaggio e centra la vista.
+func _on_court_region_pressed(region_id: String) -> void:
+	_court_panel.visible = false
+	var region: CampaignData.Region = _data.region(region_id)
+	if region != null:
+		_select(region)
+	if _anchors.has(region_id):
+		var target: Vector2 = _anchors[region_id]
+		_camera.position = target
+		_clamp_camera()
+
+
 func _refresh_court_panel() -> void:
 	if _court_panel == null or not _court_panel.visible or _state == null:
+		return
+	if UiTheme.modern:
+		_refresh_court_modern()
 		return
 	_clear_children(_court_box)
 	_court_title.text = Lang.t("Corte · %s · anno %d") % [FactionStyle.full_name_of(_player_id), _state.year]
