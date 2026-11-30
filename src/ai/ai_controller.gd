@@ -28,6 +28,7 @@ static func plan_year(state: GameState, difficulty: String = "", ai_rules: AiRul
 			continue
 		AiFaction.plan(ctx, f.id)
 		planned += 1
+	AiRebels.plan(ctx)   # specifica «IA competitiva» §4: razzie e barricata dei ribelli, dopo le fazioni
 	report["fazioni"] = planned
 	report["ordini"] = ctx.orders
 	report["rifiutati"] = ctx.rejected

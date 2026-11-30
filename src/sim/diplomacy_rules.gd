@@ -33,6 +33,11 @@ var k_strength := 0.6
 var k_weariness := 0.04              ## tregua: per anno di guerra senza svolte (PROVVISORIA)
 var weariness_max_years := 10        ## anni oltre i quali la stanchezza non cresce piu'
 
+## Rancori e coalizione (specifica «IA competitiva» §3.6, `Rivalry`, sezioni [rancore] e [coalizione]). PROVVISORI.
+var rivalry := {"rancore": true, "punti_provincia": 10.0, "rancore_max": 100.0, "calo_annuo": 0.06, "k_rancore": 0.01,
+		"malus_massimo": 0.5, "coalizione": true, "quota_obiettivo": 0.7, "malus_tregua_capo": -0.3, "malus_patti_capo": -0.6,
+		"bonus_alleanza_coalizione": 0.2}
+
 ## Errori di lettura del file (chiave con tipo sbagliato e simili).
 var errors := PackedStringArray()
 
@@ -65,6 +70,13 @@ static func load_file(path: String = DEFAULT_PATH) -> DiplomacyRules:
 	r.k_strength = _float(cfg, "accettazione", "k_forza", r.k_strength)
 	r.k_weariness = _float(cfg, "accettazione", "k_stanchezza", r.k_weariness)
 	r.weariness_max_years = _int(cfg, "accettazione", "anni_stanchezza_max", r.weariness_max_years)
+	for key in r.rivalry.keys():
+		var section := "coalizione" if ["coalizione", "quota_obiettivo", "malus_tregua_capo", "malus_patti_capo", "bonus_alleanza_coalizione"].has(key) else "rancore"
+		var fallback: Variant = r.rivalry[key]
+		if typeof(fallback) == TYPE_BOOL:
+			r.rivalry[key] = _bool(cfg, section, str(key), bool(fallback))
+		else:
+			r.rivalry[key] = _float(cfg, section, str(key), float(fallback))
 	r._check_consistency()
 	return r
 
@@ -91,6 +103,7 @@ func to_dict() -> Dictionary:
 		"k_strength": k_strength,
 		"k_weariness": k_weariness,
 		"weariness_max_years": weariness_max_years,
+		"rivalry": rivalry.duplicate(),
 	}
 
 

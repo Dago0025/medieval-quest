@@ -12,7 +12,7 @@ In partita il tasto **H** mostra in ogni momento l'elenco dei comandi.
 
 ### Menu iniziale
 
-- **Nuova campagna**: scegli la fazione, guarda religione, capitale, province e tesoro di partenza, i punti di forza e i punti deboli storici, imposta la difficoltà e premi «Inizia la campagna».
+- **Nuova campagna**: scegli la fazione, guarda religione, capitale, province e tesoro di partenza, i punti di forza e i punti deboli storici, imposta la difficoltà e premi «Inizia la campagna». A «Difficile» e «Molto difficile» l'IA è più aggressiva e incassa il 15% o il 30% di reddito in più: il vantaggio è scritto accanto alla scelta.
 - **Continua**: riprende l'ultima partita.
 - **Carica partita**: apre l'elenco dei salvataggi.
 - **Impostazioni**: difficoltà dell'IA, inclinazione della plancia, volume di musica ed effetti.
@@ -111,7 +111,7 @@ Ogni provincia ha un castello, edifici, una popolazione con la sua religione, un
 - **Arruolare**: le schede Truppe, Flotta e Agenti mostrano cosa puoi arruolare lì, in base agli edifici. Con «Ripeti la coda» le unità completate ripartono da sole; se il tesoro non basta la coda va in pausa e riprende appena possibile.
 - **Armi e armature**: armaioli e fabbri migliorano le truppe arruolate nella provincia. I livelli compaiono sulle carte: scudo (armatura) sopra, spada (armi) sotto.
 - **Governatore**: nella scheda Governo scegli chi amministra la provincia. Il suo acume influisce su entrate e ordine.
-- **Lealtà**: tasse alte, religione diversa, eserciti stranieri e spie nemiche la abbassano; guarnigioni, edifici religiosi e un buon governatore la alzano. Tasse, guarnigione e governatore contano subito, senza aspettare la fine dell'anno: la scelta della tassa e l'elenco dei candidati governatore mostrano di quanto cambia. Una provincia scontenta si ribella.
+- **Lealtà**: tasse alte, religione diversa, eserciti stranieri e spie nemiche la abbassano; guarnigioni, edifici religiosi e un buon governatore la alzano. Tasse, guarnigione e governatore contano subito, senza aspettare la fine dell'anno: la scelta della tassa e l'elenco dei candidati governatore mostrano di quanto cambia. Una provincia scontenta si ribella. Le province ribelli non sono terre libere: la loro guarnigione cresce ogni anno con truppe del posto, più forte nelle epoche avanzate e con un castello, e a volte un reparto ribelle razzia una provincia vicina poco difesa. Le fazioni del computer preparano le guerre radunando gli eserciti prima di attaccare, ricordano le province che hai tolto loro e, se una fazione si avvicina al dominio, si coalizzano contro di lei.
 - **Commercio**: il commercio locale rende anche senza porto. Con porti e flotte che presidiano le rotte arrivano anche le entrate del commercio marittimo, che crescono con la ricchezza dei porti raggiunti. Una flotta nemica in una zona di mare la chiude.
 
 ### Luoghi leggendari

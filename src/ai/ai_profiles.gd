@@ -91,5 +91,6 @@ static func _hostile_near_force(ctx: AiContext, faction_id: String) -> float:
 				if a.faction == faction_id or seen.has(a.id) or not state.at_war(faction_id, a.faction):
 					continue
 				seen[a.id] = true
-				total += ctx.force(a)
+				# «IA competitiva» §4: le guarnigioni ribelli confinanti razziano di rado, non mettono in difesa disperata
+				total += ctx.force(a) * (AiThreat.REBEL_WEIGHT if a.faction == GameState.REBEL and rid != p.id else 1.0)
 	return total

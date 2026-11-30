@@ -41,6 +41,11 @@ var ai_trade_zones := PackedStringArray()
 var ai_trade_year := -1
 ## Informazioni delle spie (missione «spiare», 18/11/2026): "P:<provincia>" o "A:<id esercito>" -> ultimo anno valido.
 var intel := {}
+## Rancori (specifica «IA competitiva» §3.6, `Rivalry`): id fazione -> punti, crescono con le province perse e calano ogni anno.
+var grudges := {}
+## Campagne militari dell'IA in corso (`AiCampaign`): [{"bersaglio", "raccolta", "dal", "tipo"}]. La simulazione non le legge;
+## si salvano perche' una campagna dura piu' anni.
+var ai_campaigns: Array[Dictionary] = []
 
 
 func _init(faction_id: String = "", start_treasury: int = 0, is_alive: bool = true) -> void:
@@ -103,6 +108,10 @@ func to_dict() -> Dictionary:
 		d["anni_estinta"] = dead_years
 	if uprisings > 0:
 		d["insurrezioni"] = uprisings
+	if not grudges.is_empty():
+		d["rancori"] = grudges.duplicate()
+	if not ai_campaigns.is_empty():
+		d["campagne_ia"] = ai_campaigns.duplicate(true)
 	return d
 
 
@@ -133,6 +142,16 @@ static func from_dict(d: Dictionary) -> FactionState:
 		var rd: Dictionary = routes
 		f.ai_trade_year = int(rd.get("anno", -1))
 		f.ai_trade_zones = SimUtil.strings_from(rd.get("zone", []))
+	var grudge_data: Variant = d.get("rancori", {})
+	if typeof(grudge_data) == TYPE_DICTIONARY:
+		for key in grudge_data:
+			f.grudges[str(key)] = float(grudge_data[key])
+	var campaigns: Variant = d.get("campagne_ia", [])
+	if typeof(campaigns) == TYPE_ARRAY:
+		for c in campaigns:
+			if typeof(c) == TYPE_DICTIONARY:
+				f.ai_campaigns.append({"bersaglio": str(c.get("bersaglio", "")), "raccolta": str(c.get("raccolta", "")),
+					"dal": int(c.get("dal", 0)), "tipo": str(c.get("tipo", ""))})
 	var intel_data: Variant = d.get("spionaggio", {})
 	if typeof(intel_data) == TYPE_DICTIONARY:
 		for key in intel_data:

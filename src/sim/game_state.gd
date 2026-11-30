@@ -67,6 +67,9 @@ const EV_OFFICE_CHANGED := "carica_cambiata"   ## carica di Stato: "azione" (ass
 ## EV_LOYALISTS_RETURN (ADR-070): "provincia", "eserciti", "uomini" (0: gli eserciti c'erano gia'), "precedente" (ribelli).
 const EV_LOYALTY_LOW := "lealta_bassa"
 const EV_REBELLION := "rivolta"
+## «IA competitiva» §4: leva annua (e rinforzo iniziale) delle guarnigioni ribelli, un evento per anno: "fazione" (ribelli),
+## "uomini" e "pile" creati, "province". Non compare nel resoconto: serve ai conti degli uomini.
+const EV_REBEL_LEVY := "leva_ribelli"
 const EV_REBELLION_SPREAD := "rivolta_propagata"
 const EV_FACTION_REEMERGED := "fazione_riemersa"
 const EV_CIVIL_WAR := "guerra_civile"
@@ -228,6 +231,9 @@ var seed_value := 0
 ## Scenario della partita (ADR-068): "auror" (modalita' Auror) o "storico"; "" = non indicato (partite dei test, salvataggi
 ## di prima: Auror). Lo legge il menu per caricare i dati giusti prima del salvataggio.
 var scenario := ""
+## Difficolta' della partita (specifica «IA competitiva» §5: vantaggi economici dichiarati dell'IA, economia.cfg [difficolta]):
+## "facile", "normale", "difficile", "molto_difficile"; "" = nessun vantaggio (partite dei test, salvataggi di prima).
+var difficulty := ""
 var rng := RandomNumberGenerator.new()
 var factions: Array[FactionState] = []      ## ordine di dichiarazione
 var provinces: Array[ProvinceState] = []    ## regioni di terra, ordine di dichiarazione
@@ -892,6 +898,7 @@ func note_owner_change(province_id: String, from_id: String, to_id: String) -> v
 	if SimUtil.norm(from_id) == SimUtil.norm(to_id):
 		return
 	owner_log.append({"anno": year, "provincia": province_id, "da": SimUtil.norm(from_id), "a": SimUtil.norm(to_id)})
+	Rivalry.on_capture(self, from_id, to_id)   # «IA competitiva» §3.6: rancore di chi perde la provincia
 	while owner_log.size() > OWNER_LOG_MAX:
 		owner_log.pop_front()
 

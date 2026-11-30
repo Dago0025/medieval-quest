@@ -164,6 +164,16 @@ func is_king_invulnerable(faction_id: String) -> bool:
 	return bool(d.get("invulnerable_king", false))
 
 
+## Vero se l'armata comandata dal capo della fazione va ovunque in un anno e vede le armate vicine (`armata_del_re_ovunque`,
+## Darkos degli Auror, richiesta di Federico del 30/11/2026).
+func is_king_army_anywhere(faction_id: String) -> bool:
+	var entry: Variant = fixed.get(faction_id.strip_edges().to_upper())
+	if typeof(entry) != TYPE_DICTIONARY:
+		return false
+	var d: Dictionary = entry
+	return bool(d.get("king_army_anywhere", false))
+
+
 ## Provincia dove ricompare il capo invulnerabile giustiziato (`rifugio_re`), "" se non c'e'.
 func king_refuge(faction_id: String) -> String:
 	var entry: Variant = fixed.get(faction_id.strip_edges().to_upper())
@@ -322,6 +332,9 @@ func _read_fixed(auror_path: String) -> void:
 		v = cfg.get_value(section, "re_invulnerabile", null)
 		if typeof(v) == TYPE_BOOL:
 			entry["invulnerable_king"] = bool(v)
+		v = cfg.get_value(section, "armata_del_re_ovunque", null)
+		if typeof(v) == TYPE_BOOL:
+			entry["king_army_anywhere"] = bool(v)
 		v = cfg.get_value(section, "rifugio_re", null)
 		if typeof(v) == TYPE_STRING:
 			entry["king_refuge"] = str(v).to_upper()

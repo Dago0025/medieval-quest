@@ -67,6 +67,12 @@ static func army_reach(state: GameState, army: Army) -> Dictionary:
 	if army == null:
 		return out
 	out[army.region] = REACH_ORIGIN
+	if GameCommands.flies_anywhere(state, army):
+		# armata di Darkos (armata_del_re_ovunque): tutta la terra della mappa in un anno
+		for r in state.campaign.regions:
+			if not r.is_sea and r.id != army.region:
+				out[r.id] = REACH_ATTACK if CampaignUiText.attack_target(state, army, r.id) else REACH_MOVE
+		return out
 	if army.in_castle and state.is_besieged(army.region):
 		return out
 	var here := state.campaign.region(army.region)

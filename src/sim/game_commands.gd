@@ -309,10 +309,13 @@ static func order_move(state: GameState, faction_id: String, army_id: int, path:
 	if army.faction != SimUtil.norm(faction_id):
 		return failure(Lang.t("L'esercito %d non appartiene a %s") % [army_id, SimUtil.faction_label(faction_id)])
 	var faction := state.faction(faction_id)
-	if faction == null or not faction.alive:
+	# i ribelli (fazione non attiva dello startpos) ricevono ordini dalla loro IA (AiRebels, «IA competitiva» §4)
+	if faction == null or (not faction.alive and faction.id != GameState.REBEL):
 		return failure(Lang.t("Fazione sconosciuta o non attiva: %s") % SimUtil.faction_label(faction_id))
 	if path.is_empty():
 		return failure(Lang.t("Percorso vuoto"))
+	if path.size() == 1 and flies_anywhere(state, army):
+		return _order_flight(state, faction_id, army, path[0])
 	if army.in_castle and state.is_besieged(army.region):
 		return failure(Lang.t("L'esercito %d e' assediato nel castello di %s e non puo' muoversi") % [army_id, army.region])
 	var clean := PackedStringArray()
@@ -351,6 +354,41 @@ static func order_move(state: GameState, faction_id: String, army_id: int, path:
 		result["via_mare"] = true
 		result["catena"] = Array(chain)
 	# un esercito che parte non si riaddestra: gli ordini di riaddestramento sono rimborsati
+	_with_retrain_refund(result, RetrainProcessor.cancel_army_orders(state, army.id))
+	return success(result)
+
+
+## Vero se l'esercito e' l'armata del capo di una fazione con `armata_del_re_ovunque` (Darkos degli Auror, richiesta di
+## Federico del 30/11/2026): in un anno arriva in qualunque provincia della mappa, senza confini, mari, oceani, blocchi ne'
+## assedi a trattenerla, e vede eserciti e flotte delle regioni confinanti a quella dove si trova (`SpyIntel`).
+static func flies_anywhere(state: GameState, army: Army) -> bool:
+	if army == null or army.is_fleet or army.stacks.is_empty() or state.rules == null:
+		return false
+	if not state.rules.dynasty.is_king_army_anywhere(army.faction):
+		return false
+	var leader := state.leader_of(army.faction)
+	return leader != null and leader.army == army.id
+
+
+## Ordine di volo dell'armata del capo (`flies_anywhere`): un solo passo, verso qualunque provincia di terra.
+static func _order_flight(state: GameState, faction_id: String, army: Army, target_id: String) -> Dictionary:
+	var next := state.campaign.region(SimUtil.norm(target_id))
+	if next == null:
+		return failure(Lang.t("Regione sconosciuta nel percorso: %s") % target_id)
+	if next.is_sea:
+		return failure(Lang.t("Gli eserciti si muovono solo a terra (%s e' mare)") % next.id)
+	if next.id == army.region:
+		return failure(Lang.t("L'esercito %d e' gia' a %s") % [army.id, next.id])
+	army.path = PackedStringArray([next.id])
+	army.sea_route = PackedStringArray()
+	army.pending_conflict = ""
+	army.assault_ordered = false
+	army.merge_target = 0
+	army.garrison_on_arrival = false
+	army.attack_target = 0
+	if army.in_castle:
+		army.in_castle = false   # l'armata del capo esce anche da un castello assediato
+	var result := {"passi": 1, "attacco": is_hostile_target(state, faction_id, next.id, false), "volo": true}
 	_with_retrain_refund(result, RetrainProcessor.cancel_army_orders(state, army.id))
 	return success(result)
 

@@ -180,7 +180,8 @@ static func acceptance_terms(state: GameState, kind: String, proposer: String, r
 	var weariness_term := 0.0
 	if kind == KIND_TRUCE:
 		weariness_term = dr.k_weariness * float(mini(stalemate_years(state, proposer, recipient), dr.weariness_max_years))
-	var total := base + influence_term + valour_term + religion_term + size_term + war_term + weariness_term
+	var rivalry_term := Rivalry.acceptance_term(state, kind, proposer, recipient)   # «IA competitiva» §3.6
+	var total := base + influence_term + valour_term + religion_term + size_term + war_term + weariness_term + rivalry_term
 	return {
 		"base": base,
 		"influenza": influence_term,
@@ -189,6 +190,7 @@ static func acceptance_terms(state: GameState, kind: String, proposer: String, r
 		"dimensione": size_term,
 		"guerra": war_term,
 		"stanchezza": weariness_term,
+		"rivalita": rivalry_term,
 		"somma": total,
 		"p": clampf(total, dr.p_min, dr.p_max),
 	}

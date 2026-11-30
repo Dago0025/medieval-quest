@@ -414,6 +414,9 @@ var _end_pending := false           ## la schermata di fine partita aspetta che 
 
 
 func _ready() -> void:
+	# schermata di caricamento (30/11/2026): aperta dal menu, o qui se la mappa parte da sola; la chiude la fine di _ready
+	LoadingScreen.open(get_tree(), Lang.t("Carico la partita salvata…") if GameLaunch.load_save != "" else Lang.t("Preparo la nuova campagna…"))
+	await get_tree().process_frame
 	# ADR-077: minimappa nelle proporzioni della mappa del mondo (prima di costruire la barra)
 	OriginalHud.set_minimap_aspect(WorldMap.ASPECT if WorldMap.available() else 0.0)
 	_setup_view()
@@ -430,7 +433,7 @@ func _ready() -> void:
 	if not GameFiles.campaign_available():
 		_show_message(Lang.t("Dati della campagna non trovati:\n%s") % GameFiles.startpos())
 		return
-	if not _load_map():
+	if not await _load_map():
 		return
 	_ready_to_navigate = true
 	GameAudio.play_music(GameAudio.map_music_key(_player_religion()))
@@ -446,6 +449,7 @@ func _ready() -> void:
 		var why := problems[0] if not problems.is_empty() else Lang.t("Immagini dell'interfaccia non trovate.")
 		push_warning(why)
 		_toast_show(why + Lang.t(" L'interfaccia usa gli stili di riserva."))
+	LoadingScreen.close()
 
 
 func _exit_tree() -> void:
@@ -772,7 +776,14 @@ func _load_world_image() -> Image:
 	return image
 
 
+## Fase della schermata di caricamento e un fotogramma per mostrarla (il lavoro seguente blocca la finestra).
+func _loading_step(text: String, progress: float) -> void:
+	LoadingScreen.step(text, progress)
+	await get_tree().process_frame
+
+
 func _load_map() -> bool:
+	await _loading_step(Lang.t("Leggo i dati della campagna…"), 0.1)
 	if GameLaunch.load_save != "":
 		# ADR-068: il salvataggio dice se la partita e' storica o con gli Auror; i dati si leggono per quello scenario
 		var saved := SaveGame.summary(GameLaunch.load_save)
@@ -787,6 +798,7 @@ func _load_map() -> bool:
 	if not lbm.is_valid():
 		_show_message(Lang.t("Impossibile leggere la mappa delle regioni:\n%s") % lbm.error)
 		return false
+	await _loading_step(Lang.t("Preparo la mappa…"), 0.3)
 	var image := _load_world_image() if world else _load_map_image()
 	if image == null:
 		return false
@@ -811,8 +823,10 @@ func _load_map() -> bool:
 	_map_material = map_material
 	_summary_button.visible = true
 	_update_min_zoom()
+	await _loading_step(Lang.t("Carico il salvataggio…") if GameLaunch.load_save != "" else Lang.t("Creo regni, eserciti e personaggi…"), 0.55)
 	if not _start_game():
 		return false
+	await _loading_step(Lang.t("Schiero eserciti e flotte…"), 0.85)
 	_compute_anchors(lbm)
 	if lbm is WorldMap:
 		_name_layer.set_regions(_data, lbm as WorldMap)   # la plancia del mondo non ha i nomi dipinti
@@ -1132,6 +1146,8 @@ func _start_game() -> bool:
 			_show_message(Lang.t("Caricamento non riuscito: %s") % str(r["errore"]))
 			return false
 		_state = r["stato"]
+		if _state.difficulty == "":
+			_state.difficulty = _difficulty()   # salvataggi di prima: la difficolta' attuale (vantaggi dell'IA dichiarati)
 		_player_id = _saved_player(_state, _player_id)
 		_proposal_queue = CampaignUiProposals.queue_ids(_state, _player_id)
 		_prisoner_queue = CampaignUiPrisoners.queue_ids(_state, _player_id)
@@ -1140,6 +1156,7 @@ func _start_game() -> bool:
 	var seed_number := GameLaunch.seed_value if GameLaunch.seed_value != 0 else Settings.NEW_GAME_SEED
 	_state = GameSetup.new_game(_data, _units, _buildings, _rules, seed_number, _heroes)
 	_state.scenario = Scenario.id()
+	_state.difficulty = GameLaunch.difficulty if GameLaunch.difficulty != "" else UserSettings.difficulty()
 	if not _mark_player():
 		return false
 	if not _state.setup_errors.is_empty():
@@ -1164,8 +1181,10 @@ func _is_islamic_player() -> bool:
 	return GameAudio.map_music_key(_player_religion()) == "mappa_islamica"
 
 
-## Difficolta' dell'IA: quella scelta nel menu, poi le impostazioni dell'utente.
+## Difficolta' dell'IA: quella della partita (salvata, «IA competitiva»), poi quella scelta nel menu, poi le impostazioni.
 func _difficulty() -> String:
+	if _state != null and _state.difficulty != "":
+		return _state.difficulty
 	return GameLaunch.difficulty if GameLaunch.difficulty != "" else UserSettings.difficulty()
 
 
@@ -1794,18 +1813,29 @@ func _on_load_chosen(save_name: String) -> void:
 func _load_named(save_name: String) -> void:
 	if _state == null or not _ready_to_navigate:
 		return
+	# schermata di caricamento (30/11/2026): compare prima che il caricamento blocchi la finestra
+	LoadingScreen.open(get_tree(), Lang.t("Carico la partita salvata…"))
+	await get_tree().process_frame
+	await get_tree().process_frame
 	var saved := SaveGame.summary(save_name)
 	if not saved.is_empty() and str(saved.get("scenario", Scenario.AUROR)) != Scenario.id():
-		# ADR-068: salvataggio dell'altro scenario (storico o Auror): servono i suoi dati, si ricarica la mappa
+		# ADR-068: salvataggio dell'altro scenario (storico o Auror): servono i suoi dati, si ricarica la mappa (che chiude la schermata)
 		GameLaunch.load_game(save_name)
 		get_tree().reload_current_scene()
 		return
+	_load_named_now(save_name)
+	LoadingScreen.close()
+
+
+func _load_named_now(save_name: String) -> void:
 	var r := SaveGame.load_file(save_name, _data, _units, _buildings, _rules, _heroes)
 	if not bool(r["ok"]):
 		_toast_show(Lang.t("Caricamento non riuscito: %s") % str(r["errore"]))
 		return
 	var loaded: GameState = r["stato"]
 	_state = loaded
+	if _state.difficulty == "":
+		_state.difficulty = _difficulty()   # salvataggi di prima: la difficolta' attuale (vantaggi dell'IA dichiarati)
 	_player_id = _saved_player(_state, _player_id)
 	if not _mark_player():
 		return
@@ -5529,7 +5559,17 @@ func _on_mission_entry_pressed(index: int) -> void:
 func _select_at(world: Vector2) -> void:
 	_selected_castle = ""
 	var region := _region_map.region_at_pixel(floori(world.x), floori(world.y))
-	if region == null or _selected == null or region.id != _selected.id:
+	# richiesta di Federico (30/11/2026): con un'armata, una flotta o un agente scelti, il clic su una regione li lascia
+	# (senza Esc): si chiude la barra della pedina e si apre la scheda rapida della regione, mai subito la pergamena
+	var released := _selected_army != 0 or _selected_agent != 0
+	if released:
+		_selected_army = 0
+		_selected_agent = 0
+		_details = false
+		_rebuild_markers()
+		_refresh_army_panel()
+		_refresh_agent_panel()
+	if released or region == null or _selected == null or region.id != _selected.id:
 		_province_details = false
 	elif region != null and _selected != null and region.id == _selected.id:
 		_province_details = true   # secondo clic sulla stessa provincia: la pergamena
@@ -9655,6 +9695,7 @@ func _margin() -> MarginContainer:
 
 
 func _show_message(text: String) -> void:
+	LoadingScreen.close()   # un errore durante il caricamento deve vedersi
 	_message.text = CampaignUiText.humanize_ids(_state, text) if _state != null and _state.campaign != null else text
 	_message.visible = true
 

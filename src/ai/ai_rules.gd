@@ -30,7 +30,7 @@ static var _shared: AiRules = null
 
 # --- [generale] ---
 var difficulty := "normale"
-var budget_ms := 200                ## tempo massimo per pianificare un anno di tutte le fazioni (misurato in un test)
+var budget_ms := 300                ## tempo massimo per pianificare un anno di tutte le fazioni (misurato in un test)
 var default_profile := "CATHOLIC_DEFENSIVE"   ## per le fazioni senza SetBehaviour noto
 var poverty_treasury := 0           ## tesoro sotto questo valore (o reddito netto negativo con tesoro sotto la riserva): POVERTY_STRICKEN
 var desperate_ratio := 2.0          ## forza nemica confinante / forza propria oltre cui: DESPERATE_DEFENCE
@@ -75,7 +75,7 @@ var war_factor := 0.85              ## la soglia d'attacco contro chi e' gia' in
 var cautious_neutral_factor := 3.0  ## profili con bersagli «guerra»: contro un vicino neutrale la soglia e' la soglia x questo fattore
 var overextension_share := 0.15     ## quota di regioni di terra oltre la quale la soglia contro neutrali e alleati cresce
 var overextension_k := 3.0          ## ... di 1 + k x (quota - soglia_estensione)
-var rebel_factor := 0.7             ## idem contro i ribelli
+var rebel_factor := 0.55             ## idem contro i ribelli
 # --- [navi] ---
 var naval_factor := 1.3             ## soglia d'attacco moltiplicata per questo fattore negli sbarchi
 var fleets_per_port := 0.5          ## flotte desiderate per provincia con porto (profili navali)
@@ -155,11 +155,20 @@ var trade_peace_weight := 0.002     ## probabilita' di tregua in piu' per denaro
 var trade_building_priority := 1.5  ## bisogno di porto ed edificio commerciale nelle province costiere con merci
 # --- [difficolta_*] ---
 var difficulty_table := {
-	"facile": {"aggressivita": 0.6, "budget": 0.8, "soglia": 1.25},
-	"normale": {"aggressivita": 1.0, "budget": 1.0, "soglia": 1.0},
-	"difficile": {"aggressivita": 1.2, "budget": 1.15, "soglia": 0.9},
-	"molto_difficile": {"aggressivita": 1.4, "budget": 1.3, "soglia": 0.8},
+	"facile": {"aggressivita": 0.6, "budget": 0.8, "soglia": 1.25, "campagne": 1},
+	"normale": {"aggressivita": 1.0, "budget": 1.0, "soglia": 1.0, "campagne": 1},
+	"difficile": {"aggressivita": 1.2, "budget": 1.15, "soglia": 0.9, "campagne": 2},
+	"molto_difficile": {"aggressivita": 1.4, "budget": 1.3, "soglia": 0.8, "campagne": 2},
 }
+# --- [campagne] (specifica «IA competitiva» §3, PROVVISORIA) ---
+## Campagne militari (`AiCampaign`), rivale (`AiStrategy`), coalizione e scelta delle reclute. Chiavi come in ia.cfg.
+var campaign := {"attiva": true, "raggio_raccolta": 5, "durata_max": 10, "fattore_soglia": 0.8, "quota_disponibile": 0.6,
+		"margine_raccolta": 1.2, "candidati_max": 12, "bonus_rivale": 1.5, "bonus_continuita": 1.2, "rancore_rivale": 20.0,
+		"fattore_coalizione": 0.85, "priorita_raccolta": 900.0, "peso_efficienza": 0.5}
+# --- [ribelli_ia] (specifica «IA competitiva» §4, PROVVISORIA) ---
+## IA dei ribelli (`AiRebels`): razzie e barricata. Chiavi come in ia.cfg.
+var rebel_ai := {"razzie": true, "quota_razzie": 0.03, "prob_razzia": 0.3, "rapporto_razzia": 1.4, "quota_pronti": 0.8, "quota_presidio": 0.5,
+		"anni_tregua_iniziale": 25, "bonus_lealisti": 2.0, "soglia_barricata": 1.5}
 ## Profilo -> {chiave: valore}, vedi PROFILE_KEYS.
 var profiles := {
 		"CATHOLIC_EXPANSIONIST_CRUSADER": {"bersagli": "neutrali", "soglia": 1.4, "aggressione": 0.6, "quota_truppe": 0.45, "tetto_mantenimento": 0.65, "margine_difesa": 1.3, "quota_costruzioni": 0.5, "tassa_max": 3, "navale": false},
@@ -324,7 +333,10 @@ static func load_file(path: String = DEFAULT_PATH) -> AiRules:
 		var row: Dictionary = (r.difficulty_table[name] as Dictionary).duplicate()
 		for key in ["aggressivita", "budget", "soglia"]:
 			row[key] = _num(cfg, section, key, float(row[key]))
+		row["campagne"] = _int(cfg, section, "campagne", int(row.get("campagne", 1)))
 		r.difficulty_table[name] = row
+	_read_table(cfg, "ribelli_ia", r.rebel_ai)
+	_read_table(cfg, "campagne", r.campaign)
 	for section in cfg.get_sections():
 		if not section.begins_with("profilo_"):
 			continue
@@ -415,6 +427,7 @@ func to_dict() -> Dictionary:
 		"trade_build_threshold": trade_build_threshold, "trade_reach_years": trade_reach_years,
 		"trade_peace_weight": trade_peace_weight, "trade_building_priority": trade_building_priority,
 		"difficulty_table": difficulty_table.duplicate(true), "profiles": profiles.duplicate(true),
+		"rebel_ai": rebel_ai.duplicate(true), "campaign": campaign.duplicate(true),
 	}
 
 
@@ -433,6 +446,21 @@ func _check_consistency() -> PackedStringArray:
 			row["bersagli"] = "nessuno"
 		row["tassa_max"] = clampi(int(row.get("tassa_max", 2)), 0, 4)
 	return out
+
+
+## Legge dalla sezione `section` le chiavi della tabella `table` (stesso tipo del predefinito: bool, int, float, testo).
+static func _read_table(cfg: ConfigFile, section: String, table: Dictionary) -> void:
+	for key in table.keys():
+		var fallback: Variant = table[key]
+		match typeof(fallback):
+			TYPE_BOOL:
+				table[key] = _bool(cfg, section, str(key), bool(fallback))
+			TYPE_INT:
+				table[key] = _int(cfg, section, str(key), int(fallback))
+			TYPE_FLOAT:
+				table[key] = _num(cfg, section, str(key), float(fallback))
+			_:
+				table[key] = _text(cfg, section, str(key), str(fallback))
 
 
 static func _num(cfg: ConfigFile, section: String, key: String, fallback: float) -> float:

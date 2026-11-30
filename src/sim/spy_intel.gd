@@ -6,7 +6,8 @@ extends RefCounted
 ## - province ed eserciti dove la fazione ha una spia (la sola presenza basta, come nell'originale);
 ## - province ed eserciti spiati con la missione «spiare» negli ultimi `intel_years` anni (`FactionState.intel`).
 ## Eserciti, flotte e guarnigioni si conoscono anche da vicino (richiesta di Federico del 20/11/2026, `watches_region`):
-## nelle proprie province e in quelle o nelle acque che vi confinano, e dove una propria flotta sta o confina. Edifici,
+## nelle proprie province e in quelle o nelle acque che vi confinano, dove una propria flotta sta o confina e, in modalita'
+## Auror, dove sta o confina l'armata di Darkos (`GameCommands.flies_anywhere`, 30/11/2026). Edifici,
 ## lealta' e rendite di una provincia altrui restano alle spie.
 ## Solo calcolo, nessun numero casuale.
 
@@ -65,6 +66,8 @@ static func watches_region(state: GameState, viewer: String, region_id: String) 
 		for a in state.armies_in(str(r)):
 			if a.faction == me and a.is_fleet and not a.stacks.is_empty():
 				return true
+			if a.faction == me and not a.is_fleet and GameCommands.flies_anywhere(state, a):
+				return true   # l'armata di Darkos vede le armate delle regioni vicine (30/11/2026)
 	return false
 
 

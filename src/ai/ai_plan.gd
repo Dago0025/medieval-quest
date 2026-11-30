@@ -33,6 +33,9 @@ var land_share := 0.0
 ## mandato un emissario (tregua, alleanza o nozze): queste ultime non si attaccano quest'anno. Id fazione -> true.
 var betray := {}
 var courting := {}
+## Rivale della fazione quest'anno (`AiStrategy.rival`, calcolato alla prima richiesta).
+var rival := ""
+var rival_ready := false
 ## Agenti gia' impegnati da un modulo quest'anno (id -> true).
 var agents_used := {}
 ## Agenti della fazione (`AiAgents.own_agents`, calcolati alla prima richiesta).

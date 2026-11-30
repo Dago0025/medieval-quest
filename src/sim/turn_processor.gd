@@ -77,6 +77,7 @@ static func end_year(state: GameState) -> Dictionary:
 	EventProcessor.clear_temporary(state)
 	_advance_construction(state)
 	_advance_recruitment(state, errors)
+	RebelForces.grow(state)   # specifica «IA competitiva» §4: leva annua delle guarnigioni ribelli (ribelli.cfg)
 	MercenaryProcessor.process_year(state)   # fase 8d: compagnie di mercenari (invecchiano, si spostano, compaiono)
 	DynastyProcessor.ensure_commanders(state, state.rng, state.year + 1)
 	DiplomacyProcessor.expire_truces(state, state.year + 1)
@@ -84,6 +85,7 @@ static func end_year(state: GameState) -> Dictionary:
 	AurorUnits.ensure_king_guard(state)   # ADR-074: il re degli Auror ha sempre i Corazzieri del Drago
 	HistoricalLimits.update_contact(state)   # ADR-114: arrivo degli europei nelle Americhe (cavalli ai popoli del Nuovo Mondo)
 	RoyalGuard.ensure(state)   # ADR-114: ogni capo combatte con un'unita' a cavallo (a piedi chi non ha cavalli)
+	Rivalry.decay(state)   # «IA competitiva» §3.6: i rancori calano ogni anno
 	for f in state.factions:
 		f.close_year()   # saldo reale dell'anno e spese per voce (2026-11-13)
 	state.record_province_counts()   # corsa al dominio: province di ogni fazione a fine anno (29/11/2026)
@@ -329,9 +331,13 @@ static func _income_and_upkeep(state: GameState, errors: Array[String], warnings
 		var income_farm := int(farm.get(f.id, 0))
 		var income_mines := int(mines.get(f.id, 0))
 		var income_trade := int(trade.get(f.id, 0))
-		var net := income_farm + income_mines + income_trade - upkeep
+		# «IA competitiva»: vantaggio economico dichiarato delle fazioni del computer (economia.cfg [difficolta])
+		var bonus := 0
+		if not f.is_player and f.id != GameState.REBEL:
+			bonus = roundi(float(income_farm + income_mines + income_trade) * state.rules.difficulty_income_bonus(state.difficulty))
+		var net := income_farm + income_mines + income_trade + bonus - upkeep
 		f.treasury -= upkeep
-		f.treasury += income_farm + income_mines + income_trade
+		f.treasury += income_farm + income_mines + income_trade + bonus
 		f.last_income = {
 			"agricoltura": income_farm,
 			"miniere": income_mines,
@@ -339,6 +345,8 @@ static func _income_and_upkeep(state: GameState, errors: Array[String], warnings
 			"mantenimento": upkeep,
 			"netto": net,
 		}
+		if bonus != 0:
+			f.last_income["bonus_difficolta"] = bonus
 		f.record_income(state.year, net)
 		if f.treasury < 0:
 			warnings.append("%s: tesoro negativo (%d) nell'anno %d" % [f.id, f.treasury, state.year])

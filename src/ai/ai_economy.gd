@@ -396,6 +396,8 @@ static func _recruit_priority(plan: AiPlan, p: ProvinceState) -> float:
 	var enemy := float(t.get("nemica", 0.0))
 	if enemy > 0.0:
 		return 1000.0 + 10.0 * enemy / (float(t.get("propria", 0.0)) + 1.0)
+	if AiCampaign.staging_regions(plan.faction).has(p.id):
+		return float(plan.rules.campaign.get("priorita_raccolta", 900.0))   # «IA competitiva»: raccolta di una campagna
 	if bool(t.get("capitale", false)) and _men_in(plan, p.id) < plan.rules.capital_min_men:
 		return 800.0
 	if bool(t.get("fronte", false)):
@@ -419,6 +421,12 @@ static func pick_unit(plan: AiPlan, p: ProvinceState, budget: float, support_roo
 	var best_score := 0.0
 	var multiplier := plan.state.rules.upkeep_multiplier
 	var traits := plan.state.rules.traits   # ADR-089
+	# «IA competitiva» §3.5: il peso dei file (gusto del periodo) si combina con la forza per denaro (costo + 4 anni di
+	# mantenimento): punteggio = (peso / peso massimo)^(1 - e) x (efficienza / efficienza massima)^e, e = peso_efficienza
+	var e := clampf(float(plan.rules.campaign.get("peso_efficienza", 0.5)), 0.0, 1.0)
+	var rows: Array[Dictionary] = []
+	var max_w := 0.0
+	var max_eff := 0.0
 	for u in recruit_options(plan, p, ships):
 		if float(traits.unit_cost(plan.id, u)) > budget or float(u.support_cost) * multiplier * traits.upkeep_factor(plan.id, u) > support_room:
 			continue
@@ -427,11 +435,37 @@ static func pick_unit(plan: AiPlan, p: ProvinceState, budget: float, support_roo
 			w = plan.rules.neutral_weight
 		if w <= 0.0:
 			continue
-		var score := w * (1.0 + (plan.rng.randf() * 2.0 - 1.0) * plan.rules.recruit_noise)
+		var eff := unit_efficiency(plan.state, plan.id, u)
+		rows.append({"u": u, "w": w, "eff": eff})
+		max_w = maxf(max_w, w)
+		max_eff = maxf(max_eff, eff)
+	for row in rows:
+		var u: UnitType = row["u"]
+		var base := pow(float(row["w"]) / maxf(max_w, 0.0001), 1.0 - e) * pow(float(row["eff"]) / maxf(max_eff, 0.0001), e)
+		var score := base * (1.0 + (plan.rng.randf() * 2.0 - 1.0) * plan.rules.recruit_noise)
 		if score > best_score:
 			best_score = score
 			best = u
 	return best
+
+
+static var _efficiency_cache := {}
+
+
+## Forza per denaro di un'unita' per la fazione: forza della pila piena (formula di `Combat`, tratti compresi) / (costo +
+## 4 anni di mantenimento). Memorizzata per tabella, fazione e unita'.
+static func unit_efficiency(state: GameState, faction_id: String, u: UnitType) -> float:
+	var key := "%d|%s|%s" % [state.units.get_instance_id(), faction_id, u.id]
+	if _efficiency_cache.has(key):
+		return float(_efficiency_cache[key])
+	var stack := UnitStack.new(u.id, u.men, 0)
+	var strength := Combat.stack_strength(state, stack) * state.rules.traits.strength_factor(faction_id, u)
+	var cost := float(state.rules.traits.unit_cost(faction_id, u)) + 4.0 * float(u.support_cost) * state.rules.upkeep_multiplier
+	var eff := strength / maxf(1.0, cost)
+	if _efficiency_cache.size() > 20000:
+		_efficiency_cache.clear()
+	_efficiency_cache[key] = eff
+	return eff
 
 
 ## Unita' (truppe di terra o navi) che la fazione puo' reclutare nella provincia, senza guardare costo e mantenimento:

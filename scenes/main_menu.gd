@@ -37,6 +37,7 @@ var _faction_motto: Label            ## ADR-089: titolo dei tratti storici
 var _faction_traits: RichTextLabel   ## ADR-089: descrizione, bonus (verde) e malus (rosso)
 var _traits: FactionTraits
 var _difficulty_new: OptionButton
+var _difficulty_note: Label
 var _difficulty_settings: OptionButton
 var _tilt_slider: HSlider
 var _tilt_label: Label
@@ -407,6 +408,14 @@ func _build_new_page() -> Control:
 	diff_row.add_child(diff_label)
 	_difficulty_new = _difficulty_button()
 	diff_row.add_child(_difficulty_new)
+	# «IA competitiva»: i vantaggi economici dell'IA sono dichiarati accanto alla difficolta' (economia.cfg [difficolta])
+	_difficulty_note = Label.new()
+	_difficulty_note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_difficulty_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_difficulty_note.add_theme_font_size_override("font_size", 13)
+	diff_row.add_child(_difficulty_note)
+	_difficulty_new.item_selected.connect(func(_i: int) -> void: _update_difficulty_note())
+	_update_difficulty_note()
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	detail.add_child(spacer)
@@ -492,6 +501,33 @@ func _slider(lo: float, hi: float, step: float) -> HSlider:
 	s.step = step
 	s.custom_minimum_size = Vector2(220, 24)
 	return s
+
+
+## Testo dei vantaggi dell'IA alla difficolta' scelta nella pagina Nuova campagna.
+func _update_difficulty_note() -> void:
+	if _difficulty_note == null or _difficulty_new == null:
+		return
+	var key := str(UserSettings.DIFFICULTIES[maxi(0, _difficulty_new.selected)])
+	_difficulty_note.text = difficulty_note(key)
+
+
+## Descrizione di una difficolta': ragionamento dell'IA e vantaggio economico dichiarato (dalle regole).
+static func difficulty_note(key: String) -> String:
+	var cfg := ConfigFile.new()
+	var bonus := 0.0
+	if cfg.load(Rules.DEFAULT_PATH) == OK:
+		bonus = float(cfg.get_value("difficolta", "bonus_reddito_" + key, 0.0))
+	var mind := ""
+	match key:
+		"facile":
+			mind = Lang.t("IA prudente")
+		"normale":
+			mind = Lang.t("IA alla pari")
+		_:
+			mind = Lang.t("IA aggressiva")
+	if bonus > 0.0:
+		return Lang.t("%s, reddito dell'IA +%d%%") % [mind, roundi(bonus * 100.0)]
+	return Lang.t("%s, nessun vantaggio economico") % mind
 
 
 func _difficulty_button() -> OptionButton:
@@ -618,6 +654,7 @@ func _on_new_pressed() -> void:
 		_faction_list.select(start)
 		_on_faction_selected(start)
 	_difficulty_new.select(UserSettings.DIFFICULTIES.find(UserSettings.difficulty()))
+	_update_difficulty_note()
 	_show_page(_new_page)
 
 
@@ -691,6 +728,7 @@ func _on_start() -> void:
 		return
 	var difficulty := str(UserSettings.DIFFICULTIES[maxi(0, _difficulty_new.selected)])
 	GameLaunch.new_game(_faction_ids[picked[0]], difficulty, randi_range(1, 2147483646))
+	await _open_loading(Lang.t("Preparo la nuova campagna…"))
 	get_tree().change_scene_to_file(MAP_SCENE)
 
 
@@ -703,7 +741,16 @@ func _on_continue() -> void:
 
 func _on_load_chosen(save_name: String) -> void:
 	GameLaunch.load_game(save_name)
+	await _open_loading(Lang.t("Carico la partita salvata…"))
 	get_tree().change_scene_to_file(MAP_SCENE)
+
+
+## Schermata di caricamento (30/11/2026): si apre subito al clic e resta durante il cambio di scena; la chiude la mappa.
+## Due fotogrammi perche' compaia prima che il caricamento blocchi la finestra.
+func _open_loading(text: String) -> void:
+	LoadingScreen.open(get_tree(), text)
+	await get_tree().process_frame
+	await get_tree().process_frame
 
 
 func _on_settings_save() -> void:

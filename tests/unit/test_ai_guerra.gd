@@ -170,6 +170,7 @@ func test_attacca_un_neutrale_debole_solo_se_il_profilo_lo_vuole(t: TestContext)
 	W.put(s2, W.A, W.A1, 100)
 	W.put(s2, W.B, W.B1, 10)
 	var cautious := _sure_rules()
+	cautious.campaign["attiva"] = false   # qui si prova l'attacco d'occasione: la campagna prenderebbe la ribelle R1 sguarnita
 	var plan := W.plan_for(s2, W.A, "CATHOLIC_DEFENSIVE", W.context(s2, cautious))
 	t.assert_true(AiPolicy.threshold_for(plan, AiPolicy.KIND_NEUTRAL) > plan.threshold, "il difensivo vuole piu' vantaggio contro un neutrale")
 	AiWar.plan(plan)

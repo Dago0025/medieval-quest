@@ -116,6 +116,8 @@ func test_partita_nuova_sui_dati_reali(t: TestContext) -> void:
 	for e in s.events:
 		if str(e["tipo"]) == GameState.EV_ROYAL_GUARD:
 			extra += 1
+		elif str(e["tipo"]) == GameState.EV_REBEL_LEVY:
+			extra += int(e.get("pile", 0))   # «IA competitiva» §4: regni indipendenti (rinforzo iniziale dei ribelli)
 	t.assert_eq(stacks, military + extra, "tutte le unita' militari hanno una pila")
 	t.assert_eq(s.agents.size(), others, "emissari, principesse e simili sono agenti")
 	# la provincia ha i livelli degli edifici della startpos
@@ -396,7 +398,7 @@ func _men_balance(s: GameState) -> int:
 		elif kind == GameState.EV_SITE_TRANSIT or kind == GameState.EV_SITE_EVENT:
 			# luoghi leggendari: navi perse nel transito, uomini persi negli esiti degli eventi
 			balance -= int(e.get("uomini", 0))
-		elif kind == GameState.EV_RETRAINED or kind == GameState.EV_ROYAL_GUARD:
+		elif kind == GameState.EV_RETRAINED or kind == GameState.EV_ROYAL_GUARD or kind == GameState.EV_REBEL_LEVY:
 			# riaddestramento: le pile decimate tornano all'organico pieno, gli uomini aggiunti li dichiara l'evento;
 			# ADR-114: la guardia del capo li crea
 			balance += int(e.get("uomini", 0))

@@ -8,6 +8,8 @@ const KIND_WAR := "guerra"
 const KIND_NEUTRAL := "neutrale"
 ## Fase 7b: un alleato che il piano ha deciso di tradire quest'anno (`AiPlan.betray`): si attacca come un neutrale, con una soglia piu' alta.
 const KIND_BETRAYAL := "tradimento"
+## «IA competitiva» §3.6: provincia del capo da fermare (coalizione); si attacca come un nemico in guerra, con una soglia piu' bassa.
+const KIND_COALITION := "coalizione"
 
 
 ## Natura del bersaglio per la fazione: ribelle, guerra (gia' in guerra), neutrale; "" se non si puo' mai attaccare
@@ -53,6 +55,8 @@ static func threshold_for(plan: AiPlan, kind: String) -> float:
 		return plan.threshold * plan.rules.war_factor
 	if kind == KIND_BETRAYAL:
 		return plan.threshold * plan.rules.betray_factor * overextension(plan)
+	if kind == KIND_COALITION:
+		return plan.threshold * plan.rules.war_factor * float(plan.rules.campaign.get("fattore_coalizione", 0.85))
 	if kind == KIND_NEUTRAL and plan.target_level < 3:
 		return plan.threshold * plan.rules.cautious_neutral_factor * overextension(plan)
 	return plan.threshold * overextension(plan)
@@ -69,12 +73,22 @@ static func attackable(plan: AiPlan, owner_id: String) -> String:
 	var kind := target_kind(plan.state, plan.id, owner_id)
 	if kind == "" and plan.betray.has(owner_id) and plan.state.relation(plan.id, owner_id) == GameState.REL_ALLIANCE:
 		kind = KIND_BETRAYAL
+	# «IA competitiva» §3.6 (scelta di Federico): contro il capo da fermare tutti, anche gli alleati; le tregue restano
+	var leader := plan.ctx.coalition_leader
+	if leader != "" and owner_id == leader and plan.id != leader and plan.target_level >= 1:
+		var rel := plan.state.relation(plan.id, owner_id)
+		if rel == GameState.REL_ALLIANCE:
+			plan.betray[owner_id] = true
+		if rel != GameState.REL_TRUCE:
+			kind = KIND_COALITION
 	if kind == "":
 		return ""
 	if plan.courting.has(owner_id):
 		return ""
 	var needed := 1
-	if kind == KIND_WAR:
+	if kind == KIND_COALITION:
+		needed = 1
+	elif kind == KIND_WAR:
 		needed = 2
 	elif kind == KIND_NEUTRAL:
 		needed = 2  # con bersagli «guerra» la soglia e' piu' alta (threshold_for)

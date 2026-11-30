@@ -45,6 +45,7 @@ static func new_game(campaign: CampaignData, units: UnitProdLoader.UnitTable, bu
 	AurorUnits.ensure_king_guard(state)   # ADR-074: e ha sempre i Corazzieri del Drago
 	HistoricalLimits.update_contact(state)   # ADR-114: europei gia' nelle Americhe all'inizio (cavalli ai nativi)
 	RoyalGuard.ensure(state)   # ADR-114: guardia a cavallo dei capi
+	RebelForces.apply_start(state)   # specifica «IA competitiva» §4: regni indipendenti (ribelli.cfg [inizio])
 	ReligionProcessor.init_religions(state)
 	ProvinceProcessor.init_loyalty(state)
 	return state

@@ -12,7 +12,7 @@ In game, press **H** at any time for the list of controls.
 
 ### Main menu
 
-- **New Campaign**: choose your faction, look at its religion, capital, provinces and starting treasury, its historical strengths and weaknesses, set the difficulty and press "Start Campaign".
+- **New Campaign**: choose your faction, look at its religion, capital, provinces and starting treasury, its historical strengths and weaknesses, set the difficulty and press "Start Campaign". On "Hard" and "Very hard" the AI is more aggressive and earns 15% or 30% more income: the advantage is shown next to the choice.
 - **Continue**: resumes the last game.
 - **Load Game**: opens the list of saves.
 - **Settings**: AI difficulty, board tilt, music and effects volume.
@@ -111,7 +111,7 @@ Each province has a castle, buildings, a population with its own religion, a loy
 - **Recruiting**: the Troops, Fleet and Agents tabs show what you can recruit there, depending on the buildings. With "Repeat the queue" completed units start again on their own; if the treasury runs short the queue pauses and resumes as soon as possible.
 - **Weapons and armour**: armourers and smiths improve the troops recruited in the province. The levels appear on the cards: shield (armour) on top, sword (weapons) below.
 - **Governor**: in the Government tab you choose who runs the province. His acumen affects income and order.
-- **Loyalty**: high taxes, a different religion, foreign armies and enemy spies lower it; garrisons, religious buildings and a good governor raise it. Taxes, garrison and governor take effect at once, without waiting for the end of the year: the tax choice and the list of governor candidates show how much loyalty changes. A discontented province revolts.
+- **Loyalty**: high taxes, a different religion, foreign armies and enemy spies lower it; garrisons, religious buildings and a good governor raise it. Taxes, garrison and governor take effect at once, without waiting for the end of the year: the tax choice and the list of governor candidates show how much loyalty changes. A discontented province revolts. Rebel provinces are not free land: their garrison grows every year with local troops, stronger in later eras and with a castle, and now and then a rebel band raids a poorly defended neighbouring province. The computer factions prepare their wars by gathering their armies before attacking, remember the provinces you took from them and, if one faction gets close to domination, band together against it.
 - **Trade**: local trade pays even without a port. With ports and fleets guarding the routes you also get sea trade income, which grows with the wealth of the ports reached. An enemy fleet in a sea zone closes it.
 
 ### Legendary places

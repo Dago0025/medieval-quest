@@ -37,6 +37,8 @@ var sea_neighbours := {}
 var faction_index := {}
 ## Eserciti gia' impegnati dall'IA quest'anno (id -> true).
 var busy := {}
+## «IA competitiva» §3.6: fazione da fermare quest'anno (`Rivalry.coalition_leader`), "" se nessuna.
+var coalition_leader := ""
 ## Destinazioni via mare degli agenti per i viaggi dell'IA (ADR-053, `AiJourneys.sea_cache`): firma -> regione -> province.
 var journey_sea := {}
 ## Fase 7b: province perse nell'ultimo fine anno ("PERDENTE>VINCITORE" -> quante), dagli eventi dell'anno appena concluso.
@@ -63,6 +65,7 @@ static func build(game: GameState, ai_rules: AiRules, difficulty_name: String = 
 	ctx.state = game
 	ctx.rules = ai_rules
 	ctx.diff = ai_rules.difficulty_params(difficulty_name)
+	ctx.coalition_leader = Rivalry.coalition_leader(game)
 	for i in game.factions.size():
 		ctx.faction_index[game.factions[i].id] = i
 	for r in game.campaign.regions:

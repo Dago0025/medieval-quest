@@ -13,6 +13,7 @@ extends RefCounted
 static func plan(plan_data: AiPlan) -> void:
 	_sieges(plan_data)
 	_defence(plan_data)
+	AiCampaign.plan(plan_data)   # «IA competitiva» §3.2: campagne di piu' anni (raccolta e attacco) prima degli attacchi d'occasione
 	if plan_data.target_level > 0:
 		_attack(plan_data)
 
@@ -92,6 +93,15 @@ static func spare(plan: AiPlan, region_id: String) -> Array[Army]:
 		else:
 			out.append(a2)
 	return out
+
+
+## Versioni pubbliche delle ricerche sul territorio proprio (usate da `AiCampaign`).
+static func own_bfs(plan: AiPlan, start: String, radius: int) -> Dictionary:
+	return _own_bfs(plan, start, radius)
+
+
+static func path_toward(parent: Dictionary, from_id: String, start: String) -> PackedStringArray:
+	return _path_toward(parent, from_id, start)
 
 
 ## Passi di una ricerca in ampiezza sulle province proprie a partire da `start`, fino a `radius` passi: restituisce

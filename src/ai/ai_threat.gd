@@ -9,6 +9,9 @@ extends RefCounted
 
 ## PROVVISORIA: peso di un esercito neutrale nella minaccia (non e' in guerra: puo' attaccare, ma e' meno probabile).
 const NEUTRAL_WEIGHT := 0.25
+## PROVVISORIA: peso di un esercito ribelle in una provincia confinante (AiRebels razzia di rado: una ogni ~30 province ribelli).
+## 0,1 dal 30/11/2026: con 0,3 le fazioni tenevano presidi contro ogni guarnigione ribelle vicina e non attaccavano piu'.
+const REBEL_WEIGHT := 0.1
 
 
 static func build(plan: AiPlan) -> void:
@@ -38,10 +41,10 @@ static func build(plan: AiPlan) -> void:
 				var a: Army = entry
 				if a.faction == plan.id or not _is_hostile(plan, a.faction, vigilant, hostile_cache):
 					continue
-				if rid != p.id and a.faction == GameState.REBEL:
-					continue   # i ribelli non ricevono ordini (profilo REBELS): non escono dalla loro provincia
 				# PROVVISORIA: i neutrali (contano solo per i profili espansionisti) pesano un quarto di un nemico in guerra
 				var weight := 1.0 if plan.state.at_war(plan.id, a.faction) else NEUTRAL_WEIGHT
+				if rid != p.id and a.faction == GameState.REBEL:
+					weight = REBEL_WEIGHT   # «IA competitiva» §4: i ribelli razziano, ma di rado
 				enemy += ctx.force(a) * weight
 				if rid == p.id and not a.in_castle:
 					here += ctx.force(a) * weight

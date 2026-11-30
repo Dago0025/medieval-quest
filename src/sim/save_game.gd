@@ -136,6 +136,8 @@ static func to_dict(state: GameState) -> Dictionary:
 		out["storico_province"] = _plain(state.province_history.duplicate(true))
 	if state.scenario != "":
 		out["scenario"] = state.scenario   # ADR-068: senza la voce = salvataggio Auror (di prima)
+	if state.difficulty != "":
+		out["difficolta"] = state.difficulty   # «IA competitiva»: senza la voce = nessun vantaggio dell'IA
 	out["mappa"] = WorldMap.map_id()   # ADR-077: senza la voce = mappa d'Europa originale
 	return out
 
@@ -203,6 +205,7 @@ static func from_dict(data: Dictionary, campaign: CampaignData, units: UnitProdL
 	state.era = str(d.get("epoca", "EARLY"))
 	state.seed_value = int(str(d.get("seme", "0")))
 	state.scenario = str(d.get("scenario", ""))
+	state.difficulty = str(d.get("difficolta", ""))
 	# ADR-073: prigionieri in attesa (assenti nei salvataggi di prima)
 	var prisoner_list: Variant = d.get("prigionieri", [])
 	if typeof(prisoner_list) == TYPE_ARRAY:

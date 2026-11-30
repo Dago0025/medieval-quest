@@ -134,6 +134,9 @@ var victory := VictoryRules.new()
 
 ## Riaddestramento delle unita' (data/regole/riaddestramento.cfg): costo, limite per provincia, diluizione del valore.
 var retrain := RetrainRules.new()
+## «IA competitiva»: reddito in piu' delle fazioni del computer per difficolta' (economia.cfg [difficolta], dichiarato nel menu).
+var difficulty_income := {"facile": 0.0, "normale": 0.0, "difficile": 0.15, "molto_difficile": 0.3}
+var rebels := RebelRules.new()   ## specifica «IA competitiva» §4: data/regole/ribelli.cfg (spenta nei predefiniti)
 var mercenaries := MercenaryRules.new()   ## fase 8d: data/regole/mercenari.cfg
 ## Tratti storici delle fazioni (data/regole/tratti_fazioni.cfg, ADR-089): bonus e malus per fazione. Vuoti con `Rules.new()`.
 var traits := FactionTraits.new()
@@ -190,6 +193,8 @@ static func load_file(path: String = DEFAULT_PATH) -> Rules:
 		rules.conquest_means[means] = _float(cfg, "conquista", "modo_" + str(means), float(rules.conquest_means[means]))
 	if cfg.has_section_key("conquista", "religione_diversa_distrutta"):
 		rules.conquest_other_religion = bool(cfg.get_value("conquista", "religione_diversa_distrutta", rules.conquest_other_religion))
+	for d in rules.difficulty_income.keys():
+		rules.difficulty_income[d] = _float(cfg, "difficolta", "bonus_reddito_" + str(d), float(rules.difficulty_income[d]))
 	rules.max_building_queue = _int(cfg, "code", "costruzione", rules.max_building_queue)
 	rules.max_unit_queue = _int(cfg, "code", "reclutamento", rules.max_unit_queue)
 	rules._check_consistency()
@@ -254,6 +259,11 @@ static func load_file(path: String = DEFAULT_PATH) -> Rules:
 	if FileAccess.file_exists(merc_path):
 		rules.mercenaries = MercenaryRules.load_file(merc_path)
 		rules.errors.append_array(rules.mercenaries.errors)
+	# I ribelli piu' forti stanno in ribelli.cfg (assente = regola spenta).
+	var rebels_path := path.get_base_dir().path_join("ribelli.cfg")
+	if FileAccess.file_exists(rebels_path):
+		rules.rebels = RebelRules.load_file(rebels_path)
+		rules.errors.append_array(rules.rebels.errors)
 	# I tratti delle fazioni stanno in tratti_fazioni.cfg (assente = nessun tratto, ADR-089).
 	var traits_path := path.get_base_dir().path_join("tratti_fazioni.cfg")
 	if FileAccess.file_exists(traits_path):
@@ -472,3 +482,8 @@ static func _texts(cfg: ConfigFile, section: String, key: String, fallback: Pack
 	for item in items:
 		out.append(String(item).strip_edges().to_upper())
 	return out
+
+
+## Quota di reddito in piu' delle fazioni del computer alla difficolta' `difficulty_name` (0 se sconosciuta o vuota).
+func difficulty_income_bonus(difficulty_name: String) -> float:
+	return float(difficulty_income.get(difficulty_name, 0.0))
