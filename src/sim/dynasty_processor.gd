@@ -462,6 +462,7 @@ static func _extinguish(state: GameState, f: FactionState, predecessor: Characte
 		capital = cf.leader_region
 	for p in state.provinces_of(f.id):
 		lost.append(p.id)
+		state.note_owner_change(p.id, p.owner, GameState.REBEL)
 		p.owner = GameState.REBEL
 		p.building_queue.clear()
 		p.unit_queue.clear()

@@ -127,6 +127,13 @@ static func to_dict(state: GameState) -> Dictionary:
 		out["prigionieri"] = _plain(state.prisoners.duplicate(true))   # ADR-073: senza la voce = nessun prigioniero
 	if state.next_prisoner_id > 1:
 		out["prossimo_prigioniero"] = state.next_prisoner_id
+	# finestre di dettaglio (29/11/2026): senza le voci = storici vuoti
+	if not state.relation_log.is_empty():
+		out["storico_rapporti"] = _plain(state.relation_log.duplicate(true))
+	if not state.owner_log.is_empty():
+		out["cambi_di_mano"] = _plain(state.owner_log.duplicate(true))
+	if not state.province_history.is_empty():
+		out["storico_province"] = _plain(state.province_history.duplicate(true))
 	if state.scenario != "":
 		out["scenario"] = state.scenario   # ADR-068: senza la voce = salvataggio Auror (di prima)
 	out["mappa"] = WorldMap.map_id()   # ADR-077: senza la voce = mappa d'Europa originale
@@ -158,6 +165,18 @@ static func _plain(value: Variant) -> Variant:
 		for item in src_list:
 			out_list.append(_plain(item))
 		return out_list
+	return value
+
+
+## Dopo il JSON i numeri tornano decimali: rimette interi gli anni e i conteggi di uno storico (anche annidati).
+static func _ints(value: Variant) -> Variant:
+	if value is float:
+		return int(value)
+	if value is Dictionary:
+		var src: Dictionary = value
+		for k in src.keys():
+			src[k] = _ints(src[k])
+		return src
 	return value
 
 
@@ -304,6 +323,13 @@ static func from_dict(data: Dictionary, campaign: CampaignData, units: UnitProdL
 	if version >= 9:
 		var victory_data: Dictionary = d.get("vittoria", {})
 		state.victory = VictoryState.from_dict(victory_data)
+	for key_list in [["storico_rapporti", state.relation_log], ["cambi_di_mano", state.owner_log], ["storico_province", state.province_history]]:
+		var raw: Variant = d.get(str(key_list[0]), [])
+		var target: Array[Dictionary] = key_list[1]
+		if typeof(raw) == TYPE_ARRAY:
+			for item in raw:
+				if typeof(item) == TYPE_DICTIONARY:
+					target.append(_ints((item as Dictionary).duplicate(true)))
 	# versione 10: proposte dell'IA al giocatore in attesa; prima nessuna
 	if version >= 10:
 		var proposal_list: Array = d.get("proposte", [])

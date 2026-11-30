@@ -36,13 +36,32 @@ from fase1_regioni import elevation_grid, snap
 
 HALF = 2
 SEA_FIRST = 1024
-RIVER_RANK = 6          # fiumi di Natural Earth con scalerank fino a questo
-RIVER_COST = 14.0       # costo in piu' per pixel di fiume (mezza risoluzione)
+RIVER_RANK = 6          # fiumi di Natural Earth con scalerank fino a questo (fiumi principali: passano dal domain warping)
+RIVER_COST = 14.0       # costo in piu' per pixel di fiume principale (mezza risoluzione)
 SLOPE_COST = 90.0       # peso della pendenza
-NOISE_AMP = 0.55        # ampiezza del rumore (logaritmo del moltiplicatore)
+NOISE_AMP = float(os.environ.get('NOISE_AMP', '0.6'))   # ampiezza del rumore (logaritmo del moltiplicatore); era 0,55
 EUROPA = os.environ.get('EUROPA', '') == '1'
-EU_ROUNDS = 4          # giri di correzione delle velocita' delle province europee
-WARP_AMP = 9.0          # spostamento del domain warping (pixel a mezza risoluzione, deviazione standard)
+EU_ROUNDS = int(os.environ.get('GIRI', '5'))          # giri di correzione delle velocita' delle province europee
+WARP_AMP = float(os.environ.get('WARP_AMP', '0'))       # domain warping (pixel a mezza risoluzione); 0 = spento (29/11)
+# Argini dei confini (29/11/2026, richiesta di Federico: «confini terrestri delle regioni nei continenti piu' realistici»):
+# oltre ai fiumi principali, fiumi minori e confini amministrativi di Natural Earth (stati e suddivisioni, che seguono
+# spesso fiumi, crinali e spartiacque storici) diventano linee che costa attraversare; le regioni che crescono si fermano li'
+# e i confini si posano su quelle linee invece di correre nel mezzo. I tratti rettilinei (confini tracciati col righello nei
+# deserti, paralleli e meridiani) non contano: un confine medievale non li seguirebbe.
+WALLS = [   # (file, scalerank minimo, scalerank massimo, costo per pixel)
+    ('ne_10m_rivers_lake_centerlines.geojson', 0, 5, float(os.environ.get('W_FIUMI1', '28'))),
+    ('ne_10m_rivers_lake_centerlines.geojson', 6, 8, float(os.environ.get('W_FIUMI2', '18'))),
+    ('ne_10m_rivers_lake_centerlines.geojson', 9, 10, float(os.environ.get('W_FIUMI3', '8'))),
+    ('ne_10m_admin_0_boundary_lines_land.geojson', None, None, float(os.environ.get('W_STATI', '16'))),
+    ('ne_10m_admin_1_states_provinces_lines.geojson', None, None, float(os.environ.get('W_PROVINCE', '10'))),
+]
+STRAIGHT_WINDOW = 30.0      # tratto su cui si misura la rettilineita' (pixel a mezza risoluzione, circa 180 km)
+STRAIGHT_RATIO = 0.99       # corda / percorso oltre cui il tratto e' «col righello»
+LONG_SEGMENT = 22.0         # un solo segmento piu' lungo di cosi' (pixel a mezza risoluzione) e' rettilineo
+
+
+CONTACT_ROUNDS = int(os.environ.get('GIRI_CONTATTI', '2'))   # crescite per ritrovare i contatti persi
+GROW = crescita.grow16 if os.environ.get('DIREZIONI', '16') == '16' else crescita.grow
 
 
 def read_index(path):
@@ -61,7 +80,8 @@ def fractal_noise(h, w, seed=11):
     rng = np.random.default_rng(seed)
     total = np.zeros((h, w), np.float32)
     amp_sum = 0.0
-    for scale, amp in ((90, 1.0), (36, 0.6), (14, 0.35), (6, 0.2)):
+    # scale grandi (29/11/2026): i tratti di pianura curvano dolcemente invece di vibrare a ogni pixel
+    for scale, amp in ((160, 1.0), (70, 0.7), (30, 0.35), (12, 0.12)):
         g = rng.standard_normal((h // scale + 3, w // scale + 3)).astype(np.float32)
         up = np.asarray(Image.fromarray(g).resize(((w // scale + 3) * scale, (h // scale + 3) * scale), Image.BICUBIC))
         total += amp * up[:h, :w]
@@ -91,6 +111,149 @@ def river_mask(geo, h, w):
                 if len(seg_x) > 1:
                     d.line(list(zip(seg_x.tolist(), seg_y.tolist())), fill=255, width=2)
     return np.asarray(img) > 0
+
+
+def _lines_px(feature, w, f=HALF):
+    g = feature['geometry']
+    if g is None:
+        return
+    lines = g['coordinates'] if g['type'] == 'MultiLineString' else [g['coordinates']]
+    for line in lines:
+        pts = np.asarray(line, dtype=np.float64)
+        if pts.ndim != 2 or len(pts) < 2:
+            continue
+        x, y = P.to_px(pts[:, 1], pts[:, 0])
+        x = x / f
+        y = y / f
+        cut = np.nonzero(np.abs(np.diff(x)) > w / 2)[0] + 1   # cucitura del cilindro
+        for seg_x, seg_y in zip(np.split(x, cut), np.split(y, cut)):
+            if len(seg_x) > 1:
+                yield seg_x, seg_y
+
+
+def straight_segments(x, y, f=HALF):
+    """Vero per ogni segmento (i, i+1) che sta in un tratto rettilineo: segmento lungo da solo, o finestra di
+    STRAIGHT_WINDOW pixel con corda / percorso sopra STRAIGHT_RATIO."""
+    k = HALF / f       # finestre misurate a mezza risoluzione anche sulla bitmap piena
+    seg = np.hypot(np.diff(x), np.diff(y)) / k
+    out = seg > LONG_SEGMENT
+    arc = np.concatenate([[0.0], np.cumsum(seg)])
+    if arc[-1] >= STRAIGHT_WINDOW:
+        i = np.arange(len(x))
+        j = np.searchsorted(arc, arc + STRAIGHT_WINDOW)
+        ok = j < len(x)
+        i, j = i[ok], j[ok]
+        chord = np.hypot(x[j] - x[i], y[j] - y[i]) / k
+        ratio = chord / np.maximum(arc[j] - arc[i], 1e-6)
+        for a, b in zip(i[ratio > STRAIGHT_RATIO], j[ratio > STRAIGHT_RATIO]):
+            out[a:b] = True
+    return out
+
+
+def chain_pieces(pieces):
+    """Riunisce in catene i pezzi che si toccano agli estremi (estremi arrotondati a 0,05 px), passando solo per i nodi
+    con due pezzi: agli incroci la catena si ferma."""
+    key = lambda x, y: (round(float(x) * 20), round(float(y) * 20))
+    ends = {}
+    for i, (x, y) in enumerate(pieces):
+        ends.setdefault(key(x[0], y[0]), []).append((i, 0))
+        ends.setdefault(key(x[-1], y[-1]), []).append((i, 1))
+    used = [False] * len(pieces)
+    out = []
+
+    def extend(xs, ys, node):
+        while True:
+            nxt = [(j, e) for j, e in ends.get(node, []) if not used[j]]
+            if len(ends.get(node, [])) != 2 or len(nxt) != 1:
+                return
+            j, e = nxt[0]
+            used[j] = True
+            px, py = pieces[j]
+            if e == 1:
+                px, py = px[::-1], py[::-1]
+            xs.extend(px[1:].tolist())
+            ys.extend(py[1:].tolist())
+            node = key(px[-1], py[-1])
+
+    for i, (x, y) in enumerate(pieces):
+        if used[i]:
+            continue
+        used[i] = True
+        xs, ys = x.tolist(), y.tolist()
+        extend(xs, ys, key(xs[-1], ys[-1]))
+        xs.reverse()
+        ys.reverse()
+        extend(xs, ys, key(xs[-1], ys[-1]))
+        out.append((np.asarray(xs), np.asarray(ys)))
+    return out
+
+
+def wall_cost(geo, h, w, f=HALF, width=2):
+    """Costo in piu' dei pixel degli argini (WALLS), sommati dove coincidono; e la maschera dei fiumi principali."""
+    total = np.zeros((h, w), np.float32)
+    for name, lo, hi, cost in WALLS:
+        path = os.path.join(geo, name)
+        if not os.path.exists(path):
+            print('ARGINI MANCANTI', name)
+            continue
+        img = Image.new('L', (w, h), 0)
+        d = ImageDraw.Draw(img)
+        data = json.load(open(path, encoding='utf-8'))
+        kept = dropped = 0
+        pieces = []
+        for feat in data['features']:
+            rank = feat['properties'].get('scalerank')
+            if lo is not None and (rank is None or rank < lo or rank > hi):
+                continue
+            pieces.extend(_lines_px(feat, w, f))
+        # i confini di Natural Earth arrivano spezzati in molti tratti brevi (un confine rettilineo lungo centinaia di
+        # chilometri puo' essere fatto di decine di pezzi da pochi punti): prima si riuniscono le catene, poi si misura
+        for x, y in chain_pieces(pieces):
+            straight = straight_segments(x, y, f)
+            for k in range(len(x) - 1):
+                if straight[k]:
+                    dropped += 1
+                    continue
+                kept += 1
+                d.line([(x[k], y[k]), (x[k + 1], y[k + 1])], fill=255, width=width)
+        m = np.asarray(img) > 0
+        total += cost * m
+        print('argini %s %s-%s: %d segmenti, %d rettilinei scartati' % (name, lo, hi, kept, dropped))
+    return total
+
+
+REFINE = int(os.environ.get('RIFINITURA', '5'))   # fascia (pixel della bitmap piena) rifatta a piena risoluzione
+
+
+def refine_full(full, mask, base_half, noise_half, geo, n_labels):
+    """La crescita a mezza risoluzione lascia confini a scalini di 2 pixel e argini disegnati a mezza risoluzione: in una
+    fascia di REFINE pixel attorno a ogni confine di terra la crescita si rifa' a piena risoluzione, con gli argini
+    disegnati sulla bitmap piena. Il confine si posa sul fiume o sul confine storico vicino, al pixel (29/11/2026)."""
+    H, W = full.shape
+    walls = wall_cost(geo, H, W, 1, 3)
+    up = lambda a: np.repeat(np.repeat(a, HALF, axis=0), HALF, axis=1)[:H, :W]
+    base = np.ones((H, W), np.float32)
+    noise = np.ones((H, W), np.float32)
+    b, nz = up(base_half), up(noise_half)
+    base[:b.shape[0], :b.shape[1]] = b
+    noise[:nz.shape[0], :nz.shape[1]] = nz
+    cost = ((base + walls) * noise).astype(np.float64)
+    del walls, base, noise, b, nz
+    edge = np.zeros((H, W), bool)
+    d = (full[:, 1:] != full[:, :-1]) & (full[:, 1:] > 0) & (full[:, :-1] > 0)
+    edge[:, 1:] |= d
+    edge[:, :-1] |= d
+    d = (full[1:, :] != full[:-1, :]) & (full[1:, :] > 0) & (full[:-1, :] > 0)
+    edge[1:, :] |= d
+    edge[:-1, :] |= d
+    band = ndimage.binary_dilation(edge, iterations=REFINE) & mask
+    seeds = mask & ~band & ndimage.binary_dilation(band, iterations=1)
+    ys, xs = np.nonzero(seeds)
+    lab = GROW(band | seeds, cost, ys.astype(np.int64), xs.astype(np.int64), full[ys, xs].astype(np.int32),
+               np.ones(n_labels + 1, np.float64))
+    ok = band & (lab > 0)
+    full[ok] = lab[ok]
+    return full
 
 
 def warp(lab, passable, rivers, seeds_yx=None, seed=5):
@@ -215,16 +378,18 @@ def main(defs_path, data_dir, geo, out):
     h, w = mh.shape
     elev = elevation_grid(geo, w, h, HALF)
     gy, gx = np.gradient(ndimage.gaussian_filter(elev, 1.0))
-    cost = 1.0 + SLOPE_COST * np.hypot(gx, gy) + 2.0 * np.clip(elev - 0.35, 0, 1)
+    base = 1.0 + SLOPE_COST * np.hypot(gx, gy) + 2.0 * np.clip(elev - 0.35, 0, 1)
     rivers = river_mask(geo, h, w)
-    cost = cost + RIVER_COST * rivers
-    cost = (cost * np.exp(NOISE_AMP * fractal_noise(h, w))).astype(np.float64)
+    walls = wall_cost(geo, h, w)
+    noise_mult = np.exp(NOISE_AMP * fractal_noise(h, w)).astype(np.float32)
+    cost = ((base + walls) * noise_mult).astype(np.float64)
 
     # ---- semi
     lab_index = {d.id: index_of[d.id] for d in grow_defs}
     speed = np.ones(next_index + 1, np.float64)
     for d in grow_defs:
         speed[lab_index[d.id]] = d.speed
+    speed0 = speed.copy()
     sy, sx, sl = [], [], []
     seeds_full = {}
     for d in grow_defs:
@@ -256,6 +421,29 @@ def main(defs_path, data_dir, geo, out):
             if 0 <= yy < h and 0 <= xx < w and mh[yy, xx]:
                 sy.append(yy); sx.append(xx); sl.append(lab_index[d.id])
                 seeds_full.setdefault(lab_index[d.id], []).append((py + so[0].start, px + so[1].start))
+    # le regioni che avevano un porto tengono la costa (29/11/2026: con gli argini Cuzco, Muisca, Lituania e Cree la
+    # perdevano): un seme in piu' sul pixel di terra della regione piu' vicino al porto di prima
+    old_port_px = {}
+    for l in open(os.path.join(data_dir, 'startpos_mondo.txt'), encoding='latin-1'):
+        if l.startswith('SetPort::'):
+            f = l.split('\t')
+            old_port_px[f[1].strip()] = (int(f[2]) // P.STARTPOS_SCALE, int(f[3]) // P.STARTPOS_SCALE)
+    for d in grow_defs:
+        if d.id not in old_port_px or d.id not in index_of:
+            continue
+        px0, py0 = old_port_px[d.id]
+        i = index_of[d.id]
+        y0, y1 = max(0, py0 - 40), min(H, py0 + 41)
+        x0, x1 = max(0, px0 - 40), min(W, px0 + 41)
+        ys, xs = np.nonzero(lab_old[y0:y1, x0:x1] == i)
+        if ys.size == 0:
+            continue
+        k = int(np.argmin((ys + y0 - py0) ** 2 + (xs + x0 - px0) ** 2))
+        fy, fx = int(ys[k] + y0), int(xs[k] + x0)
+        hy, hx = fy // HALF, fx // HALF
+        if 0 <= hy < h and 0 <= hx < w and mh[hy, hx]:
+            sy.append(hy); sx.append(hx); sl.append(lab_index[d.id])
+            seeds_full.setdefault(lab_index[d.id], []).append((fy, fx))
     castles_full = {}
     for d in grow_defs:
         cx, cy = P.to_px(*d.castle)
@@ -263,93 +451,131 @@ def main(defs_path, data_dir, geo, out):
     missing = [d.id for d in grow_defs if lab_index[d.id] not in seeds_full]
     if missing:
         raise SystemExit('regioni senza semi validi: %s' % missing)
-    seed_args = (np.array(sy, np.int64), np.array(sx, np.int64), np.array(sl, np.int32))
-    grown = crescita.grow(mh, cost, *seed_args, speed)
-    if EUROPA:
-        # le province europee tengono piu' o meno l'estensione di prima: velocita' corretta in qualche giro
-        target = np.bincount(np.asarray(Image.fromarray(lab_old.astype(np.int32)).resize((w, h), Image.NEAREST)).ravel(),
-                             minlength=next_index + 1).astype(np.float64)
-        eu_idx = np.array([index_of[d.id] for d in grow_defs if d.kind == 'EU'])
-        for it in range(EU_ROUNDS):
-            area = np.bincount(grown.ravel(), minlength=next_index + 1).astype(np.float64)
-            ratio = target[eu_idx] / np.maximum(area[eu_idx], 1.0)
-            speed[eu_idx] *= np.clip(np.sqrt(ratio), 0.7, 1.45)
-            grown = crescita.grow(mh, cost, *seed_args, speed)
-            err = np.abs(np.log(np.maximum(area[eu_idx], 1) / np.maximum(target[eu_idx], 1)))
-            print('giro %d: scarto medio delle aree europee %.0f%%' % (it + 1, 100 * (np.exp(err.mean()) - 1)))
-    grown = nearest_fill(grown, grown > 0, mh & (grown == 0))
-    grown = warp(grown, mh, rivers, (seed_args[0], seed_args[1]))
-    print('crescita fatta')
+    # contatti di prima da non perdere (29/11/2026: Gao doveva restare conteso tra Ghana e Kanem): se un paio di regioni
+    # confinanti non si tocca piu', un seme per parte sul punto dove si toccavano, e si rifa' la crescita
+    old_contacts = {}
+    lab_old32 = lab_old.astype(np.int32)
+    grow_idx = np.array(sorted(lab_index.values()))
+    for ax in (0, 1):
+        a = lab_old32[:-1, :] if ax == 0 else lab_old32[:, :-1]
+        b = lab_old32[1:, :] if ax == 0 else lab_old32[:, 1:]
+        sel = (a != b) & np.isin(a, grow_idx) & np.isin(b, grow_idx)
+        ys, xs = np.nonzero(sel)
+        for y, x in zip(ys[::7].tolist(), xs[::7].tolist()):
+            ia, ib = int(a[y, x]), int(b[y, x])
+            k = (min(ia, ib), max(ia, ib))
+            if k not in old_contacts:
+                pa = (y, x)
+                pb = (y + 1, x) if ax == 0 else (y, x + 1)
+                old_contacts[k] = (pa, pb) if ia < ib else (pb, pa)
+    print('contatti di terra di prima', len(old_contacts))
+    for attempt in range(CONTACT_ROUNDS):
+        seed_args = (np.array(sy, np.int64), np.array(sx, np.int64), np.array(sl, np.int32))
+        grown = GROW(mh, cost, *seed_args, speed)
+        if True:
+            # le province europee tengono piu' o meno l'estensione di prima: velocita' corretta in qualche giro
+            # anche le regioni TERRA tengono l'estensione di prima (29/11/2026: gli argini non devono cambiare l'equilibrio)
+            target = np.bincount(np.asarray(Image.fromarray(lab_old.astype(np.int32)).resize((w, h), Image.NEAREST)).ravel(),
+                                 minlength=next_index + 1).astype(np.float64)
+            eu_idx = np.array([index_of[d.id] for d in grow_defs if d.id in regs])
+            for it in range(EU_ROUNDS):
+                area = np.bincount(grown.ravel(), minlength=next_index + 1).astype(np.float64)
+                ratio = target[eu_idx] / np.maximum(area[eu_idx], 1.0)
+                speed[eu_idx] *= np.clip(np.sqrt(ratio), 0.7, 1.45)
+                grown = GROW(mh, cost, *seed_args, speed)
+                err = np.abs(np.log(np.maximum(area[eu_idx], 1) / np.maximum(target[eu_idx], 1)))
+                print('giro %d: scarto medio delle aree %.0f%%' % (it + 1, 100 * (np.exp(err.mean()) - 1)))
+        grown = nearest_fill(grown, grown > 0, mh & (grown == 0))
+        if WARP_AMP > 0:
+            grown = warp(grown, mh, rivers, (seed_args[0], seed_args[1]))
+        print('crescita fatta')
 
-    # ---- piena risoluzione
-    up = np.repeat(np.repeat(grown, HALF, axis=0), HALF, axis=1)
-    full = np.zeros((H, W), np.int32)
-    full[:up.shape[0], :up.shape[1]] = up
-    full[~mask] = 0
-    full = nearest_fill(full, full > 0, mask & (full == 0))
+        # ---- piena risoluzione
+        up = np.repeat(np.repeat(grown, HALF, axis=0), HALF, axis=1)
+        full = np.zeros((H, W), np.int32)
+        full[:up.shape[0], :up.shape[1]] = up
+        full[~mask] = 0
+        full = nearest_fill(full, full > 0, mask & (full == 0))
+        if REFINE > 0:
+            full = refine_full(full, mask, base, noise_mult, geo, next_index)
+            print('confini rifiniti a piena risoluzione')
 
-    # isole: in ogni pezzo di terra ridisegnata valgono solo le regioni con un seme li' (se ce ne sono)
-    comp, ncomp = ndimage.label(mask)
-    seeds_in = {}
-    for i, pts in seeds_full.items():
-        for (y, x) in pts:
-            c = comp[y, x]
-            if c == 0:
-                win = comp[max(0, y - 6):y + 7, max(0, x - 6):x + 7]
-                vals = win[win > 0]
-                if vals.size == 0:
-                    continue
-                c = np.bincount(vals).argmax()
-            seeds_in.setdefault(int(c), set()).add(i)
-    objs = ndimage.find_objects(comp)
-    # pezzi di terra senza nessun seme (isolette): restano alla regione di prima
-    unseeded = np.isin(comp, np.array([c for c in range(1, ncomp + 1) if c not in seeds_in], np.int64))
-    full[unseeded] = lab_old[unseeded]
-    for c, allowed_set in seeds_in.items():
-        sl_ = objs[c - 1]
-        sub = full[sl_]
-        m = comp[sl_] == c
-        allowed = np.isin(sub, np.array(sorted(allowed_set)))
-        bad = m & ~allowed
-        if bad.any() and (m & allowed).any():
-            di = ndimage.distance_transform_edt(~(m & allowed), return_distances=False, return_indices=True)
-            sub[bad] = sub[di[0][bad], di[1][bad]]
-            full[sl_] = sub
-    # pezzi staccati senza seme che toccano altra terra ridisegnata: alla regione vicina
-    for _ in range(2):
-        orphan = np.zeros((H, W), bool)
-        objs_l = ndimage.find_objects(full)
-        for i, s in enumerate(objs_l, start=1):
-            if s is None:
-                continue
-            m = full[s] == i
-            pieces, n = ndimage.label(m)
-            if n <= 1:
-                continue
-            sizes = np.bincount(pieces.ravel())
-            sizes[0] = 0
-            keep = {int(sizes.argmax())}
-            for (py, px) in seeds_full.get(i, []):
-                ly, lx = py - s[0].start, px - s[1].start
-                if 0 <= ly < m.shape[0] and 0 <= lx < m.shape[1]:
-                    win = pieces[max(0, ly - 6):ly + 7, max(0, lx - 6):lx + 7]
+        # isole: in ogni pezzo di terra ridisegnata valgono solo le regioni con un seme li' (se ce ne sono)
+        comp, ncomp = ndimage.label(mask)
+        seeds_in = {}
+        for i, pts in seeds_full.items():
+            for (y, x) in pts:
+                c = comp[y, x]
+                if c == 0:
+                    win = comp[max(0, y - 6):y + 7, max(0, x - 6):x + 7]
                     vals = win[win > 0]
-                    if vals.size:
-                        keep.add(int(np.bincount(vals).argmax()))
-            bad = (pieces > 0) & ~np.isin(pieces, np.array(sorted(keep)))
-            o = orphan[s]
-            o |= bad
-            orphan[s] = o
-        grown_o = ndimage.binary_dilation(orphan, iterations=1) & mask & ~orphan
-        touched = np.unique(comp[grown_o])
-        orphan &= np.isin(comp, touched[touched > 0])
-        if not orphan.any():
-            break
-        full = nearest_fill(full, (full > 0) & ~orphan, orphan)
+                    if vals.size == 0:
+                        continue
+                    c = np.bincount(vals).argmax()
+                seeds_in.setdefault(int(c), set()).add(i)
+        objs = ndimage.find_objects(comp)
+        # pezzi di terra senza nessun seme (isolette): restano alla regione di prima
+        unseeded = np.isin(comp, np.array([c for c in range(1, ncomp + 1) if c not in seeds_in], np.int64))
+        full[unseeded] = lab_old[unseeded]
+        for c, allowed_set in seeds_in.items():
+            sl_ = objs[c - 1]
+            sub = full[sl_]
+            m = comp[sl_] == c
+            allowed = np.isin(sub, np.array(sorted(allowed_set)))
+            bad = m & ~allowed
+            if bad.any() and (m & allowed).any():
+                di = ndimage.distance_transform_edt(~(m & allowed), return_distances=False, return_indices=True)
+                sub[bad] = sub[di[0][bad], di[1][bad]]
+                full[sl_] = sub
+        # pezzi staccati senza seme che toccano altra terra ridisegnata: alla regione vicina
+        for _ in range(2):
+            orphan = np.zeros((H, W), bool)
+            objs_l = ndimage.find_objects(full)
+            for i, s in enumerate(objs_l, start=1):
+                if s is None:
+                    continue
+                m = full[s] == i
+                pieces, n = ndimage.label(m)
+                if n <= 1:
+                    continue
+                sizes = np.bincount(pieces.ravel())
+                sizes[0] = 0
+                keep = {int(sizes.argmax())}
+                for (py, px) in seeds_full.get(i, []):
+                    ly, lx = py - s[0].start, px - s[1].start
+                    if 0 <= ly < m.shape[0] and 0 <= lx < m.shape[1]:
+                        win = pieces[max(0, ly - 6):ly + 7, max(0, lx - 6):lx + 7]
+                        vals = win[win > 0]
+                        if vals.size:
+                            keep.add(int(np.bincount(vals).argmax()))
+                bad = (pieces > 0) & ~np.isin(pieces, np.array(sorted(keep)))
+                o = orphan[s]
+                o |= bad
+                orphan[s] = o
+            grown_o = ndimage.binary_dilation(orphan, iterations=1) & mask & ~orphan
+            touched = np.unique(comp[grown_o])
+            orphan &= np.isin(comp, touched[touched > 0])
+            if not orphan.any():
+                break
+            full = nearest_fill(full, (full > 0) & ~orphan, orphan)
 
-    full = one_piece_per_landmass(full, mask, comp, castles_full)
+        full = one_piece_per_landmass(full, mask, comp, castles_full)
+        now = crescita.adjacency(full.astype(np.int32))
+        lost = [k for k in old_contacts if k not in now]
+        print('giro dei contatti %d: %d contatti persi' % (attempt + 1, len(lost)))
+        if not lost or attempt == CONTACT_ROUNDS - 1:
+            break
+        for (ia, ib) in lost:
+            for lab_i, (fy, fx) in zip((ia, ib), old_contacts[(ia, ib)]):
+                hy, hx = fy // HALF, fx // HALF
+                if 0 <= hy < h and 0 <= hx < w and mh[hy, hx]:
+                    sy.append(hy); sx.append(hx); sl.append(lab_i)
+                    seeds_full.setdefault(lab_i, []).append((fy, fx))
+        speed = speed0.copy()
     lab = lab_old.copy()
     lab[mask] = full[mask].astype(np.uint16)
+    import ritocchi
+    ritocchi.apply(lab, index_of, geo)      # ritocchi storici (Stato della Chiesa unito, 29/11/2026)
     auror = lab.copy()
     diff = auror_old != lab_old          # l'isola di Atlantide e i mari attorno
     auror[diff] = auror_old[diff]
@@ -463,10 +689,15 @@ def main(defs_path, data_dir, geo, out):
             a, b = aliases.get(a, a), aliases.get(b, b)
             if a != b:
                 pairs.add(tuple(sorted((a, b))))
-    for a, bs in adj.items():
-        if a in terra_ids:
-            for b in bs:
-                pairs.add(tuple(sorted((a, b))))
+    if os.environ.get('CONFINANTI', 'prima') == 'bitmap':
+        for a, bs in adj.items():
+            if a in terra_ids:
+                for b in bs:
+                    pairs.add(tuple(sorted((a, b))))
+    # confinanti di prima, tutti e soli (29/11/2026): la rete delle mosse, i porti e l'equilibrio della campagna non cambiano
+    # anche dove i confini nuovi si spostano di qualche pixel (come per le province europee dell'originale, ADR-159).
+    # CONFINANTI=bitmap aggiunge i contatti della bitmap nuova
+    pairs |= old_pairs
     new_ids = [d.id for d in terra if d.id not in regs]
     out_lines = []
     section = ''

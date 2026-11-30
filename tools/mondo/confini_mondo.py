@@ -23,6 +23,8 @@ import numpy as np
 KIND_LAND_LAND, KIND_COAST, KIND_SEA_SEA, KIND_LAND_NONE, KIND_SEA_NONE = range(5)
 MAGIC = 0x4D514231
 TOL_INTERNI = 4.0   # pixel della bitmap: terra-terra e mare-mare
+TOL_TERRA = 2.0     # terra-terra (29/11/2026): i confini rifiniti a piena risoluzione seguono fiumi e confini storici,
+                    # una tolleranza alta ne cancellerebbe le anse; i mari restano a TOL_INTERNI
 TOL_COSTE = 1.5     # terra-mare e confini con "nessuna regione": restano sulla costa dipinta
 CHAIKIN_ITER = 3
 
@@ -198,7 +200,7 @@ def main(src, dst, sea_first=1024, tol_interni=TOL_INTERNI, tol_coste=TOL_COSTE,
             if closed and kind in (KIND_COAST, KIND_LAND_NONE, KIND_SEA_NONE) and np.ptp(pts, axis=0).max() < 6:
                 continue
             if len(pts) >= 3:
-                tol = tol_interni if kind in (KIND_LAND_LAND, KIND_SEA_SEA) else tol_coste
+                tol = TOL_TERRA if kind == KIND_LAND_LAND else (tol_interni if kind == KIND_SEA_SEA else tol_coste)
                 simple = simplify(pts, tol)
                 if closed and len(simple) < 4:
                     simple = pts

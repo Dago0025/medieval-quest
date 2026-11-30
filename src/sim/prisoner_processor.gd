@@ -125,6 +125,13 @@ static func _add(state: GameState, captor: String, loser: String, region_id: Str
 		state.prisoners.append(entry)
 	var list: Array = entry["pile"]
 	list.append_array(stacks)
+	# prigionieri presi dal comandante vincitore (scheda del generale, 29/11/2026): uomini delle pile catturate
+	var captor_c := state.character(captor_commander_id) if captor_commander_id > 0 else null
+	if captor_c != null:
+		var men := 0
+		for st in stacks:
+			men += int((st as Dictionary).get("uomini", (st as Dictionary).get("men", 0)))
+		captor_c.counters["prigionieri_presi"] = int(captor_c.counters.get("prigionieri_presi", 0)) + men + people.size()
 	var chars: Array = entry["personaggi"]
 	for cid in people:
 		var c := state.character(int(cid))

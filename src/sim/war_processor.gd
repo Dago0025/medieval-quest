@@ -624,6 +624,7 @@ static func _conquer(state: GameState, province: ProvinceState, conqueror: Strin
 	var siege := state.siege_in(province.id)
 	var damage := ConquestDamage.apply(state, province, conqueror, means)   # 15/11: edifici persi nella conquista
 	province.owner = conqueror
+	state.note_owner_change(province.id, previous, conqueror)
 	if province.first_conqueror == "" and conqueror != GameState.REBEL:
 		province.first_conqueror = conqueror
 	state.mark_war_turn(conqueror, previous)

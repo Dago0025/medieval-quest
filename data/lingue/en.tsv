@@ -39,6 +39,7 @@
  (tesoro insufficiente)	 (insufficient treasury)
  (tu)	 (you)
  (valore %d)	 (value %d)
+ (voi)	 (you)
  (zelo %d)	 (zeal %d)
  (zelo della provincia %d)	 (province zeal %d)
  Alleanze rotte con %s.	 Alliances broken with %s.
@@ -105,7 +106,9 @@
  · %d denari	 · %d denarii
  · %d scelte	 · %d selected
  · Papa %s	 · Pope %s
+ · alleati	 · allies
  · arrivo in %s	 · arriving in %s
+ · in guerra con voi	 · at war with you
  · in missione	 · on a mission
  · obiettivo %s	 · target %s
  · oltre il %s: rivolta eretica	 · over %s: heretic revolt
@@ -121,20 +124,29 @@
 %d %s %s per %s e %s all'esercito %d all'arrivo.	%d %s %s for %s and %s army %d on arrival.
 %d %s: trascinane %s sull'obiettivo o clic destro.	%d %s: drag %s onto the target or right-click.
 %d anni	%d years
+%d anni alla fine	%d years to the end
 %d anni · %d %s	%d years old · %d %s
+%d armate dentro	%d armies inside
 %d avvenimenti	%d events
+%d crociate in corso	%d crusades under way
 %d dei vostri sono stati catturati.	%d of your men were captured.
 %d denari	%d denarii
 %d denari a fine anno se accetta	%d denarii at year end if it accepts
 %d denari l'anno	%d denarii a year
+%d distrutte	%d destroyed
 %d eserciti	%d armies
+%d fazioni in gioco	%d factions in play
 %d flotte	%d fleets
 %d flotte attaccano la flotta %s (%s).	%d fleets attack the fleet %s (%s).
+%d guerre aperte	%d open wars
 %d l'anno	%d a year
 %d navi perdute	%d ships lost
 %d non possono (castello pieno o ordine non valido)	%d cannot (castle full or invalid order)
 %d pile dell'esercito %d di %s tornano all'organico pieno a %s (%d uomini, %d denari).	%d units of army %d of %s return to full strength at %s (%d men, %d denarii).
 %d pile spostate.	%d units moved.
+%d posti su %d	%d places of %d
+%d province	%d provinces
+%d province su %d necessarie	%d provinces out of %d needed
 %d ribelli	%d rebels
 %d si barricano nel castello di %s%s	%d withdraw into the castle at %s%s
 %d stelle	%d stars
@@ -153,6 +165,7 @@
 %d. %s · in pausa: servono %d denari	%d. %s · paused: %d denarii needed
 %da	%dy
 %d° in coda	No. %d in queue
+%d° posto	#%d
 %s %d uomini	%s %d men
 %s %d: bersaglio %s	%s %d: target %s
 %s %d: bersaglio tolto.	%s %d: target cleared.
@@ -219,6 +232,7 @@
 %s conquista %s.	%s conquers %s.
 %s corrompe l'esercito %d di %s per %d denari (%s).	%s bribes army %d of %s for %d denarii (%s).
 %s dal %d	%s since %d
+%s del mondo · il dominio è al %s	%s of the world · dominion is at %s
 %s denari	%s denarii
 %s detiene gia' questa carica	%s already holds this office
 %s di %s	%s of %s
@@ -302,6 +316,7 @@
 %s non esiste piu'	%s is no more
 %s non ha ordini da annullare.	%s has no orders to cancel.
 %s non ha piu' province dove far tornare %s.	%s has no provinces left to bring back %s.
+%s non ha province.	%s has no provinces.
 %s non ha un castello.	%s has no castle.
 %s non ha un organico valido	%s has no valid strength
 %s non ha un porto	%s has no port
@@ -326,6 +341,7 @@
 %s prende in moglie %s%s.	%s takes %s as his wife%s.
 %s prende in moglie %s, nobildonna %s%s.	%s takes %s, a noblewoman %s, as his wife%s.
 %s propone a %s: %s (risposta entro il %d) (%s).	%s proposes to %s: %s (reply by %d) (%s).
+%s province negli ultimi 10 anni	%s provinces in the last 10 years
 %s raggiunge %s a %s e vi si unirà all'arrivo, se c'è posto.	%s reaches %s at %s and will merge on arrival, if there is room.
 %s recluta %s (%s) a %s.	%s recruits %s (%s) at %s.
 %s riceve il titolo di %s (%s).	%s receives the title of %s (%s).
@@ -359,6 +375,7 @@
 %s ti propone %s.	%s proposes %s to you.
 %s tiene prigionieri questi tuoi uomini, catturati a %s:	%s holds these men of yours, captured at %s:
 %s torna al pieno delle forze a fine anno: %d %s, %d uomini, %d denari.	%s returns to full strength at year end: %d %s, %d men, %d denarii.
+%s uomini	%s men
 %s va a %s e a fine anno si barrica nel castello con le unità che ci stanno.	%s moves to %s and at year end withdraws into the castle with the units that fit.
 %s vivra' %d anni in piu'	%s will live %d years longer
 %s volte quello normale	%s times the normal rate
@@ -368,6 +385,8 @@
 %s · %s · acume %d · lealtà %d	%s · %s · acumen %d · loyalty %d
 %s · %s · lealtà %d	%s · %s · loyalty %d
 %s · Anno %d · %s	%s · Year %d · %s
+%s · dal %d	%s · since %d
+%s · dall'inizio della campagna	%s · since the start of the campaign
 %s · di %s · %s	%s · owned by %s · %s
 %s · riepilogo della campagna	%s · campaign summary
 %s · valore %s	%s · valour %s
@@ -378,9 +397,11 @@
 %s è in età da marito: diventa un'agente%s%s.	%s is of marriageable age: becomes an agent%s%s.
 %s — %s, %d anni	%s — %s, aged %d
 %s — %s, anno %d · %s	%s — %s, year %d · %s
+%s%% sull'anno scorso	%s%% on last year
 %s, %d uomini\nIngaggio: %d denari	%s, %d men\nHire cost: %d denarii
 %s, eroe di %s, compare a %s.	%s, hero of %s, appears at %s.
 %s, principessa di %s, e' in eta' da marito: diventa un'agente a %s.	%s, princess of %s, is of marriageable age: she becomes an agent at %s.
+%s: %d%% della popolazione	%s: %d%% of the population
 %s: %s (%d uomini) contro %s (%d); vince %s. Perdite: %d contro %d.	%s: %s (%d men) against %s (%d); %s wins. Losses: %d against %d.
 %s: %s a %s	%s: %s at %s
 %s: %s%d stella	%s: %s%d star
@@ -441,9 +462,17 @@
 - non potete bandire crociate.	- you cannot proclaim crusades.
 -%d denari	-%d denarii
 1 anno	1 year
+1 armata dentro	1 army inside
 1 avvenimento	1 event
+1 crociata in corso	1 crusade under way
+1 distrutta	1 destroyed
 1 esercito	1 army
+1 guerra aperta	1 open war
+1 porto raggiunto	1 port reached
+1 provincia	1 province
 1 stella	1 star
+1 unità	1 unit
+10 anni	10 years
 : %d denari di mantenimento in meno l'anno.	: %d denarii less upkeep a year.
 : %d generali passano ai ribelli	: %d generals defect to the rebels
 : %s %s la provincia	: %s %s the province
@@ -459,6 +488,8 @@
 ; riaddestramento annullato, %d denari restituiti	; retraining cancelled, %d denarii refunded
 A chi possiede la provincia	For the owner of the province
 A fine anno l'esercito assalta il castello invece di attendere.	At year end the army assaults the castle instead of waiting.
+A.D. %d · %d fazioni conosciute	A.D. %d · %d known factions
+A.D. %d · tasto G	A.D. %d · G key
 AD %d	AD %d
 Accetta	Accept
 Acque nemiche: flotte %s	Enemy waters: fleets %s
@@ -473,12 +504,15 @@ Addestramento a %s (%d in coda)	Training at %s (%d queued)
 Addestramento: apre la pergamena di addestramento della provincia scelta	Training: opens the recruitment scroll for the selected province
 Addestramento: scegli una tua provincia e clicca qui	Training: choose one of your provinces and click here
 Affida l'esercito a un altro comandante.	Hand the army over to another commander.
+Africa	Africa
 Agente	Agent
 Agente sconosciuto o non tuo: %d	Unknown agent, or not yours: %d
 Agente sconosciuto: %d	Unknown agent: %d
 Agente: %s.	Agent: %s.
 Agenti	Agents
+Agenti nella provincia	Agents in the province
 Agenti presenti	Agents present
+Agenti qui	Agents here
 Agricoltura	Farming
 Agricoltura %s	Farming %s
 Agricoltura: %d	Farming: %d
@@ -487,6 +521,7 @@ All'avvio chiede a GitHub se c'è una versione più recente del gioco.	At startu
 Alla prima conquista	On first conquest
 Alleanza	Alliance
 Alleanza %s	Alliance %s
+Alleanza rotta	Alliance broken
 Alleanza rotta %s	Alliance broken %s
 Alleanze e diplomazia (D)	Alliances and diplomacy (D)
 Alleata	Allied
@@ -499,6 +534,8 @@ Altro esercito della tua fazione nella stessa regione.	Another army of your fact
 Altrove	Elsewhere
 Ammiraglio %s con %d %s	Admiral %s with %d %s
 Ammiraglio: %s	Admiral: %s
+Andamento delle prime quattro	The top four over time
+Ande	Andes
 Anni di assedio: %d	Years of siege: %d
 Anni di vita del comandante %s	Commander's years of life %s
 Anno %d concluso	Year %d ended
@@ -519,6 +556,7 @@ Apre %s sulla scheda Governo, dove si concede la carica.	Opens %s on the Governm
 Apre la finestra della provincia	Opens the province window
 Apre la pergamena informativa (doppio clic sulla pedina o clic destro sulla provincia)	Opens the information scroll (double-click the piece or right-click the province)
 Apri le porte del castello di %s	Open the castle gates of %s
+Armate viste	Armies seen
 Armatura	Armour
 Armatura base	Base armour
 Armi	Weapons
@@ -526,6 +564,7 @@ Armi delle reclute %s livello	Recruits' weapons %s level
 Arruola (%d)	Recruit (%d)
 Arruolamenti	Recruitment
 Arruolamento	Recruitment
+Asia del Dharma	Dharma Asia
 Assalta	Assault
 Assalta il castello	Assault the castle
 Assalto	Assault
@@ -545,11 +584,15 @@ Assedio di %s	Siege of %s
 Assedio in una regione sconosciuta nel salvataggio: %s	Siege in an unknown province in the save: %s
 Assegna il titolo a…	Grant the title to…
 Assegna il titolo di governatore: chi lo aveva lo perde e la sua lealtà cala di %d.	Grants the governor's title: whoever held it loses it and their loyalty drops by %d.
+Assegna il titolo nella scheda Governo	Assign the title in the Government tab
+Atlantide	Atlantis
 Attacca	Attack
 Attaccare %s?	Attack %s?
 Attaccare il Papato porta alla scomunica.	Attacking the Papacy leads to excommunication.
 Attaccare la flotta %s (%s)?	Attack the fleet %s (%s)?
 Attaccare quelle fazioni prima della scadenza significa essere scomunicati.\nSe rispetterete il termine, il Papa imporrà una tregua di %d anni.	Attacking those factions before the deadline means excommunication.\nIf you respect the deadline, the Pope will impose a ceasefire of %d years.
+Attaccarla romperebbe l'alleanza.	Attacking it would break the alliance.
+Attaccarla romperebbe la tregua.	Attacking it would break the truce.
 Attacco	Attack
 Attacco a %s: la guerra si dichiara a fine anno	Attack on %s: war is declared at the end of the year
 Attacco navale	Naval attack
@@ -609,6 +652,7 @@ Caricamento non riuscito: %s	Load failed: %s
 Cariche di Stato	Offices of State
 Cartella %s non creata (errore %d)	Folder %s could not be created (error %d)
 Castello	Castle
+Castello e agenti	Castle and agents
 Castello · %s	Castle · %s
 Castello · %s · %s	Castle · %s · %s
 Castello: %s	Castle: %s
@@ -632,6 +676,8 @@ Chiudi (F1)	Close (F1)
 Chiudi (H o Esc)	Close (H or Esc)
 Chiudi (Q)	Close (Q)
 Ci si barrica solo nel castello di una provincia propria	You can withdraw into the castle of one of your own provinces only
+Cina	China
+Classifica	Standings
 Classifica (G)	Standings (G)
 Classifica · anno %d · dominio: %d province su %d	Ranking · year %d · domination: %d provinces of %d
 Clic destro con un agente	Right-click with an agent
@@ -642,6 +688,9 @@ Clic sinistro	Left click
 Clic su un edificio	Click a building
 Clic sul castello	Click the castle
 Clic sulle carte nella barra	Click the cards in the bar
+Clic: la scheda del personaggio	Click: the character's sheet
+Clic: la scheda del sovrano	Click: the ruler's sheet
+Clic: la scheda dell'agente	Click: the agent's sheet
 Clic: mostra i medaglioni di tutti i luoghi scoperti	Click: show the medallions of every discovered place
 Clic: scegli · trascina sulla mappa per separare o su un'unità uguale per riempirla · «Congeda» per scioglierla · clic destro: scheda	Click: select · drag onto the map to split or onto an identical unit to fill it · “Disband” to dismiss it · right-click: card
 Clic: scheda del luogo	Click: place sheet
@@ -685,6 +734,9 @@ Concedi la carica di %s: chi la deteneva la perde e la sua lealtà cala di %d; u
 Concedi la mano a %s%s	Grant your hand to %s%s
 Conferma	Confirm
 Conferma: elimina %d	Confirm: delete %d
+Confina con voi in %s e %s.	It borders you at %s and %s.
+Confina con voi in %s.	It borders you at %s.
+Confinanti	Neighbours
 Confinanti: %s	Neighbours: %s
 Confini (B)	Borders (B)
 Confini: %d	Borders: %d
@@ -701,6 +753,7 @@ Congedo	Disband
 Conquista	Conquest
 Conquista di %s	Conquest of %s
 Conquiste	Conquests
+Contesa: non rende	Contested: no income
 Continua	Continue
 Continua a giocare	Continue playing
 Controlla all'avvio	Check at startup
@@ -709,9 +762,11 @@ Conversione ai %s	Conversion to the %s
 Corrompi l'%s (%d uomini)	Bribe the %s (%d men)
 Corrompi l'esercito %d di %s (%d uomini)	Bribe army %d of %s (%d men)
 Corruzione	Bribery
+Corsa al dominio	Race for dominion
 Corte	Court
 Corte (C)	Court (C)
 Corte · %s · anno %d	Court · %s · year %d
+Cosa la determina	What determines it
 Cosa la determina:	What drives it:
 Costo	Cost
 Costo %d denari, %d anni.	Cost %d denarii, %d years.
@@ -721,6 +776,7 @@ Costo delle navi %s	Ship cost %s
 Costo delle truppe %s	Troop cost %s
 Costo totale: %d denari per %d pile.	Total cost: %d denarii for %d units.
 Costruisci (%d)	Build (%d)
+Costruisci un forte per difendere la provincia.	Build a fort to defend the province.
 Costruiti	Built
 Costruiti (%d)	Built (%d)
 Costruzione	Construction
@@ -730,13 +786,16 @@ Costruzione messa in coda: %s.	Construction queued: %s.
 Costruzione: apre la pergamena di costruzione della provincia scelta	Construction: opens the building scroll for the selected province
 Costruzione: scegli una tua provincia e clicca qui	Construction: choose one of your provinces and click here
 Costruzioni	Construction
+Cristianità latina	Latin Christendom
 Crociata	Crusade
 Crociata bandita	Crusade proclaimed
 Crociata o jihad senza bersaglio	Crusade or jihad without a target
 Crociata: alla fine della coda nasce un esercito che si sceglie un bersaglio tra le province di scomunicati, ribelli, non cattolici o eretici. Una alla volta.	Crusade: at the end of the queue an army is created that chooses a target among the provinces of excommunicated, rebel, non-Catholic or heretic owners. One at a time.
+Crociate e jihad in corso	Crusades and jihads under way
 Ctrl o Maiusc + clic: piu' salvataggi	Ctrl or Shift + click: several saves
 Culto Imperiale	Imperial Cult
 Da costruire	To build
+Da dove arriva	Where it comes from
 Dal %d	From %d
 Dati della campagna non trovati: %s	Campaign data not found: %s
 Dati della campagna non trovati: impossibile iniziare una campagna.	Campaign data not found: unable to start a campaign.
@@ -777,6 +836,7 @@ Edifici costruiti	Buildings
 Edifici costruiti, in coda e da costruire, con le icone.	Buildings built, queued and available to build, with icons.
 Edifici danneggiati (un livello in meno): %s.	Buildings damaged (one level lower): %s.
 Edifici distrutti: %s.	Buildings destroyed: %s.
+Edifici sconosciuti: manda una spia nella provincia per vederli.	Buildings unknown: send a spy into the province to see them.
 Edifici sconosciuti: manda una spia nella provincia, o fagliela spiare, per vederli.	Buildings unknown: send a spy into the province, or have one spy on it, to see them.
 Edifici: %d anni in meno per costruirli	Buildings: built %d years faster
 Edifici: %d anni in più per costruirli	Buildings: %d more years to build
@@ -845,7 +905,9 @@ Fazione sconosciuta	Unknown faction
 Fazione sconosciuta nel salvataggio: %s	Unknown faction in the save: %s
 Fazione sconosciuta o non attiva: %s	Unknown or inactive faction: %s
 Fazione sconosciuta: %s	Unknown faction: %s
+Fazioni	Factions
 Fazioni distrutte	Factions destroyed
+Fazioni scomunicate	Excommunicated factions
 Fazioni: %d dichiarate, %d attive	Factions: %d declared, %d active
 Fede	Faith
 Fedele	Loyal
@@ -865,6 +927,8 @@ Flotta bersaglio sconosciuta: %d	Unknown target fleet: %d
 Flotte alleate: %s	Allied fleets: %s
 Flotte neutrali: %s	Neutral fleets: %s
 Fomenta il malcontento a %s	Stir up unrest in %s
+Fortezza	Fortress
+Fortezza: ci entra un'intera armata.	Fortress: a whole army fits inside.
 Forza dell'artiglieria %s	Artillery strength %s
 Forza della cavalleria %s	Cavalry strength %s
 Forza della fanteria %s	Infantry strength %s
@@ -872,10 +936,12 @@ Forza delle flotte %s	Fleet strength %s
 Forza di arcieri e balestrieri %s	Archer and crossbowman strength %s
 Forza negli scontri navali	Strength in naval battles
 Forze stimate: circa %d uomini. Per conoscere unità e comandante servono una provincia confinante, una vostra flotta vicina o una spia.	Estimated strength: about %d men. To know its units and commander you need a bordering province, one of your fleets nearby or a spy.
+Fuori, nella provincia	Outside, in the province
 Generale	General
 Generale sconosciuto o non della tua fazione: %s	Unknown general, or not of your faction: %s
 Generali	Generals
 Giacimenti	Deposits
+Giappone	Japan
 Giustizia tutti	Execute all
 Gli agenti si muovono solo a terra (%s e' mare)	Agents move only on land (%s is sea)
 Gli altri sovrani la desiderano %s	Other rulers covet it %s
@@ -958,6 +1024,7 @@ Il titolo di %s (%s) e' revocato a %s.	The title of %s (%s) is revoked from %s.
 Il titolo di %s è revocato a %s.	The title of %s is revoked from %s.
 Il trasporto via mare dell'agente %d (%s) di %s da %s a %s e' interrotto (%s).	The sea transport of agent %d (%s) of %s from %s to %s is interrupted (%s).
 Il trasporto via mare dell'esercito %d di %s da %s a %s e' interrotto (%s): l'esercito resta dov'e'.	The sea transport of army %d of %s from %s to %s is interrupted (%s): the army stays where it is.
+Il vostro dominio	Your dominion
 Imam	Ulama
 Immagine della mappa non trovata:\n%s	Map image not found:\n%s
 Immagini dell'interfaccia non trovate.	Interface images not found.
@@ -979,21 +1046,28 @@ In blu chi ha già un'altra carica: ricevendo questa la lascia.	In blue, those w
 In coda	Queued
 In coda: %s di addestramento.	Queued: %s of training.
 In coda: %s di lavori.	Queued: %s of work.
+In corso	Under way
 In costruzione (%d/%d)	Under construction (%d/%d)
+In costruzione e in coda	Under way and queued
 In costruzione:	Under construction:
 In costruzione: mancano %s.	Under construction: %s to go.
 In guerra	At war
 In guerra con	At war with
 In guerra con te	At war with you
 In guerra con voi	At war with you
+In guerra con voi dal %d	At war with you since %d
 In guerra con:	At war with:
+In guerra con: %s	At war with: %s
+In guerra dal %d	At war since %d
 In guerra: %s	At war: %s
+In mano ai ribelli	Held by rebels
 In marcia verso %s	Marching to %s
 In mare	At sea
 In pace	At peace
 In viaggio verso %s	Travelling to %s
 In viaggio verso %s%s	Travelling to %s%s
 Inclinazione della plancia	Board tilt
+India	India
 Indice di coda non valido: %d	Invalid queue index: %d
 Indietro (Esc)	Back (Esc)
 Influenza	Influence
@@ -1092,6 +1166,7 @@ La carica di %s è revocata a %s.	The office of %s is revoked from %s.
 La carica si sblocca costruendo %s	The office is unlocked by building %s
 La catena di zone di mare non arriva a %s	The chain of sea zones does not reach %s
 La catena di zone di mare non e' valida	The chain of sea zones is not valid
+La cavalleria conta doppio.	Cavalry counts double.
 La comanda l'ammiraglio %s	Commanded by Admiral %s
 La crociata	The crusade
 La crociata e' solo dei cattolici: %s non lo e'	The crusade is for Catholics only: %s is not one
@@ -1154,6 +1229,7 @@ Le navi stanno in mare, le truppe a terra.	Ships belong at sea, troops on land.
 Le pile che hanno perso uomini sono gia' in riaddestramento	The units that have lost men are already being retrained
 Le pile spuntate formano un esercito nuovo nella stessa regione (riceve un comandante a fine anno).	The ticked units form a new army in the same region (it receives a commander at year end).
 Le proposte tra giocatori non esistono: un giocatore tratta solo con le IA (fase 7b)	There are no proposals between players: a player negotiates only with the AI (phase 7b)
+Le sue guerre e le sue alleanze	Its wars and alliances
 Lealta' %+d per %d anni	Loyalty %+d for %d years
 Lealta' dei generali %+d	Generals' loyalty %+d
 Lealta' dei generali %s	Generals' loyalty %s
@@ -1164,6 +1240,7 @@ Lealtà %d	Loyalty %d
 Lealtà %d su %d · sotto %d rischio di rivolta · obiettivo %d	Loyalty %d of %d · revolt risk below %d · target %d
 Lealtà bassa a %s.	Low loyalty at %s.
 Lealtà bassa a %s: %s.	Low loyalty at %s: %s.
+Lealtà della provincia %s	Province loyalty %s
 Lealtà delle province %s	Province loyalty %s
 Lealtà e rischio di rivolta	Loyalty and risk of revolt
 Lealtà obiettivo: %s	Target loyalty: %s
@@ -1181,6 +1258,7 @@ Livello successivo	Next level
 Livello ▶	Level ▶
 Luoghi leggendari scoperti: %d	Legendary places discovered: %d
 Luogo leggendario	Legendary place
+Luogo leggendario: %s	Legendary site: %s
 Luogo marino	Sea place
 Luogo mitologico	Mythological place
 Luogo storico	Historical place
@@ -1193,6 +1271,7 @@ Mantenimento %s denari l'anno	Upkeep %s denarii a year
 Mantenimento delle forze	Upkeep of the forces
 Mantenimento delle navi %s	Ship upkeep %s
 Mantenimento delle truppe %s	Troop upkeep %s
+Mappa delle relazioni	Relations map
 Mappa e vista	Map and view
 Mappa: %s	Map: %s
 Matrimonio	Marriage
@@ -1202,6 +1281,7 @@ Mercenari	Mercenaries
 Mercenari (%d)	Mercenaries (%d)
 Mercenari assoldati: %s, nell'esercito %d.	Mercenaries hired: %s, in army %d.
 Merci	Goods
+Mesoamerica	Mesoamerica
 Messaggi	Messages
 Messaggi e agenti	Messages and agents
 Mette al comando un personaggio presente nella stessa regione.	Puts a character present in the same region in command.
@@ -1217,9 +1297,14 @@ Modalità Auror disattivata: si gioca lo scenario storico.	Auror mode off: the h
 Molto alta	Very high
 Molto bassa	Very low
 Molto difficile	Very hard
+Mondo arabo	Arab world
+Mondo islamico	Islamic world
+Mondo ortodosso	Orthodox world
+Mondo turco	Turkic world
 Morale	Morale
 Morte di %s	Death of %s
 Mostra la provincia	Show the province
+Mostra sulla mappa	Show on map
 Movimento	Movement
 Movimento annullato.	Movement cancelled.
 Movimento non possibile.	Movement not possible.
@@ -1247,21 +1332,27 @@ Nella provincia	In the province
 Nella provincia in cui si trova converte la popolazione alla sua fede, ogni anno un po' di più secondo il suo valore.	In the province where he stands converts the population to his faith, a little more each year according to his valour.
 Nella provincia propria alza la lealtà e cattura gli agenti nemici; in quella altrui la abbassa e, durante un assedio, può aprire le porte.	In your own province raises loyalty and captures enemy agents; in a foreign one lowers it and, during a siege, can open the gates.
 Nella provincia propria converte gli eretici; con un processo manda sul rogo un cattolico, anche della propria fazione.	In your own province converts heretics; with a trial sends a Catholic to the stake, even one of your own faction.
+Nemici uccisi	Enemies slain
 Nessun agente in campo.	No agents in the field.
+Nessun agente nella provincia.	No agents in the province.
 Nessun altro esercito qui	No other army here
 Nessun assalto ordinato per l'esercito %d	No assault ordered for army %d
 Nessun assedio della propria fazione a %s	No siege of your faction at %s
 Nessun assedio tuo al castello di %s: comincia a fine anno, se nel castello c'è il nemico.	You have no siege at the castle of %s: it begins at year end, if the enemy is in the castle.
 Nessun bersaglio valido in questo momento.	No valid target at this time.
 Nessun blocco navale: le altre flotte non hanno più navi delle vostre	No naval blockade: the other fleets do not have more ships than yours
+Nessun cambiamento registrato: neutrali dall'inizio della campagna.	No change recorded: neutral since the start of the campaign.
 Nessun edificio da sabotare a %s	No building to sabotage at %s
 Nessun edificio in coda.	No building in the queue.
 Nessun edificio.	No buildings.
 Nessun effetto diretto: serve ad altri edifici o alle unità.	No direct effect: required by other buildings or units.
+Nessun emissario libero: arruolane uno in una provincia con il palazzo o la corte.	No free emissary: recruit one in a province with a palace or court.
 Nessun esercito da unire.	No army to merge.
 Nessun esercito nel castello.	No army in the castle.
 Nessun esercito può farlo.	No army can do that.
 Nessun esercito scelto.	No army chosen.
+Nessun giacimento	No deposits
+Nessun governatore	No governor
 Nessun personaggio idoneo	No eligible character
 Nessun riaddestramento da annullare per l'esercito %d	No retraining to cancel for army %d
 Nessun riscatto chiesto a %s per questi prigionieri	No ransom demanded from %s for these prisoners
@@ -1274,10 +1365,16 @@ Nessun viaggio via mare tra %s e %s: per attraversare un oceano serve una flotta
 Nessun viaggio via mare: le flotte nemiche chiudono ogni rotta tra %s e %s	No sea voyage: enemy fleets close every route between %s and %s
 Nessuna compagnia di mercenari in questa provincia quest'anno.	No mercenary company in this province this year.
 Nessuna conversione: l'inquisitore cerca gli eretici, non converte.	No conversion: the inquisitor hunts heretics, he does not convert.
+Nessuna crociata in corso.	No crusade under way.
 Nessuna descrizione disponibile.	No description available.
+Nessuna fazione in questo gruppo.	No factions in this group.
+Nessuna fazione è scomunicata.	No faction is excommunicated.
+Nessuna guerra e nessuna alleanza.	No wars and no alliances.
+Nessuna merce	No goods
 Nessuna missione: clic destro su un bersaglio.	No mission: right-click on a target.
 Nessuna partita salvata.	No saved games.
 Nessuna provincia con qualcosa in coda.	No province with anything in its queue.
+Nessuna provincia è ancora passata di mano.	No province has changed hands yet.
 Nessuna provincia.	No province.
 Nessuna regione di %s nella regione dell'agente o in una confinante	No province of %s in the agent's region or in a neighbouring one
 Nessuna regione in quel punto.	No region at that spot.
@@ -1288,8 +1385,10 @@ Nessuna unità in coda.	No unit in the queue.
 Nessuna vittoria per dominio da cui continuare	There is no domination victory to continue from
 Nessuno presidia la zona	Nobody holds the zone
 Neutrale	Neutral
+Neutrali	Neutral
 Neutrali, in pace con voi	Neutral, at peace with you
 Niente da arruolare qui.	Nothing to recruit here.
+Niente in costruzione né in addestramento.	Nothing being built or trained.
 Nome di salvataggio non valido: %s	Invalid save name: %s
 Nome di salvataggio non valido: %s (solo lettere, cifre, - e _)	Invalid save name: %s (letters, digits, - and _ only)
 Nome:	Name:
@@ -1297,12 +1396,14 @@ Non c'e' posto: insieme farebbero %d pile, al massimo %d	There is no room: toget
 Non c'e' un altro esercito della tua fazione in questa regione.	There is no other army of your faction in this region.
 Non c'è posto: un esercito ha al massimo %d unità.	There is no room: an army has at most %d units.
 Non c'è rimborso e non si torna indietro.	There is no refund and it cannot be undone.
+Non confina con le vostre province.	It does not border your provinces.
 Non e' possibile per la vostra religione	Not possible for your religion
 Non e' un esercito di %s	Not an army of %s
 Non parte	Not moving
 Non partono	Not moving
 Non puoi dare ordini a forze di un'altra fazione.	You cannot give orders to forces of another faction.
 Non puoi dare ordini ad agenti di un'altra fazione.	You cannot give orders to agents of another faction.
+Non scomunicati	Not excommunicated
 Non sei in guerra con nessuna fazione.	You are not at war with any faction.
 Non si propone un matrimonio a una fazione in guerra	You cannot propose a marriage to a faction at war
 Non si tratta con la propria fazione	You cannot negotiate with your own faction
@@ -1311,10 +1412,12 @@ Non si uniscono	Not merging
 Non spetta a %s decidere di questi prigionieri	It is not for %s to decide about these prisoners
 Non succede nulla.	Nothing happens.
 Non è possibile barricarsi.	It is not possible to withdraw into the castle.
+Nord America	North America
 Normale	Normal
 Notizia	News
 Notizie dalle altre fazioni	News from other factions
 Novità	What's new
+Nozze	Marriage
 Nozze %s	Wedding %s
 Nozze reali	Royal wedding
 Nuova campagna	New Campaign
@@ -1335,6 +1438,7 @@ Ortodossa	Orthodox
 P · Pagina su/giù	P · Page Up/Down
 Paga %d denari	Pay %d denarii
 Pagana	Pagan
+Panoramica	Overview
 Papa	Pope
 Papa %s	Pope %s
 Papato	Papacy
@@ -1347,11 +1451,13 @@ Partita e finestre	Game and windows
 Partita salvata (%s).	Game saved (%s).
 Passa ai confini %s (B)	Switch to %s borders (B)
 Passa alla tinta %s (R)	Switch to %s tint (R)
+Per la tregua serve un emissario che la proponga.	A truce needs an emissary to propose it.
 Percorso vuoto	Empty route
 Perdita di %s	Loss of %s
 Perdite: %s.	Losses: %s.
 Perdite: voi %d uomini su %d, %s %d su %d.	Losses: you %d men out of %d, %s %d out of %d.
 Permette di arruolare	Allows recruitment of
+Perse	Lost
 Perse %d navi (%d uomini)	%d ships lost (%d men)
 Personaggio sconosciuto o morto: %d	Unknown or dead character: %d
 Personaggio sconosciuto o non di %s: %d	Unknown character, or not of %s: %d
@@ -1369,6 +1475,7 @@ Pietà %d	Piety %d
 Più tardi	Later
 Popolo ribelle: %s	Rebel people: %s
 Porti stranieri raggiunti dalle flotte e quanto rende ciascuno	Foreign ports reached by the fleets and what each one yields
+Porto	Port
 Porto: %s	Port: %s
 Posizione: %s	Position: %s
 Possiede: %s	Owner: %s
@@ -1388,6 +1495,8 @@ Processa %s (%s di %s)	Try %s (%s of %s)
 Processa l'agente %d (%s di %s)	Try agent %d (%s of %s)
 Processo a %s: %s	Trial of %s: %s
 Propone alleanze, tregue e matrimoni ai capi, alle principesse, agli emissari e ai vescovi delle altre fazioni; corrompe eserciti e generali.	Proposes alliances, ceasefires and marriages to the leaders, princesses, emissaries and bishops of other factions; bribes armies and generals.
+Proponi alleanza…	Propose alliance…
+Proponi tregua…	Propose truce…
 Proponi un matrimonio a %s	Propose a marriage to %s
 Proponi un'alleanza a %s	Propose an alliance to %s
 Proponi una tregua a %s	Propose a ceasefire to %s
@@ -1401,6 +1510,7 @@ Proprietario: %s	Owner: %s
 Prospettiva piatta o inclinata (P)	Flat or tilted perspective (P)
 Prospettiva: %s	Perspective: %s
 Prospettiva: inclinazione %.1f.	Perspective: tilt %.1f.
+Prov.	Prov.
 Proventi previsti quest'anno	Income expected this year
 Province	Provinces
 Province %d/%d	Provinces %d/%d
@@ -1411,8 +1521,11 @@ Province già reclutate: %s	Provinces already recruited: %s
 Provincia	Province
 Provincia assediata	Province besieged
 Provincia contesa: reddito zero	Province contested: zero income
+Provincia costiera	Coastal province
 Provincia fuori vista: la guarnigione non si conosce.	Province out of sight: the garrison is unknown.
 Provincia fuori vista: per conoscerla servono un agente o una provincia confinante.	Province out of sight: you need an agent or a neighbouring province to know about it.
+Provincia fuori vista: rendita, lealtà e governo si conoscono con una spia, una provincia confinante o una flotta vicina.	Province out of sight: income, loyalty and government are known through a spy, a bordering province or a nearby fleet.
+Provincia interna	Inland province
 Provincia perduta	Province lost
 Provincia precedente	Previous province
 Provincia precedente (tasto ,; con Maiusc solo quelle con qualcosa in coda)	Previous province (key ,; with Shift only those with something in the queue)
@@ -1426,11 +1539,14 @@ Puoi assoldare mercenari solo nelle tue province	You can hire mercenaries only i
 Puoi liberarli, chiedere un riscatto di %d denari (%s decide se pagare: se rifiuta saranno giustiziati) o giustiziarli tutti.	You can release them, demand a ransom of %d denarii (%s decides whether to pay: if it refuses they will be executed) or execute them all.
 Q	Q
 Questa compagnia di mercenari non c'e' piu'	This mercenary company is no longer available
+Questa fazione non ha una dinastia: nessun governatore.	This faction has no dynasty: no governor.
 Questa partita non ha dinastie: nessun personaggio da mostrare.	This game has no dynasties: no character to show.
 Quota	Share
+Quota del mondo	Share of the world
 Raggio	Range
 Raggio (zone di mare all'anno)	Range (sea zones per year)
 Raggiungi	Go to
+Rapporto di forze	Balance of power
 Reclutamento in coda: %s.	Recruitment queued: %s.
 Reclutata a %s l'unità %s (esercito %d).	Recruited at %s: %s (army %d).
 Reclute	Recruits
@@ -1448,12 +1564,14 @@ Regioni: %d di terra, %d di mare	Regions: %d land, %d sea
 Regnanti	Rulers
 Relazione	Relation
 Relazioni con le altre fazioni: guerra, alleanza, tregua, religione, influenza del capo.	Relations with the other factions: war, alliance, ceasefire, religion, the leader's influence.
+Relazioni con voi	Relations with you
 Religione	Religion
 Religione maggioritaria (R)	Majority religion (R)
 Religione: %s	Religion: %s
 Religiosi	Clergy
 Religiosi arruolati qui: %s stelle	Religious agents recruited here: %s stars
 Rendita	Income
+Rendita annua	Yearly income
 Rendita base: %d	Base income: %d
 Requisiti	Requirements
 Requisiti di %s non soddisfatti	Requirements of %s not met
@@ -1474,6 +1592,7 @@ Riaddestramento annullato a %s (esercito %d): %d pile, %d denari rimborsati	Retr
 Riaddestramento annullato: %d denari rimborsati per %d pile.	Retraining cancelled: %d denarii refunded for %d units.
 Riaddestramento annullato: %d denari rimborsati.	Retraining cancelled: %d denarii refunded.
 Riaddestramento ordinato: %d pile, %d denari (a fine anno tornano all'organico pieno).	Retraining ordered: %d units, %d denarii (they return to full strength at year end).
+Ribelli	Rebels
 Ribelli lealisti %s: se prendono la provincia la consegnano a loro	Rebels loyal %s: if they take the province they hand it over to them
 Ribelli: %d	Rebels: %d
 Ribelli: in guerra con tutti	Rebels: at war with everyone
@@ -1493,6 +1612,7 @@ Rischio di rivolta a fine anno: %s	Risk of revolt at year end: %s
 Rischio di rivolta a fine anno: nessuno	Risk of revolt at year end: none
 Risparmi %d denari di mantenimento l'anno.	You save %d denarii of upkeep a year.
 Rispondi entro il %d: poi la proposta decade.	Reply by %d: after that the proposal lapses.
+Ritirate	Retreats
 Ritirate e catture	Retreats and captures
 Ritorno %s	Return %s
 Rivolta a %s	Revolt at %s
@@ -1534,6 +1654,7 @@ Scegli una pila valida dell'esercito %d	Choose a valid unit of army %d
 Sceglie tutti i salvataggi dell'elenco	Selects every save in the list
 Scelta inesistente: %d	No such choice: %d
 Scelta sconosciuta: %s	Unknown choice: %s
+Scheda del personaggio	Character sheet
 Scheda dell'unità che guida	Sheet of the unit they lead
 Sciamano	Shaman
 Scomunica	Excommunication
@@ -1580,14 +1701,17 @@ Siete alleati %s: l'attacco rompe l'alleanza ed è una dichiarazione di guerra.	
 Siete in guerra: le loro armate e flotte vi attaccheranno.	You are at war: their armies and fleets will attack you.
 Siete in pace %s: l'attacco è una dichiarazione di guerra.	You are at peace %s: attacking is a declaration of war.
 Solo con qualcosa in coda	Only with something in the queue
+Solo i vicini	Neighbours only
 Solo in	Only in
 Solo la fazione del giocatore puo' scegliere di continuare	Only the player's faction can choose to continue
+Solo le prime %d	Only the top %d
 Solo una flotta puo' attaccare una flotta	Only a fleet can attack a fleet
 Sortita	Sally
 Sortita dal castello di %s	Sally from the castle of %s
 Sortita della guarnigione	Sally by the garrison
 Sotto %d di lealtà, a ogni fine anno la provincia può ribellarsi: %s di probabilità per ogni punto sotto %d, al massimo %s.	Below %d loyalty the province may revolt at every year end: %s chance for each point below %d, at most %s.
 Sotto 100 la provincia rischia la rivolta.	Below 100 the province risks revolt.
+Sotto assedio	Under siege
 Spese dell'anno scorso	Expenses last year
 Spese di quest'anno finora	Expenses so far this year
 Spese di quest'anno finora: %s	Expenses so far this year: %s
@@ -1607,12 +1731,16 @@ Sposa un erede o un generale di un'altra fazione (alleanza per matrimonio) oppur
 Sposta le pile spuntate nell'esercito scelto qui accanto.	Moves the ticked units into the army chosen beside it.
 Sposta le scelte	Move selected
 Spunta le pile da riaddestrare (non i mercenari né gli ordini militari).	Tick the units to retrain (not mercenaries or military orders).
+Stato del Papato	State of the Papacy
 Stato: assedia il castello (anni di assedio: %d)	Status: besieging the castle (years of siege: %d)
 Stato: in guarnigione nel castello	Status: garrisoned in the castle
 Stato: in guarnigione, assediato (anni di assedio: %d)	Status: garrisoned, besieged (years of siege: %d)
 Stelle del comandante %s	Commander's stars %s
 Stelle: %s · battaglie navali vinte %d, perse %d	Stars: %s · naval battles won %d, lost %d
 Stemma nella barra in basso	Shield in the bottom bar
+Steppe dell'Asia	Steppes of Asia
+Storia dei rapporti	History of relations
+Sud-est asiatico	Southeast Asia
 Tappa di quest'anno	This year's leg
 Tardo Medioevo	Late Middle Ages
 Tassa	Tax
@@ -1624,6 +1752,8 @@ Tempesta: %s	Storm: %s
 Tempeste per tutte le vostre flotte %s	Storms for all your fleets %s
 Tendenza: %s	Trend: %s
 Termini dell'obiettivo:	Target terms:
+Terre lontane	Distant lands
+Terre pagane	Pagan lands
 Terremoti %s	Earthquakes %s
 Terremoto a %s	Earthquake at %s
 Terremoto a %s%s.	Earthquake in %s%s.
@@ -1646,6 +1776,7 @@ Tesoro: %d	Treasury: %d
 Tinta (R)	Tint (R)
 Tinta: %s	Tint: %s
 Tinta: proprietari.	Tint: owners.
+Tinta: relazioni con voi (R per tornare ai proprietari).	Tint: relations with you (R to go back to owners).
 Tinta: religione maggioritaria (R per tornare ai proprietari).	Tint: majority religion (R to return to owners).
 Tipo di bersaglio sconosciuto: %s	Unknown target type: %s
 Tiratori	Missile troops
@@ -1666,6 +1797,7 @@ Totale annuo: %d	Annual total: %d
 Tranquilla	Calm
 Trascina col tasto sinistro · frecce	Drag with the left button · arrow keys
 Trascina l'agente o usa il clic destro: su una regione si muove, su un re, un esercito o un agente sceglie proposte e missioni.	Drag the agent or use the right mouse button: onto a region it moves, onto a king, an army or an agent it offers proposals and missions.
+Trascina l'agente su una pedina o sul castello di %s per proporre %s.	Drag the agent onto a piece or castle of %s to propose %s.
 Trascina la pedina su una regione	Drag the piece onto a region
 Trascina o clic destro: su una regione = muovi; su un re, un esercito o un agente = proposte e missioni	Drag or right-click: onto a region = move; onto a king, an army or an agent = proposals and missions
 Trascina su un altro tuo esercito	Drag onto another army of yours
@@ -1678,7 +1810,9 @@ Tratti della fazione	Faction traits
 Tregua	Ceasefire
 Tregua %s	Truce %s
 Tregua fino al %d	Ceasefire until %d
+Tregua rotta	Truce broken
 Tregua rotta %s	Truce broken %s
+Tregua scaduta	Truce expired
 Troppe pile: un esercito ne ha al massimo %d	Too many units: an army can have at most %d
 Truppe	Troops
 Truppe e navi non si mescolano	Troops and ships cannot be mixed
@@ -1687,20 +1821,25 @@ Truppe e navi non si scelgono insieme.	Troops and ships cannot be chosen togethe
 Truppe e navi non si uniscono.	Troops and ships cannot be merged.
 Tu	You
 Tuo alleato	Your ally
+Tutte le %d fazioni	All %d factions
 Tutte le code (Q)	All queues (Q)
 Tutti	All
+Tutti gli %d →	All %d →
 Tutti i comandi del mouse e i tasti (H)	All mouse controls and keys (H)
 Uccide generali, principi, capi e agenti stranieri: le probabilità salgono con le sue stelle.	Kills foreign generals, princes, leaders and agents: the chances rise with his stars.
 Ulema	Mullah
+Ultimi cambi di mano	Latest changes of hands
 Un agente	An agent
 Un agente %s non puo' svolgere la missione %s	An agent of type %s cannot carry out the mission %s
 Un assedio è terminato	A siege has ended
+Un emissario o una principessa possono proporre alleanza o nozze.	An emissary or a princess can propose an alliance or a marriage.
 Un esercito crociato non si congeda: si scioglie da solo quando lo zelo finisce	A crusading army cannot be disbanded: it disbands by itself when zeal runs out
 Un esercito crociato non si corrompe (PROVVISORIA, fase 5c)	A crusading army cannot be bribed (PROVISIONAL, phase 5c)
 Un esercito crociato non si divide ne' si unisce	A crusading army can be neither split nor merged
 Un esercito crociato non si divide.	A crusader army cannot be split.
 Un esercito crociato non si riaddestra	A crusading army cannot be retrained
 Un esercito e' nel castello e l'altro fuori	One army is in the castle and the other outside
+Un governatore con terrore e acume alza la lealtà della provincia.	A governor with dread and acumen raises the province's loyalty.
 Un inquisitore non processa se stesso	An inquisitor cannot put himself on trial
 Un nuovo sovrano: %s	A new ruler: %s
 Un passo all'anno; via mare se la regione non confina e la catena di flotte regge.	One step a year; by sea if the region is not adjacent and the fleet chain holds.
@@ -1730,8 +1869,10 @@ Uno dei due eserciti è nel castello.	One of the two armies is in the castle.
 Uomini	Men
 Uomini %d su %d	Men %d of %d
 Uomini, valore, armi, armatura e attributi dell'unità con cui combatte.	Men, valour, weapons, armour and attributes of the unit they fight with.
+Usa «Costruisci» o «Arruola» in alto.	Use «Build» or «Recruit» above.
 Uscire dal gioco	Quit the game
 Vacante	Vacant
+Vai agli edifici →	Go to buildings →
 Vai all'esercito	Go to the army
 Vai alla regione	Go to the region
 Valore	Valour
@@ -1746,7 +1887,9 @@ Versione del salvataggio non supportata: %d (attese da 1 a %d)	Unsupported save 
 Vescovo	Bishop
 Vescovo ortodosso	Orthodox bishop
 Vince	Won by
+Vince chi tiene [b][color=#f0dca8]%d province su %d[/color][/b] (%s). Altrimenti, nel %d conta la classifica per province.	Whoever holds [b][color=#f0dca8]%d provinces out of %d[/color][/b] (%s) wins. Otherwise, in %d the standings by provinces decide.
 Vincono	Won by
+Vinte	Won
 Vista dall'alto.	Top-down view.
 Vittoria	Victory
 Vittoria per dominio	Victory by domination
@@ -1797,6 +1940,8 @@ agente	agent
 alleanza	alliance
 altre religioni	other religions
 ammiraglio %s %s	Admiral %s %s
+ancora %d anni	%d more years
+ancora 1 anno	1 more year
 anni	years
 anno	year
 annulla ordini, barricati, assalta, riaddestra, comandante, congeda	cancel orders, shelter, assault, retrain, commander, disband
@@ -1825,11 +1970,15 @@ attacca	attacks
 attaccano	attack
 attacchi	attack
 attacchino	attack
+attacco a %s	attack on %s
 attesa	waiting
 banditi	bandits
+battaglie perse al comando	battles lost in command
+battaglie vinte al comando	battles won in command
 blocco navale: flotta non alleata in %s	naval blockade: non-allied fleet in %s
 bronzo	bronze
 bussola	compass
+cambia il reddito agricolo e, subito, la lealtà	changes farm income and, at once, loyalty
 capo	leader
 catena non più valida	chain no longer valid
 cattolici	Catholics
@@ -1841,6 +1990,7 @@ chiude la finestra o toglie la scelta	closes the window or clears the selection
 coda ripetuta	repeating queue
 comandante con %d+ stelle	commander with %d+ stars
 comando	command
+come l'anno scorso	same as last year
 confini · tinta della religione · nomi delle regioni	borders · religion tint · region names
 conquista	conquers
 conquistano	conquer
@@ -1861,7 +2011,9 @@ crociata in coda	queued crusade
 culto Imperiale	Imperial cult
 d'assalto	assault
 da %s	by %s
+da %s a %s	from %s to %s
 dal forte di confine	by the border fort
+dalla più recente	most recent first
 dei proprietari	owner
 del generale	of the general
 del principe	of the prince
@@ -1873,15 +2025,20 @@ dello shader	shader
 destinatario	the recipient is gone
 dichiara	declares
 dichiarano	declare
+dichiarata da %s	declared by %s
 difensiva	defensive
 diserzione	desertion
 distrutta in battaglia	destroyed in battle
 distrutto	destroyed
+dominio %s	dominion %s
 dopo anni senza conquiste	after years without conquests
+e altre %d voci in coda	and %d more items queued
+e altri %d	and %d more
 e altri %d porti: +%d	and %d more ports: +%d
 e' annientata	it is wiped out
 economia · corte · diplomazia · classifica	economy · court · diplomacy · standings
 edifici	buildings
+edifici %d/%d · truppe %d/%d	buildings %d/%d · troops %d/%d
 edificio	building
 erede	heir
 erede al trono	heir to the throne
@@ -1894,11 +2051,14 @@ espugnato	taken
 fazione distrutta	faction destroyed
 ferro	iron
 fine anno	end of year
+fino al %d	until %d
+firmata	signed
 flotta nemica in %s	enemy fleet in %s
 flotte scelte	fleets selected
 fomentare il malcontento a %s	stir up unrest in %s
 forma	forms
 formano	form
+fuori classifica	unranked
 generale	general
 gia' accaduto	already happened
 già in riaddestramento	already retraining
@@ -1909,13 +2069,16 @@ ha attaccato il Papato	for attacking the Papacy
 ha ignorato l'avvertimento	for ignoring the warning
 ha ignorato l'avvertimento del Papa	for ignoring the Pope's warning
 i difensori	the defenders
+i ribelli	the rebels
 i sovrani in carica di tutte le fazioni	the reigning sovereigns of every faction
 il castello e' vuoto	the castle is empty
 il clic destro sceglie il bersaglio	right-click chooses the target
 il destinatario è scomparso	the recipient has disappeared
 il doppio del normale	double the normal rate
 il forte di confine	the border fort
+il porto le vende	sold through the port
 il tempo per rispondere è finito	the time to reply has run out
+in attesa	waiting
 in attesa di fondi	awaiting funds
 in attesa · %s	waiting · %s
 in calo verso %d: %d a fine anno	falling towards %d: %d at year end
@@ -1924,6 +2087,7 @@ in corso	in progress
 in corso · %s	in progress · %s
 in crescita verso %d: %d a fine anno	rising towards %d: %d at year end
 in mano ai ribelli	held by rebels
+in viaggio verso %s	travelling to %s
 inclinata	tilted
 inizia	begins
 iniziano	begin
@@ -1959,6 +2123,7 @@ lealisti	loyalists
 lealisti di %s	loyal to %s
 lealta' dei generali %s (%d fazioni)	generals' loyalty %s (%d factions)
 lealtà	loyalty
+lealtà %s	loyalty %s
 lealtà dei generali e dei principi %s: %s	loyalty of generals and princes %s: %s
 leggera	light
 li attira (%d)	attracts them (%d)
@@ -1982,6 +2147,7 @@ n. %d	no. %d
 nave	ship
 navi	ships
 nel %d	in %d
+nemici caduti nelle sue vittorie	enemies fallen in his victories
 nessun avvenimento	no events
 nessun capo	no leader
 nessun edificio	no building
@@ -1992,8 +2158,12 @@ nessun erede	no heir
 nessun generale	no general
 nessun principe	no prince
 nessuna	none
+nessuna armata dentro	no army inside
+nessuna crociata in corso	no crusade under way
 nessuna fazione coinvolta	no factions involved
 nessuna flotta propria in %s	no fleet of your own in %s
+nessuna guerra aperta	no open wars
+nessuna in vista	none in sight
 nessuna principessa	no princess
 nessuna provincia coinvolta	no provinces involved
 nessuna stella	no stars
@@ -2023,6 +2193,7 @@ parte	leaves
 partono	leave
 passa	moves
 passano	move
+per l'attacco di %s	after the attack by %s
 per la morte del Papa	owing to the death of the Pope
 per la morte del suo capo	owing to the death of its leader
 perché il Papato è distrutto	because the Papacy is destroyed
@@ -2053,11 +2224,15 @@ proponente	the proposer is gone
 proporre un matrimonio a %s	propose a marriage to %s
 proporre un'alleanza a %s	propose an alliance to %s
 proporre una tregua a %s	propose a ceasefire to %s
+proposta da %s	proposed by %s
 proprietari	owners
 proprietario non cattolico	non-Catholic owner
 proprietario scomunicato	excommunicated owner
 prospettiva	perspective
+prov.	prov.
 province	provinces
+province e uomini noti	provinces and known men
+province per anno	provinces per year
 provincia	province
 provincia precedente o successiva (con Maiusc solo quelle con qualcosa in coda)	previous or next province (with Shift only those with something queued)
 qualcuno	someone
@@ -2078,7 +2253,9 @@ riemergono	re-emerge
 rifiuta	refuses
 rifiutano	refuse
 riscattati	ransomed
+ritirate dopo una sconfitta	retreats after a defeat
 riuscita %s	success %s
+rivolta sotto il %d%%	revolt below %d%%
 rompe	breaks
 rompono	break
 rotta oceanica senza ponte di navi: nessuna flotta propria in %s	ocean route without a bridge of ships: no fleet of your own in %s
@@ -2098,16 +2275,20 @@ scomunicata	excommunicated
 sconosciuta	unknown
 senza fondi	no funds
 senza pile	no units left
+senza porto: solo commercio locale	no port: local trade only
+servono le miniere	mines are needed
 shader	shader
 shader (estrazione dei vettoriali in corso)	shader (vector extraction in progress)
 si diffonde (%s)	spreads (%s)
 si muove	moves
 si scioglie dopo anni senza conquiste	disbands after years without conquests
+si torna neutrali	back to neutral
 si uniranno	will join
 si unirà	will join
 si unisce	joins
 si uniscono	join
 si uniscono, subito o all'arrivo	they merge, at once or on arrival
+soglia raggiunta	threshold reached
 sono	are
 sono caduti	have fallen
 sono scomunicati	are excommunicated
@@ -2120,15 +2301,19 @@ sposta la mappa	move the map
 stabile	steady
 stella	star
 stelle	stars
+su %d	of %d
 su cammello	on camels
 su un re, un esercito o un emissario straniero: alleanza o tregua; su una principessa: nozze	onto a foreign king, army or emissary: alliance or truce; onto a princess: marriage
 sì	yes
+tendenza: %s	trend: %s
 terra un tempo musulmana	formerly Muslim land
 terrore	dread
 tesoro %s (%d fazioni)	treasury %s (%d factions)
 tesoro %s denari: %s	treasury %s denarii: %s
 tesoro insufficiente: servono %d, ci sono %d	insufficient treasury: %d needed, %d available
 tiratori	missile
+tolta a %s	taken from %s
+tolta ai ribelli	taken from the rebels
 tra circa %d anni	in about %d years
 tregua	ceasefire
 tuo: le unità che ci stanno si barricano; nemico: assedio o assalto	yours: the units that fit take shelter; enemy: siege or assault
@@ -2151,9 +2336,15 @@ unirà	will join
 unità	units
 uno	one
 uno dei due e' nel castello	one of the two is in the castle
+uom.	men
+uomini e personaggi catturati in battaglia	men and characters captured in battle
 valore	valour
+vendute nel mercato locale	sold in the local market
 vettoriali	vector
+vi mancano %d province	%d provinces to go
 vista dall'alto	top-down view
+voi	you
+voi %d	you %d
 vuota	empty
 zelo %s in %d province	zeal %s in %d provinces
 zelo %s: %s	zeal %s: %s
@@ -2168,6 +2359,7 @@ zoom	zoom
 è maggiorenne	comes of age
 è scomunicata	is excommunicated
 è stata distrutta	has been destroyed
+≈ %s uomini ai confini	≈ %s men on the borders
 ◀ Livello	◀ Level
 Acume del governatore	Governor's acumen
 %s (%d%%) · lealtà %s	%s (%d%%) · loyalty %s

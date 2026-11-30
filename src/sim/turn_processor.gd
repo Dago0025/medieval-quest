@@ -86,6 +86,7 @@ static func end_year(state: GameState) -> Dictionary:
 	RoyalGuard.ensure(state)   # ADR-114: ogni capo combatte con un'unita' a cavallo (a piedi chi non ha cavalli)
 	for f in state.factions:
 		f.close_year()   # saldo reale dell'anno e spese per voce (2026-11-13)
+	state.record_province_counts()   # corsa al dominio: province di ogni fazione a fine anno (29/11/2026)
 	state.year += 1
 	state.era = state.era_for_year(state.year)
 	SpyIntel.expire(state)   # informazioni delle spie scadute (18/11/2026)

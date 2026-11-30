@@ -46,6 +46,63 @@ def grow(passable, cost, seed_y, seed_x, seed_label, speed):
     return label
 
 
+
+@njit(cache=True)
+def grow16(passable, cost, seed_y, seed_x, seed_label, speed):
+    """Come grow, con 16 direzioni (anche le mosse del cavallo): i fronti crescono quasi circolari e i confini in pianura
+    non escono a scalini di 45 gradi (29/11/2026). Nelle mosse del cavallo il costo e' la media delle quattro celle
+    attraversate, cosi' un argine largo due pixel non si salta."""
+    h, w = passable.shape
+    label = np.zeros((h, w), dtype=np.int32)
+    best = np.full((h, w), np.inf, dtype=np.float64)
+    heap = [(0.0, np.int64(0), np.int64(0), np.int64(0))]
+    heap.pop()
+    for i in range(seed_y.shape[0]):
+        y = seed_y[i]
+        x = seed_x[i]
+        if passable[y, x]:
+            best[y, x] = 0.0
+            heapq.heappush(heap, (0.0, np.int64(y), np.int64(x), np.int64(seed_label[i])))
+    dy = np.array([-1, 1, 0, 0, -1, -1, 1, 1, -2, -2, 2, 2, -1, 1, -1, 1])
+    dx = np.array([0, 0, -1, 1, -1, 1, -1, 1, -1, 1, -1, 1, -2, -2, 2, 2])
+    while len(heap) > 0:
+        t, y, x, lab = heapq.heappop(heap)
+        if label[y, x] != 0:
+            continue
+        label[y, x] = lab
+        sp = speed[lab]
+        for k in range(16):
+            ny = y + dy[k]
+            if ny < 0 or ny >= h:
+                continue
+            nx = (x + dx[k]) % w
+            if label[ny, nx] != 0 or not passable[ny, nx]:
+                continue
+            ddy = dy[k]
+            ddx = dx[k]
+            length = np.sqrt(float(ddy * ddy + ddx * ddx))
+            if k < 8:
+                c = 0.5 * (cost[y, x] + cost[ny, nx])
+            else:
+                # celle attraversate a meta' strada
+                if abs(ddy) == 2:
+                    my = y + ddy // 2
+                    ay, ax = my, x
+                    by, bx = my, (x + ddx) % w
+                else:
+                    mx = x + ddx // 2
+                    ay, ax = y, mx % w
+                    by, bx = y + ddy, mx % w
+                if not passable[ay, ax] or not passable[by, bx]:
+                    continue
+                c = 0.25 * (cost[y, x] + cost[ny, nx] + cost[ay, ax] + cost[by, bx])
+            nt = t + length * c / sp
+            if nt < best[ny, nx]:
+                best[ny, nx] = nt
+                heapq.heappush(heap, (nt, np.int64(ny), np.int64(nx), lab))
+    return label
+
+
 def adjacency(label, wrap=True):
     """Coppie (a, b) con a < b di etichette diverse e non nulle che si toccano (4-vicinanza, cilindro)."""
     pairs = set()

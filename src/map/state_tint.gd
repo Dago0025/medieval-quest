@@ -45,6 +45,53 @@ static func apply(table: Image, region_map: RegionMap, state: GameState) -> Imag
 	return _paint(table, region_map, state, false)
 
 
+## Colori della tinta delle relazioni con il giocatore (diplomazia, «Mappa delle relazioni», 29/11/2026).
+const RELATION_COLORS := {"proprio": Color("e3c06f"), "alleanza": Color("4f8f45"), "tregua": Color("4f7fb8"), "neutrale": Color("cdbd94"),
+	"guerra": Color("b0352a"), "ribelli": Color(0.45, 0.45, 0.45)}
+
+
+## Voci della legenda della tinta delle relazioni: [{"nome", "colore"}].
+static func relation_legend() -> Array:
+	return [{"nome": Lang.t("Voi"), "colore": RELATION_COLORS["proprio"]}, {"nome": Lang.t("Alleati"), "colore": RELATION_COLORS["alleanza"]},
+		{"nome": Lang.t("Tregua"), "colore": RELATION_COLORS["tregua"]}, {"nome": Lang.t("Neutrali"), "colore": RELATION_COLORS["neutrale"]},
+		{"nome": Lang.t("In guerra"), "colore": RELATION_COLORS["guerra"]}, {"nome": Lang.t("Ribelli"), "colore": RELATION_COLORS["ribelli"]}]
+
+
+## Colore di una provincia nella tinta delle relazioni con `player_id`.
+static func relation_color(state: GameState, player_id: String, owner_id: String) -> Color:
+	var me := SimUtil.norm(player_id)
+	var owner := SimUtil.norm(owner_id)
+	if owner == "" or owner == GameState.REBEL:
+		return RELATION_COLORS["ribelli"]
+	if owner == me:
+		return RELATION_COLORS["proprio"]
+	match state.relation(me, owner):
+		GameState.REL_WAR:
+			return RELATION_COLORS["guerra"]
+		GameState.REL_ALLIANCE:
+			return RELATION_COLORS["alleanza"]
+		GameState.REL_TRUCE:
+			return RELATION_COLORS["tregua"]
+	return RELATION_COLORS["neutrale"]
+
+
+## Come `apply`, con il colore della relazione di ogni padrone con `player_id`.
+static func apply_relations(table: Image, region_map: RegionMap, state: GameState, player_id: String) -> Image:
+	var bytes: PackedByteArray = table.get_data()
+	for p in state.provinces:
+		var region: CampaignData.Region = region_map.data.region(p.id)
+		if region == null or region.is_sea:
+			continue
+		var tint := relation_color(state, player_id, p.owner)
+		for idx in region_map.indices_for_region(region):
+			var o := (RegionMap.ROW_OWNER * RegionMap.TABLE_SIZE + idx) * 4
+			bytes[o] = tint.r8
+			bytes[o + 1] = tint.g8
+			bytes[o + 2] = tint.b8
+			bytes[o + 3] = 255
+	return Image.create_from_data(RegionMap.TABLE_SIZE, 2, false, Image.FORMAT_RGBA8, bytes)
+
+
 ## Come `apply`, ma ogni provincia ha il colore della sua religione maggioritaria (`ProvinceState.majority_religion`).
 static func apply_religion(table: Image, region_map: RegionMap, state: GameState) -> Image:
 	return _paint(table, region_map, state, true)

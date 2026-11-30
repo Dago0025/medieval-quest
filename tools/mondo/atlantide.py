@@ -58,19 +58,91 @@ def rings(X, Y):
     return m
 
 
+# Fiumi inventati che fanno da confine tra i territori esterni (29/11/2026, richiesta di Federico: «confini migliori anche
+# su Atlantide, ma li' ovviamente inventa»): partono dall'anello del territorio centrale verso est, ovest e nord e scendono
+# al mare con anse irregolari; a sud il confine resta il canale della citta'. Prima i confini erano settori di 90 gradi
+# appena ondulati.
+RIVER_ANGLES = (0.0, 180.0, 270.0)     # est, ovest, nord (gradi, 0 = est, senso orario sullo schermo)
+RIVER_SEED = 12           # scelto tra i semi che dividono la terra in quattro parti quasi uguali
+
+
+def rivers():
+    """Le tre polilinee dei fiumi (coordinate della bitmap, dal centro verso il mare), sempre uguali."""
+    cx, cy = center_px()
+    rng = np.random.default_rng(RIVER_SEED)
+    out = []
+    for base in RIVER_ANGLES:
+        a0 = math.radians(base + rng.uniform(-8.0, 8.0))
+        ph = rng.uniform(0.0, 2 * math.pi, 4)
+        r0 = CORE_R * 0.85     # parte dentro il disco centrale: nessuno spiraglio tra fiume e anello
+        x, y = cx + r0 * math.cos(a0), cy + r0 * math.sin(a0)
+        pts = [(x, y)]
+        s = 0.0
+        while True:
+            dx, dy = x - cx, y - cy
+            radial = math.atan2(dy, dx)
+            # anse a piu' scale, e un richiamo che tiene il fiume entro una trentina di gradi dalla sua direzione
+            dev = (math.radians(32.0) * math.sin(s / (24.0 * SCALE) + ph[0])
+                   + math.radians(20.0) * math.sin(s / (9.0 * SCALE) + ph[1])
+                   + math.radians(9.0) * math.sin(s / (3.7 * SCALE) + ph[2]))
+            drift = math.atan2(math.sin(radial - a0), math.cos(radial - a0))
+            heading = radial + dev - 2.4 * drift
+            x += math.cos(heading)
+            y += math.sin(heading)
+            s += 1.0
+            pts.append((x, y))
+            if not bool(land(np.array([x]), np.array([y]))[0]):
+                for _ in range(6):          # un poco oltre la costa, cosi' la foce taglia tutta la terra
+                    x += math.cos(heading)
+                    y += math.sin(heading)
+                    pts.append((x, y))
+                break
+            if s > 900:
+                break
+        out.append(np.array(pts))
+    return out
+
+
+def _canal(X, Y):
+    cx, cy = center_px()
+    return (np.abs(X - cx) <= 3.0 * SCALE) & (Y > cy)
+
+
 def territory(X, Y):
-    """Indice del territorio (0..4, -1 fuori dall'isola)."""
+    """Indice del territorio (0..4, -1 fuori dall'isola) su una griglia regolare X, Y (centri dei pixel, da np.mgrid):
+    il territorio centrale e' il disco attorno alla citta'; gli altri quattro sono i tratti di terra tra i fiumi e il canale."""
+    from PIL import Image, ImageDraw
+    from scipy import ndimage
     rho, theta, d = polar(X, Y)
     inside = rho <= _radius(theta)
-    deg = (np.degrees(theta)) % 360.0
-    # confini dei settori leggermente ondulati
-    wobble = 7.0 * np.sin(d / (23.0 * SCALE))
-    sector = (((deg + wobble) % 360.0) // 90.0).astype(np.int64)     # 0: 0-90 (sud-est), 1: 90-180 ...
-    # settore 0 (0-90 gradi, y in basso) = sud-est -> AMPHERIA (2); 1 = sud-ovest -> MNESEIA (3);
-    # 2 = nord-ovest -> DIAPREPIA (4); 3 = nord-est -> GADEIRA (1)
+    core = d <= CORE_R * (1 + 0.06 * np.sin(5 * theta))
+    x0, y0 = float(X[0, 0]) - 0.5, float(Y[0, 0]) - 0.5
+    h, w = X.shape
+    img = Image.new('L', (w, h), 0)
+    draw = ImageDraw.Draw(img)
+    for line in rivers():
+        draw.line([(px - x0, py - y0) for px, py in line], fill=255, width=2)
+    wall = (np.asarray(img) > 0) | _canal(X, Y)
+    outer = inside & ~core
+    comp, n = ndimage.label(outer & ~wall)
+    sizes = np.bincount(comp.ravel())
+    sizes[0] = 0
+    t = np.full((h, w), -1, np.int64)
+    # settore della direzione media di ogni pezzo: 0-90 sud-est AMPHERIA (2), 90-180 sud-ovest MNESEIA (3),
+    # 180-270 nord-ovest DIAPREPIA (4), 270-360 nord-est GADEIRA (1); i pezzi minuscoli vanno al vicino
     lut = np.array([2, 3, 4, 1])
-    t = lut[sector]
-    t = np.where(d <= CORE_R * (1 + 0.06 * np.sin(5 * theta)), 0, t)
+    cx, cy = center_px()
+    for k in range(1, n + 1):
+        if sizes[k] < 40:
+            continue
+        ys, xs = np.nonzero(comp == k)
+        ang = math.degrees(math.atan2(float((Y[ys, xs] - cy).mean()), float((X[ys, xs] - cx).mean()))) % 360.0
+        t[comp == k] = lut[int(ang // 90.0)]
+    rest = outer & (t < 0)
+    if rest.any():
+        idx = ndimage.distance_transform_edt(~(t >= 1), return_distances=False, return_indices=True)
+        t[rest] = t[idx[0][rest], idx[1][rest]]
+    t[core & inside] = 0
     return np.where(inside, t, -1)
 
 

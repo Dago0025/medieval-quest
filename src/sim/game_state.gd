@@ -303,6 +303,24 @@ var royal_counters := {}
 var heroes_done := {}
 ## Anomalie dei dati trovate all'avvio (token sconosciuti e simili).
 var setup_errors := PackedStringArray()
+## Storici delle finestre di dettaglio (veste moderna, 29/11/2026: diplomazia, corsa al dominio, provincia). Salvati; i
+## salvataggi precedenti partono vuoti.
+## - `relation_log`: svolte dei rapporti tra due fazioni, dalla piu' vecchia: {"anno", "a", "b" (chiave di coppia, a < b),
+##   "tipo" (guerra, alleanza, alleanza_rotta, tregua, tregua_rotta, tregua_scaduta, nozze), "da" (chi ha agito), "regione",
+##   "fino_al" (tregue)}; si scrivono da `add_event` per gli eventi diplomatici, al massimo `RELATION_LOG_MAX`;
+## - `owner_log`: province passate di mano, dalla piu' vecchia: {"anno", "provincia", "da", "a"} (`note_owner_change`);
+## - `province_history`: province di ogni fazione viva a ogni fine anno, dalla piu' vecchia: {"anno", "conteggi": {id: n}}.
+var relation_log: Array[Dictionary] = []
+var owner_log: Array[Dictionary] = []
+var province_history: Array[Dictionary] = []
+const RELATION_LOG_MAX := 600
+const OWNER_LOG_MAX := 80
+const PROVINCE_HISTORY_YEARS := 40
+## Tipi di evento che segnano una svolta nei rapporti e il tipo con cui finiscono in `relation_log`.
+const RELATION_EVENTS := {
+	"guerra_dichiarata": "guerra", "alleanza_stipulata": "alleanza", "alleanza_rotta": "alleanza_rotta", "tregua": "tregua",
+	"tregua_papale": "tregua", "tregua_rotta": "tregua_rotta", "tregua_scaduta": "tregua_scaduta", "matrimonio": "nozze",
+}
 ## Fase 7 (non salvato): vero quando l'IA ha dato gli ordini dell'anno (`AiController.plan_year`): l'Orda d'Oro non segue piu' la
 ## regola fissa della 6a (`EventProcessor._horde_orders`) perche' la guida l'IA (profilo BARBARIAN_RAIDER). `CampaignTurn.advance`
 ## lo rimette a falso dopo il fine anno; un fine anno chiamato da solo (test della 6a) lo trova falso.
@@ -829,6 +847,90 @@ func add_event(event_type: String, data: Dictionary = {}) -> void:
 	var e := {"tipo": event_type, "anno": year}
 	e.merge(data)
 	events.append(e)
+	if RELATION_EVENTS.has(event_type):
+		_note_relation(str(RELATION_EVENTS[event_type]), e)
+
+
+## Svolta nei rapporti da un evento diplomatico (vedi `relation_log`): la coppia e' "fazione" con "contro" o "con".
+func _note_relation(kind: String, e: Dictionary) -> void:
+	var a := SimUtil.norm(str(e.get("fazione", "")))
+	var b := SimUtil.norm(str(e.get("contro", e.get("con", ""))))
+	if a == "" or b == "" or a == b or a == REBEL or b == REBEL:
+		return
+	var entry := {"anno": int(e.get("anno", year)), "coppia": war_key(a, b), "tipo": kind, "da": a, "regione": str(e.get("regione", ""))}
+	if e.has("fino_al"):
+		entry["fino_al"] = int(e["fino_al"])
+	relation_log.append(entry)
+	while relation_log.size() > RELATION_LOG_MAX:
+		relation_log.pop_front()
+
+
+## Svolte dei rapporti tra due fazioni, dalla piu' recente (al massimo `limit`).
+func relation_history(faction_a: String, faction_b: String, limit: int = 8) -> Array[Dictionary]:
+	var key := war_key(faction_a, faction_b)
+	var out: Array[Dictionary] = []
+	for i in range(relation_log.size() - 1, -1, -1):
+		if str(relation_log[i].get("coppia", "")) == key:
+			out.append(relation_log[i])
+			if out.size() >= limit:
+				break
+	return out
+
+
+## Anno dell'ultima svolta di tipo `kind` tra due fazioni (0 se non registrata).
+func last_relation_year(faction_a: String, faction_b: String, kind: String) -> int:
+	var key := war_key(faction_a, faction_b)
+	for i in range(relation_log.size() - 1, -1, -1):
+		var r := relation_log[i]
+		if str(r.get("coppia", "")) == key and str(r.get("tipo", "")) == kind:
+			return int(r.get("anno", 0))
+	return 0
+
+
+## Una provincia e' passata da `from_id` a `to_id` (conquista, rivolta, ritorno ai lealisti, estinzione): `owner_log`.
+func note_owner_change(province_id: String, from_id: String, to_id: String) -> void:
+	if SimUtil.norm(from_id) == SimUtil.norm(to_id):
+		return
+	owner_log.append({"anno": year, "provincia": province_id, "da": SimUtil.norm(from_id), "a": SimUtil.norm(to_id)})
+	while owner_log.size() > OWNER_LOG_MAX:
+		owner_log.pop_front()
+
+
+## Ultimo passaggio di mano di una provincia ({} se non registrato).
+func last_owner_change(province_id: String) -> Dictionary:
+	for i in range(owner_log.size() - 1, -1, -1):
+		if str(owner_log[i].get("provincia", "")) == province_id:
+			return owner_log[i]
+	return {}
+
+
+## Fine anno: quante province ha ogni fazione viva (esclusi i ribelli) in `province_history`.
+func record_province_counts() -> void:
+	var counts := {}
+	for f in factions:
+		if f.alive and f.id != REBEL:
+			counts[f.id] = 0
+	for p in provinces:
+		if counts.has(p.owner):
+			counts[p.owner] = int(counts[p.owner]) + 1
+	if not province_history.is_empty() and int(province_history[-1].get("anno", -1)) == year:
+		province_history.pop_back()
+	province_history.append({"anno": year, "conteggi": counts})
+	while province_history.size() > PROVINCE_HISTORY_YEARS:
+		province_history.pop_front()
+
+
+## Province della fazione nell'anno piu' vicino a `target_year` tra quelli registrati (-1 se nessuno lo precede o lo segue).
+func provinces_in_year(faction_id: String, target_year: int) -> int:
+	var key := SimUtil.norm(faction_id)
+	var best := -1
+	var best_d := 1 << 30
+	for h in province_history:
+		var d := absi(int(h.get("anno", 0)) - target_year)
+		if d < best_d:
+			best_d = d
+			best = int((h.get("conteggi", {}) as Dictionary).get(key, 0))
+	return best
 
 
 ## Quante pile ha una fazione (""= tutte) del tipo indicato (id unita'; ""= qualsiasi).

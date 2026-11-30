@@ -10,7 +10,9 @@ const DEFAULT_FACTION := "FN_DANISH"
 ## con l'emblema degli Auror. Se le immagini mancano resta il menu di prima. Dal 27/11/2026 lo sfondo e' il grande porto
 ## (MQ_SFONDO_C, Pro Image 3, con la seppia leggera di tools/seppia_sfondo.py) al posto del castello nella nebbia.
 const NEW_BACKGROUND := "res://assets/ui/menu/sfondo.jpg"
-const NEW_EMBLEM := "res://assets/stemmi/auror_grande.png"
+## Logo del gioco (29/11/2026, scelta di Federico: scudo blu con la rosa dei venti dorata, corona e spade; AIPG 01407,
+## sfondo nero tolto). Lo stesso disegno e' l'icona (assets/icona.png e .ico).
+const NEW_EMBLEM := "res://assets/ui/logo.png"
 const HOME_SKETCH := "Credits/Out/pic_03.tga"   ## schizzo a matita dei titoli di coda: un guerriero senza insegne
 ## ADR-068: tre clic sul logo (emblema o titolo) entro questo tempo attivano o spengono la modalita' Auror.
 const TRIPLE_CLICK_MS := 900
@@ -171,7 +173,7 @@ func _build_home_column() -> Control:
 	if ResourceLoader.exists(NEW_EMBLEM):
 		var emblem := TextureRect.new()
 		emblem.texture = load(NEW_EMBLEM) as Texture2D
-		emblem.custom_minimum_size = Vector2(0, 150)
+		emblem.custom_minimum_size = Vector2(0, 190)
 		emblem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		emblem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		_make_logo(emblem)

@@ -878,6 +878,7 @@ static func destroy_empty_factions(state: GameState, new_year: int) -> void:
 
 ## La provincia passa ai ribelli: code svuotate, tassa normale, la lealta' resta com'e'.
 static func _make_rebel(state: GameState, p: ProvinceState, previous_owner: String) -> void:
+	state.note_owner_change(p.id, p.owner, GameState.REBEL)
 	p.owner = GameState.REBEL
 	p.loyalty_owner = GameState.REBEL
 	p.former_owner = previous_owner
@@ -1137,6 +1138,7 @@ static func _loyalist_handover(state: GameState, new_year: int) -> void:
 
 ## La provincia ribelle passa alla fazione viva `f` con gli eserciti ribelli a lei fedeli (stessi uomini).
 static func _return_to_loyal(state: GameState, p: ProvinceState, f: FactionState) -> void:
+	state.note_owner_change(p.id, p.owner, f.id)
 	p.owner = f.id
 	p.former_owner = ""
 	p.building_queue.clear()

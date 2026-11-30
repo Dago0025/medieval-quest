@@ -48,3 +48,26 @@ di Natural Earth come argini, rumore frattale e domain warping che si spegne vic
    della forma di prima, velocita' corrette perche' ogni provincia tenga la sua estensione; i confinanti dell'originale
    restano tutti (con le zone di mare di mari_uniti.cfg). Va lanciato sui dati gia' aggiornati di data/mappa_mondo.
 7. Dopo ogni rigenerazione: `etichette_mari.py out/regioni.npy out/mondo.json` (punto del nome di ogni zona di mare, ADR-160).
+
+## Confini terrestri realistici e Atlantide (29/11/2026, ADR-170)
+
+`ridisegna_terre.py` (con `EUROPA=1`) ora fa crescere le regioni contro «argini» di Natural Earth presi da
+raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson (pubblico dominio): `ne_10m_rivers_lake_centerlines`
+(tre fasce di scalerank), `ne_10m_admin_0_boundary_lines_land` e `ne_10m_admin_1_states_provinces_lines`. Attraversarli
+costa (`WALLS`, variabili W_FIUMI1/2/3, W_STATI, W_PROVINCE), cosi' i confini si posano su fiumi, confini di stati e
+suddivisioni storiche; i tratti rettilinei (paralleli, meridiani, confini col righello nei deserti) si scartano dopo aver
+riunito in catene i pezzi di Natural Earth. Crescita a 16 direzioni (`crescita.grow16`), rumore a grandi scale
+(`NOISE_AMP` 0,6), domain warping spento (`WARP_AMP` 0), fascia di 5 px attorno ai confini rifatta a piena risoluzione
+(`RIFINITURA`). Tutte le regioni (non solo quelle europee) tengono l'estensione di prima (5 giri), chi aveva un porto tiene
+la costa (seme sul punto vicino al porto), i contatti persi si riprovano con un seme per parte (`GIRI_CONTATTI`); i
+confinanti dello startpos restano quelli di prima (`CONFINANTI=bitmap` aggiunge i contatti nuovi).
+`confini_mondo.py`: tolleranza dei confini terra-terra 2 px (`TOL_TERRA`), i mari restano a 4.
+Controllo a vista: `vista_confini.py` (pixel) e `vista_vettori.py` (polilinee di confini.bin) sulla plancia.
+
+Atlantide: `atlantide.py` traccia tre fiumi inventati (`rivers()`, seme `RIVER_SEED` = 12) da est, ovest e nord del
+territorio centrale fino al mare; a sud il confine e' il canale. `atlantide_confini.py <regioni_auror.png> <mondo.json>
+<startpos_atlantide.txt> <plancia_auror.jpg> <uscita>` rifa' solo i territori dell'isola, castelli e porti dei quattro
+territori esterni, origine ed etichette in mondo.json, e dipinge i fiumi sulla plancia con l'isola.
+Ritocchi storici dopo la crescita (`ritocchi.py`, `RITOCCHI`): oggi Marche e Umbria dalla Toscana allo Stato della Chiesa,
+che cosi' tocca Roma. Li applica ridisegna_terre; sui dati gia' generati `applica_ritocchi.py <mappa_mondo> <geo>`.
+Ordine: ridisegna_terre -> atlantide_confini -> confini_mondo e regioni_vista per le due varianti -> posiziona_luoghi.

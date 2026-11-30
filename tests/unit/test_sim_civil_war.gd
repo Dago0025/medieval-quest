@@ -187,7 +187,7 @@ func test_il_valore_fisso_della_fedelta_impedisce_la_guerra_civile(t: TestContex
 	t.assert_eq(ProvinceProcessor.civil_war_trigger(s, "FN_ALPHA", s.year + 1)["motivo"], "", "fedelta' fissa a 9 come gli Auror")
 	# le regole reali degli Auror
 	var rules := Rules.load_file()
-	t.assert_eq(rules.dynasty.fixed_value("FN_DANISH", Character.ATTR_LOYALTY), 9)
+	t.assert_eq(rules.dynasty.fixed_value("FN_DANISH", Character.ATTR_LOYALTY), 10, "ADR-169: fedelta fissa a 10")
 
 
 # --- la guerra civile ---------------------------------------------------------------------------------------------
