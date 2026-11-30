@@ -1570,6 +1570,7 @@ func _on_end_year() -> void:
 		return
 	var sections := CampaignUiText.year_report_sections(_state, _player_id, result)
 	_refresh_all()
+	_auto_save()
 	var finished := CampaignUiVictory.finished_line(_state)
 	# finestre illustrate una dopo l'altra (avvisi degli eventi importanti con la mappa sul luogo, eventi storici, notizie),
 	# poi prigionieri, scelte dei luoghi leggendari e proposte, e solo quando sono tutte chiuse il resoconto dell'anno e la
@@ -1786,6 +1787,21 @@ func _quick_save() -> void:
 		_toast_show(Lang.t("Partita salvata (%s).") % Settings.QUICK_SAVE)
 	else:
 		_toast_show(Lang.t("Salvataggio non riuscito: %s") % str(r["errore"]))
+
+
+## Salvataggio automatico ogni `AUTO_SAVE_YEARS` turni (30/11/2026), nel salvataggio «automatico»: non tocca quello rapido.
+## Non salva a partita finita.
+func _auto_save() -> void:
+	if _state == null or Settings.AUTO_SAVE_YEARS <= 0 or _state.is_game_over():
+		return
+	var played := _state.year - _state.campaign.start_year
+	if played <= 0 or played % Settings.AUTO_SAVE_YEARS != 0:
+		return
+	var r := SaveGame.save_file(_state, Settings.AUTO_SAVE)
+	if bool(r["ok"]):
+		_toast_show(Lang.t("Salvataggio automatico (anno %d).") % _state.year)
+	else:
+		_toast_show(Lang.t("Salvataggio automatico non riuscito: %s") % str(r["errore"]))
 
 
 func _quick_load() -> void:

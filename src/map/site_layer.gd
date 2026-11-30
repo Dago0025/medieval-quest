@@ -1,6 +1,7 @@
 class_name SiteLayer
 extends Control
-## Luoghi leggendari sulla mappa (richiesta di Federico del 26/11/2026): di norma un pallino discreto, che non disturba la
+## Luoghi leggendari sulla mappa (richiesta di Federico del 26/11/2026): di norma un segnalino discreto (dal 30/11/2026 una
+## piccola gemma tonda con castone d'oro e simbolo della categoria, `_draw_dot`), che non disturba la
 ## vista di gioco; al passaggio del mouse il pallino diventa il medaglione del luogo (simbolo disegnato a codice,
 ## assets/luoghi/simboli) con il nome sotto. Si vedono solo i luoghi gia' scoperti dal giocatore. Sta sotto le pedine
 ## (stesso sistema di coordinate di ArmyLayer: mondo -> vista piatta -> prospettiva). Non riceve il mouse: lo interroga
@@ -9,7 +10,14 @@ extends Control
 ## mouse e quello con la scheda aperta (`set_selected`) si alzano su un alone dorato, cosi' si vedono anche tra gli altri;
 ## con `make_overlay` questi due si disegnano su un livello sopra le pedine (nessun castello li copre).
 
-const DOT_RADIUS := 5.5                  ## raggio del pallino, in pixel dello schermo
+const DOT_RADIUS := 5.5                  ## raggio del pallino, in pixel dello schermo (resta per l'area e il sigillo)
+## Segnalino rifinito (richiesta di Federico del 30/11/2026, al posto del pallino colorato): gemma tonda con castone
+## d'oro, smalto del colore della categoria e un piccolo simbolo (colonna = storico, stella = mitologico, onda = marino).
+const GEM_RADIUS := 9.0                   ## raggio del castone, in pixel dello schermo
+const GEM_GOLD := Color(0.87, 0.70, 0.36)
+const GEM_GOLD_LIGHT := Color(1.0, 0.91, 0.62)
+const GEM_GOLD_DARK := Color(0.47, 0.32, 0.12)
+const GEM_GLYPH := Color(1.0, 0.94, 0.76)
 const DOT_HIT := 12.0                     ## raggio cliccabile del pallino
 const MEDALLION := 52.0                   ## diametro del medaglione al passaggio del mouse o con la scheda aperta
 const MEDALLION_HIT := 28.0
@@ -248,17 +256,65 @@ func _draw_glow(target: CanvasItem, p: Vector2, radius: float) -> void:
 		target.draw_circle(p, radius + GLOW_WIDTH * k, Color(GLOW.r, GLOW.g, GLOW.b, 0.26 * (1.0 - k) + 0.06))
 
 
+## Mezzo disco (meta' in alto a sinistra, divisa lungo la diagonale) per la luce del castone.
+static func _half_disc(p: Vector2, r: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in 17:
+		var a := PI * 0.75 + PI * float(i) / 16.0
+		pts.append(p + Vector2(cos(a), sin(a)) * r)
+	return pts
+
+
 func _draw_dot(p: Vector2, e: Entry) -> void:
 	var fill: Color = CampaignUiSites.CATEGORY_COLORS.get(e.category, Color(0.6, 0.45, 0.2))
+	var gold := GEM_GOLD
+	var gold_light := GEM_GOLD_LIGHT
 	if e.inactive:
 		fill = fill.lerp(Color(0.45, 0.45, 0.45), 0.7)
-	# senza anello d'ottone (28/11/2026): ombra, filo scuro e il colore della categoria con un punto di luce
-	draw_circle(p + Vector2(0.6, 1.0), DOT_RADIUS + 1.4, Color(0, 0, 0, 0.35))
-	draw_circle(p, DOT_RADIUS + 1.0, OUTLINE)
-	draw_circle(p, DOT_RADIUS, fill)
-	draw_circle(p - Vector2(DOT_RADIUS, DOT_RADIUS) * 0.3, DOT_RADIUS * 0.45, fill.lightened(0.35))
+		gold = gold.lerp(Color(0.6, 0.6, 0.6), 0.6)
+		gold_light = gold_light.lerp(Color(0.8, 0.8, 0.8), 0.6)
+	var r := GEM_RADIUS
+	# ombra portata e filo scuro
+	draw_circle(p + Vector2(1.0, 1.6), r + 1.6, Color(0, 0, 0, 0.4))
+	draw_circle(p, r + 1.4, OUTLINE)
+	# castone d'oro: in luce in alto a sinistra, in ombra in basso a destra
+	draw_circle(p, r, GEM_GOLD_DARK)
+	draw_colored_polygon(_half_disc(p, r), gold_light)
+	draw_circle(p + Vector2(0.4, 0.4), r - 1.0, gold)
+	# smalto della categoria, con un riflesso in alto
+	var ir := r - 2.4
+	draw_circle(p, ir, fill.darkened(0.45))
+	draw_colored_polygon(_half_disc(p, ir), fill.darkened(0.25))
+	draw_circle(p + Vector2(-ir * 0.38, -ir * 0.42), ir * 0.32, Color(1, 1, 1, 0.22))
+	_draw_glyph(p, e.category, GEM_GLYPH if not e.inactive else Color(0.85, 0.85, 0.85))
 	if e.pending:
-		draw_circle(p + Vector2(DOT_RADIUS + 1.5, -DOT_RADIUS - 1.5), 2.6, PENDING)
+		var seal := p + Vector2(r * 0.78, -r * 0.78)
+		draw_circle(seal, 3.4, OUTLINE)
+		draw_circle(seal, 2.6, PENDING)
+
+
+## Piccolo simbolo della categoria al centro della gemma.
+func _draw_glyph(p: Vector2, category: String, color: Color) -> void:
+	match category:
+		"storico":
+			# colonna: capitello, fusto, base
+			draw_rect(Rect2(p + Vector2(-2.4, -3.6), Vector2(4.8, 1.2)), color)
+			draw_rect(Rect2(p + Vector2(-1.1, -2.4), Vector2(2.2, 4.6)), color)
+			draw_rect(Rect2(p + Vector2(-2.4, 2.2), Vector2(4.8, 1.2)), color)
+		"mitologico":
+			# stella a quattro punte
+			draw_colored_polygon(PackedVector2Array([p + Vector2(0, -3.8), p + Vector2(1.0, -1.0), p + Vector2(3.4, 0), p + Vector2(1.0, 1.0),
+				p + Vector2(0, 3.8), p + Vector2(-1.0, 1.0), p + Vector2(-3.4, 0), p + Vector2(-1.0, -1.0)]), color)
+		"marino":
+			# due onde
+			for dy in [-1.4, 1.6]:
+				var pts := PackedVector2Array()
+				for i in 9:
+					var x := -3.4 + 6.8 * float(i) / 8.0
+					pts.append(p + Vector2(x, dy + sin(float(i) / 8.0 * TAU) * 1.0))
+				draw_polyline(pts, color, 1.1, true)
+		_:
+			draw_circle(p, 1.6, color)
 
 
 func _draw_medallion(p: Vector2, e: Entry, diameter: float = MEDALLION, label_size: int = 13, plates = null, target: CanvasItem = null) -> void:
