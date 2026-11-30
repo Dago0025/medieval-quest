@@ -1,10 +1,12 @@
 # Medieval Quest
 
-🇮🇹 Italiano · 🇬🇧 [English](#english)
+🇮🇹 Italiano · 🇬🇧 [English](#english) · 🌐 **[medievalquest.site](https://medievalquest.site/)**
 
 Gioco di strategia a turni, per un solo giocatore, sulla mappa del mondo dal 1000 al 1700. È ispirato alla campagna di **Medieval: Total War** (con la mod XL 3.0): stessi meccanismi di dinastie, emissari, spie, crociate, Papato ed eventi storici, ma senza battaglie 3D. Scontri e assedi si risolvono in automatico e tutto si gioca sulla plancia.
 
 Il gioco è scritto da zero con [Godot Engine 4.7](https://godotengine.org) (GDScript). Non serve avere installato il gioco originale.
+
+Presentazione, ritratti, luoghi leggendari, schermate e istruzioni di installazione sul sito ufficiale: **[medievalquest.site](https://medievalquest.site/)** (in inglese).
 
 > **Progetto amatoriale e open, senza supporto.** Il codice è sotto licenza MIT (vedi [LICENSE](LICENSE)). Non ci sono garanzie, assistenza, aggiornamenti programmati né tempi di risposta: issue e richieste possono restare senza risposta. Usalo così com'è.
 
@@ -54,6 +56,8 @@ Codice, dati e strumenti sono in questo repository. Come aprire il progetto, ese
 Medieval Quest is a free, single-player, turn-based strategy game on the world map from 1000 to 1700. It is inspired by the campaign of **Medieval: Total War** (with the XL 3.0 mod): dynasties, emissaries, spies, crusades, the Papacy and historical events work the same way, but there are no 3D battles. Fights and sieges are resolved automatically and everything is played on the campaign map. The game can be played in English or Italian (language choice in the main menu).
 
 It is written from scratch with [Godot Engine 4.7](https://godotengine.org) (GDScript). The original game is not needed.
+
+Overview, portraits, legendary places, screenshots and installation steps on the official website: **[medievalquest.site](https://medievalquest.site/)**.
 
 > **Hobby project, open source, no support.** The code is MIT-licensed (see [LICENSE](LICENSE)). There are no warranties, no support, no update schedule and no response times: issues and requests may stay unanswered. Use it as is.
 
