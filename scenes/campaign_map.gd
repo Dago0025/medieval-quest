@@ -263,6 +263,7 @@ var _command_names := {}           ## nomi dei comandi di GameCommands (riempito
 var _events_panel: PanelContainer
 var _events_tabs: TabContainer           ## «Messaggi» e «Agenti» (18/11/2026)
 var _recruit_group := -1                 ## scheda dell'arruolamento: 0 truppe, 1 flotta, 2 agenti (18/11/2026)
+var _modal_scroll_key := ""              ## provincia, scheda e gruppo dell'ultimo disegno della finestra della provincia (30/11/2026)
 var _build_category := ""                 ## veste moderna (ADR-168): categoria degli edifici scelta ("" = tutti)
 var _troop_category := ""                 ## veste moderna (ADR-168): categoria delle truppe scelta ("" = tutte)
 var _agents_scroll: ScrollContainer
@@ -2157,6 +2158,13 @@ func _refresh_army_actions(army: Army) -> void:
 		var can_close := StackMerge.can_consolidate(_state, army)
 		list.append({"id": "serra_ranghi", "testo": Lang.t("Serra i ranghi"), "attivo": can_close,
 			"suggerimento": Lang.t("Accorpa le unità uguali dell'esercito: le più forti si riempiono con gli uomini delle più deboli, per averne quante più possibile al completo; quelle rimaste vuote si sciolgono.") if can_close else Lang.t("Nessuna unità da accorpare: servono almeno due unità uguali non al completo.")})
+	# «Fraziona» (richiesta di Federico del 2026-11-30, ADR-175): divide l'armata o la flotta in due meta' uguali
+	if army.stacks.size() > 1 and not army.is_crusade():
+		var half := GameCommands.halve_indices(_state, army).size()
+		var stay := army.stacks.size() - half
+		var tip := (Lang.t("Divide la flotta in due: %d navi restano qui, %d formano una nuova flotta con il suo ammiraglio nella stessa zona di mare.") if army.is_fleet
+			else Lang.t("Divide l'armata in due: %d unità restano qui, %d formano una nuova armata ferma nella stessa regione.")) % [stay, half]
+		list.append({"id": "fraziona", "testo": Lang.t("Fraziona"), "suggerimento": tip, "attivo": half > 0})
 	if not army.is_fleet and not CampaignUiText.eligible_commanders(_state, army).is_empty():
 		list.append({"id": "comandante", "testo": Lang.t("Comandante"), "suggerimento": Lang.t("Affida l'esercito a un altro comandante."), "attivo": true})
 	_hud.set_actions(list)
@@ -2182,6 +2190,22 @@ func _on_army_action(id: String) -> void:
 			_open_commander_menu()
 		"serra_ranghi":
 			_on_close_ranks()
+		"fraziona":
+			_on_halve_pressed()
+
+
+## «Fraziona» (ADR-175): divide l'esercito o la flotta scelti in due meta'; resta scelta la meta' nuova, ferma nella stessa
+## regione, pronta da trascinare altrove.
+func _on_halve_pressed() -> void:
+	var army := _state.army(_selected_army)
+	if army == null:
+		return
+	var fleet := army.is_fleet
+	var r := GameCommands.halve_army(_state, _player_id, army.id)
+	var text := (Lang.t("Flotta frazionata: %d navi formano una nuova flotta.") if fleet else Lang.t("Armata frazionata: %d unità formano una nuova armata.")) % int(r.get("pile", 0))
+	if bool(r["ok"]):
+		_card_pick.clear()
+	_after_split_command(r, text, int(r["esercito"]) if bool(r["ok"]) else army.id)
 
 
 ## «Serra i ranghi» (ADR-165): accorpa le unita' uguali dell'esercito scelto.
@@ -8005,6 +8029,11 @@ func _refresh_province_modal() -> void:
 		_province_modal_kicker.text = str(card.get("sottotitolo", "")).to_upper()
 		_province_modal_icon.texture = card.get("icona")
 	_refresh_modal_tab_row()
+	# richiesta di Federico (30/11/2026): arruolando o costruendo l'elenco non torna in cima; si riparte dall'inizio solo
+	# cambiando provincia, scheda o gruppo (truppe, flotta, agenti)
+	var scroll_key := "%s|%d|%d" % [province.id, _province_tabs.current_tab, _recruit_group]
+	var scroll_keep: Array = _modal_scroll_values() if scroll_key == _modal_scroll_key and _province_modal.visible else []
+	_modal_scroll_key = scroll_key
 	_clear_children(_modal_build_box)
 	_clear_children(_modal_recruit_box)
 	_clear_children(_modal_merc_box)
@@ -8016,6 +8045,30 @@ func _refresh_province_modal() -> void:
 		_fill_recruit_tab(province)
 	_fill_merc_tab(province)
 	_refresh_queues_panel()
+	if not scroll_keep.is_empty():
+		_restore_modal_scroll(scroll_keep)
+
+
+## Posizioni di scorrimento delle liste della finestra della provincia, nell'ordine dell'albero.
+func _modal_scroll_values() -> Array:
+	var out: Array = []
+	for node in _province_tabs.find_children("*", "ScrollContainer", true, false):
+		var sc := node as ScrollContainer
+		out.append(sc.scroll_vertical)
+	return out
+
+
+## Rimette le liste ridisegnate dove erano: subito e di nuovo dopo l'impaginazione, quando le barre di scorrimento
+## conoscono la nuova altezza (prima il valore verrebbe tagliato a zero). Se la struttura e' cambiata non tocca nulla.
+func _restore_modal_scroll(values: Array) -> void:
+	for attempt in 3:
+		var scrolls := _province_tabs.find_children("*", "ScrollContainer", true, false)
+		if scrolls.size() != values.size():
+			return
+		for i in scrolls.size():
+			(scrolls[i] as ScrollContainer).scroll_vertical = int(values[i])
+		if attempt < 2:
+			await get_tree().process_frame
 
 
 func _modal_header(box: VBoxContainer, text: String) -> void:

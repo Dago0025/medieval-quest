@@ -126,6 +126,19 @@ func test_e_la_guardia_di_darkos_e_non_se_ne_separa(t: TestContext) -> void:
 	t.assert_eq(_king_army(s).stacks[0].unit_id, ID, "di nuovo con Darkos")
 
 
+## «Fraziona» (ADR-175): Ankalagon resta con Darkos e conta nella meta' che resta.
+func test_frazionando_l_armata_di_darkos_il_drago_resta(t: TestContext) -> void:
+	var s := _game(t)
+	if s == null:
+		return
+	var army := _king_army(s)
+	var n := army.stacks.size()
+	var r := GameCommands.halve_army(s, "FN_DANISH", army.id)
+	t.assert_true(bool(r["ok"]), str(r.get("errore", "")))
+	t.assert_true(army.stacks.any(func(st): return st.unit_id == ID), "Ankalagon resta con Darkos")
+	t.assert_eq(s.army(int(r["esercito"])).stacks.size(), n / 2, "meta' delle unita' nell'armata nuova")
+
+
 func test_se_sparisce_torna_da_darkos(t: TestContext) -> void:
 	var s := _game(t)
 	if s == null:

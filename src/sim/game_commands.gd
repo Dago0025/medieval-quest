@@ -1673,6 +1673,57 @@ static func split_army(state: GameState, faction_id: String, army_id: int, indic
 	return success(_with_retrain_refund({"esercito": fresh.id, "pile": moved.size()}, retrain))
 
 
+## «Fraziona» (richiesta di Federico del 2026-11-30, ADR-175): le pile da staccare per dividere l'esercito o la flotta in
+## due meta' uguali (20 -> 10 + 10, 12 -> 6 + 6; se dispari la pila in piu' resta con l'esercito di partenza). Le pile si
+## ordinano per tipo e forza e si assegnano a turno, cosi' ogni meta' riceve circa la meta' di ogni tipo di unita'; la
+## guardia unica del re non si stacca mai. Indici crescenti; vuoto se l'esercito ha meno di due pile.
+static func halve_indices(state: GameState, army: Army) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	if army == null or army.stacks.size() < 2:
+		return out
+	var go := floori(army.stacks.size() / 2.0)
+	var free: Array = []
+	for i in army.stacks.size():
+		if not AurorUnits.is_bound_to_king(state, army, army.stacks[i]):
+			free.append(i)
+	free.sort_custom(func(a: int, b: int) -> bool:
+		var sa: UnitStack = army.stacks[a]
+		var sb: UnitStack = army.stacks[b]
+		if sa.unit_id != sb.unit_id:
+			return sa.unit_id < sb.unit_id
+		if sa.men != sb.men:
+			return sa.men > sb.men
+		if sa.value != sb.value:
+			return sa.value > sb.value
+		return a < b)
+	var movers: Array = []
+	var stay: Array = []
+	for k in free.size():
+		if k % 2 == 1:
+			movers.append(free[k])
+		else:
+			stay.append(free[k])
+	while movers.size() < go and not stay.is_empty():   # la guardia del re occupa un posto della meta' che resta
+		movers.append(stay.pop_back())
+	movers.sort()
+	for i in movers:
+		out.append(int(i))
+	return out
+
+
+## Divide l'esercito o la flotta in due meta' (`halve_indices`) con `split_army`: stessi controlli ed esito ("esercito" =
+## id della meta' nuova, ferma e senza comandante; la flotta nuova ha il suo ammiraglio).
+static func halve_army(state: GameState, faction_id: String, army_id: int) -> Dictionary:
+	var army := state.army(army_id)
+	var problem := _own_army_problem(state, faction_id, army)
+	if problem != "":
+		return failure(problem)
+	var picked := halve_indices(state, army)
+	if picked.is_empty():
+		return failure(Lang.t("Serve almeno due unità per frazionare"))
+	return split_army(state, faction_id, army_id, picked)
+
+
 ## Sposta le pile `indices` dall'esercito `from_id` all'esercito `to_id` (stessa fazione, stessa regione, stesso tipo,
 ## entrambi nel castello o entrambi fuori). Se l'esercito di partenza resta vuoto sparisce e il suo comandante resta
 ## senza esercito. Esito con "pile" spostate e "rimosso" (vero se l'esercito di partenza e' sparito).

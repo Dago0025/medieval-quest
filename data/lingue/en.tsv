@@ -2601,3 +2601,9 @@ Agenti: dove sono e cosa fanno	Agents: where they are and what they are doing
 Notifiche: le proposte delle altre fazioni e il resoconto dell'anno	Notifications: proposals from other factions and the year's report
 %d agenti in campo	%d agents in the field
 Nessuna proposta in attesa e nessun resoconto dell'anno da rivedere.	No pending proposals and no year report to review.
+Fraziona	Split in two
+Divide la flotta in due: %d navi restano qui, %d formano una nuova flotta con il suo ammiraglio nella stessa zona di mare.	Splits the fleet in two: %d ships stay here, %d form a new fleet with its own admiral in the same sea zone.
+Divide l'armata in due: %d unità restano qui, %d formano una nuova armata ferma nella stessa regione.	Splits the army in two: %d units stay here, %d form a new army standing in the same region.
+Flotta frazionata: %d navi formano una nuova flotta.	Fleet split: %d ships form a new fleet.
+Armata frazionata: %d unità formano una nuova armata.	Army split: %d units form a new army.
+Serve almeno due unità per frazionare	At least two units are needed to split

@@ -1238,6 +1238,13 @@ static func _draw_action_glyph(c: Control, kind: String, off: bool) -> void:
 				line.call([Vector2(16, y), Vector2(21, y)])
 			line.call([Vector2(9, 9), Vector2(12, 12), Vector2(9, 15)])
 			line.call([Vector2(15, 9), Vector2(12, 12), Vector2(15, 15)])
+		"fraziona":
+			# una colonna che si apre in due frecce
+			line.call([Vector2(12, 21), Vector2(12, 13)])
+			line.call([Vector2(12, 13), Vector2(6, 5)])
+			line.call([Vector2(12, 13), Vector2(18, 5)])
+			line.call([Vector2(5, 9), Vector2(6, 5), Vector2(10, 5.5)])
+			line.call([Vector2(19, 9), Vector2(18, 5), Vector2(14, 5.5)])
 		"campana":
 			c.draw_arc(Vector2(12, 11) * u, 5.5 * u, PI, TAU, 16, ink, w, true)
 			line.call([Vector2(6.5, 11), Vector2(6.5, 16)])

@@ -160,3 +160,68 @@ func test_stendardo_pieno_a_venti_unita(t: TestContext) -> void:
 	for i in 5:
 		f.stacks.append(UnitStack.new("Cog", 1, 0))
 	t.assert_eq(f.banner_fill(20), 0.25, "flotta: navi su 20")
+
+
+## «Fraziona» (richiesta di Federico del 30/11/2026, ADR-175): l'esercito o la flotta si divide in due meta' uguali.
+func _count_units(a: Army, unit_id: String) -> int:
+	var n := 0
+	for st in a.stacks:
+		if st.unit_id == unit_id:
+			n += 1
+	return n
+
+
+func test_frazionare_un_esercito_da_12_da_due_meta_da_6_con_gli_stessi_tipi(t: TestContext) -> void:
+	var s := _world()
+	var a := s.create_army(W.A, W.BASSA, false)
+	for i in 6:
+		a.stacks.append(UnitStack.new("Spearmen", 60 + i, 0))
+		a.stacks.append(UnitStack.new("Archers", 40 + i, 0))
+	var before := a.men_total()
+	var r := GameCommands.halve_army(s, W.A, a.id)
+	t.assert_true(bool(r["ok"]), str(r.get("errore", "")))
+	var fresh := s.army(int(r["esercito"]))
+	t.assert_eq(a.stacks.size(), 6)
+	t.assert_eq(fresh.stacks.size(), 6)
+	t.assert_eq(_count_units(a, "Spearmen"), 3, "meta' delle lance resta")
+	t.assert_eq(_count_units(fresh, "Archers"), 3, "meta' degli arcieri va")
+	t.assert_eq(a.men_total() + fresh.men_total(), before, "nessun uomo perso")
+	t.assert_eq(fresh.region, W.BASSA)
+	t.assert_true(fresh.path.is_empty(), "la meta' nuova e' ferma")
+
+
+func test_frazionare_una_flotta_da_20_da_due_flotte_da_10(t: TestContext) -> void:
+	var s := _world()
+	var f := s.create_army(W.A, W.NORD, true)
+	for i in 20:
+		f.stacks.append(UnitStack.new("Cog", 1, 0))
+	var r := GameCommands.halve_army(s, W.A, f.id)
+	t.assert_true(bool(r["ok"]), str(r.get("errore", "")))
+	var fresh := s.army(int(r["esercito"]))
+	t.assert_eq(f.stacks.size(), 10)
+	t.assert_eq(fresh.stacks.size(), 10)
+	t.assert_true(fresh.is_fleet, "resta una flotta")
+	t.assert_eq(fresh.region, W.NORD)
+
+
+func test_frazionare_un_numero_dispari_lascia_la_pila_in_piu_all_esercito_di_partenza(t: TestContext) -> void:
+	var s := _world()
+	var a := s.create_army(W.A, W.BASSA, false)
+	for i in 13:
+		a.stacks.append(UnitStack.new("Spearmen", 30 + i, 0))
+	var r := GameCommands.halve_army(s, W.A, a.id)
+	t.assert_true(bool(r["ok"]))
+	t.assert_eq(a.stacks.size(), 7)
+	t.assert_eq(s.army(int(r["esercito"])).stacks.size(), 6)
+
+
+func test_non_si_fraziona_una_sola_pila_ne_un_esercito_altrui(t: TestContext) -> void:
+	var s := _world()
+	var a := s.create_army(W.A, W.BASSA, false)
+	a.stacks.append(UnitStack.new("Spearmen", 60, 0))
+	t.assert_false(bool(GameCommands.halve_army(s, W.A, a.id)["ok"]), "una pila sola")
+	a.stacks.append(UnitStack.new("Spearmen", 50, 0))
+	t.assert_false(bool(GameCommands.halve_army(s, W.B, a.id)["ok"]), "esercito altrui")
+	t.assert_eq(a.stacks.size(), 2, "nessuna modifica dopo un rifiuto")
+	t.assert_true(bool(GameCommands.halve_army(s, W.A, a.id)["ok"]), "due pile: una per parte")
+	t.assert_eq(a.stacks.size(), 1)
