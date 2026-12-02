@@ -74,32 +74,7 @@ static func agent_unit_name(unit_id: String) -> String:
 ## generale (colonna 9: PREFERRED, poi OK, poi le altre), a parita' la piu' costosa, poi la prima. Le unita' a cavallo vengono
 ## prima di tutte (ADR-114: il capo combatte con la guardia a cavallo).
 static func commander_stack(state: GameState, army: Army) -> int:
-	if army == null or army.stacks.is_empty() or army.is_fleet or state.commander_of(army.id) == null:
-		return -1
-	var best := -1
-	var best_score := -1
-	for i in army.stacks.size():
-		var unit := state.units.get_unit(army.stacks[i].unit_id) if state.units != null else null
-		var rank := 1
-		var cost := 0
-		if unit != null:
-			cost = unit.cost
-			match unit.general_candidate:
-				"PREFERRED":
-					rank = 3
-				"OK":
-					rank = 2
-				"DISCOURAGED":
-					rank = 0
-		if unit != null and HistoricalLimits.is_mounted(unit):
-			rank += 10
-		if unit != null and unit.unique:
-			rank += 100   # Ankalagon: la carta di Darkos e' il suo drago
-		var score := rank * 1000000 + mini(cost, 999999)
-		if score > best_score:
-			best_score = score
-			best = i
-	return best
+	return CommanderUnit.index(state, army)   # 02/12/2026: la regola sta nella simulazione (generale legato alla sua unita')
 
 
 ## Pennacchio dell'originale sulla carta della pila del comandante: corona del re, insegna dell'erede e dei principi, del
@@ -592,7 +567,7 @@ static func year_report_sections(state: GameState, faction_id: String, result: D
 	for e in state.events:
 		var kind := str(e.get("tipo", ""))
 		if section_of.has(kind):
-			if always.has(kind) or event_mentions(e, key) or _agent_move_relevant(state, kind, e, key):
+			if always.has(kind) or event_mentions(e, key) or _agent_move_relevant(state, kind, e, key) or storm_seen_by(state, e, key):
 				var index: int = section_of[kind]
 				var lines: PackedStringArray = section_lines[index]
 				lines.append(format_event(state, e))
@@ -878,6 +853,26 @@ static func all_report_sections() -> Array[Dictionary]:
 
 
 ## Un agente straniero che entra in una provincia del giocatore e' rilevante anche se non nomina la sua fazione.
+## Tempesta che affonda navi di un'altra fazione in un mare dove siete anche voi (02/12/2026, Federico: «se ci sono tempeste
+## in mari dove sono io, ma vengono affondate navi di altre fazioni, lo voglio comunque vedere»): una vostra flotta nella zona
+## di mare o una vostra provincia sulla sua costa.
+static func storm_seen_by(state: GameState, e: Dictionary, faction_key: String) -> bool:
+	if str(e.get("tipo", "")) != GameState.EV_STORM:
+		return false
+	var key := SimUtil.norm(faction_key)
+	var zone := state.campaign.region(text_of(e.get("regione"))) if state.campaign != null else null
+	if zone == null or not zone.is_sea or key == "":
+		return false
+	for a in state.armies_in(zone.id):
+		if a.is_fleet and a.faction == key and not a.stacks.is_empty():
+			return true
+	for n in zone.neighbours:
+		var p := state.province(n)
+		if p != null and p.owner == key:
+			return true
+	return false
+
+
 static func _agent_move_relevant(state: GameState, kind: String, e: Dictionary, faction_key: String) -> bool:
 	if kind != event_kind("EV_AGENT_MOVED"):
 		return false

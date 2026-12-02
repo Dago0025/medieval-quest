@@ -76,7 +76,8 @@ func test_spostare_pile_tra_due_eserciti(t: TestContext) -> void:
 	t.assert_eq(_men(b), [10, 50])
 
 
-func test_unire_toglie_l_esercito_di_partenza_e_libera_il_comandante(t: TestContext) -> void:
+## 02/12/2026 (generale legato alla sua unita'): unito a un esercito senza comandante, il generale lo comanda.
+func test_unire_toglie_l_esercito_di_partenza_e_il_comandante_segue_la_sua_unita(t: TestContext) -> void:
 	var s := _world()
 	var a := W.general_army(s, W.A, W.BASSA, 60, "Spearmen")
 	var general := s.commander_of(a.id)
@@ -87,7 +88,7 @@ func test_unire_toglie_l_esercito_di_partenza_e_libera_il_comandante(t: TestCont
 	t.assert_true(s.army(a.id) == null, "l'esercito unito sparisce")
 	t.assert_eq(b.stacks.size(), 4)
 	if general != null:
-		t.assert_eq(general.army, 0, "il comandante resta senza esercito")
+		t.assert_eq(general.army, b.id, "il comandante segue la sua unita' nell'esercito senza comandante")
 
 
 func test_limiti_dell_unione(t: TestContext) -> void:

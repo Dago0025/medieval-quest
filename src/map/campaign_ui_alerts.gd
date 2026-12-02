@@ -248,7 +248,8 @@ static func _other(state: GameState, kind: String, e: Dictionary, key: String) -
 				label = Lang.t("Peste Nera a %s")
 			return _w(Lang.t("Disastro"), label % CampaignUiText.region_name(state, region), text, "", theme, region, ESITO_BAD)
 		GameState.EV_STORM:
-			if actor != key:
+			# anche le navi altrui affondate in un mare dove siete voi (02/12/2026)
+			if actor != key and not CampaignUiText.storm_seen_by(state, e, key):
 				return {}
 			return _w(Lang.t("Disastro"), Lang.t("Tempesta: %s") % CampaignUiText.region_name(state, region), text, "", "tempesta", region, ESITO_BAD)
 		GameState.EV_BLACK_DEATH:

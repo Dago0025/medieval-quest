@@ -1130,13 +1130,22 @@ static func _garrison_split(state: GameState, army: Army) -> Dictionary:
 	var keep := PackedInt32Array()
 	var leave := PackedInt32Array()
 	var used := 0
+	var order: Array[int] = []
+	var lead_i := CommanderUnit.index(state, army)
+	if lead_i >= 0:
+		order.append(lead_i)   # l'unita' del comandante entra per prima: il generale resta con lei (02/12/2026)
 	for i in army.stacks.size():
+		if i != lead_i:
+			order.append(i)
+	for i in order:
 		var w := _garrison_stack_weight(state, army.stacks[i], army.region)
 		if used + w <= free and (slots < 0 or keep.size() < slots):
 			keep.append(i)
 			used += w
 		else:
 			leave.append(i)
+	keep.sort()
+	leave.sort()
 	return {"dentro": keep, "fuori": leave}
 
 
@@ -1850,6 +1859,8 @@ static func split_army(state: GameState, faction_id: String, army_id: int, indic
 	var inside := army.in_castle and Combat.castle_has_army_slot(state, army.region)
 	if army.in_castle and not inside and state.is_besieged(army.region):
 		return failure(Lang.t("Nel castello assediato ci sono già %d armate: la parte separata non avrebbe posto") % state.rules.combat.castle_max_armies)
+	var leader := state.commander_of(army.id)
+	var lead_i := CommanderUnit.index(state, army)
 	var retrain := RetrainProcessor.cancel_army_orders(state, army.id)   # gli indici delle pile cambiano: ordini rimborsati
 	var moved := _take_stacks(army, order)
 	var fresh := state.create_army(army.faction, army.region, army.is_fleet)
@@ -1858,7 +1869,11 @@ static func split_army(state: GameState, faction_id: String, army_id: int, indic
 	fresh.arrived_year = army.arrived_year
 	for st in moved:
 		fresh.stacks.append(st)
-	return success(_with_retrain_refund({"esercito": fresh.id, "pile": moved.size()}, retrain))
+	var out := {"esercito": fresh.id, "pile": moved.size()}
+	if leader != null and lead_i >= 0 and order.has(lead_i):
+		leader.army = fresh.id   # 02/12/2026: il generale segue la sua unita' (CommanderUnit)
+		out["comandante"] = leader.id
+	return success(_with_retrain_refund(out, retrain))
 
 
 ## «Fraziona» (richiesta di Federico del 2026-11-30, ADR-175): le pile da staccare per dividere l'esercito o la flotta in
@@ -1872,7 +1887,7 @@ static func halve_indices(state: GameState, army: Army) -> PackedInt32Array:
 	var go := floori(army.stacks.size() / 2.0)
 	var free: Array = []
 	for i in army.stacks.size():
-		if not AurorUnits.is_bound_to_king(state, army, army.stacks[i]):
+		if not CommanderUnit.is_bound(state, army, army.stacks[i]):   # l'unita' del comandante resta con lui
 			free.append(i)
 	free.sort_custom(func(a: int, b: int) -> bool:
 		var sa: UnitStack = army.stacks[a]
@@ -1937,6 +1952,12 @@ static func transfer_stacks(state: GameState, faction_id: String, from_id: int, 
 	var bound := _bound_problem(state, source, order)
 	if bound != "":
 		return failure(bound)
+	var leader := state.commander_of(source.id)
+	var lead_i := CommanderUnit.index(state, source)
+	var leader_moves := leader != null and lead_i >= 0 and order.has(lead_i)
+	var target_led := state.commander_of(target.id) != null
+	if leader_moves and target_led and order.size() < source.stacks.size():
+		return failure(Lang.t("L'unità di %s non si separa dal suo generale: l'esercito %d ha già un comandante") % [leader.full_name(), target.id])
 	var incoming: Array[UnitStack] = []
 	for i in order:
 		incoming.append(source.stacks[i])
@@ -1956,6 +1977,8 @@ static func transfer_stacks(state: GameState, faction_id: String, from_id: int, 
 			var more := RetrainProcessor.cancel_army_orders(state, target.id)
 			retrain = {"pile": int(retrain.get("pile", 0)) + int(more.get("pile", 0)), "rimborso": int(retrain.get("rimborso", 0)) + int(more.get("rimborso", 0))}
 	var removed := source.stacks.is_empty()
+	if leader_moves and not target_led:
+		leader.army = target.id   # 02/12/2026: il generale segue la sua unita' nell'esercito senza comandante
 	if removed:
 		Admirals.merge_into(source, target)   # ADR-056: resta l'ammiraglio migliore
 		var commander := state.commander_of(source.id)
@@ -2146,6 +2169,10 @@ static func disband_stacks(state: GameState, faction_id: String, army_id: int, i
 	var bound := _bound_problem(state, army, order)
 	if bound != "":
 		return failure(bound)
+	var lead_i := CommanderUnit.index(state, army)
+	if lead_i >= 0 and order.has(lead_i) and order.size() < army.stacks.size():
+		# 02/12/2026: l'unita' del comandante non si congeda da sola; si puo' sciogliere tutto l'esercito
+		return failure(Lang.t("L'unità di %s è la sua guardia: non si congeda finché lui la comanda") % state.commander_of(army.id).full_name())
 	var upkeep_before := Economy.faction_upkeep(state, army.faction)
 	var retrain := RetrainProcessor.cancel_army_orders(state, army.id)
 	var gone := _take_stacks(army, order)

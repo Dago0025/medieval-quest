@@ -68,6 +68,7 @@ var _phase := ""
 var _turn := 0
 var _log: Array = []            ## [fase, testo]
 var _wall_men0 := [0, 0, 0]
+var _losses := {}               ## chiave -> uomini persi nell'ultimo passo (lampo rosso e numero sulla carta, 02/12/2026)
 var _rear_on := false
 var _rear_key := ""
 var _modal_odds := 0.5
@@ -590,6 +591,7 @@ func _refresh_board() -> void:
 		_siege_board()
 	else:
 		_field_board()
+	_losses.clear()   # il lampo dei colpi si vede una volta sola, non a ogni ridisegno (ordini, pausa)
 
 
 func _field_board() -> void:
@@ -911,7 +913,7 @@ func _siege_board() -> void:
 		var chip := _wall_chip(names[sec], v)
 		chip.position = Vector2(cx - _p(70), wall_face - _p(4) + (_p(10) if sec == 1 else 0))
 		stage.add_child(chip)
-	# spianata con scale, ariete e mina dipinti
+	# spianata con le icone di scale, ariete e mina
 	var plain_y := castle_avail + gap * 0.5
 	var lp := _text(Lang.t("Spianata"), 12, EDGE, "bold", true)
 	lp.position = Vector2(0, plain_y + plain_h * 0.5 - _p(10))
@@ -921,7 +923,7 @@ func _siege_board() -> void:
 		var tool := _siege_tool_at(c)
 		if tool != "":
 			var icon := _tool_icon(tool)
-			icon.position = Vector2(x0 + c * (_cell.x + gap) + (_cell.x - _p(48)) * 0.5, plain_y - _p(6))
+			icon.position = Vector2(x0 + c * (_cell.x + gap) + (_cell.x - _p(48)) * 0.5, plain_y - _p(18))
 			stage.add_child(icon)
 	# le tre file dell'assediante
 	var rows_y := castle_avail + plain_h + gap
@@ -942,25 +944,36 @@ func _siege_board() -> void:
 			stage.add_child(holder)
 
 
-## Scala, ariete o mina dipinti (assets/ui/tavola/icona_*.webp) con il nome sotto.
+## Scala, ariete o mina come icona (Federico, 02/12/2026: «erano meglio come icone», i disegni dipinti sul terreno quasi non
+## si vedevano): medaglione scuro con filo d'oro, il simbolo disegnato a codice (_Shape) e il nome sotto.
 func _tool_icon(tool: String) -> Control:
 	var names := {"scale": Lang.t("Scale"), "ariete": Lang.t("Ariete"), "mina": Lang.t("Mina")}
+	var d := float(_p(44))
 	var box := Control.new()
-	box.size = Vector2(_p(48), _p(62))
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var pic := TextureRect.new()
-	pic.texture = _img("icona_" + tool)
-	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	pic.size = Vector2(_p(48), _p(44))
-	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_child(pic)
-	var l := _text(str(names.get(tool, tool)), 11, PAPER_LIGHT, "bold")
+	box.size = Vector2(_p(48), _p(66))
+	box.mouse_filter = Control.MOUSE_FILTER_PASS
+	var disc := Panel.new()
+	var ds := _sb(Color(0.13, 0.085, 0.05, 0.94), GOLD, 2, int(d * 0.5), 0, 6, Color(0, 0, 0, 0.55))
+	ds.shadow_offset = Vector2(0, _p(2))
+	disc.add_theme_stylebox_override("panel", ds)
+	disc.position = Vector2((box.size.x - d) * 0.5, 0)
+	disc.size = Vector2(d, d)
+	disc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(disc)
+	var glyph := _Shape.new()
+	glyph.kind = tool
+	glyph.color = GOLD_TEXT
+	glyph.position = Vector2(d * 0.2, d * 0.2)
+	glyph.size = Vector2(d * 0.6, d * 0.6)
+	glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	disc.add_child(glyph)
+	var l := _text(str(names.get(tool, tool)), 12, PAPER_LIGHT, "bold")
 	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
-	l.add_theme_constant_override("shadow_outline_size", _p(3))
+	l.add_theme_constant_override("shadow_outline_size", _p(4))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.position = Vector2(-_p(10), _p(42))
-	l.size = Vector2(_p(68), _p(18))
+	l.position = Vector2(-_p(12), d + _p(2))
+	l.size = Vector2(box.size.x + _p(24), _p(18))
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(l)
 	box.tooltip_text = str(names.get(tool, tool))
 	return box
@@ -1242,8 +1255,10 @@ func _advice() -> Array:
 func _refresh_footer() -> void:
 	_clear(_footer)
 	if _playing:
-		var pause := _button(Lang.t("Riprendi") if _paused else Lang.t("Pausa"), "", _on_pause)
+		var pause := _button((Lang.t("Prosegui la battaglia") if _paused else Lang.t("Pausa")), "main" if _paused and not _ended else "", _on_pause)
 		pause.disabled = _ended
+		if _paused and not _ended:
+			_pulse(pause)
 		_footer.add_child(pause)
 		var speed := _button(Lang.t("Velocità ×1") if _speed > 1.0 else Lang.t("Velocità ×2"), "", _on_speed)
 		speed.disabled = _ended
@@ -1251,18 +1266,28 @@ func _refresh_footer() -> void:
 		var retreat := _button(_retreat_button_text(), "danger", _on_retreat_asked)
 		retreat.disabled = _ended or not _battle_can_retreat()
 		_footer.add_child(retreat)
-		var mid := _text(Lang.t("Esito, prigionieri e ritirate passano alla finestra delle battaglie, come in automatico") if not _ended else _final_line(), 14, Color("ead9b0"), "", true)
+		var note := Lang.t("Esito, prigionieri e ritirate passano alla finestra delle battaglie, come in automatico")
+		if _ended:
+			note = _final_line()
+		elif _paused:
+			note = Lang.t("Battaglia in pausa: date gli ordini a sinistra, poi premete «Prosegui la battaglia»")
+		var mid := _text(note, 14, GOLD if _paused and not _ended else Color("ead9b0"), "bold" if _paused and not _ended else "", true)
 		mid.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
 		mid.add_theme_constant_override("shadow_offset_y", 1)
 		mid.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		mid.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_footer.add_child(mid)
-		var go := _button(Lang.t("Vai all'esito") if _ended else Lang.t("Salta all'esito"), "main", _on_skip)
+		var go := _button(Lang.t("Vai all'esito") if _ended else Lang.t("Salta all'esito"), "main" if _ended or not _paused else "", _on_skip)
 		go.custom_minimum_size.x = _p(240)
+		if _ended:
+			_pulse(go)
 		_footer.add_child(go)
 		return
-	_footer.add_child(_button(Lang.t("Schieramento automatico"), "", _on_auto_deploy))
+	var auto := _button(Lang.t("Schieramento automatico"), "", _on_auto_deploy)
+	if _placement.is_empty():
+		_pulse(auto)   # tavola vuota: il primo passo e' schierare (a mano o in automatico)
+	_footer.add_child(auto)
 	_footer.add_child(_button(Lang.t("Riprendi tutte"), "", _on_clear))
 	if _pending.can_withdraw(_state, _player):
 		var label := Lang.t("Continua l'assedio") if _is_siege() else (Lang.t("Resta nelle mura") if _pending.siege != null else Lang.t("Ritirati prima dello scontro"))
@@ -1283,6 +1308,8 @@ func _refresh_footer() -> void:
 	var start := _button(main, "main", _on_start)
 	start.custom_minimum_size.x = _p(260)
 	start.disabled = _placement.is_empty()
+	if not start.disabled:
+		_pulse(start)
 	_footer.add_child(start)
 
 
@@ -1375,7 +1402,17 @@ func _on_tick() -> void:
 ## Un passo della battaglia: avanza `TacticalBattle.step`, raccoglie gli eventi nuovi, scrive la cronaca e ridisegna.
 func _advance() -> void:
 	var from := _battle.events.size()
+	var before := {}
+	for side in [0, 1]:
+		for u in _battle.side_units(side):
+			before[u.key()] = u.men
 	var more := _sim_step()
+	_losses.clear()
+	for side in [0, 1]:
+		for u in _battle.side_units(side):
+			var lost := int(before.get(u.key(), u.men)) - u.men
+			if lost > 0:
+				_losses[u.key()] = lost
 	_take_events(from)
 	if not more:
 		_ended = true
@@ -1870,6 +1907,8 @@ func _card(u: TacticalUnit, color: Color, size: Vector2, opts := {}) -> Control:
 		bar.size = Vector2(maxf(1.0, (size.x - 2.0) * hold * 0.6), maxf(2.0, float(_p(3))))
 		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		face.add_child(bar)
+		if _playing and not _ended and int(_losses.get(u.key(), 0)) > 0:
+			_hit_flash(root, face, int(_losses[u.key()]))
 	var stats := HBoxContainer.new()
 	stats.add_theme_constant_override("separation", _p(2))
 	stats.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -1910,6 +1949,52 @@ func _card(u: TacticalUnit, color: Color, size: Vector2, opts := {}) -> Control:
 	pen.add_child(nl)
 	face.add_child(pen)
 	return root
+
+
+## Carta colpita nell'ultimo passo (02/12/2026, Federico: «un minimo di animazione per far capire meglio»): lampo rosso
+## che sfuma e gli uomini persi che salgono e svaniscono sopra la carta.
+func _hit_flash(root: Control, face: Control, lost: int) -> void:
+	var flash := ColorRect.new()
+	flash.color = Color(0.75, 0.08, 0.04, 0.55)
+	flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	face.add_child(flash)
+	var num := _text("-%d" % lost, 15, Color("ff5a3c"), "bold")
+	num.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
+	num.add_theme_constant_override("shadow_outline_size", _p(4))
+	num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	num.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	num.offset_top = -_p(6)
+	num.offset_bottom = _p(14)
+	num.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	num.z_index = 5
+	root.add_child(num)
+	root.tree_entered.connect(func() -> void:
+		var tw := root.create_tween().set_parallel(true)
+		tw.tween_property(flash, "color:a", 0.0, 0.8 / _speed).set_ease(Tween.EASE_OUT)
+		tw.tween_property(num, "offset_top", float(-_p(30)), 1.0 / _speed).set_ease(Tween.EASE_OUT)
+		tw.tween_property(num, "offset_bottom", float(-_p(10)), 1.0 / _speed).set_ease(Tween.EASE_OUT)
+		tw.tween_property(num, "modulate:a", 0.0, 0.5 / _speed).set_delay(0.6 / _speed), CONNECT_ONE_SHOT)
+
+
+## Il comando da usare adesso pulsa con un alone d'oro (02/12/2026: «a volte bisogna mandare avanti il turno ma non e'
+## chiaro»): schierare, dare l'assalto, proseguire dopo la pausa di fine fase, andare all'esito.
+func _pulse(b: Control) -> void:
+	var halo := Panel.new()
+	halo.add_theme_stylebox_override("panel", _sb(Color(0, 0, 0, 0), GOLD, 3, 11))
+	halo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	halo.offset_left = -_p(4)
+	halo.offset_top = -_p(4)
+	halo.offset_right = _p(4)
+	halo.offset_bottom = _p(4)
+	halo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(halo)
+	b.tree_entered.connect(func() -> void:
+		var tw := b.create_tween().set_loops()
+		tw.tween_property(halo, "modulate:a", 0.15, 0.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw.parallel().tween_property(b, "modulate", Color(1.18, 1.12, 1.0), 0.7).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(halo, "modulate:a", 1.0, 0.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw.parallel().tween_property(b, "modulate", Color(1, 1, 1), 0.7).set_trans(Tween.TRANS_SINE), CONNECT_ONE_SHOT)
 
 
 func _tag(text: String, color: Color) -> Control:
@@ -2382,6 +2467,8 @@ class _Shape extends Control:
 				for p in [Vector2(0.25, 0.8), Vector2(0.52, 0.74), Vector2(0.78, 0.82), Vector2(0.4, 0.6), Vector2(0.65, 0.6)]:
 					draw_circle(Vector2(w * p.x, h * p.y), h * 0.08, Color("857b6a"), true, -1.0, true)
 			"mina":
-				var lw3 := maxf(1.2, w * 0.08)
-				draw_line(Vector2(w * 0.1, h * 0.85), Vector2(w * 0.9, h * 0.85), color, lw3, true)
-				draw_colored_polygon(PackedVector2Array([Vector2(w * 0.3, h * 0.85), Vector2(w * 0.5, h * 0.3), Vector2(w * 0.7, h * 0.85)]), Color(color, 0.85))
+				# piccone sopra la galleria (02/12/2026: piu' leggibile nel medaglione)
+				var lw3 := maxf(1.2, w * 0.09)
+				draw_line(Vector2(w * 0.05, h * 0.92), Vector2(w * 0.95, h * 0.92), color, lw3, true)
+				draw_line(Vector2(w * 0.22, h * 0.78), Vector2(w * 0.68, h * 0.18), color, lw3 * 1.2, true)
+				draw_polyline(PackedVector2Array([Vector2(w * 0.38, h * 0.06), Vector2(w * 0.68, h * 0.18), Vector2(w * 0.9, h * 0.46)]), color, lw3 * 1.4, true)

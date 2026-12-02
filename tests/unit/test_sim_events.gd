@@ -504,11 +504,12 @@ func test_fregate_del_drago_resistono_alle_tempeste(t: TestContext) -> void:
 	t.assert_eq(fleet.stacks.size(), 2)
 
 
-## Richiesta di Federico del 23/11/2026: le navi degli Auror non affondano nelle tempeste (`flotte_immuni_tempeste`).
-func test_flotte_auror_immuni_alle_tempeste(t: TestContext) -> void:
+## Richiesta di Federico del 23/11/2026: le navi degli Auror non affondano nelle tempeste; dal 02/12/2026 affondano di
+## nuovo ma di rado (`fattore_tempeste_flotte` di auror.cfg, 0 = immuni come prima).
+func test_flotte_auror_e_tempeste(t: TestContext) -> void:
 	var s := E.world()
 	s.rules.events.storm_chance = 1.0
-	s.rules.storm_immune_factions = PackedStringArray(["FN_ALPHA"])
+	s.rules.storm_fleet_factor = {"FN_ALPHA": 0.0}
 	var fleet := s.create_army("FN_ALPHA", "ID_NORD1", true)
 	fleet.stacks.append(UnitStack.new("Spearmen", 30, 0))
 	fleet.stacks.append(UnitStack.new("AurorDragonFrigate", 25, 0))
@@ -516,14 +517,36 @@ func test_flotte_auror_immuni_alle_tempeste(t: TestContext) -> void:
 	other.stacks.append(UnitStack.new("Spearmen", 30, 0))
 	other.stacks.append(UnitStack.new("Spearmen", 20, 0))
 	E.run_year(s)
-	t.assert_eq(fleet.stacks.size(), 2, "nessuna nave degli Auror perduta")
+	t.assert_eq(fleet.stacks.size(), 2, "fattore 0: nessuna nave perduta")
 	t.assert_eq(other.stacks.size(), 1, "le altre fazioni perdono una pila come sempre")
-	for e in E.events_of(s, GameState.EV_STORM):
-		t.assert_true(str(e["fazione"]) != "FN_ALPHA", "nessuna tempesta registrata per gli Auror")
-	t.assert_true(Rules.load_file().storm_immune_factions.has("FN_DANISH"), "auror.cfg: gli Auror")
+	var cfg := Rules.load_file()
+	t.assert_true(cfg.storm_factor_of("FN_DANISH") > 0.0 and cfg.storm_factor_of("FN_DANISH") <= 0.3, "auror.cfg: gli Auror affondano, ma di rado")
+	t.assert_eq(cfg.storm_factor_of("FN_ENGLISH"), 1.0, "le altre fazioni come sempre")
 	var historic := Rules.load_file()
 	historic.remove_faction_powers()
-	t.assert_true(historic.storm_immune_factions.is_empty(), "nello scenario storico nessuna fazione e' immune")
+	t.assert_eq(historic.storm_factor_of("FN_DANISH"), 1.0, "nello scenario storico nessun fattore")
+
+
+func test_tempesta_di_navi_altrui_nei_vostri_mari(t: TestContext) -> void:
+	var s := E.world()
+	var zone := ""
+	for r in s.campaign.regions:
+		if r.is_sea:
+			zone = r.id
+			break
+	if zone == "":
+		return
+	var e := {"tipo": GameState.EV_STORM, "fazione": "FN_BETA", "regione": zone, "uomini": 20, "pile": 1, "testo": "x"}
+	var coast_owned := false
+	for n in s.campaign.region(zone).neighbours:
+		var p := s.province(n)
+		if p != null and p.owner == "FN_ALPHA":
+			coast_owned = true
+	t.assert_eq(CampaignUiText.storm_seen_by(s, e, "FN_ALPHA"), coast_owned, "costa propria")
+	var mine := s.create_army("FN_ALPHA", zone, true)
+	mine.stacks.append(UnitStack.new("Spearmen", 10, 0))
+	t.assert_true(CampaignUiText.storm_seen_by(s, e, "FN_ALPHA"), "una vostra flotta nel mare: la tempesta altrui si vede")
+	t.assert_false(CampaignUiText.storm_seen_by(s, {"tipo": GameState.EV_FLOOD, "regione": zone}, "FN_ALPHA"), "solo le tempeste")
 
 
 func test_peste_toglie_il_dieci_per_cento_e_il_conto_torna(t: TestContext) -> void:

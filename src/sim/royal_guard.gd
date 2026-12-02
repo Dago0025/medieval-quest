@@ -78,13 +78,14 @@ static func guard_unit(state: GameState, faction_id: String, mounted: bool) -> U
 	return best
 
 
-## Vero se l'esercito ha gia' un'unita' adatta alla guardia: a cavallo, oppure a piedi per chi non ha cavalli.
-static func has_guard(state: GameState, army: Army, mounted: bool) -> bool:
+## Vero se l'esercito ha gia' un'unita' adatta alla guardia: a cavallo, oppure a piedi per chi non ha cavalli, e che costi
+## almeno `min_cost` (0 = qualunque; per erede e principi la quota della guardia, 02/12/2026).
+static func has_guard(state: GameState, army: Army, mounted: bool, min_cost: int = 0) -> bool:
 	for st in army.stacks:
 		var u := state.units.get_unit(st.unit_id)
 		if u == null or not u.is_military() or u.is_ship():
 			continue
-		if HistoricalLimits.is_mounted(u) == mounted:
+		if HistoricalLimits.is_mounted(u) == mounted and u.cost >= min_cost:
 			return true
 	return false
 
@@ -94,7 +95,10 @@ static func _give_guard(state: GameState, c: Character, unit: UnitType, mounted:
 	if army != null and (army.is_fleet or army.faction != c.faction):
 		army = null
 	if army != null and has_guard(state, army, mounted):
-		return
+		# erede e principi (02/12/2026): non basta una cavalleria qualunque, serve una all'altezza della guardia
+		var princely := c.role == Character.ROLE_HEIR or c.role == Character.ROLE_PRINCE
+		if not princely or has_guard(state, army, mounted, int(roundf(float(unit.cost) * state.rules.history.guard_prince_share))):
+			return
 	if army == null:
 		if c.role != Character.ROLE_LEADER:
 			return   # solo il capo riceve un esercito nuovo: gli altri restano liberi finche' non comandano

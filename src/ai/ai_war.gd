@@ -127,7 +127,7 @@ static func detachable(plan: AiPlan, region_id: String) -> Dictionary:
 		var st := best.stacks[i]
 		var w := Combat.stack_strength(plan.state, st)
 		total += w
-		if not AurorUnits.is_bound_to_king(plan.state, best, st):
+		if not CommanderUnit.is_bound(plan.state, best, st):   # l'unita' del comandante parte con lui
 			order.append({"i": i, "score": -w, "k": i})   # dalla piu' debole
 	order.sort_custom(AiEconomy.before)
 	var keep := PackedInt32Array()

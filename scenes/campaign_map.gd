@@ -3401,8 +3401,6 @@ func _build_hud() -> void:
 	_hud.help_pressed.connect(func() -> void: _help_panel.visible = not _help_panel.visible)
 	_hud.rulers_pressed.connect(_toggle_rulers)
 	_hud.menu_pressed.connect(_open_game_menu)
-	_hud.zoom_pressed.connect(func(step: int) -> void:
-		_zoom_at(_view_size() / 2.0, _zoom * (ZOOM_STEP if step > 0 else 1.0 / ZOOM_STEP)))
 	_hud.news_pressed.connect(_on_news_pressed)
 	_hud.report_pressed.connect(_open_last_report)
 	_hud.news_dismissed.connect(func(index: int) -> void:

@@ -22,6 +22,7 @@ var americas := PackedStringArray()
 ## contati pila per pila), accesa da storia.cfg nel gioco.
 var guard_enabled := false
 var guard_roles := PackedStringArray(["capo"])
+var guard_prince_share := 0.75   ## erede e principi: la loro cavalleria deve costare almeno questa quota della guardia
 
 var errors := PackedStringArray()
 
@@ -49,6 +50,7 @@ static func load_file(path: String = DEFAULT_PATH, auror_path: String = "") -> H
 		r.guard_roles = PackedStringArray()
 		for role in roles:
 			r.guard_roles.append(role.to_lower())
+		r.guard_prince_share = float(cfg.get_value("guardia", "quota_principi", r.guard_prince_share))
 	if auror_path != "":
 		r._read_auror(auror_path)
 	return r
@@ -93,6 +95,7 @@ func to_dict() -> Dictionary:
 		"americas": Array(americas),
 		"guard_enabled": guard_enabled,
 		"guard_roles": Array(guard_roles),
+		"guard_prince_share": guard_prince_share,
 	}
 
 

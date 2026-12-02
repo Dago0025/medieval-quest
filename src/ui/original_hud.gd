@@ -38,7 +38,6 @@ signal sites_pressed                     ## clic sulla bussola della minimappa: 
 signal help_pressed                      ## clic su «H: comandi e tasti» sotto le carte: la finestra dei comandi
 signal rulers_pressed                    ## veste moderna: la sala dei regnanti (prima pulsante in alto a destra)
 signal menu_pressed                      ## veste moderna: il menu di gioco (prima pulsante in alto a destra)
-signal zoom_pressed(step: int)           ## veste moderna: + e - sulla minimappa (tavola approvata)
 signal news_pressed(index: int)           ## veste moderna: clic su una carta delle «Novità del turno» (ADR-168)
 signal news_dismissed(index: int)         ## × su una carta delle novità
 signal news_cleared                       ## «Segna come lette»
@@ -234,7 +233,6 @@ var _strip: Control                      ## striscia della selezione (scalata), 
 var _end_root: Control                   ## fine anno in basso a destra (scalato)
 var _balance: Label                      ## saldo dell'anno sotto il tesoro
 var _treasury_unit: Label                ## «denari», piu' piccolo accanto alla cifra (tavola approvata)
-var _zoom_box: HBoxContainer
 var _hint_row: HBoxContainer
 var _bell: Button                        ## notifiche e proposte, con il numero
 var _bell_badge: Label
@@ -1279,8 +1277,7 @@ func _build_modern() -> void:
 	_mini_slot = Control.new()
 	_mini_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(_mini_slot)
-	_mini_slot.add_child(_minimap)
-	_build_zoom_buttons()
+	_mini_slot.add_child(_minimap)   # niente + e - sulla minimappa (Federico, 02/12/2026): lo zoom e' la rotella
 	_fit_minimap_slot()
 	# tesoro e anno, con lo stemma della fazione (clic: opzioni della mappa)
 	var status := HBoxContainer.new()
@@ -1554,9 +1551,6 @@ func _fit_minimap_slot() -> void:
 	_minimap.scale = Vector2(f, f)
 	_mini_slot.custom_minimum_size = Vector2(MOD_MINI_W, roundf(_minimap.size.y * f))
 	var inset := 3.3   # 6 px dal bordo, come i pulsanti della tavola
-	if _zoom_box != null:
-		_zoom_box.reset_size()
-		_zoom_box.position = _mini_slot.custom_minimum_size - _zoom_box.get_combined_minimum_size() - Vector2(inset, inset)
 	if _compass != null:
 		# bussola dei luoghi: stessa misura dei pulsanti + e -, nell'angolo in basso a sinistra
 		_compass.size = MOD_ZOOM / f
@@ -1869,31 +1863,6 @@ static func square_box(hover: bool) -> StyleBoxFlat:
 	sb.content_margin_top = 2
 	sb.content_margin_bottom = 2
 	return sb
-
-
-## + e - sulla minimappa, in basso a destra (tavola approvata): fondo scuro, filo d'ottone.
-func _build_zoom_buttons() -> void:
-	_zoom_box = HBoxContainer.new()
-	_zoom_box.add_theme_constant_override("separation", 2)
-	_zoom_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_mini_slot.add_child(_zoom_box)
-	for pair in [["meno", -1, Lang.t("Allontana (rotella del mouse)")], ["piu", 1, Lang.t("Avvicina (rotella del mouse)")]]:
-		var step := int(pair[1])
-		var b := _icon_button(str(pair[0]), str(pair[2]), func() -> void: zoom_pressed.emit(step), MOD_ZOOM)
-		for state in ["normal", "hover", "pressed"]:
-			var sb := StyleBoxFlat.new()
-			sb.bg_color = Color(0.086, 0.059, 0.035, 0.8) if state == "normal" else Color(0.18, 0.13, 0.08, 0.9)
-			sb.border_color = Color(0.79, 0.64, 0.36, 0.35 if state == "normal" else 0.7)
-			sb.set_border_width_all(1)
-			sb.set_corner_radius_all(4)
-			sb.anti_aliasing = true
-			b.add_theme_stylebox_override(state, sb)
-		var glyph := b.get_child(0) as Control
-		glyph.offset_left = -4.5
-		glyph.offset_right = 4.5
-		glyph.offset_top = -4.5
-		glyph.offset_bottom = 4.5
-		_zoom_box.add_child(b)
 
 
 ## «Fine anno» della tavola: rosso in sfumatura, filo d'oro, titolo e tasto «Invio».

@@ -247,9 +247,10 @@ static func _disasters(state: GameState, rules: EventRules, black_death_now: boo
 		for a in state.armies.duplicate():
 			if not a.is_fleet or a.stacks.is_empty():
 				continue
-			if state.rules.storm_immune_factions.has(SimUtil.norm(a.faction)):
-				continue   # flotte_immuni_tempeste (auror.cfg): gli Auror non affondano nelle tempeste (23/11/2026)
-			if state.rng.randf() < rules.storm_chance * storm_factor(state, a) * LegendarySites.faction_factor(state, a.faction, "tempeste"):
+			var faction_factor := state.rules.storm_factor_of(a.faction)   # auror.cfg: gli Auror affondano, ma di rado (02/12/2026)
+			if faction_factor <= 0.0:
+				continue
+			if state.rng.randf() < rules.storm_chance * faction_factor * storm_factor(state, a) * LegendarySites.faction_factor(state, a.faction, "tempeste"):
 				if _storm(state, a):
 					removed = true
 	if _black_death(state, rules, black_death_now):

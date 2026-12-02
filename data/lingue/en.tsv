@@ -625,6 +625,7 @@ Battaglia	Battle
 Battaglia a %s	Battle of %s
 Battaglia di %s	Battle of %s
 Battaglia in campo	Field battle
+Battaglia in pausa: date gli ordini a sinistra, poi premete «Prosegui la battaglia»	Battle paused: give your orders on the left, then press “Continue the battle”
 Battaglia navale	Naval battle
 Battaglia navale in %s	Naval battle in %s
 Battaglia navale: %s	Naval battle: %s
@@ -1193,6 +1194,8 @@ L'esercito si chiude nel castello: se arriva il nemico lo assedia invece di comb
 L'esercito torna ad assediare: il castello cede per fame.	The army returns to besieging: the castle will fall to starvation.
 L'esercito torna in campo aperto.	The army returns to the open field.
 L'esercito è assediato e non può uscire.	The army is besieged and cannot leave.
+L'unità di %s non si separa dal suo generale: l'esercito %d ha già un comandante	%s's unit stays with its general: army %d already has a commander
+L'unità di %s è la sua guardia: non si congeda finché lui la comanda	%s's unit is his guard: it cannot be dismissed while he commands it
 L'unità è già al completo	The unit is already at full strength
 La %s marcia contro di voi	The %s marches against you
 La Peste Nera	The Black Death
@@ -1565,6 +1568,7 @@ Proposta sconosciuta: %d	Unknown proposal: %d
 Proposte	Proposals
 Proposte (%d)	Proposals (%d)
 Proprietario: %s	Owner: %s
+Prosegui la battaglia	Continue the battle
 Prospettiva piatta o inclinata (P)	Flat or tilted perspective (P)
 Prospettiva: %s	Perspective: %s
 Prospettiva: inclinazione %.1f.	Perspective: tilt %.1f.

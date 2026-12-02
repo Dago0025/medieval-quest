@@ -104,9 +104,9 @@ var max_admiral_factions := PackedStringArray(["FN_DANISH"])
 ## Fazioni i cui generali nati da truppe di altre fazioni prendono nome e ritratto della fazione dell'unita'
 ## (`generali_dalle_unita` di auror.cfg; richiesta di Federico del 22/11/2026: gli Auror).
 var generals_from_units_factions := PackedStringArray(["FN_DANISH"])
-## Fazioni le cui flotte non subiscono le tempeste (`flotte_immuni_tempeste` di auror.cfg; richiesta di Federico del
-## 23/11/2026: gli Auror).
-var storm_immune_factions := PackedStringArray(["FN_DANISH"])
+## Rischio di tempesta delle flotte per fazione, in quota del normale (`fattore_tempeste_flotte` di auror.cfg; il vecchio
+## `flotte_immuni_tempeste = true` vale 0). Gli Auror: immuni dal 23/11/2026, di nuovo affondabili ma di rado dal 02/12/2026.
+var storm_fleet_factor := {"FN_DANISH": 0.25}
 
 ## Regole degli scontri della fase 3 (data/regole/scontri.cfg), tutte PROVVISORIE.
 var combat := CombatRules.new()
@@ -309,7 +309,7 @@ func remove_faction_powers() -> void:
 	max_agents_factions = PackedStringArray()
 	max_admiral_factions = PackedStringArray()
 	generals_from_units_factions = PackedStringArray()
-	storm_immune_factions = PackedStringArray()
+	storm_fleet_factor = {}
 	combat.fixed_command = {}
 	combat.start_valour = {}
 	combat.start_upgrades = {}
@@ -329,7 +329,7 @@ func _read_recruit_rounds(auror_path: String) -> void:
 	var top_agents := PackedStringArray()
 	var top_admirals := PackedStringArray()
 	var from_units := PackedStringArray()
-	var storm_immune := PackedStringArray()
+	var storm_factor := {}
 	for section in cfg.get_sections():
 		if not section.begins_with("FN_"):
 			continue
@@ -348,13 +348,21 @@ func _read_recruit_rounds(auror_path: String) -> void:
 		if cfg.get_value(section, "generali_dalle_unita", false) == true:
 			from_units.append(section.to_upper())
 		if cfg.get_value(section, "flotte_immuni_tempeste", false) == true:
-			storm_immune.append(section.to_upper())
+			storm_factor[section.to_upper()] = 0.0
+		var sf: Variant = cfg.get_value(section, "fattore_tempeste_flotte", null)
+		if typeof(sf) == TYPE_INT or typeof(sf) == TYPE_FLOAT:
+			storm_factor[section.to_upper()] = clampf(float(sf), 0.0, 1.0)
 	recruit_rounds = found
 	all_units_factions = everything
 	max_agents_factions = top_agents
 	max_admiral_factions = top_admirals
 	generals_from_units_factions = from_units
-	storm_immune_factions = storm_immune
+	storm_fleet_factor = storm_factor
+
+
+## Quota del rischio di tempesta per le flotte della fazione (1 = normale, 0 = immune).
+func storm_factor_of(faction_id: String) -> float:
+	return float(storm_fleet_factor.get(SimUtil.norm(faction_id), 1.0))
 
 
 ## Livello di tassa valido (0 .. numero di moltiplicatori - 1).
@@ -410,7 +418,7 @@ func to_dict() -> Dictionary:
 		"all_units_factions": Array(all_units_factions),
 		"max_agents_factions": Array(max_agents_factions),
 		"max_admiral_factions": Array(max_admiral_factions),
-		"storm_immune_factions": Array(storm_immune_factions),
+		"storm_fleet_factor": storm_fleet_factor.duplicate(),
 		"combat": combat.to_dict(),
 		"dynasty": dynasty.to_dict(),
 		"vnv": vnv.to_dict(),
