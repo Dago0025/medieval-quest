@@ -295,7 +295,7 @@ func test_ghana_e_zimbabwe_rivali_del_kanem(t: TestContext) -> void:
 	t.assert_eq(CultureUnits.card_model("GhaLancieri"), "KanLancieri", "carta del Kanem")
 	t.assert_eq(CultureUnits.card_model("ZimAsce"), "KanSao", "carta del Kanem")
 	for su in c.start_units:
-		if su.region == "ID_GHANA" or su.region == "ID_ZIMBABWE":
+		if (su.region == "ID_GHANA" or su.region == "ID_ZIMBABWE") and su.unit_type != "Emissary":   # l'emissario della capitale (02/12/2026)
 			t.assert_true(su.unit_type.begins_with("Gha") or su.unit_type.begins_with("Zim"), "guarnigione convertita: " + su.unit_type)
 	var heroes: HeroesData = d["heroes"]
 	t.assert_eq(heroes.forenames_of("FN_GHANA")[0], "Tunka Manin")
@@ -322,3 +322,21 @@ func test_regioni_nuove_alle_fazioni_storiche(t: TestContext) -> void:
 	var names := ConfigFile.new()
 	names.load("res://data/province.cfg")
 	t.assert_eq(str(names.get_value("terra", "ID_YANYUN", "")), "Sedici Prefetture")
+
+
+func test_ritocchi_dell_ia_per_mongoli_e_maya(t: TestContext) -> void:
+	# 02/12/2026: l'orda dei Mongoli ha pile in piu' oltre al tetto dell'IA, i Maya usano le flotte
+	t.assert_eq(WorldFactions.extra_stacks("FN_MONGOLS"), 8)
+	t.assert_eq(WorldFactions.extra_stacks("FN_CHINESE"), 0)
+	t.assert_true(WorldFactions.naval("FN_MAYA"))
+	t.assert_true(WorldFactions.naval("FN_JAPANESE"))
+
+
+func test_le_capitali_del_mondo_hanno_palazzo_ed_emissario(t: TestContext) -> void:
+	# 02/12/2026: senza palazzo reale nessuna fazione del mondo arruolava emissari, quindi niente tregue ne' alleanze
+	var text := WorldFactions.startpos_text()
+	for line in text.split("\n"):
+		if line.begins_with("PlaceLeader::"):
+			var cap := line.split("\t")[1].strip_edges()
+			t.assert_true(text.contains("MakeBuilding::\t%s\tRoyal_palace" % cap), "palazzo reale a " + cap)
+			t.assert_true(text.contains("MakeUnit::\t%s\tEmissary" % cap), "emissario a " + cap)

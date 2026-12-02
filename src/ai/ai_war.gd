@@ -95,6 +95,76 @@ static func spare(plan: AiPlan, region_id: String) -> Array[Army]:
 	return out
 
 
+## Presidio da staccare (02/12/2026, Federico: americani e asiatici fermi davanti ai ribelli). Le fazioni con un solo esercito
+## per provincia non avevano mai eserciti liberi (`spare` vuoto): bastava la minima minaccia di una guarnigione ribelle vicina per
+## trattenere un esercito anche sette volte piu' forte del bersaglio. Qui, se nessun esercito e' libero, il piu' forte degli
+## eserciti liberi lascia in un esercito nuovo le pile piu' deboli che bastano per i minimi di `spare` (forza `margine_difesa` x
+## minaccia, uomini minimi della capitale) e il resto, comandante compreso, puo' partire. Esito {"esercito", "presidio" (indici
+## delle pile che restano), "forza" (stimata, della parte che parte)} oppure {} se non c'e' niente da staccare.
+static func detachable(plan: AiPlan, region_id: String) -> Dictionary:
+	if not spare(plan, region_id).is_empty():
+		return {}
+	var t: Dictionary = plan.threat.get(region_id, {})
+	var keep_force := float(t.get("nemica", 0.0)) * plan.num("margine_difesa")
+	var keep_men := plan.rules.capital_min_men if bool(t.get("capitale", false)) else 0
+	var stay_force := 0.0
+	var stay_men := 0
+	var best: Army = null
+	for item in plan.ctx.armies_at(region_id):
+		var a: Army = item
+		if a.faction != plan.id or not a.path.is_empty():
+			continue
+		if not plan.is_free(a):
+			stay_force += plan.ctx.force(a)
+			stay_men += a.men_total()
+		elif a.stacks.size() >= 2 and (best == null or plan.ctx.force(a) > plan.ctx.force(best)):
+			best = a
+	if best == null:
+		return {}
+	var order: Array[Dictionary] = []
+	var total := 0.0
+	for i in best.stacks.size():
+		var st := best.stacks[i]
+		var w := Combat.stack_strength(plan.state, st)
+		total += w
+		if not AurorUnits.is_bound_to_king(plan.state, best, st):
+			order.append({"i": i, "score": -w, "k": i})   # dalla piu' debole
+	order.sort_custom(AiEconomy.before)
+	var keep := PackedInt32Array()
+	var kept_force := 0.0
+	for entry in order:
+		if stay_force >= keep_force and stay_men >= keep_men and not keep.is_empty():
+			break
+		var i := int(entry["i"])
+		var w2 := Combat.stack_strength(plan.state, best.stacks[i])
+		keep.append(i)
+		kept_force += w2
+		stay_force += w2
+		stay_men += best.stacks[i].men
+	if keep.is_empty() or keep.size() >= best.stacks.size() or stay_force < keep_force or stay_men < keep_men:
+		return {}
+	var share := (total - kept_force) / total if total > 0.0 else 0.0
+	return {"esercito": best, "presidio": keep, "forza": plan.ctx.force(best) * share}
+
+
+## Stacca il presidio indicato da `detachable` (resta fermo nella provincia, impegnato per l'anno). Vero se riuscito.
+static func detach(plan: AiPlan, info: Dictionary) -> bool:
+	var a: Army = info["esercito"]
+	var split := GameCommands.split_army(plan.state, plan.id, a.id, info["presidio"])
+	if not plan.record(split, "presidio %d in %s" % [a.id, a.region]):
+		return false
+	var garrison := plan.state.army(int(split["esercito"]))
+	var ctx := plan.ctx
+	ctx.busy[garrison.id] = true
+	ctx.army_by_id[garrison.id] = garrison
+	ctx.strength[garrison.id] = maxf(0.0, ctx.force(a) - float(info["forza"]))
+	ctx.strength[a.id] = float(info["forza"])
+	(ctx.armies_by_region[a.region] as Array).append(garrison)
+	if ctx.land_by_faction.has(plan.id):
+		(ctx.land_by_faction[plan.id] as Array).append(garrison)
+	return true
+
+
 ## Versioni pubbliche delle ricerche sul territorio proprio (usate da `AiCampaign`).
 static func own_bfs(plan: AiPlan, start: String, radius: int) -> Dictionary:
 	return _own_bfs(plan, start, radius)
@@ -260,8 +330,11 @@ static func _attack(plan: AiPlan) -> void:
 		var target := str(best["regione"])
 		tried[target] = true
 		var moved := 0
+		var garrisons: Dictionary = best.get("presidi", {})
 		for entry in best["armate"]:
 			var a: Army = entry
+			if garrisons.has(a.id) and not detach(plan, garrisons[a.id]):
+				continue
 			if plan.record(GameCommands.order_move(plan.state, plan.id, a.id, PackedStringArray([target])), "attacco %d -> %s" % [a.id, target]):
 				plan.commit(a, target)
 				moved += 1
@@ -275,12 +348,18 @@ static func _best_target(plan: AiPlan, tried: Dictionary, rolls: Dictionary) -> 
 	var state := plan.state
 	var raider := plan.profile == AiProfiles.RAIDER
 	var spare_by_region := {}
+	var detached := {}   # id dell'esercito -> presidio da staccare prima di partire (`detachable`)
 	var region_order: Array[String] = []
 	for item in ctx.land_armies_of(plan.id):
 		var a: Army = item
 		if spare_by_region.has(a.region):
 			continue
 		var list := spare(plan, a.region)
+		if list.is_empty():
+			var d := detachable(plan, a.region)
+			if not d.is_empty():
+				list.append(d["esercito"])
+				detached[(d["esercito"] as Army).id] = d
 		spare_by_region[a.region] = list
 		if not list.is_empty():
 			region_order.append(a.region)
@@ -307,7 +386,14 @@ static func _best_target(plan: AiPlan, tried: Dictionary, rolls: Dictionary) -> 
 		var armies: Array[Army] = []
 		for src_region in sources[n]:
 			armies.append_array(spare_by_region[src_region])
-		var attack_force := AiForce.sum_force(ctx, armies)
+		var attack_force := 0.0
+		var garrisons := {}
+		for a in armies:
+			if detached.has(a.id):
+				attack_force += float(detached[a.id]["forza"])
+				garrisons[a.id] = detached[a.id]
+			else:
+				attack_force += ctx.force(a)
 		var defence := AiForce.defenders(ctx, n, plan.id, plan.betray)
 		var r := AiForce.ratio(attack_force, float(defence["totale"]))
 		if r < AiPolicy.threshold_for(plan, kind):
@@ -322,7 +408,7 @@ static func _best_target(plan: AiPlan, tried: Dictionary, rolls: Dictionary) -> 
 				rolls[owner_id] = plan.rng.randf() < plan.aggression
 			if not bool(rolls[owner_id]):
 				continue
-		best = {"regione": n, "armate": armies, "rapporto": r, "score": score}
+		best = {"regione": n, "armate": armies, "rapporto": r, "score": score, "presidi": garrisons}
 		best_score = score
 	return best
 

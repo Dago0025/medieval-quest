@@ -541,3 +541,107 @@ func test_nella_fortezza_entra_un_intera_armata_anche_di_cavalleria(t: TestConte
 	var no := GameCommands.enter_castle(s, "FN_ALPHA", b.id)
 	t.assert_false(bool(no["ok"]))
 	t.assert_true(str(no["errore"]).contains("20"), str(no["errore"]))
+
+
+# --- al massimo 3 armate nello stesso castello (richiesta di Federico del 02/12/2026) ---------------------------------------
+
+
+func _three_inside(s: GameState, region: String) -> Array[Army]:
+	var out: Array[Army] = []
+	for i in 3:
+		var a := _army(s, "FN_ALPHA", region, 2, 0)
+		t_enter(s, a)
+		out.append(a)
+	return out
+
+
+func t_enter(s: GameState, a: Army) -> void:
+	var r := GameCommands.enter_castle(s, "FN_ALPHA", a.id)
+	assert(bool(r["ok"]), str(r.get("errore", "")))
+
+
+func test_la_quarta_armata_si_unisce_a_una_di_quelle_dentro(t: TestContext) -> void:
+	var s := _world()
+	var inside := _three_inside(s, "ID_ALTA")
+	t.assert_eq(Combat.garrison_armies(s, "ID_ALTA"), 3)
+	var fourth := _army(s, "FN_ALPHA", "ID_ALTA", 2, 0)
+	var r := GameCommands.enter_castle(s, "FN_ALPHA", fourth.id)
+	t.assert_true(bool(r["ok"]), str(r.get("errore", "")))
+	t.assert_eq(Combat.garrison_armies(s, "ID_ALTA"), 3, "sempre 3 armate")
+	t.assert_eq(int(r["unito"]), fourth.id)
+	t.assert_true(s.army(fourth.id) == null, "la quarta e' confluita")
+	t.assert_eq(s.army(int(r["esercito"])).stacks.size(), 4)
+	t.assert_true(inside.has(s.army(int(r["esercito"]))))
+
+
+func test_il_limite_delle_unita_vale_anche_con_l_unione(t: TestContext) -> void:
+	var s := _world()
+	_three_inside(s, "ID_ALTA")   # 6 posti occupati su 16
+	var big := _army(s, "FN_ALPHA", "ID_ALTA", 12, 0)
+	t.assert_false(bool(GameCommands.can_enter_castle(s, "FN_ALPHA", big.id)["ok"]), "12 + 6 > 16")
+	var r := GameCommands.garrison_castle(s, "FN_ALPHA", big.id)
+	t.assert_true(bool(r["ok"]), str(r.get("errore", "")))
+	t.assert_eq(int(r["dentro"]), 10)
+	t.assert_eq(int(r["fuori"]), 2)
+	t.assert_eq(Combat.garrison_armies(s, "ID_ALTA"), 3)
+	t.assert_eq(Combat.garrison_load(s, "ID_ALTA"), 16)
+
+
+func test_dieci_armate_piccole_restano_tre_nel_castello(t: TestContext) -> void:
+	var s := _world()
+	for i in 10:
+		var a := _army(s, "FN_ALPHA", "ID_ALTA", 1, 0)
+		GameCommands.enter_castle(s, "FN_ALPHA", a.id)
+	t.assert_eq(Combat.garrison_armies(s, "ID_ALTA"), 3)
+	t.assert_eq(Combat.garrison_load(s, "ID_ALTA"), 10, "tutte le unita' dentro")
+
+
+func test_la_quarta_col_comandante_resta_e_assorbe_l_altra(t: TestContext) -> void:
+	var s := _world()
+	_three_inside(s, "ID_ALTA")
+	var led := s.army(1)
+	if s.commander_of(led.id) == null:
+		return   # mondo di prova senza comandante sull'esercito 1
+	while led.stacks.size() > 2:
+		led.stacks.pop_back()
+	var r := GameCommands.enter_castle(s, "FN_ALPHA", led.id)
+	t.assert_true(bool(r["ok"]), str(r.get("errore", "")))
+	t.assert_eq(int(r["esercito"]), led.id, "resta l'armata con il comandante")
+	t.assert_true(s.commander_of(led.id) != null)
+	t.assert_eq(Combat.garrison_armies(s, "ID_ALTA"), 3)
+
+
+func test_con_tre_armate_dentro_la_ritirata_non_entra_nel_castello(t: TestContext) -> void:
+	var s := _world()
+	_three_inside(s, "ID_ALTA")
+	var beaten := _army(s, "FN_ALPHA", "ID_ALTA", 1, 0)
+	var to := WarProcessor.retreat_route(s, beaten, s.campaign.region("ID_ALTA"))
+	t.assert_true(to != "ID_ALTA", "fuori dal castello: " + to)
+
+
+func test_con_tre_armate_dentro_la_recluta_si_unisce_a_una_di_loro(t: TestContext) -> void:
+	var s := _world()
+	_three_inside(s, "ID_ALTA")
+	var a := _recruit_one(s, "ID_ALTA", "Spearmen")
+	t.assert_true(a.in_castle, "nel castello")
+	t.assert_eq(Combat.garrison_armies(s, "ID_ALTA"), 3)
+
+
+func test_separare_con_tre_armate_dentro_porta_fuori_la_parte_staccata(t: TestContext) -> void:
+	var s := _world()
+	var inside := _three_inside(s, "ID_ALTA")
+	var r := GameCommands.split_army(s, "FN_ALPHA", inside[0].id, PackedInt32Array([1]))
+	t.assert_true(bool(r["ok"]), str(r.get("errore", "")))
+	t.assert_false(s.army(int(r["esercito"])).in_castle, "la parte separata esce in campo")
+	t.assert_eq(Combat.garrison_armies(s, "ID_ALTA"), 3)
+
+
+func test_i_castelli_con_troppe_armate_si_riordinano(t: TestContext) -> void:
+	var s := _world()
+	for i in 6:
+		var a := _army(s, "FN_ALPHA", "ID_ALTA", 1, 0)
+		a.in_castle = true   # come in un salvataggio di prima
+	t.assert_eq(Combat.garrison_armies(s, "ID_ALTA"), 6)
+	t.assert_eq(GameCommands.consolidate_garrisons(s), 3)
+	t.assert_eq(Combat.garrison_armies(s, "ID_ALTA"), 3)
+	t.assert_eq(Combat.garrison_load(s, "ID_ALTA"), 6, "nessuna unita' persa")

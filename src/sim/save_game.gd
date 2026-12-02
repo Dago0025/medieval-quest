@@ -53,7 +53,7 @@ extends RefCounted
 ##
 ## Versione 13 (mercenari, fase 8d): `mercenari` (compagnie in attesa d'ingaggio per provincia: `GameState.mercenaries`) e, nelle
 ## pile, `mercenario` (solo se vero). Le versioni 1-12 si leggono ancora: nessuna compagnia, nessuna pila mercenaria.
-const VERSION := 13
+const VERSION := 14
 const SAVE_DIR := "user://salvataggi"
 
 
@@ -395,7 +395,47 @@ static func from_dict(data: Dictionary, campaign: CampaignData, units: UnitProdL
 	Admirals.ensure(state)   # ADR-056: le flotte dei salvataggi di prima ricevono un ammiraglio
 	_remap_merged_seas(state)   # 16/11/2026: flotte e rotte nelle zone del Mediterraneo unite ad altre
 	CharacterFactory.rename_reserved_heirs(state)   # 16/11/2026: gli eredi Darkos degli Auror prendono un nome proprio
+	GameCommands.consolidate_garrisons(state)   # 02/12/2026: castelli con piu' di 3 armate (salvataggi di prima)
+	if version < 14:
+		world_palaces(state)   # ADR-180: palazzo reale ed emissario per le fazioni del mondo
 	return {"ok": true, "errore": "", "stato": state}
+
+
+## Versione 14 (02/12/2026, ADR-180): nelle partite iniziate prima, le fazioni del mondo vive ricevono come nelle partite nuove il
+## palazzo reale nella capitale (se non ne hanno uno e la capitale ha un castello: serve per arruolare emissari) e un emissario
+## (se non ne hanno). Restituisce quante fazioni sono state sistemate.
+static func world_palaces(state: GameState) -> int:
+	var unit: UnitType = state.units.get_unit("Emissary")
+	var fixed := 0
+	for fid in WorldFactions.ids():
+		var f := state.faction(fid)
+		if f == null or not f.alive:
+			continue
+		var cap := AgentProcessor.capital_of(state, fid)
+		var capital := state.province(cap)
+		if capital == null:
+			continue
+		var changed := false
+		var palace := false
+		for q in state.provinces_of(fid):
+			if q.level_of("ROYAL_PALACE") > 0:
+				palace = true
+		if not palace and capital.level_of(state.rules.combat.castle_family) > 0:
+			capital.set_level("ROYAL_PALACE", 1)
+			changed = true
+		var envoy := false
+		for a in state.agents:
+			if a.faction == f.id and a.type_name == AgentState.EMISSARY:
+				envoy = true
+		if not envoy and unit != null:
+			var a := state.create_agent(f.id, capital.id, unit.id, unit.type_name, state.year - 6)
+			a.valour = clampi(AgentProcessor.initial_valour(state, capital, unit) + state.rules.traits.agent_bonus(f.id, unit.type_name), 0, state.rules.agents.max_valour)
+			AgentProcessor.apply_valour_floor(state, a)
+			a.name = AgentProcessor.agent_name(state, a)
+			changed = true
+		if changed:
+			fixed += 1
+	return fixed
 
 
 ## Scrive lo stato in user://salvataggi/<nome>.json. Restituisce {"ok", "errore", "percorso"}.

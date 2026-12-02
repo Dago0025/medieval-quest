@@ -15,6 +15,7 @@ const DEFAULTS := {
 	"lingua": "it",          ## Lang.LANGUAGES (ADR-066): scelta nel menu iniziale, vale anche nelle sessioni successive
 	"aggiornamenti": true,    ## ADR-144: controllo delle nuove versioni su GitHub all'avvio (UpdateCheck)
 	"aggiornamenti_salta": "",   ## ADR-144: versione da non riproporre («Salta questa versione»)
+	"battaglie": "",          ## ADR-177: quando chiedere come risolvere uno scontro (TableRules.POLICY_*; "" = predefinita di tavola.cfg)
 }
 
 static var _cfg: ConfigFile = null
@@ -43,6 +44,11 @@ static func save() -> bool:
 static func difficulty() -> String:
 	var d := str(get_value("difficolta"))
 	return d if DIFFICULTIES.has(d) else str(DEFAULTS["difficolta"])
+
+
+## ADR-177: politica della tavola di guerra (TableRules.POLICY_*), la predefinita di tavola.cfg se non e' stata scelta.
+static func battle_policy() -> String:
+	return TableRules.valid_policy(str(get_value("battaglie")))
 
 
 static func tilt() -> float:

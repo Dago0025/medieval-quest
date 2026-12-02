@@ -347,6 +347,11 @@ var _report_pending := {}              ## resoconto dell'anno da aprire dopo le 
 var _history_queue: Array[Dictionary] = []   ## finestre ancora da mostrare, nell'ordine del registro
 var _news_items: Array[Dictionary] = []      ## veste moderna: «Novità del turno» (finestre dell'anno e resoconto, ADR-168)
 var _prisoner_panel: PanelContainer  ## finestra dei prigionieri (ADR-073): libera, riscatto, giustizia; paga o rifiuta
+var _battle_panel: IllustratedModal   ## ADR-177: scelta prima dello scontro (tavola di guerra, automatico, ritirata)
+var _battle_view: BattleChoiceView
+var _table_view: BattleTableView        ## ADR-177: la tavola di guerra (schieramento e svolgimento)
+var _year_runner: YearRunner = null   ## ADR-177: anno in corso fermo su una battaglia del giocatore (null = nessuno)
+var _runner_year := 0                 ## anno giocato dal fine anno in corso
 var _prisoner_title: Label
 var _prisoner_text: Label
 var _prisoner_buttons: Array[Button] = []
@@ -627,8 +632,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			if key.keycode == KEY_ESCAPE:
 				if _history_panel.visible:
 					_on_history_close()
-				elif _prisoner_panel.visible:
-					pass   # sui prigionieri si decide con i pulsanti (ADR-073)
+				elif _prisoner_panel.visible or _battle_running():
+					pass   # sui prigionieri e sulle battaglie si decide con i pulsanti (ADR-073, ADR-177)
 				elif _proposal_panel.visible:
 					_on_proposal_later()
 				elif _site_panel != null and _site_panel.visible:
@@ -696,8 +701,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER:
 				if _history_panel.visible:
 					_on_history_close()
-				elif _prisoner_panel.visible or _proposal_panel.visible:
-					pass   # prigionieri e proposte si decidono con i pulsanti
+				elif _prisoner_panel.visible or _proposal_panel.visible or _battle_running():
+					pass   # prigionieri, proposte e battaglie si decidono con i pulsanti
 				else:
 					_on_end_year()
 			elif key.keycode == KEY_F5:
@@ -1544,6 +1549,10 @@ func _on_toast_timeout(serial: int) -> void:
 func _on_end_year() -> void:
 	if _state == null or not _ready_to_navigate:
 		return
+	if _battle_running():
+		if not _table_view.visible:
+			_show_battle_choice(_year_runner.pending)   # ADR-177: prima si decide la battaglia in attesa
+		return
 	if _state.is_game_over():
 		# partita finita (o vittoria in attesa della scelta): niente fine anno, si riapre la schermata
 		_toast_show(CampaignUiVictory.game_over_hint(_state))
@@ -1563,7 +1572,33 @@ func _on_end_year() -> void:
 	_hide_mission_menu()
 	_assault_local.clear()
 	GameAudio.play_sfx("fine_anno_islam" if _is_islamic_player() else "fine_anno")
-	var result := CampaignTurn.advance(_state, _difficulty())   # fase 7: prima l'IA delle altre fazioni, poi il fine anno
+	# ADR-177: l'anno si ferma sulle battaglie del giocatore (impostazione «battaglie»); le altre si risolvono da sole
+	_runner_year = played_year
+	_year_runner = YearRunner.start(_state, _player_id, UserSettings.battle_policy(), _difficulty())
+	_continue_year()
+
+
+## Vero mentre l'anno e' fermo su una battaglia in attesa della scelta del giocatore (ADR-177).
+func _battle_running() -> bool:
+	return _year_runner != null and not _year_runner.done
+
+
+## Prosegue l'anno in corso: mostra la prossima battaglia da decidere oppure, a fine anno, le finestre e il resoconto.
+func _continue_year() -> void:
+	if _year_runner == null:
+		return
+	if not _year_runner.done:
+		_show_battle_choice(_year_runner.pending)
+		return
+	_battle_panel.visible = false
+	var result := _year_runner.result
+	var played_year := _runner_year
+	_year_runner = null
+	_after_end_year(result, played_year)
+
+
+## Seconda parte del fine anno, quando tutte le battaglie sono risolte: resoconto, salvataggio automatico e finestre.
+func _after_end_year(result: Dictionary, played_year: int) -> void:
 	if not bool(result["ok"]):
 		_toast_show(CampaignUiVictory.game_over_hint(_state))
 		_refresh_top_bar()
@@ -1695,6 +1730,9 @@ func _fit_events_panel() -> void:
 func _on_save_button() -> void:
 	if _state == null or not _ready_to_navigate:
 		return
+	if _battle_running():
+		_toast_show(Lang.t("Concludi prima le battaglie dell'anno."))
+		return
 	_saves_panel.open_save("%s_%d" % [FactionStyle.name_of(_player_id), _state.year])
 
 
@@ -1782,6 +1820,9 @@ func _on_confirm_ok() -> void:
 func _quick_save() -> void:
 	if _state == null or not _ready_to_navigate:
 		return
+	if _battle_running():
+		_toast_show(Lang.t("Concludi prima le battaglie dell'anno."))
+		return
 	var r := SaveGame.save_file(_state, Settings.QUICK_SAVE)
 	if bool(r["ok"]):
 		_toast_show(Lang.t("Partita salvata (%s).") % Settings.QUICK_SAVE)
@@ -1811,6 +1852,9 @@ func _quick_load() -> void:
 ## Salvataggio con nome (fase 8c), dalla finestra dei salvataggi.
 func _save_named(save_name: String) -> void:
 	if _state == null or not _ready_to_navigate:
+		return
+	if _battle_running():
+		_toast_show(Lang.t("Concludi prima le battaglie dell'anno."))
 		return
 	var r := SaveGame.save_file(_state, save_name)
 	_saves_panel.close()
@@ -2917,6 +2961,11 @@ func _garrison_here(army: Army) -> void:
 			text += Lang.t(" con %d unità: le altre %d restano fuori, non c'è posto.") % [int(r.get("dentro", 0)), outside]
 		else:
 			text += "."
+		if r.has("unito"):
+			# castello con gia' 3 armate (02/12/2026): l'esercito si e' unito a una di quelle dentro
+			text += Lang.t(" Nel castello c'erano già %d armate: si unisce a una di loro.") % _state.rules.combat.castle_max_armies
+			if _selected_army == army.id or _selected_army == int(r["unito"]):
+				_selected_army = int(r.get("esercito", 0))
 		_toast_show(text)
 	else:
 		_toast_show(CampaignUiText.order_error_text(_state, str(r.get("errore", Lang.t("Ordine non possibile.")))))
@@ -3781,6 +3830,11 @@ func _refresh_review() -> void:
 			side = {"immagine": _building_icon(str(info["famiglia"]), int(info["livello"]), _selected_castle), "nome": str(info["tipo"]), "nota": str(info["nota"]),
 				"suggerimento": CampaignUiText.building_name(_state, str(info["famiglia"]), int(info["livello"])), "suggerimento_nota": "\n".join(tips)}
 		_hud.show_review(title, items, lines, true, side)
+	elif _selected != null and _selected.is_sea:
+		# zona di mare (richiesta di Federico del 02/12/2026): niente scheda rapida ne' pergamena come per le province, solo
+		# un riepilogo nella striscia in basso (stato delle acque, flotte, commercio, coste)
+		var sea := CampaignUiHover.sea_strip(_state, _player_id, _selected.id, _seen)
+		_hud.show_review(str(sea["titolo"]), items, PackedStringArray(sea["righe"]), false)
 	elif _selected != null and _region_card != null:
 		# veste moderna (ADR-162): la provincia si mostra nella scheda rapida accanto al suo punto, la striscia sparisce
 		if _region_card_dismissed != _selected.id:
@@ -5587,8 +5641,8 @@ func _select_at(world: Vector2) -> void:
 		_refresh_agent_panel()
 	if released or region == null or _selected == null or region.id != _selected.id:
 		_province_details = false
-	elif region != null and _selected != null and region.id == _selected.id:
-		_province_details = true   # secondo clic sulla stessa provincia: la pergamena
+	elif region != null and _selected != null and region.id == _selected.id and not region.is_sea:
+		_province_details = true   # secondo clic sulla stessa provincia: la pergamena (un mare non ne ha: 02/12/2026)
 	_select(region)
 
 
@@ -5655,7 +5709,8 @@ func _refresh_province_panel() -> void:
 	# (segnalazione di Federico dell'11/11)
 	if _province_modal != null and _province_modal.visible:
 		_refresh_province_modal()
-	if _selected == null or not _province_details:
+	if _selected == null or not _province_details or _selected.is_sea:
+		# un mare ha solo il riepilogo nella striscia in basso (_refresh_review, 02/12/2026)
 		_info_panel.visible = false
 		_hide_province_sheet()
 		return
@@ -6648,6 +6703,7 @@ func _build_ui() -> void:
 	_build_history_panel()
 	_build_proposal_panel()
 	_build_prisoner_panel()
+	_build_battle_panel()
 	_build_site_choice_panel()
 	_build_end_panel()
 	_build_unit_info_panel()
@@ -7641,6 +7697,98 @@ func _illustrate(panel: PanelContainer, category: String, theme: String, seed: S
 		return
 	modal.set_category(category)
 	modal.set_picture(EventArt.theme_texture(theme, seed))
+
+
+## Finestra di scelta prima dello scontro (tavola di guerra, ADR-177): le due parti con le loro armate, la probabilita' in
+## automatico e i pulsanti; non si chiude senza scegliere. L'impostazione per le battaglie successive si salva subito.
+func _build_battle_panel() -> void:
+	_battle_panel = IllustratedModal.new()
+	_battle_panel.set_width(1040.0)
+	_battle_panel.visible = false
+	_battle_panel.z_index = 6
+	_battle_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_battle_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_battle_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_ui.add_child(_battle_panel)
+	_stack_sheet(_battle_panel)
+	_battle_view = BattleChoiceView.new()
+	_battle_view.set_width(988.0)
+	_battle_panel.body.add_child(_battle_view)
+	_battle_view.chosen.connect(_on_battle_choice)
+	_battle_view.policy_changed.connect(_on_battle_policy)
+	_battle_view.auto_rest_requested.connect(_on_battle_auto_rest)
+	_table_view = BattleTableView.new()
+	_table_view.visible = false
+	_table_view.z_index = 7
+	_ui.add_child(_table_view)
+	_table_view.finished.connect(_on_table_finished)
+	_table_view.auto_requested.connect(_on_table_auto)
+	_table_view.withdraw_requested.connect(_on_table_withdraw)
+
+
+func _show_battle_choice(pending: PendingBattle) -> void:
+	if pending == null:
+		return
+	var data := CampaignUiBattle.window(_state, _player_id, pending)
+	_battle_panel.set_category(str(data["categoria"]))
+	_battle_panel.set_title(str(data["titolo"]))
+	_battle_panel.set_picture(EventArt.theme_texture("battaglia_vittoria", pending.region_id()))
+	_battle_view.show_window(_state, data, _year_runner.policy if _year_runner != null else UserSettings.battle_policy())
+	_battle_panel.visible = true
+	_battle_panel.reset_size()
+	_battle_panel.call_deferred("reset_size")   # dopo che le etichette nuove hanno misurato il testo
+	_focus_region_if_known(pending.region_id())
+
+
+## Porta la mappa sul luogo della battaglia, se la regione ha un punto di ancoraggio.
+func _focus_region_if_known(region_id: String) -> void:
+	if _anchors.has(region_id):
+		_pan_to(_anchors[region_id], _zoom)
+
+
+func _on_battle_choice(mode: String) -> void:
+	if not _battle_running():
+		return
+	_battle_panel.visible = false
+	if mode == PendingBattle.MODE_TABLE:
+		# la tavola: prima si schiera, poi si guarda la battaglia; alla fine si applica l'esito
+		_table_view.open(_state, _player_id, _year_runner.pending, WarProcessor.prepare_table(_state, _year_runner.pending))
+		return
+	_year_runner.decide({"modo": mode})
+	_continue_year()
+
+
+func _on_table_finished(battle: TacticalBattle) -> void:
+	if not _battle_running():
+		return
+	_year_runner.decide({"modo": PendingBattle.MODE_TABLE, "battaglia": battle})
+	_continue_year()
+
+
+func _on_table_auto() -> void:
+	_table_view.visible = false
+	_on_battle_choice(PendingBattle.MODE_AUTO)
+
+
+## Dalla tavola: «Continua l'assedio» (rinuncia all'assalto), «Resta nelle mura» o ritirata prima dello scontro.
+func _on_table_withdraw() -> void:
+	_table_view.visible = false
+	_on_battle_choice(PendingBattle.MODE_WITHDRAW)
+
+
+func _on_battle_policy(policy: String) -> void:
+	UserSettings.set_value("battaglie", policy)
+	UserSettings.save()
+	if _year_runner != null:
+		_year_runner.policy = policy
+
+
+func _on_battle_auto_rest() -> void:
+	if not _battle_running():
+		return
+	_battle_panel.visible = false
+	_year_runner.auto_rest()
+	_continue_year()
 
 
 ## Finestra dei prigionieri (ADR-073): come vincitore Libera, Chiedi il riscatto o Giustizia tutti; come sconfitto a cui

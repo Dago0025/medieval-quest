@@ -171,8 +171,8 @@ func test_startpos_e_carte(t: TestContext) -> void:
 	var seen := 0
 	for su in c.start_units:
 		var r := c.region(su.region)
-		if r == null or not news.has(r.owner):
-			continue
+		if r == null or not news.has(r.owner) or su.unit_type == "Emissary":
+			continue   # l'emissario della capitale e' un agente, non una truppa di cultura (ADR-180, 02/12/2026)
 		var u := units.get_unit(su.unit_type)
 		t.assert_true(u != null and CultureUnits.is_culture_unit(su.unit_type), "%s parte con %s" % [r.owner, su.unit_type])
 		if u != null:

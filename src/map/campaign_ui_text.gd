@@ -799,7 +799,7 @@ static func phase3_sections() -> Array[Dictionary]:
 		[Lang.t("Battaglie"), ["EV_BATTLE", "EV_ADMIRAL_PROMOTED"]],
 		[Lang.t("Conquiste"), ["EV_PROVINCE_CAPTURED"]],
 		[Lang.t("Assedi"), ["EV_SIEGE_STARTED", "EV_ASSAULT", "EV_SALLY", "EV_STARVED", "EV_SIEGE_ENDED"]],
-		[Lang.t("Ritirate e catture"), ["EV_RETREAT", "EV_CAPTURED_UNITS", "EV_PRISONERS"]],
+		[Lang.t("Ritirate e catture"), ["EV_WITHDRAWAL", "EV_RETREAT", "EV_CAPTURED_UNITS", "EV_PRISONERS"]],
 		[Lang.t("Fazioni distrutte"), ["EV_FACTION_DESTROYED"]],
 		[Lang.t("Guerre dichiarate"), ["EV_WAR_DECLARED"]],
 	]

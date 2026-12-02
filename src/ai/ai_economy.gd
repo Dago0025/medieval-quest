@@ -247,7 +247,8 @@ static func plan_recruitment(plan: AiPlan) -> int:
 	budget = minf(budget, float(plan.faction.treasury) - floor_reserve)
 	var support_room := cap_ratio * float(plan.income) - float(plan.upkeep)
 	# tetto delle pile di terra (PROVVISORIA, ia.cfg): eserciti e reclute gia' in coda
-	var stack_room := plan.rules.stacks_base + roundi(plan.rules.stacks_per_province * float(plan.provinces.size())) - _land_stacks(plan)
+	var stack_room := plan.rules.stacks_base + roundi(plan.rules.stacks_per_province * float(plan.provinces.size())) - _land_stacks(plan) \
+			+ WorldFactions.extra_stacks(plan.id)   # fazioni del mondo con pile in piu' (l'orda dei Mongoli, 02/12/2026)
 	# prima delle reclute nuove: le pile decimate tornano all'organico pieno (costo dentro lo stesso budget)
 	var spent := plan_retraining(plan, budget)
 	# fase 8d: nelle province minacciate i mercenari arrivano subito (costano di piu', dentro lo stesso budget)

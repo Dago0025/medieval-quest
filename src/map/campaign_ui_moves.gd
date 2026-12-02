@@ -99,6 +99,12 @@ static func fleet_zones(state: GameState, army: Army) -> PackedStringArray:
 	var out := PackedStringArray()
 	if army == null or not army.is_fleet:
 		return out
+	if GameCommands.sails_anywhere(state, army):
+		# Fregate del Drago (navi_ovunque): tutto il mare della mappa in un anno
+		for r in state.campaign.regions:
+			if r.is_sea and r.id != army.region:
+				out.append(r.id)
+		return out
 	var limit := Combat.fleet_range(state, army)
 	var dist := {army.region: 0}
 	var queue: Array[String] = [army.region]

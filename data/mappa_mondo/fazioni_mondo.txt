@@ -42,6 +42,9 @@ MakeUnit::	ID_KYUSHU	JapHyakusho	100	PAGAN_CULTURE
 MakeUnit::	ID_TOHOKU	JapBushiKisha	40	PAGAN_CULTURE
 MakeUnit::	ID_TOHOKU	JapHyakusho	100	PAGAN_CULTURE
 SetStartLeader::	FN_JAPANESE	0	8	1	0	0	0	0	0	0	0
+// 02/12/2026: palazzo reale ed emissario come le capitali europee (senza, niente emissari: niente tregue ne' alleanze)
+MakeBuilding::	ID_KINAI	Royal_palace
+MakeUnit::	ID_KINAI	Emissary	994
 PlaceLeader::	ID_KINAI	FN_JAPANESE
 AddHeir::	FN_JAPANESE	1	22
 AddHeir::	FN_JAPANESE	1	16
@@ -101,6 +104,9 @@ MakeUnit::	ID_FUJIAN	ChnQiangbing	100	PAGAN_CULTURE
 MakeUnit::	ID_LINGNAN	ChnNushou	60	PAGAN_CULTURE
 MakeUnit::	ID_LINGNAN	ChnQiangbing	100	PAGAN_CULTURE
 SetStartLeader::	FN_CHINESE	0	8	1	0	0	0	0	0	0	0
+// 02/12/2026: palazzo reale ed emissario come le capitali europee (senza, niente emissari: niente tregue ne' alleanze)
+MakeBuilding::	ID_KAIFENG	Royal_palace
+MakeUnit::	ID_KAIFENG	Emissary	994
 PlaceLeader::	ID_KAIFENG	FN_CHINESE
 AddHeir::	FN_CHINESE	1	25
 AddHeir::	FN_CHINESE	1	19
@@ -135,6 +141,9 @@ MakeUnit::	ID_TOLLAN	AztTlahuitolli	60	PAGAN_CULTURE
 MakeUnit::	ID_TOLLAN	AztTepoztopilli	100	PAGAN_CULTURE
 MakeUnit::	ID_TOLLAN	AztTlahuitolli	60	PAGAN_CULTURE
 SetStartLeader::	FN_AZTECS	0	8	1	0	0	0	0	0	0	0
+// 02/12/2026: palazzo reale ed emissario come le capitali europee (senza, niente emissari: niente tregue ne' alleanze)
+MakeBuilding::	ID_TOLLAN	Royal_palace
+MakeUnit::	ID_TOLLAN	Emissary	994
 PlaceLeader::	ID_TOLLAN	FN_AZTECS
 AddHeir::	FN_AZTECS	1	20
 AddHeir::	FN_AZTECS	1	15
@@ -170,6 +179,9 @@ MakeUnit::	ID_TIWANAKU	IncWaraka	60	PAGAN_CULTURE
 MakeUnit::	ID_CHIMU	IncChuqui	100	PAGAN_CULTURE
 MakeUnit::	ID_CHIMU	IncWaraka	60	PAGAN_CULTURE
 SetStartLeader::	FN_INCA	0	8	1	0	0	0	0	0	0	0
+// 02/12/2026: palazzo reale ed emissario come le capitali europee (senza, niente emissari: niente tregue ne' alleanze)
+MakeBuilding::	ID_CUZCO	Royal_palace
+MakeUnit::	ID_CUZCO	Emissary	994
 PlaceLeader::	ID_CUZCO	FN_INCA
 AddHeir::	FN_INCA	1	21
 AddHeir::	FN_INCA	0	16
@@ -206,6 +218,9 @@ MakeUnit::	ID_DARFUR	KanArcieri	60	MUSLIM_CULTURE
 MakeUnit::	ID_HAUSA	KanLancieri	100	MUSLIM_CULTURE
 MakeUnit::	ID_HAUSA	KanArcieri	60	MUSLIM_CULTURE
 SetStartLeader::	FN_KANEM	0	8	1	0	0	0	0	0	0	0
+// 02/12/2026: palazzo reale ed emissario come le capitali europee (senza, niente emissari: niente tregue ne' alleanze)
+MakeBuilding::	ID_KANEM	Royal_palace
+MakeUnit::	ID_KANEM	Emissary	994
 PlaceLeader::	ID_KANEM	FN_KANEM
 AddHeir::	FN_KANEM	1	23
 AddHeir::	FN_KANEM	1	17
@@ -242,6 +257,9 @@ MakeUnit::	ID_APPALACHIA	CahArcieri	60	PAGAN_CULTURE
 MakeUnit::	ID_GREAT_LAKES	CahMazza	60	PAGAN_CULTURE
 MakeUnit::	ID_GREAT_LAKES	CahArcieri	60	PAGAN_CULTURE
 SetStartLeader::	FN_MISSISSIPPIANS	0	8	1	0	0	0	0	0	0	0
+// 02/12/2026: palazzo reale ed emissario come le capitali europee (senza, niente emissari: niente tregue ne' alleanze)
+MakeBuilding::	ID_MISSISSIPPI	Royal_palace
+MakeUnit::	ID_MISSISSIPPI	Emissary	994
 PlaceLeader::	ID_MISSISSIPPI	FN_MISSISSIPPIANS
 AddHeir::	FN_MISSISSIPPIANS	1	19
 AddHeir::	FN_MISSISSIPPIANS	0	14
@@ -276,6 +294,9 @@ MakeUnit::	ID_KOREA	KorSchermagliatori	60	PAGAN_CULTURE
 MakeUnit::	ID_KOREA	KorSchermagliatori	60	PAGAN_CULTURE
 MakeUnit::	ID_KOREA	KorArcieriCavallo	40	PAGAN_CULTURE
 SetStartLeader::	FN_KOREANS	0	8	1	0	0	0	0	0	0	0
+// 02/12/2026: palazzo reale ed emissario come le capitali europee (senza, niente emissari: niente tregue ne' alleanze)
+MakeBuilding::	ID_KOREA	Royal_palace
+MakeUnit::	ID_KOREA	Emissary	994
 PlaceLeader::	ID_KOREA	FN_KOREANS
 AddHeir::	FN_KOREANS	1	21
 AddHeir::	FN_KOREANS	1	15
@@ -306,6 +327,9 @@ MakeUnit::	ID_MONGOLIA	MonCavLeggera	40	PAGAN_CULTURE
 MakeUnit::	ID_EAST_MONGOLIA	MonArcieriCavallo	40	PAGAN_CULTURE
 MakeUnit::	ID_EAST_MONGOLIA	MonCavLeggera	40	PAGAN_CULTURE
 SetStartLeader::	FN_MONGOLS	0	8	1	0	0	0	0	0	0	0
+// 02/12/2026: palazzo reale ed emissario come le capitali europee (senza, niente emissari: niente tregue ne' alleanze)
+MakeBuilding::	ID_MONGOLIA	Royal_palace
+MakeUnit::	ID_MONGOLIA	Emissary	994
 PlaceLeader::	ID_MONGOLIA	FN_MONGOLS
 AddHeir::	FN_MONGOLS	1	20
 AddHeir::	FN_MONGOLS	1	16
@@ -345,6 +369,9 @@ MakeUnit::	ID_DECCAN	ChoArcieri	60	PAGAN_CULTURE
 MakeUnit::	ID_CEYLON	ChoLancieri	100	PAGAN_CULTURE
 MakeUnit::	ID_CEYLON	ChoArcieri	60	PAGAN_CULTURE
 SetStartLeader::	FN_CHOLA	0	8	1	0	0	0	0	0	0	0
+// 02/12/2026: palazzo reale ed emissario come le capitali europee (senza, niente emissari: niente tregue ne' alleanze)
+MakeBuilding::	ID_CHOLA	Royal_palace
+MakeUnit::	ID_CHOLA	Emissary	994
 PlaceLeader::	ID_CHOLA	FN_CHOLA
 AddHeir::	FN_CHOLA	1	24
 AddHeir::	FN_CHOLA	1	18
@@ -377,6 +404,9 @@ MakeUnit::	ID_KHMER	KhmArcieri	60	PAGAN_CULTURE
 MakeUnit::	ID_KHMER	KhmCavalleria	40	PAGAN_CULTURE
 MakeUnit::	ID_KHMER	KhmLeva	100	PAGAN_CULTURE
 SetStartLeader::	FN_KHMER	0	8	1	0	0	0	0	0	0	0
+// 02/12/2026: palazzo reale ed emissario come le capitali europee (senza, niente emissari: niente tregue ne' alleanze)
+MakeBuilding::	ID_KHMER	Royal_palace
+MakeUnit::	ID_KHMER	Emissary	994
 PlaceLeader::	ID_KHMER	FN_KHMER
 AddHeir::	FN_KHMER	1	22
 AddHeir::	FN_KHMER	0	16
@@ -409,6 +439,9 @@ MakeUnit::	ID_MAYA	MayCanoa	1
 MakeUnit::	ID_CENTRAL_AMERICA	MayLancieri	100	PAGAN_CULTURE
 MakeUnit::	ID_CENTRAL_AMERICA	MayFrombolieri	60	PAGAN_CULTURE
 SetStartLeader::	FN_MAYA	0	8	1	0	0	0	0	0	0	0
+// 02/12/2026: palazzo reale ed emissario come le capitali europee (senza, niente emissari: niente tregue ne' alleanze)
+MakeBuilding::	ID_MAYA	Royal_palace
+MakeUnit::	ID_MAYA	Emissary	994
 PlaceLeader::	ID_MAYA	FN_MAYA
 AddHeir::	FN_MAYA	1	21
 AddHeir::	FN_MAYA	0	15
@@ -445,6 +478,9 @@ MakeUnit::	ID_SEMIRECHYE	KrkFanteria	100	MUSLIM_CULTURE
 MakeUnit::	ID_KASHGAR	KrkArcieri	60	MUSLIM_CULTURE
 MakeUnit::	ID_TRANSOXIANA	KrkArcieriCavallo	40	MUSLIM_CULTURE
 SetStartLeader::	FN_KARAKHANIDS	0	8	1	0	0	0	0	0	0	0
+// 02/12/2026: palazzo reale ed emissario come le capitali europee (senza, niente emissari: niente tregue ne' alleanze)
+MakeBuilding::	ID_SEMIRECHYE	Royal_palace
+MakeUnit::	ID_SEMIRECHYE	Emissary	994
 PlaceLeader::	ID_SEMIRECHYE	FN_KARAKHANIDS
 AddHeir::	FN_KARAKHANIDS	1	24
 AddHeir::	FN_KARAKHANIDS	1	19
@@ -481,6 +517,9 @@ MakeUnit::	ID_PLAINS	PueBastoni	60	PAGAN_CULTURE
 MakeUnit::	ID_CALIFORNIA	PueArcieri	60	PAGAN_CULTURE
 MakeUnit::	ID_CALIFORNIA	PueTomol	1
 SetStartLeader::	FN_PUEBLO	0	8	1	0	0	0	0	0	0	0
+// 02/12/2026: palazzo reale ed emissario come le capitali europee (senza, niente emissari: niente tregue ne' alleanze)
+MakeBuilding::	ID_CHACO	Royal_palace
+MakeUnit::	ID_CHACO	Emissary	994
 PlaceLeader::	ID_CHACO	FN_PUEBLO
 AddHeir::	FN_PUEBLO	1	22
 AddHeir::	FN_PUEBLO	1	17
@@ -513,6 +552,9 @@ MakeUnit::	ID_GHANA	GhaArcieri	60	PAGAN_CULTURE
 MakeUnit::	ID_GHANA	GhaGiavellotti	60	PAGAN_CULTURE
 MakeUnit::	ID_MALI	GhaLancieri	100	PAGAN_CULTURE
 SetStartLeader::	FN_GHANA	0	8	1	0	0	0	0	0	0	0
+// 02/12/2026: palazzo reale ed emissario come le capitali europee (senza, niente emissari: niente tregue ne' alleanze)
+MakeBuilding::	ID_GHANA	Royal_palace
+MakeUnit::	ID_GHANA	Emissary	994
 PlaceLeader::	ID_GHANA	FN_GHANA
 AddHeir::	FN_GHANA	1	22
 AddHeir::	FN_GHANA	1	18
@@ -545,6 +587,9 @@ MakeUnit::	ID_ZIMBABWE	ZimArcieri	60	PAGAN_CULTURE
 MakeUnit::	ID_ZIMBABWE	ZimAsce	60	PAGAN_CULTURE
 MakeUnit::	ID_SOUTHERN_AFRICA	ZimGiavellotti	60	PAGAN_CULTURE
 SetStartLeader::	FN_ZIMBABWE	0	8	1	0	0	0	0	0	0	0
+// 02/12/2026: palazzo reale ed emissario come le capitali europee (senza, niente emissari: niente tregue ne' alleanze)
+MakeBuilding::	ID_ZIMBABWE	Royal_palace
+MakeUnit::	ID_ZIMBABWE	Emissary	994
 PlaceLeader::	ID_ZIMBABWE	FN_ZIMBABWE
 AddHeir::	FN_ZIMBABWE	1	22
 AddHeir::	FN_ZIMBABWE	1	18

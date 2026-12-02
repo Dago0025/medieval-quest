@@ -44,6 +44,12 @@ static func naval(faction_id: String) -> bool:
 	return _ensure().has_section(key) and bool(_ensure().get_value(key, "navale", false))
 
 
+## Pile di terra in piu' oltre al tetto dell'IA (`pile_extra`, 0 se manca: i Mongoli, 02/12/2026).
+static func extra_stacks(faction_id: String) -> int:
+	var key := faction_id.strip_edges().to_upper()
+	return int(_ensure().get_value(key, "pile_extra", 0)) if _ensure().has_section(key) else 0
+
+
 ## Righe dello startpos delle fazioni nuove ("" se il file manca).
 static func startpos_text() -> String:
 	return TextIO.read_latin1(STARTPOS) if FileAccess.file_exists(STARTPOS) else ""

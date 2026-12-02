@@ -32,6 +32,8 @@ const EV_BATTLE := "battaglia"
 const EV_ADMIRAL_PROMOTED := "ammiraglio_promosso"
 const EV_RETREAT := "ritirata"
 const EV_CAPTURED_UNITS := "unita_catturate"
+## ADR-177: il difensore ripiega senza combattere (scelta del giocatore sulla tavola di guerra): "nemico", "eserciti", "uomini".
+const EV_WITHDRAWAL := "ritirata_senza_battaglia"
 ## ADR-073: prigionieri presi, riscatto chiesto, liberati, riscattati, riscatto rifiutato, giustiziati (campo «esito»).
 const EV_PRISONERS := "prigionieri"
 const EV_SIEGE_STARTED := "assedio_iniziato"

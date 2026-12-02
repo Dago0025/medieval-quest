@@ -58,6 +58,9 @@ var cavalry_garrison_weight := 2
 ## cavalleria conta uno, cosi' ci entra un'intera armata (20 pile).
 var fortress_tier := 4
 var fortress_garrison_max := 20
+## Armate barricate insieme nello stesso castello (02/12/2026, Federico: «al massimo 3 armate», con i posti di sempre);
+## 0 = nessun limite.
+var castle_max_armies := 3
 var assault_annihilates := true
 
 var sally_threshold := 2.0
@@ -140,6 +143,7 @@ static func load_file(path: String = DEFAULT_PATH, auror_path: String = AUROR_PA
 	rules.cavalry_garrison_weight = _int(cfg, "castello", "peso_cavalleria", rules.cavalry_garrison_weight)
 	rules.fortress_tier = _int(cfg, "castello", "grado_fortezza", rules.fortress_tier)
 	rules.fortress_garrison_max = _int(cfg, "castello", "guarnigione_max_fortezza", rules.fortress_garrison_max)
+	rules.castle_max_armies = _int(cfg, "castello", "armate_max", rules.castle_max_armies)
 	rules.assault_annihilates = _bool(cfg, "castello", "assalto_annienta", rules.assault_annihilates)
 	rules.sally_threshold = _float(cfg, "assedio", "soglia_sortita", rules.sally_threshold)
 	rules.fleet_min_range = _int(cfg, "flotte", "raggio_minimo", rules.fleet_min_range)
@@ -249,6 +253,7 @@ func to_dict() -> Dictionary:
 		"cavalry_garrison_weight": cavalry_garrison_weight,
 		"fortress_tier": fortress_tier,
 		"fortress_garrison_max": fortress_garrison_max,
+		"castle_max_armies": castle_max_armies,
 		"assault_annihilates": assault_annihilates,
 		"sally_threshold": sally_threshold,
 		"fleet_min_range": fleet_min_range,

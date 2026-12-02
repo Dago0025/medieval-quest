@@ -316,6 +316,8 @@ static func order_move(state: GameState, faction_id: String, army_id: int, path:
 		return failure(Lang.t("Percorso vuoto"))
 	if path.size() == 1 and flies_anywhere(state, army):
 		return _order_flight(state, faction_id, army, path[0])
+	if sails_anywhere(state, army):
+		return _order_sail(state, faction_id, army, path[path.size() - 1])
 	if army.in_castle and state.is_besieged(army.region):
 		return failure(Lang.t("L'esercito %d e' assediato nel castello di %s e non puo' muoversi") % [army_id, army.region])
 	var clean := PackedStringArray()
@@ -368,6 +370,42 @@ static func flies_anywhere(state: GameState, army: Army) -> bool:
 		return false
 	var leader := state.leader_of(army.faction)
 	return leader != null and leader.army == army.id
+
+
+## Vero se la flotta e' fatta solo della nave di `navi_ovunque` della sua fazione (Fregate del Drago degli Auror, richiesta di
+## Federico del 01/12/2026, «come Darkos»): in un anno arriva in qualunque zona di mare, senza confini, raggio, distanza dalla
+## costa ne' blocchi a trattenerla. Una flotta mista naviga con le regole di tutte.
+static func sails_anywhere(state: GameState, army: Army) -> bool:
+	if army == null or not army.is_fleet or army.stacks.is_empty() or state.rules == null:
+		return false
+	var ship := state.rules.dynasty.ships_anywhere(army.faction)
+	if ship == "":
+		return false
+	for st in army.stacks:
+		if st.unit_id != ship:
+			return false
+	return true
+
+
+## Ordine di una flotta che va ovunque (`sails_anywhere`): un solo passo, verso qualunque zona di mare.
+static func _order_sail(state: GameState, faction_id: String, army: Army, target_id: String) -> Dictionary:
+	var next := state.campaign.region(SimUtil.norm(target_id))
+	if next == null:
+		return failure(Lang.t("Regione sconosciuta nel percorso: %s") % target_id)
+	if not next.is_sea:
+		return failure(Lang.t("Le flotte si muovono solo per mare (%s e' terra)") % next.id)
+	if next.id == army.region:
+		return failure(Lang.t("La flotta %d e' gia' a %s") % [army.id, next.id])
+	army.path = PackedStringArray([next.id])
+	army.sea_route = PackedStringArray()
+	army.pending_conflict = ""
+	army.assault_ordered = false
+	army.merge_target = 0
+	army.garrison_on_arrival = false
+	army.attack_target = 0
+	var result := {"passi": 1, "attacco": is_hostile_target(state, faction_id, next.id, true), "ovunque": true}
+	_with_retrain_refund(result, RetrainProcessor.cancel_army_orders(state, army.id))
+	return success(result)
 
 
 ## Ordine di volo dell'armata del capo (`flies_anywhere`): un solo passo, verso qualunque provincia di terra.
@@ -459,7 +497,7 @@ static func order_naval_attack(state: GameState, faction_id: String, army_id: in
 	var same_zone := target.region == army.region
 	var route := PackedStringArray()
 	if not same_zone:
-		route = fleet_path(state, army.id, target.region)
+		route = PackedStringArray([target.region]) if sails_anywhere(state, army) else fleet_path(state, army.id, target.region)
 		if route.is_empty():
 			return failure(Lang.t("Nessuna rotta per mare da %s a %s") % [army.region, target.region])
 	army.path = route
@@ -914,7 +952,40 @@ static func can_enter_castle(state: GameState, faction_id: String, army_id: int)
 	var room := Combat.garrison_capacity(state, army.region)
 	if Combat.garrison_load(state, army.region) + Combat.garrison_weight(state, army) > room:
 		return failure(_no_room_text(state, army.region))
+	if not Combat.castle_has_army_slot(state, army.region) and castle_merge_target(state, army) == null:
+		return failure(_no_army_slot_text(state))
 	return success({"regione": army.region, "livello": level})
+
+
+## Armata gia' nel castello della regione dell'esercito in cui l'esercito confluisce quando nel castello ci sono gia'
+## `castle_max_armies` armate (02/12/2026): della stessa fazione, non crociata, con posto per tutte le sue pile (la prima
+## per id); null se nessuna.
+static func castle_merge_target(state: GameState, army: Army) -> Army:
+	if army.is_crusade():
+		return null
+	for a in state.armies_in(army.region):
+		if a == army or not a.in_castle or a.is_fleet or a.faction != army.faction or a.is_crusade():
+			continue
+		if StackMerge.size_after_join(state, a, army.stacks) <= state.rules.max_stacks:
+			return a
+	return null
+
+
+## Pile che si possono ancora barricare nel castello della regione dell'esercito senza un'armata nuova: le pile libere
+## dell'armata dentro che ne ha di piu' (-1 = c'e' posto per un'armata nuova, nessun limite di pile).
+static func _castle_stack_slots(state: GameState, army: Army) -> int:
+	if Combat.castle_has_army_slot(state, army.region):
+		return -1
+	var best := 0
+	for a in state.armies_in(army.region):
+		if a != army and a.in_castle and not a.is_fleet and a.faction == army.faction and not a.is_crusade():
+			best = maxi(best, state.rules.max_stacks - a.stacks.size())
+	return best if not army.is_crusade() else 0
+
+
+## Messaggio di castello con gia' il massimo di armate, tutte senza pile libere.
+static func _no_army_slot_text(state: GameState) -> String:
+	return Lang.t("Nel castello non c'e' posto per un'altra armata: al massimo %d armate, e quelle dentro non hanno pile libere") % state.rules.combat.castle_max_armies
 
 
 ## Barrica l'esercito nel castello: l'eventuale ordine di movimento cade. Gli eserciti nemici che arrivano lo assediano
@@ -924,6 +995,9 @@ static func enter_castle(state: GameState, faction_id: String, army_id: int) -> 
 	if not bool(check["ok"]):
 		return check
 	var army := state.army(army_id)
+	# castello con gia' il massimo di armate (02/12/2026): l'esercito confluisce in una di quelle dentro; resta l'armata con
+	# il comandante (e quella con la guardia del re, che non si separa da lui)
+	var target: Army = null if Combat.castle_has_army_slot(state, army.region) else castle_merge_target(state, army)
 	army.in_castle = true
 	army.map_spot = Vector2.INF   # dentro il castello la pedina sta davanti al castello
 	army.map_spot_region = ""
@@ -931,7 +1005,77 @@ static func enter_castle(state: GameState, faction_id: String, army_id: int) -> 
 	army.sea_route = PackedStringArray()
 	army.pending_conflict = ""
 	army.assault_ordered = false
+	check["esercito"] = army.id
+	if target != null:
+		var keep := target
+		var gone := army
+		if (state.commander_of(army.id) != null and state.commander_of(target.id) == null) or _has_bound_stack(state, army):
+			keep = army
+			gone = target
+		var merged := merge_armies(state, faction_id, gone.id, keep.id)
+		if not bool(merged["ok"]):
+			army.in_castle = false
+			return merged
+		check["esercito"] = keep.id
+		check["unito"] = gone.id
 	return check
+
+
+## Vero se l'esercito ha una pila legata al re (guardia unica: non passa in un altro esercito).
+static func _has_bound_stack(state: GameState, army: Army) -> bool:
+	for st in army.stacks:
+		if AurorUnits.is_bound_to_king(state, army, st):
+			return true
+	return false
+
+
+## Riporta ogni castello a non piu' di `castle_max_armies` armate (02/12/2026; salvataggi di prima e casi rimasti): le
+## armate in piu' (prima quelle senza comandante e con meno pile) confluiscono in quelle che restano se ci stanno; le altre
+## escono in campo, tranne in un castello assediato. Restituisce quante armate sono confluite o uscite.
+static func consolidate_garrisons(state: GameState) -> int:
+	var most := state.rules.combat.castle_max_armies
+	if most <= 0:
+		return 0
+	var groups := {}
+	for a in state.armies:
+		if a.in_castle and not a.is_fleet and not a.stacks.is_empty():
+			var key := "%s|%s" % [a.region, a.faction]
+			if not groups.has(key):
+				groups[key] = []
+			(groups[key] as Array).append(a)
+	var changed := 0
+	for key in groups:
+		var list: Array = groups[key]
+		if list.size() <= most:
+			continue
+		list.sort_custom(func(x: Army, y: Army) -> bool:
+			var cx := state.commander_of(x.id) != null or _has_bound_stack(state, x)
+			var cy := state.commander_of(y.id) != null or _has_bound_stack(state, y)
+			if cx != cy:
+				return cx
+			if x.stacks.size() != y.stacks.size():
+				return x.stacks.size() > y.stacks.size()
+			return x.id < y.id)
+		var kept: Array = list.slice(0, most)
+		for i in range(list.size() - 1, most - 1, -1):
+			var extra: Army = list[i]
+			if Combat.garrison_armies(state, extra.region) <= most:
+				break
+			var done := false
+			if not extra.is_crusade() and not _has_bound_stack(state, extra):
+				for k in kept:
+					var keep: Army = k
+					if keep.is_crusade() or StackMerge.size_after_join(state, keep, extra.stacks) > state.rules.max_stacks:
+						continue
+					if bool(merge_armies(state, extra.faction, extra.id, keep.id)["ok"]):
+						done = true
+						break
+			if not done and not state.is_besieged(extra.region):
+				extra.in_castle = false
+				done = true
+			if done:
+				changed += 1
+	return changed
 
 
 ## Controlla se l'esercito puo' barricarsi almeno in parte nel castello della provincia in cui si trova (le stesse condizioni
@@ -968,10 +1112,11 @@ static func garrison_castle(state: GameState, faction_id: String, army_id: int) 
 		if not bool(split["ok"]):
 			return split
 		outside_id = int(split["esercito"])
+	var inside := army.stacks.size()
 	var entered := enter_castle(state, faction_id, army_id)
 	if not bool(entered["ok"]):
 		return entered
-	entered["dentro"] = army.stacks.size()
+	entered["dentro"] = inside
 	entered["fuori"] = leave.size()
 	entered["rimasto_fuori"] = outside_id
 	return entered
@@ -981,12 +1126,13 @@ static func garrison_castle(state: GameState, faction_id: String, army_id: int) 
 ## ("fuori"), nell'ordine dell'esercito, con i posti ancora liberi.
 static func _garrison_split(state: GameState, army: Army) -> Dictionary:
 	var free := Combat.garrison_capacity(state, army.region) - Combat.garrison_load(state, army.region)
+	var slots := _castle_stack_slots(state, army)   # castello con gia' il massimo di armate: solo le pile libere dentro
 	var keep := PackedInt32Array()
 	var leave := PackedInt32Array()
 	var used := 0
 	for i in army.stacks.size():
 		var w := _garrison_stack_weight(state, army.stacks[i], army.region)
-		if used + w <= free:
+		if used + w <= free and (slots < 0 or keep.size() < slots):
 			keep.append(i)
 			used += w
 		else:
@@ -1700,10 +1846,14 @@ static func split_army(state: GameState, faction_id: String, army_id: int, indic
 	var bound := _bound_problem(state, army, order)
 	if bound != "":
 		return failure(bound)
+	# castello con gia' il massimo di armate (02/12/2026): la parte separata esce in campo; da un castello assediato non si puo'
+	var inside := army.in_castle and Combat.castle_has_army_slot(state, army.region)
+	if army.in_castle and not inside and state.is_besieged(army.region):
+		return failure(Lang.t("Nel castello assediato ci sono già %d armate: la parte separata non avrebbe posto") % state.rules.combat.castle_max_armies)
 	var retrain := RetrainProcessor.cancel_army_orders(state, army.id)   # gli indici delle pile cambiano: ordini rimborsati
 	var moved := _take_stacks(army, order)
 	var fresh := state.create_army(army.faction, army.region, army.is_fleet)
-	fresh.in_castle = army.in_castle
+	fresh.in_castle = inside
 	fresh.from_region = army.from_region
 	fresh.arrived_year = army.arrived_year
 	for st in moved:

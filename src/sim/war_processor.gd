@@ -56,12 +56,16 @@ static func hostile_factions(state: GameState, faction_id: String, fleet: bool, 
 
 ## Battaglie in campo e scontri navali di tutte le regioni, nell'ordine di dichiarazione delle regioni.
 static func field_battles(state: GameState) -> void:
-	var contested := _contested_regions(state)
-	if contested.is_empty():
-		return
-	for region in state.campaign.regions:
-		if contested.has(region.id):
-			_region_battles(state, region)
+	var cursor := FieldBattleCursor.start(state)
+	var pending := cursor.next(state)
+	while pending != null:
+		resolve_pending(state, pending, {})
+		pending = cursor.next(state)
+
+
+## Regioni in cui stanno (fuori dal castello) eserciti di almeno due fazioni in guerra tra loro (per `FieldBattleCursor`).
+static func contested_regions(state: GameState) -> Dictionary:
+	return _contested_regions(state)
 
 
 ## Regioni in cui stanno (fuori dal castello) eserciti di almeno due fazioni in guerra tra loro.
@@ -85,44 +89,146 @@ static func _contested_regions(state: GameState) -> Dictionary:
 	return out
 
 
-static func _region_battles(state: GameState, region: CampaignData.Region) -> void:
-	var guard := 0
-	while guard < 32:
-		guard += 1
-		var field := _field_armies(state, region.id)
-		var pair := _first_war_pair(state, _factions_present(state, field))
-		if pair.is_empty():
-			return
-		var armies_a := _armies_of_faction(field, pair[0])
-		var armies_b := _armies_of_faction(field, pair[1])
-		var attacker_id := _pick_attacker(state, region, pair[0], pair[1], armies_a, armies_b)
-		var attackers := armies_a
-		var defenders := armies_b
-		if attacker_id == pair[1]:
-			attackers = armies_b
-			defenders = armies_a
-		var kind := BattleResult.KIND_FIELD
-		if region.is_sea:
-			kind = BattleResult.KIND_NAVAL
-		var multiplier := Combat.defender_multiplier(state, kind, 0)
-		var result := Combat.resolve(state, region.id, attackers, defenders, kind, multiplier)
-		var losers := defenders
-		var winners := attackers
-		if not result.attacker_won:
-			losers = attackers
-			winners = defenders
-		for a in losers:
-			if state.armies.has(a):
-				_retreat(state, a, region, result)
-			elif not a.is_fleet:
-				PrisonerProcessor.capture_commander(state, a.id, a.faction, region.id, result.winner_faction(), PrisonerProcessor.captor_commander(state, result))
-		_emit_battle(state, result, region.id, {})
-		if kind == BattleResult.KIND_NAVAL:
-			for p in Admirals.after_battle(state, winners, losers):
-				var fleet := state.army(int(p["esercito"]))
-				state.add_event(GameState.EV_ADMIRAL_PROMOTED, {"fazione": fleet.faction if fleet != null else "", "esercito": int(p["esercito"]),
-					"regione": region.id, "nome": str(p["nome"]), "stelle": int(p["stelle"]),
-					"testo": Lang.t("L'ammiraglio %s sale a %d stelle dopo la vittoria in %s.") % [str(p["nome"]), int(p["stelle"]), region_label(state, region.id)]})
+## Prossima battaglia della regione (prima coppia in guerra tra le fazioni presenti fuori dal castello), senza risolverla;
+## null se nella regione non c'e' piu' nessuno da combattere.
+static func prepare_battle(state: GameState, region: CampaignData.Region) -> PendingBattle:
+	var field := _field_armies(state, region.id)
+	var pair := _first_war_pair(state, _factions_present(state, field))
+	if pair.is_empty():
+		return null
+	var armies_a := _armies_of_faction(field, pair[0])
+	var armies_b := _armies_of_faction(field, pair[1])
+	var attacker_id := _pick_attacker(state, region, pair[0], pair[1], armies_a, armies_b)
+	var p := PendingBattle.new()
+	p.region = region
+	p.attackers = armies_a
+	p.defenders = armies_b
+	if attacker_id == pair[1]:
+		p.attackers = armies_b
+		p.defenders = armies_a
+	p.attacker_faction = p.attackers[0].faction
+	p.defender_faction = p.defenders[0].faction
+	p.kind = BattleResult.KIND_NAVAL if region.is_sea else BattleResult.KIND_FIELD
+	p.defender_mult = Combat.defender_multiplier(state, p.kind, 0)
+	return p
+
+
+## Risolve una battaglia preparata da `prepare_battle`. `choice["modo"]`: "auto" (o assente) = risoluzione automatica
+## di sempre; "ritirata" = il difensore ripiega senza combattere (se tutti i suoi eserciti hanno una via, altrimenti si
+## combatte in automatico); "tavola" = battaglia sulla tavola di guerra: `choice["battaglia"]` (TacticalBattle gia'
+## schierata o gia' combattuta dall'interfaccia) oppure schieramento automatico, con `choice["schieramento"]` e
+## `choice["lato"]` per le caselle scelte dal giocatore. Restituisce il BattleResult (per la ritirata: senza perdite, vince l'attaccante).
+static func resolve_pending(state: GameState, pending: PendingBattle, choice: Dictionary) -> BattleResult:
+	var mode := str(choice.get("modo", PendingBattle.MODE_AUTO))
+	var region := pending.region
+	if pending.siege != null:
+		return _resolve_siege_pending(state, pending, choice)
+	if mode == PendingBattle.MODE_WITHDRAW and pending.can_withdraw(state, pending.defender_faction):
+		return _withdraw(state, pending)
+	var result: BattleResult = null
+	var battle: TacticalBattle = null
+	if mode == PendingBattle.MODE_TABLE:
+		battle = choice.get("battaglia") as TacticalBattle
+		if battle == null:
+			battle = prepare_table(state, pending)
+			if choice.get("schieramento") is Dictionary:
+				battle.deploy_from(int(choice.get("lato", 0)), choice["schieramento"])
+		if not battle.finished:
+			battle.run()
+		result = Combat.apply_tactical(state, region.id, pending.attackers, pending.defenders, pending.kind, pending.defender_mult, battle)
+	else:
+		result = Combat.resolve(state, region.id, pending.attackers, pending.defenders, pending.kind, pending.defender_mult)
+	var losers := pending.defenders
+	var winners := pending.attackers
+	if not result.attacker_won:
+		losers = pending.attackers
+		winners = pending.defenders
+	# ritirata suonata sulla tavola: lasciano prigionieri solo gli uomini ancora a contatto (spec. «Ritirata durante la battaglia»)
+	var capture_share := state.rules.combat.capture_share
+	if battle != null and battle.retreated_side >= 0:
+		state.rules.combat.capture_share = capture_share * battle.contact_share(battle.retreated_side)
+	for a in losers:
+		if state.armies.has(a):
+			_retreat(state, a, region, result)
+		elif not a.is_fleet:
+			PrisonerProcessor.capture_commander(state, a.id, a.faction, region.id, result.winner_faction(), PrisonerProcessor.captor_commander(state, result))
+	state.rules.combat.capture_share = capture_share
+	_emit_battle(state, result, region.id, {"ritirata_suonata": battle != null and battle.retreated_side >= 0})
+	if pending.kind == BattleResult.KIND_NAVAL:
+		for p in Admirals.after_battle(state, winners, losers):
+			var fleet := state.army(int(p["esercito"]))
+			state.add_event(GameState.EV_ADMIRAL_PROMOTED, {"fazione": fleet.faction if fleet != null else "", "esercito": int(p["esercito"]),
+				"regione": region.id, "nome": str(p["nome"]), "stelle": int(p["stelle"]),
+				"testo": Lang.t("L'ammiraglio %s sale a %d stelle dopo la vittoria in %s.") % [str(p["nome"]), int(p["stelle"]), region_label(state, region.id)]})
+	return result
+
+
+## Assalto o sortita con la scelta del giocatore: "ritirata" = l'assediante rinuncia all'assalto o la guarnigione resta
+## nelle mura (l'assedio fa il suo anno di fame), "tavola" = sulla tavola con le mura, altrimenti in automatico.
+static func _resolve_siege_pending(state: GameState, pending: PendingBattle, choice: Dictionary) -> BattleResult:
+	var mode := str(choice.get("modo", PendingBattle.MODE_AUTO))
+	if mode == PendingBattle.MODE_WITHDRAW:
+		var besiegers := pending.attackers if pending.kind == BattleResult.KIND_ASSAULT else pending.defenders
+		var garrison := pending.defenders if pending.kind == BattleResult.KIND_ASSAULT else pending.attackers
+		for a in besiegers:
+			a.assault_ordered = false
+		_siege_year(state, pending.siege, besiegers, garrison, pending.castle_level)
+		return null
+	var battle: TacticalBattle = null
+	var result: BattleResult = null
+	if mode == PendingBattle.MODE_TABLE:
+		battle = choice.get("battaglia") as TacticalBattle
+		if battle == null:
+			battle = prepare_table(state, pending)
+		if not battle.finished:
+			battle.run()
+		result = Combat.apply_tactical(state, pending.region_id(), pending.attackers, pending.defenders, pending.kind, pending.defender_mult, battle)
+	else:
+		result = Combat.resolve(state, pending.region_id(), pending.attackers, pending.defenders, pending.kind, pending.defender_mult)
+	_after_siege_battle(state, pending, result, battle)
+	return result
+
+
+## Tavola di guerra pronta per la battaglia (ADR-177): unita' create e schierate in automatico da entrambe le parti
+## (l'interfaccia poi rischiera quelle del giocatore). Non cambia lo stato della partita.
+static func prepare_table(state: GameState, pending: PendingBattle) -> TacticalBattle:
+	var battle := TacticalBattle.from_pending(state, pending, TacticalBattle.seed_for(state, pending))
+	battle.set_siege(pending.kind == BattleResult.KIND_ASSAULT)
+	battle.auto_deploy(0)
+	battle.auto_deploy(1)
+	return battle
+
+
+## Ritirata prima dello scontro (tavola di guerra, ADR-177): gli eserciti del difensore ripiegano come dopo una sconfitta
+## (castello, provincia amica, ritorno) ma senza perdite ne' prigionieri; il campo resta all'attaccante, che non prende valore.
+static func _withdraw(state: GameState, pending: PendingBattle) -> BattleResult:
+	var r := BattleResult.new()
+	r.kind = pending.kind
+	r.region = pending.region_id()
+	r.attacker_faction = pending.attacker_faction
+	r.defender_faction = pending.defender_faction
+	for a in pending.attackers:
+		r.attacker_army_ids.append(a.id)
+	for a in pending.defenders:
+		r.defender_army_ids.append(a.id)
+	r.attacker_men_before = Combat.men_of(pending.attackers)
+	r.defender_men_before = Combat.men_of(pending.defenders)
+	r.attacker_won = true
+	for a in pending.defenders:
+		var to := retreat_route(state, a, pending.region)
+		var case_name := "castello" if to == pending.region.id else "ritirata_volontaria"
+		if case_name == "castello":
+			a.in_castle = true
+		_record_retreat(state, a, pending.region.id, to, case_name, r)
+	state.add_event(GameState.EV_WITHDRAWAL, {"fazione": pending.defender_faction, "nemico": pending.attacker_faction, "regione": r.region,
+		"eserciti": r.defender_army_ids.duplicate(), "uomini": r.defender_men_before,
+		"testo": Lang.t("%s si ritira da %s senza combattere davanti a %s.") % [SimUtil.faction_label(pending.defender_faction),
+			region_label(state, r.region), SimUtil.faction_label(pending.attacker_faction)]})
+	for item in r.retreats:
+		var e: Dictionary = (item as Dictionary).duplicate()
+		e["regione"] = r.region
+		state.add_event(GameState.EV_RETREAT, e)
+	return r
 
 
 ## Eserciti (o flotte) della regione fuori dal castello, in ordine di id.
@@ -212,7 +318,8 @@ static func _retreat(state: GameState, army: Army, region: CampaignData.Region, 
 				"testo": Lang.t("%d uomini dell'esercito %d di %s sono fatti prigionieri a %s.") % [taken, army.id, SimUtil.faction_label(army.faction), region_label(state, region.id)]})
 	# 1. difensore nella propria provincia con castello e posto in guarnigione
 	if province != null and province.owner == army.faction and Combat.castle_level(state, region.id) > 0:
-		if Combat.garrison_load(state, region.id) + Combat.garrison_weight(state, army, region.id) <= Combat.garrison_capacity(state, region.id):
+		if Combat.garrison_load(state, region.id) + Combat.garrison_weight(state, army, region.id) <= Combat.garrison_capacity(state, region.id) \
+				and Combat.castle_has_army_slot(state, region.id):   # al massimo 3 armate nel castello (02/12/2026)
 			army.in_castle = true
 			army.path = PackedStringArray()
 			army.sea_route = PackedStringArray()
@@ -244,7 +351,8 @@ static func _retreat(state: GameState, army: Army, region: CampaignData.Region, 
 static func _retreat_route(state: GameState, army: Army, region: CampaignData.Region) -> String:
 	var province := state.province(region.id)
 	if province != null and province.owner == army.faction and Combat.castle_level(state, region.id) > 0:
-		if Combat.garrison_load(state, region.id) + Combat.garrison_weight(state, army, region.id) <= Combat.garrison_capacity(state, region.id):
+		if Combat.garrison_load(state, region.id) + Combat.garrison_weight(state, army, region.id) <= Combat.garrison_capacity(state, region.id) \
+				and Combat.castle_has_army_slot(state, region.id):
 			return region.id
 	for n in region.neighbours:
 		var neighbour := state.campaign.region(n)
@@ -274,6 +382,11 @@ static func _retreat_fleet(state: GameState, army: Army, region: CampaignData.Re
 			_record_retreat(state, army, region.id, neighbour.id, "mare_vicino", result)
 			return
 	_capture(state, army, region.id, "nessuna_via", result)
+
+
+## Come `_retreat_route`, per gli altri moduli (PendingBattle: ritirata prima dello scontro).
+static func retreat_route(state: GameState, army: Army, region: CampaignData.Region) -> String:
+	return _retreat_route(state, army, region)
 
 
 ## Come `_hostile_present`, per gli altri moduli (PrisonerProcessor).
@@ -363,11 +476,23 @@ static func _emit_battle(state: GameState, result: BattleResult, region_id: Stri
 ## Gestione degli assedi del fine anno: nuovi assedi (che non contano il primo anno), poi per ogni
 ## assedio gia' in corso assalto, sortita oppure un anno di fame.
 static func process_sieges(state: GameState) -> void:
-	var fresh := refresh_sieges(state)
-	for siege in state.sieges_in_order():
-		if fresh.has(siege.region) or state.siege_in(siege.region) != siege:
+	for siege in siege_queue(state):
+		if state.siege_in(siege.region) != siege:
 			continue
-		_process_siege(state, siege)
+		var pending := prepare_siege_battle(state, siege)
+		if pending != null:
+			resolve_pending(state, pending, {})
+
+
+## Assedi da elaborare quest'anno, nell'ordine di sempre (dopo `refresh_sieges`: i nuovi non contano il primo anno).
+## Prima di elaborarne uno controllare che sia ancora quello della regione (`state.siege_in`).
+static func siege_queue(state: GameState) -> Array[SiegeState]:
+	var fresh := refresh_sieges(state)
+	var out: Array[SiegeState] = []
+	for siege in state.sieges_in_order():
+		if not fresh.has(siege.region):
+			out.append(siege)
+	return out
 
 
 ## Allinea gli assedi agli eserciti presenti: crea quelli nuovi (guarnigione nel castello e un
@@ -441,7 +566,10 @@ static func _has_faction(armies: Array, faction_id: String) -> bool:
 	return false
 
 
-static func _process_siege(state: GameState, siege: SiegeState) -> void:
+## Un anno di un assedio in corso (tavola di guerra, ADR-177): se c'e' una battaglia (assalto ordinato dall'assediante o
+## sortita della guarnigione molto piu' forte) la prepara e la restituisce senza risolverla; altrimenti fa da sola quello che
+## serve (assedio tolto, anno di fame, resa) e restituisce null.
+static func prepare_siege_battle(state: GameState, siege: SiegeState) -> PendingBattle:
 	var c := state.rules.combat
 	var region_id := siege.region
 	var garrison: Array[Army] = []
@@ -455,63 +583,98 @@ static func _process_siege(state: GameState, siege: SiegeState) -> void:
 			besiegers.append(a)
 	if besiegers.is_empty():
 		_end_siege(state, siege, "tolto")
-		return
+		return null
 	if garrison.is_empty():
-		return   # niente da assediare: la provincia passa all'assediante nel passo delle conquiste
-	var region := state.campaign.region(region_id)
+		return null   # niente da assediare: la provincia passa all'assediante nel passo delle conquiste
 	var level := Combat.castle_level(state, region_id)
-	var ordered := false
+	var p := PendingBattle.new()
+	p.region = state.campaign.region(region_id)
+	p.siege = siege
+	p.castle_level = level
 	for a in besiegers:
 		if a.assault_ordered:
-			ordered = true
-	# assalto ordinato dall'assediante: battaglia con il moltiplicatore del castello
-	if ordered:
-		var result := Combat.resolve(state, region_id, besiegers, garrison, BattleResult.KIND_ASSAULT, Combat.defender_multiplier(state, BattleResult.KIND_ASSAULT, level) * LegendarySites.region_factor(state, region_id, "difesa"))   # luoghi leggendari (Danevirke, Muraglia)
+			p.kind = BattleResult.KIND_ASSAULT
+	if p.kind == BattleResult.KIND_ASSAULT:
+		p.attackers = besiegers
+		p.defenders = garrison
+		p.defender_mult = Combat.defender_multiplier(state, BattleResult.KIND_ASSAULT, level) * LegendarySites.region_factor(state, region_id, "difesa")   # luoghi leggendari (Danevirke, Muraglia)
+	else:
+		var garrison_strength := Combat.side_strength(state, garrison)
+		var besieger_strength := Combat.side_strength(state, besiegers)
+		if not (besieger_strength > 0.0 and garrison_strength > c.sally_threshold * besieger_strength):
+			_siege_year(state, siege, besiegers, garrison, level)
+			return null
+		p.kind = BattleResult.KIND_SALLY
+		p.attackers = garrison
+		p.defenders = besiegers
+		p.defender_mult = Combat.defender_multiplier(state, BattleResult.KIND_SALLY, level)
+	p.attacker_faction = p.attackers[0].faction
+	p.defender_faction = p.defenders[0].faction
+	return p
+
+
+## Esito di un assalto o di una sortita (dopo `Combat.resolve` o `Combat.apply_tactical`): catture, ritirate, eventi.
+## `battle` e' la tavola (null in automatico): un assalto interrotto con la ritirata lascia l'assedio in corso e allontana
+## la resa per fame; una sortita interrotta riporta la guarnigione nel castello.
+static func _after_siege_battle(state: GameState, pending: PendingBattle, result: BattleResult, battle: TacticalBattle) -> void:
+	var siege := pending.siege
+	var region_id := siege.region
+	var region := pending.region
+	if pending.kind == BattleResult.KIND_ASSAULT:
+		var besiegers := pending.attackers
+		var garrison := pending.defenders
 		for a in besiegers:
 			a.assault_ordered = false
+		var interrupted := battle != null and battle.retreated_side == 0
 		if result.attacker_won:
-			# castello espugnato: chi era rimasto in guarnigione e' catturato (con `assalto_annienta` non resta nessuno,
-			# ma il comandante annientato e' prigioniero: ADR-073)
 			for a in garrison:
 				if state.armies.has(a):
 					_capture(state, a, region_id, "castello_espugnato", result)
 				else:
 					PrisonerProcessor.capture_commander(state, a.id, a.faction, region_id, siege.faction, PrisonerProcessor.captor_commander(state, result))
+		elif interrupted:
+			# spec. «Interrompere l'assalto»: gli assedianti restano, l'assedio continua e la resa per fame si allontana
+			siege.years = maxi(0, siege.years - battle.rules.siege_extra_years)
 		else:
 			for a in besiegers:
 				if state.armies.has(a):
 					_retreat(state, a, region, result)
+		var outcome := Lang.t("espugnato") if result.attacker_won else (Lang.t("assalto interrotto, l'assedio continua") if interrupted else Lang.t("respinto"))
 		state.add_event(GameState.EV_ASSAULT, {
 			"fazione": siege.faction,
 			"regione": region_id,
 			"vittoria": result.attacker_won,
-			"testo": Lang.t("%s assalta il castello di %s: %s.") % [SimUtil.faction_label(siege.faction), region_label(state, region_id), Lang.t("espugnato") if result.attacker_won else Lang.t("respinto")],
+			"interrotto": interrupted,
+			"testo": Lang.t("%s assalta il castello di %s: %s.") % [SimUtil.faction_label(siege.faction), region_label(state, region_id), outcome],
 		})
 		_emit_battle(state, result, region_id, {})
 		return
-	# sortita: la guarnigione esce se e' molto piu' forte degli assedianti
-	var garrison_strength := Combat.side_strength(state, garrison)
-	var besieger_strength := Combat.side_strength(state, besiegers)
-	if besieger_strength > 0.0 and garrison_strength > c.sally_threshold * besieger_strength:
-		var sally := Combat.resolve(state, region_id, garrison, besiegers, BattleResult.KIND_SALLY, Combat.defender_multiplier(state, BattleResult.KIND_SALLY, level))
-		if sally.attacker_won:
-			for a in besiegers:
-				if state.armies.has(a):
-					_retreat(state, a, region, sally)
-		else:
-			for a in garrison:
-				if not state.armies.has(a):
-					PrisonerProcessor.capture_commander(state, a.id, a.faction, region_id, siege.faction, PrisonerProcessor.captor_commander(state, sally))
-		var garrison_faction := garrison[0].faction
-		state.add_event(GameState.EV_SALLY, {
-			"fazione": garrison_faction,
-			"regione": region_id,
-			"vittoria": sally.attacker_won,
-			"testo": Lang.t("La guarnigione di %s (%s) fa una sortita: %s.") % [region_label(state, region_id), SimUtil.faction_label(garrison_faction), Lang.t("respinge gli assedianti") if sally.attacker_won else Lang.t("e' annientata")],
-		})
-		_emit_battle(state, sally, region_id, {})
-		return
-	# un anno di assedio: fame
+	var garrison_s := pending.attackers
+	var besiegers_s := pending.defenders
+	var back_inside := battle != null and battle.retreated_side == 0
+	if result.attacker_won:
+		for a in besiegers_s:
+			if state.armies.has(a):
+				_retreat(state, a, region, result)
+	elif not back_inside:
+		for a in garrison_s:
+			if not state.armies.has(a):
+				PrisonerProcessor.capture_commander(state, a.id, a.faction, region_id, siege.faction, PrisonerProcessor.captor_commander(state, result))
+	var garrison_faction := pending.attacker_faction
+	var told := Lang.t("respinge gli assedianti") if result.attacker_won else (Lang.t("rientra nelle mura") if back_inside else Lang.t("e' annientata"))
+	state.add_event(GameState.EV_SALLY, {
+		"fazione": garrison_faction,
+		"regione": region_id,
+		"vittoria": result.attacker_won,
+		"testo": Lang.t("La guarnigione di %s (%s) fa una sortita: %s.") % [region_label(state, region_id), SimUtil.faction_label(garrison_faction), told],
+	})
+	_emit_battle(state, result, region_id, {})
+
+
+## Un anno di assedio senza battaglia: la fame avanza e, raggiunto il limite del grado, la guarnigione si arrende.
+static func _siege_year(state: GameState, siege: SiegeState, besiegers: Array[Army], garrison: Array[Army], level: int) -> void:
+	var c := state.rules.combat
+	var region_id := siege.region
 	siege.years += 1
 	siege.army_ids = PackedInt32Array()
 	for a in besiegers:
@@ -536,6 +699,7 @@ static func _process_siege(state: GameState, siege: SiegeState) -> void:
 			"uomini": men,
 			"testo": Lang.t("La guarnigione di %s (%s) cede per fame dopo %d anni di assedio.") % [region_label(state, region_id), SimUtil.faction_label(garrison_faction), siege.years],
 		})
+
 
 
 ## Chiude un assedio: la guarnigione rimasta esce dal castello, gli ordini d'assalto cadono.

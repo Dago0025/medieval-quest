@@ -81,3 +81,23 @@ func test_colori_del_rapporto(t: TestContext) -> void:
 	t.assert_true(CampaignUiHover.army_text(s, "FN_ALPHA", s.army(4), true).contains("[color=#%s]" % CampaignUiHover.COLOR_ALLY), "alleati in verde")
 	t.assert_false(CampaignUiHover.army_text(s, "FN_ALPHA", s.army(4)).contains("[color"), "senza rich nessun codice")
 	t.assert_false(CampaignUiHover.army_text(s, "FN_ALPHA", s.army(1), true).contains("[color"), "la propria fazione senza colore")
+
+
+func test_striscia_della_zona_di_mare(t: TestContext) -> void:
+	var s := _world()
+	var own := CampaignUiHover.sea_strip(s, "FN_ALPHA", "ID_MARE_NORD")
+	var text := "\n".join(own["righe"])
+	t.assert_true(str(own["titolo"]).contains("Zona di mare"), str(own["titolo"]))
+	t.assert_true(text.contains("Acque vostre") and text.contains("Vostre flotte: 1"), text)
+	t.assert_true(text.contains("le rotte dei vostri porti passano di qui"), text)
+	t.assert_true(text.contains("Coste: 1 province · porti costruiti: 1"), text)
+	t.assert_false(text.contains("C'è una vostra flotta"), "niente doppione delle vostre flotte")
+	var south := "\n".join(CampaignUiHover.sea_strip(s, "FN_ALPHA", "ID_MARE_SUD")["righe"])
+	t.assert_true(south.contains("Acque neutrali") and south.contains("passerebbero") and south.contains("Coste: 1 province · porti costruiti: 1"), south)
+	s.declare_war("FN_ALPHA", "FN_BETA")
+	_fleet(s, "FN_BETA", "ID_MARE_NORD")
+	var closed := "\n".join(CampaignUiHover.sea_strip(s, "FN_ALPHA", "ID_MARE_NORD")["righe"])
+	t.assert_true(closed.contains("Acque nemiche") and closed.contains("rotte chiuse"), closed)
+	var fog := CampaignUiHover.sea_strip(s, "FN_ALPHA", "ID_MARE_SUD", {"ID_ALTA": true})
+	t.assert_true("\n".join(fog["righe"]).contains("non osservate"), "nebbia")
+	t.assert_true(CampaignUiHover.sea_strip(s, "FN_ALPHA", "ID_ALTA")["righe"].is_empty(), "una provincia non e' un mare")

@@ -556,3 +556,56 @@ func test_assegna_le_cariche_vacanti(t: TestContext) -> void:
 	AiStaff.plan(plan)
 	t.assert_true(DynastyProcessor.office_holder(s, W.A, "royal_palace") == high, "la carica va al comandante migliore")
 	t.assert_eq(plan.ctx.rejected, 0, str(plan.ctx.rejections))
+
+
+# --- presidio staccato (02/12/2026: americani e asiatici fermi con un solo esercito per provincia) ---------------------------
+
+
+func _many(s: GameState, faction_id: String, region_id: String, stacks: int, men: int) -> Army:
+	var a := W.put(s, faction_id, region_id, men)
+	for i in stacks - 1:
+		a.stacks.append(UnitStack.new("Spearmen", men, 0))
+	return a
+
+
+func test_un_solo_esercito_lascia_un_presidio_e_attacca_i_ribelli(t: TestContext) -> void:
+	var s := W.world()
+	W.clear_armies(s)
+	var lone := _many(s, W.A, W.A3, 6, 100)   # l'unico esercito di A3, minacciata un poco dal vicino neutrale
+	W.put(s, W.A, W.A1, 100)
+	W.put(s, W.B, W.B1, 120)
+	W.put(s, "FN_REBEL", W.R1, 20)
+	var plan := W.plan_for(s, W.A, "CATHOLIC_EXPANSIONIST")
+	t.assert_true(float(plan.threat[W.A3]["nemica"]) > 0.0, "A3 ha una minaccia")
+	t.assert_true(AiWar.spare(plan, W.A3).is_empty(), "nessun esercito libero: l'unico serve da presidio")
+	var d := AiWar.detachable(plan, W.A3)
+	t.assert_false(d.is_empty(), "si puo' staccare un presidio")
+	t.assert_true((d["presidio"] as PackedInt32Array).size() < 6, "resta solo una parte")
+	var ctx := W.run_faction(s, W.A, _sure_rules())
+	t.assert_eq(ctx.rejected, 0, str(ctx.rejections))
+	t.assert_false(lone.path.is_empty(), "il grosso parte all'attacco (ribelli o vicino debole)")
+	var garrison := 0
+	for a in s.armies_in(W.A3):
+		if a.faction == W.A and a.path.is_empty():
+			garrison += a.stacks.size()
+	t.assert_true(garrison >= 1, "in A3 resta un presidio fermo")
+	t.assert_eq(garrison + lone.stacks.size(), 6, "nessuna pila persa")
+
+
+func test_un_esercito_di_una_sola_pila_non_si_divide(t: TestContext) -> void:
+	var s := W.world()
+	W.clear_armies(s)
+	W.put(s, W.A, W.A3, 600)
+	W.put(s, W.B, W.B1, 120)
+	W.put(s, "FN_REBEL", W.R1, 20)
+	var plan := W.plan_for(s, W.A, "CATHOLIC_EXPANSIONIST")
+	t.assert_true(AiWar.detachable(plan, W.A3).is_empty(), "una pila sola non lascia presidi")
+
+
+func test_con_eserciti_liberi_non_si_stacca_nulla(t: TestContext) -> void:
+	var s := W.world()
+	W.clear_armies(s)
+	_many(s, W.A, W.A2, 4, 100)   # A2 e' interna: nessuna minaccia, l'esercito e' gia' libero
+	var plan := W.plan_for(s, W.A, "CATHOLIC_EXPANSIONIST")
+	t.assert_false(AiWar.spare(plan, W.A2).is_empty())
+	t.assert_true(AiWar.detachable(plan, W.A2).is_empty())

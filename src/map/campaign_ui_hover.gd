@@ -160,3 +160,53 @@ static func region_text(state: GameState, player_id: String, region_id: String, 
 	if own and status != GameCommands.ZONE_PASSABLE:
 		lines.append(Lang.t("C'è una vostra flotta"))
 	return "\n".join(lines)
+
+
+## Riepilogo di una zona di mare per la striscia in basso (richiesta di Federico del 02/12/2026): al clic su un mare niente
+## scheda rapida come per le province, solo le informazioni utili nella barra. {"titolo", "righe"}: nome (con «Oceano» se lo
+## e'), stato delle acque e flotte presenti come al passaggio del mouse (`region_text`), le vostre flotte con le navi, le coste
+## (province e porti) e se le vostre rotte commerciali passano di qui (Economy._trade_zone_open). Nella nebbia solo il nome.
+static func sea_strip(state: GameState, player_id: String, zone_id: String, seen: Dictionary = {}) -> Dictionary:
+	var region := state.campaign.region(zone_id)
+	if region == null or not region.is_sea:
+		return {"titolo": "", "righe": PackedStringArray()}
+	var ocean := GameCommands.is_ocean(state, region.id)
+	var title := "%s · %s" % [CampaignUiText.region_name(state, region.id), Lang.t("Oceano") if ocean else Lang.t("Zona di mare")]
+	var lines := PackedStringArray()
+	var coasts := 0
+	var ports := 0
+	for n in region.neighbours:
+		var land := state.campaign.region(n)
+		if land == null or land.is_sea:
+			continue
+		coasts += 1
+		var p := state.province(land.id)
+		if land.has_port and p != null and p.level_of(state.rules.port_family) > 0:
+			ports += 1
+	if not seen.is_empty() and not seen.has(region.id):
+		lines.append(Lang.t("Acque non osservate: servono una vostra flotta qui o vicina, o una vostra provincia sulla costa."))
+	else:
+		# stato delle acque e flotte altrui: le righe del passaggio del mouse, senza il nome che sta nel titolo
+		var hover := region_text(state, player_id, region.id, {}, false).split("\n")
+		for i in range(1, hover.size()):
+			if hover[i] != Lang.t("C'è una vostra flotta"):
+				lines.append(hover[i])
+		var me := SimUtil.norm(player_id)
+		var fleets := 0
+		var ships := 0
+		for a in state.armies_in(region.id):
+			if a.is_fleet and a.faction == me and not a.stacks.is_empty():
+				fleets += 1
+				ships += a.stacks.size()
+		if fleets > 0:
+			lines.append(Lang.t("Vostre flotte: %d (%d navi)") % [fleets, ships])
+		if Economy._trade_zone_open(state, me, region.id):
+			lines.append(Lang.t("Commercio: le rotte dei vostri porti passano di qui"))
+		elif fleets > 0:
+			lines.append(Lang.t("Commercio: rotte chiuse dalle flotte nemiche"))
+		else:
+			lines.append(Lang.t("Commercio: con una vostra flotta qui le rotte dei vostri porti passerebbero di qui"))
+	if ocean:
+		lines.append(Lang.t("Oceano: agenti e truppe lo attraversano solo con una vostra flotta"))
+	lines.append(Lang.t("Coste: %d province · porti costruiti: %d") % [coasts, ports])
+	return {"titolo": title, "righe": lines}

@@ -122,6 +122,8 @@ static func defender_multiplier(state: GameState, kind: String, level_of_castle:
 static func fleet_range(state: GameState, army: Army) -> int:
 	if not army.is_fleet:
 		return 1
+	if GameCommands.sails_anywhere(state, army):
+		return maxi(1, state.campaign.regions.size())   # Fregate del Drago: tutta la mappa in un anno
 	var c := state.rules.combat
 	var best := -1
 	for st in army.stacks:
@@ -251,6 +253,22 @@ static func garrison_load(state: GameState, region_id: String) -> int:
 		if a.in_castle and not a.is_fleet:
 			total += garrison_weight(state, a)
 	return total
+
+
+## Eserciti (non flotte) barricati nel castello della regione.
+static func garrison_armies(state: GameState, region_id: String) -> int:
+	var n := 0
+	for a in state.armies_in(region_id):
+		if a.in_castle and not a.is_fleet:
+			n += 1
+	return n
+
+
+## Vero se nel castello della regione c'e' posto per un'armata in piu': al massimo `castle_max_armies` armate insieme
+## (richiesta di Federico del 02/12/2026), oltre ai posti della guarnigione (`garrison_capacity`).
+static func castle_has_army_slot(state: GameState, region_id: String) -> bool:
+	var most := state.rules.combat.castle_max_armies
+	return most <= 0 or garrison_armies(state, region_id) < most
 
 
 ## Anni di assedio ancora necessari prima che la guarnigione ceda per fame (0 = cede quest'anno
@@ -394,3 +412,55 @@ static func resolve(state: GameState, region_id: String, attackers: Array[Army],
 		if a.stacks.is_empty():
 			state.remove_army(a)
 	return r
+
+
+## Applica l'esito di una battaglia sulla tavola di guerra (ADR-177): uomini di ogni pila come alla fine della battaglia,
+## valore ai vincitori, accorpamento e pile vuote tolte come in `resolve`. Le ritirate restano al chiamante. Il risultato
+## porta anche forze e probabilita' dell'automatico, per i resoconti.
+static func apply_tactical(state: GameState, region_id: String, attackers: Array[Army], defenders: Array[Army], kind: String, defender_mult: float,
+		battle: TacticalBattle) -> BattleResult:
+	var c := state.rules.combat
+	var r := BattleResult.new()
+	r.kind = kind
+	r.region = SimUtil.norm(region_id)
+	r.attacker_faction = attackers[0].faction if not attackers.is_empty() else ""
+	r.defender_faction = defenders[0].faction if not defenders.is_empty() else ""
+	for a in attackers:
+		r.attacker_army_ids.append(a.id)
+	for a in defenders:
+		r.defender_army_ids.append(a.id)
+	r.attacker_men_before = men_of(attackers)
+	r.defender_men_before = men_of(defenders)
+	r.attacker_strength = side_strength(state, attackers)
+	r.defender_base_strength = side_strength(state, defenders)
+	r.defender_multiplier = defender_mult
+	r.defender_strength = r.defender_base_strength * defender_mult
+	r.attacker_win_probability = win_probability(r.attacker_strength, r.defender_strength)
+	r.attacker_won = battle.attacker_won()
+	r.roll = -1.0   # nessun sorteggio: ha deciso la tavola
+	for u in battle.units:
+		u.stack.men = maxi(0, u.men)
+	for a in attackers + defenders:
+		var kept: Array[UnitStack] = []
+		for s in a.stacks:
+			if s.men > 0:
+				kept.append(s)
+		a.stacks = kept
+	r.attacker_losses = battle.side_losses(0)
+	r.defender_losses = battle.side_losses(1)
+	r.attacker_loss_fraction = float(r.attacker_losses) / float(maxi(1, r.attacker_men_before))
+	r.defender_loss_fraction = float(r.defender_losses) / float(maxi(1, r.defender_men_before))
+	var winners := attackers if r.attacker_won else defenders
+	var losers := defenders if r.attacker_won else attackers
+	for a in winners:
+		for s in a.stacks:
+			if state.rng.randf() < c.valour_chance and s.value < c.valour_max:
+				s.value += 1
+	if state.rules.merge_after_battle:
+		for a in attackers + defenders:
+			StackMerge.consolidate(state, a)
+	for a in losers + winners:
+		if a.stacks.is_empty():
+			state.remove_army(a)
+	return r
+

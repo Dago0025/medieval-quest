@@ -1,5 +1,5 @@
 extends RefCounted
-## Test dei salvataggi (SaveGame): formato JSON versione 13, andata e ritorno dello stato,
+## Test dei salvataggi (SaveGame): formato JSON versione 14, andata e ritorno dello stato,
 ## salvataggio su file in user://salvataggi e, soprattutto, identita' dell'anno successivo
 ## tra la partita originale e quella ricaricata.
 
@@ -59,7 +59,7 @@ func test_formato_e_versione(t: TestContext) -> void:
 	var s := _world(123456789)
 	var d := SaveGame.to_dict(s)
 	t.assert_eq(d["versione"], SaveGame.VERSION, "il salvataggio porta la versione corrente")
-	t.assert_eq(SaveGame.VERSION, 13, "mercenari: versione 13")
+	t.assert_eq(SaveGame.VERSION, 14, "palazzo reale delle fazioni del mondo (ADR-180): versione 14")
 	t.assert_eq((d["personaggi"] as Array).size(), 0, "il mondo di prova non ha dati dei capi")
 	t.assert_eq(d["prossimo_personaggio"], 1)
 	t.assert_eq(d["anno"], 1000)

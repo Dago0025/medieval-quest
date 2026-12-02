@@ -140,6 +140,7 @@ static func _invade(plan: AiPlan) -> bool:
 	var best_target := ""
 	var best_source := ""
 	var best_armies: Array[Army] = []
+	var best_garrison := {}
 	var best_score := 0.0
 	var rolls := {}
 	var checked := 0
@@ -149,15 +150,20 @@ static func _invade(plan: AiPlan) -> bool:
 		if GameCommands.embark_problem(state, plan.id, p.id) != "":
 			continue
 		var movers := AiWar.spare(plan, p.id)
+		var garrison := {}
 		if movers.is_empty():
-			continue
+			# un solo esercito nel porto: lascia un presidio e sbarca con il resto (AiWar.detachable, 02/12/2026)
+			garrison = AiWar.detachable(plan, p.id)
+			if garrison.is_empty():
+				continue
+			movers.append(garrison["esercito"])
 		checked += 1
 		var group: Array[Army] = []
 		for a in movers:
 			if group.size() < 8:
 				group.append(a)
 		var destinations := GameCommands.sea_destinations(state, plan.id, group[0].id)
-		var attack_force := AiForce.sum_force(ctx, group)
+		var attack_force := float(garrison["forza"]) if not garrison.is_empty() else AiForce.sum_force(ctx, group)
 		for dest in destinations:
 			var kind := AiPolicy.attackable(plan, ctx.owner_of(dest))
 			if kind == "" or kind == AiPolicy.KIND_BETRAYAL:
@@ -179,10 +185,13 @@ static func _invade(plan: AiPlan) -> bool:
 			best_target = dest
 			best_source = p.id
 			best_armies = group
+			best_garrison = garrison
 			best_score = score
 	if best_target == "":
 		return false
 	var moved := false
+	if not best_garrison.is_empty() and not AiWar.detach(plan, best_garrison):
+		return false
 	for a in best_armies:
 		if plan.record(GameCommands.order_move(state, plan.id, a.id, PackedStringArray([best_target])), "sbarco %d %s -> %s" % [a.id, best_source, best_target]):
 			plan.commit(a, best_target)

@@ -67,7 +67,7 @@ var king_acumen := 0.02            ## per punto di acume del re (agricoltura e c
 ## Le chiavi mancanti nel file non compaiono.
 var fixed := {
 	"FN_DANISH": {"command": 10, "loyalty": 10, "influence": 10, "leader_max": true, "immortal_king": true, "invulnerable_king": true,
-		"king_refuge": "ID_ATLANTIS", "leader_name": "Darkos", "leader_title": "Imperatore Dio",
+		"king_army_anywhere": true, "ships_anywhere": "AurorDragonFrigate", "king_refuge": "ID_ATLANTIS", "leader_name": "Darkos", "leader_title": "Imperatore Dio",
 		"longevity_min": 100, "longevity_max": 150,
 		"remarry_min": 20, "remarry_max": 30, "remarry_fertile": 10, "same_sex_max": 2},
 }
@@ -172,6 +172,16 @@ func is_king_army_anywhere(faction_id: String) -> bool:
 		return false
 	var d: Dictionary = entry
 	return bool(d.get("king_army_anywhere", false))
+
+
+## Unita' navale le cui flotte vanno ovunque in un anno (`navi_ovunque`, Fregate del Drago degli Auror, richiesta di Federico
+## del 01/12/2026), "" se la fazione non ne ha.
+func ships_anywhere(faction_id: String) -> String:
+	var entry: Variant = fixed.get(faction_id.strip_edges().to_upper())
+	if typeof(entry) != TYPE_DICTIONARY:
+		return ""
+	var d: Dictionary = entry
+	return str(d.get("ships_anywhere", ""))
 
 
 ## Provincia dove ricompare il capo invulnerabile giustiziato (`rifugio_re`), "" se non c'e'.
@@ -335,6 +345,9 @@ func _read_fixed(auror_path: String) -> void:
 		v = cfg.get_value(section, "armata_del_re_ovunque", null)
 		if typeof(v) == TYPE_BOOL:
 			entry["king_army_anywhere"] = bool(v)
+		v = cfg.get_value(section, "navi_ovunque", null)
+		if typeof(v) == TYPE_STRING and str(v).strip_edges() != "":
+			entry["ships_anywhere"] = str(v).strip_edges()
 		v = cfg.get_value(section, "rifugio_re", null)
 		if typeof(v) == TYPE_STRING:
 			entry["king_refuge"] = str(v).to_upper()

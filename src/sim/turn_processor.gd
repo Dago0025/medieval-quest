@@ -45,11 +45,23 @@ extends RefCounted
 ##   "finita" (partita finita: anno finale, sconfitta o vittoria per dominio in attesa della scelta), "errori" (anomalie dei dati, vuoto se tutto regolare),
 ##   "avvisi" (per esempio tesoro negativo).
 static func end_year(state: GameState) -> Dictionary:
+	var ctx := begin_year(state)
+	if not bool(ctx["ok"]):
+		return ctx["risposta"]
+	WarProcessor.field_battles(state)
+	return finish_year(state, ctx)
+
+
+## Prima parte del fine anno (tavola di guerra, ADR-177): dall'inizio al movimento degli agenti, fino alle battaglie in campo
+## escluse. Restituisce il contesto da passare a `finish_year`: {"ok", "errori", "avvisi"} oppure, a partita finita,
+## {"ok": false, "risposta": la risposta di `end_year`}. In mezzo le battaglie si risolvono con `WarProcessor.field_battles`
+## oppure una alla volta con `FieldBattleCursor` e `WarProcessor.resolve_pending` (scelte del giocatore).
+static func begin_year(state: GameState) -> Dictionary:
 	var errors: Array[String] = []
 	var warnings: Array[String] = []
 	if state.is_game_over():
 		errors.append(_game_over_message(state))
-		return {"ok": false, "anno": state.year, "finita": true, "errori": errors, "avvisi": warnings}
+		return {"ok": false, "risposta": {"ok": false, "anno": state.year, "finita": true, "errori": errors, "avvisi": warnings}}
 	state.events.clear()
 	PrisonerProcessor.settle_overdue(state)   # ADR-073: decisioni sui prigionieri lasciate in sospeso dal giocatore
 	LegendarySiteProcessor.ensure_init(state)   # luoghi leggendari: chi li possiede all'inizio li conosce gia'
@@ -60,9 +72,22 @@ static func end_year(state: GameState) -> Dictionary:
 	_move_armies(state, errors)
 	_merge_arrivals(state)
 	_garrison_arrivals(state)
+	GameCommands.consolidate_garrisons(state)   # al massimo 3 armate per castello (02/12/2026)
 	AgentProcessor.process_year(state)
-	WarProcessor.field_battles(state)
+	return {"ok": true, "errori": errors, "avvisi": warnings}
+
+
+## Seconda parte del fine anno, dopo le battaglie in campo: assedi, conquiste e tutto il resto fino al calendario e alla
+## vittoria. Restituisce la stessa risposta di `end_year`.
+static func finish_year(state: GameState, ctx: Dictionary) -> Dictionary:
 	WarProcessor.process_sieges(state)
+	return rest_of_year(state, ctx)
+
+
+## Terza parte del fine anno, dopo gli assedi (ADR-177: `YearRunner` scorre anche assalti e sortite uno alla volta).
+static func rest_of_year(state: GameState, ctx: Dictionary) -> Dictionary:
+	var errors: Array[String] = ctx["errori"]
+	var warnings: Array[String] = ctx["avvisi"]
 	WarProcessor.conquests(state)
 	WarProcessor.destroyed_factions(state)
 	PrisonerProcessor.process_year(state)   # ADR-073: prigionieri dell'anno (decisioni dell'IA)
@@ -154,7 +179,7 @@ static func _pursue(state: GameState, a: Army, errors: Array[String]) -> void:
 		a.attack_target = 0
 		a.path = PackedStringArray()
 		return
-	var route := GameCommands.fleet_path(state, a.id, target.region)
+	var route := PackedStringArray([target.region]) if GameCommands.sails_anywhere(state, a) else GameCommands.fleet_path(state, a.id, target.region)
 	if route.is_empty():
 		a.attack_target = 0
 		a.path = PackedStringArray()
@@ -536,11 +561,10 @@ static func _spawn_unit(state: GameState, province: ProvinceState, item: QueueIt
 	if not fleet and Combat.castle_level(state, region_id) > 0:
 		var weight := Combat.cavalry_weight(state, region_id) if unit.is_cavalry() else 1
 		inside = state.is_besieged(region_id) or Combat.garrison_load(state, region_id) + weight <= Combat.garrison_capacity(state, region_id)
-	var target: Army = null
-	for a in state.armies_in(region_id):
-		if a.faction == province.owner and a.is_fleet == fleet and a.in_castle == inside and a.path.is_empty() and a.crusade.is_empty() and not a.is_full(state.rules.max_stacks):
-			target = a
-			break
+	var target := _recruit_target(state, province.owner, region_id, fleet, inside)
+	if target == null and inside and not state.is_besieged(region_id) and not Combat.castle_has_army_slot(state, region_id):
+		inside = false   # castello con gia' il massimo di armate (02/12/2026): la recluta nasce in campo
+		target = _recruit_target(state, province.owner, region_id, fleet, false)
 	if target == null:
 		target = state.create_army(province.owner, region_id, fleet)
 		target.in_castle = inside
@@ -548,3 +572,12 @@ static func _spawn_unit(state: GameState, province: ProvinceState, item: QueueIt
 	TroopUpgrades.equip_recruit(state, recruit, province)   # armi, armatura e valore dagli edifici della provincia
 	target.stacks.append(recruit)
 	state.add_event(GameState.EV_RECRUITED, {"fazione": province.owner, "provincia": province.id, "unita": unit.id, "esercito": target.id})
+
+
+## Esercito che riceve una recluta della provincia: della fazione, truppe o navi come la recluta, nel castello o in campo
+## come `inside`, fermo, non crociato e con posto (null se nessuno).
+static func _recruit_target(state: GameState, faction_id: String, region_id: String, fleet: bool, inside: bool) -> Army:
+	for a in state.armies_in(region_id):
+		if a.faction == faction_id and a.is_fleet == fleet and a.in_castle == inside and a.path.is_empty() and a.crusade.is_empty() and not a.is_full(state.rules.max_stacks):
+			return a
+	return null

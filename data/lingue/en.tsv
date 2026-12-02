@@ -60,6 +60,7 @@
  La guerra si dichiara a fine anno.	 War is declared at year end.
  Le crociate in coda sono annullate: rimborsati %d denari.	 Crusades in the queue are cancelled: %d denarii refunded.
  Le truppe congedate diventano mercenari.	 Disbanded troops become mercenaries.
+ Nel castello c'erano già %d armate: si unisce a una di loro.	 The castle already held %d armies: it joins one of them.
  Nessun percorso per terra: ordina il movimento con il clic destro.	 No land route: order the movement with a right-click.
  Ora %s tra i mercenari della provincia.	 Now %s among the mercenaries of the province.
  Percorso: %s.	 Route: %s.
@@ -504,6 +505,7 @@ AD %d	AD %d
 Accetta	Accept
 Acque nemiche: flotte %s	Enemy waters: fleets %s
 Acque neutrali	Neutral waters
+Acque non osservate: servono una vostra flotta qui o vicina, o una vostra provincia sulla costa.	Unobserved waters: you need a fleet here or nearby, or a province of yours on the coast.
 Acque vostre: la vostra flotta apre la rotta ai trasporti	Your waters: your fleet opens the route to transports
 Acume	Acumen
 Acume %d	Acumen %d
@@ -742,6 +744,9 @@ Commercio %s	Trade %s
 Commercio di %s: locale %d · via mare %d · importazioni %d	Trade of %s: local %d · by sea %d · imports %d
 Commercio marittimo %s	Sea trade %s
 Commercio: %d	Trade: %d
+Commercio: con una vostra flotta qui le rotte dei vostri porti passerebbero di qui	Trade: with a fleet of yours here, your ports' routes would pass through
+Commercio: le rotte dei vostri porti passano di qui	Trade: your ports' routes pass through here
+Commercio: rotte chiuse dalle flotte nemiche	Trade: routes closed by enemy fleets
 Compagnie di mercenari presenti nella provincia: si assoldano subito.	Mercenary companies present in the province: they can be hired at once.
 Compare l'eroe %s a %s.	The hero %s appears at %s.
 Compare l'eroe %s.	The hero %s appears.
@@ -789,6 +794,7 @@ Corte (C)	Court (C)
 Corte · %s · anno %d	Court · %s · year %d
 Cosa la determina	What determines it
 Cosa la determina:	What drives it:
+Coste: %d province · porti costruiti: %d	Coasts: %d provinces · ports built: %d
 Costo	Cost
 Costo %d denari, %d anni.	Cost %d denarii, %d years.
 Costo degli edifici %s	Building cost %s
@@ -1360,7 +1366,9 @@ Navi: %d anno in meno per costruirle	Ships: built %d year faster
 Navi: %d anno in più per costruirle	Ships: %d more year to build
 Nel %d la tua fazione (%s) è caduta: %s.\n\nLa campagna è finita.	In %d your faction (%s) has fallen: %s.\n\nThe campaign is over.
 Nel %d, alla guida di %s, controlli %d province su %d (%s): il dominio è tuo.\n\nPuoi continuare a giocare fino al %d, o fermarti qui.	In %d, leading %s, you control %d provinces out of %d (%s): domination is yours.\n\nYou can keep playing until %d, or stop here.
+Nel castello assediato ci sono già %d armate: la parte separata non avrebbe posto	The besieged castle already holds %d armies: the detached part would have no room
 Nel castello non c'e' posto	There is no room in the castle
+Nel castello non c'e' posto per un'altra armata: al massimo %d armate, e quelle dentro non hanno pile libere	No room in the castle for another army: at most %d armies, and those inside have no free slots
 Nel castello non c'e' posto: al massimo %d (la cavalleria conta doppio)	There is no room in the castle: at most %d (cavalry counts double)
 Nel castello non c'e' posto: al massimo %d unita' nella fortezza	There is no room in the castle: at most %d units in the fortress
 Nella provincia	In the province
@@ -1469,6 +1477,8 @@ Nuova versione disponibile	New version available
 Nuove versioni	New versions
 Nuovo agente%s: %s%s.	New agent%s: %s%s.
 Occupazione	Occupation
+Oceano	Ocean
+Oceano: agenti e truppe lo attraversano solo con una vostra flotta	Ocean: agents and troops cross it only with a fleet of yours
 Ogni anno la popolazione si converte ai %s (%d)	Every year the people convert to the %s (%d)
 Ogni flotta: %d%% l'anno di perdere una nave (chi presidia e' immune)	Every fleet: %d%% a year to lose a ship (whoever holds the zone is immune)
 Ogni porto compra le merci che non ha e vende le sue: un porto ricco e sviluppato rende molto, uno povero poco.	Each port buys the goods it lacks and sells its own: a rich, developed port yields a great deal, a poor one little.
@@ -1963,6 +1973,7 @@ Vittoria per dominio: scegli se continuare a giocare.	Victory by domination: cho
 Volume degli effetti	Effects volume
 Volume della musica	Music volume
 Vostra	Yours
+Vostre flotte: %d (%d navi)	Your fleets: %d (%d ships)
 Vostro	Yours
 Zelo	Zeal
 Zelo (%s): %d su 100	Zeal (%s): %d of 100
@@ -2623,3 +2634,263 @@ Creo regni, eserciti e personaggi…	Creating realms, armies and characters…
 Schiero eserciti e flotte…	Deploying armies and fleets…
 Salvataggio automatico (anno %d).	Autosave (year %d).
 Salvataggio automatico non riuscito: %s	Autosave failed: %s
+%s si ritira da %s senza combattere davanti a %s.	%s withdraws from %s without a fight before %s.
+%s vi attaccano	%s are attacking you
+%s vi attaccano con %d armate	%s are attacking you with %d armies
+Attaccate %s	You attack %s
+%s vi attacca	%s is attacking you
+%s vi attacca con %d armate	%s is attacking you with %d armies
+Chiuditi nel castello	Withdraw into the castle
+Ritirati verso %s	Retreat to %s
+Battaglia · %s · AD %d	Battle · %s · AD %d
+Tutte le armate presenti nella regione combattono. Le battaglie tra fazioni del computer restano automatiche.	Every army in the region takes part. Battles between computer factions are still resolved automatically.
+difende	defends
+Chiedi sempre	Always ask
+Chiedi solo per scontri grandi o con il re	Ask only for large battles or with the king
+Risolvi sempre in automatico	Always auto-resolve
+Combatti sulla tavola	Fight on the war table
+Risolvi in automatico	Auto-resolve
+Ritirati	Retreat
+Per le prossime battaglie	For the next battles
+Risolvi in automatico le restanti	Auto-resolve the rest
+contro	versus
+In automatico	Auto-resolve
+%d%% di vittoria	%d%% to win
+%d armate · %d unità · %d uomini	%d armies · %d units · %d men
+Comanda la battaglia	Commands the battle
+Concludi prima le battaglie dell'anno.	Finish this year's battles first.
+Schiera le tue armate sulla tavola e guarda la battaglia fase per fase.	Deploy your armies on the table and watch the battle phase by phase.
+Scegli una carta, poi una casella delle tue tre file. Clic su una carta schierata per riprenderla.	Pick a card, then a square in your three rows. Click a deployed card to take it back.
+Schieramento automatico	Automatic deployment
+Riprendi tutte	Take all back
+Inizia la battaglia	Start the battle
+Velocità ×2	Speed ×2
+Salta all'esito	Skip to the outcome
+Schierate l'esercito	Deploy your army
+%s · AD %d · %s contro %s · colonne: %d	%s · AD %d · %s versus %s · columns: %d
+Schieramento	Deployment
+%d da schierare	%d to deploy
+Riserva	Reserve
+Seconda linea	Second line
+Prima linea	Front line
+Unità nemica nascosta	Hidden enemy unit
+[b]Schierate[/b] %d / %d	[b]Deployed[/b] %d / %d
+[b]In automatico[/b] %d%% di vittoria	[b]Auto-resolve[/b] %d%% to win
+Lance e picche fermano la carica dei cavalieri; la cavalleria travolge tiratori e fanti scoperti ai fianchi; i tiratori in seconda linea tirano due salve prima dell'urto.	Spears and pikes stop the knights' charge; cavalry rides down archers and exposed infantry on the flanks; archers in the second line loose two volleys before contact.
+Una colonna senza nemici di fronte colpisce il fianco del nemico più vicino.	A column with no enemy in front strikes the flank of the nearest enemy.
+Collina: meno danni. Bosco e dune: la cavalleria combatte peggio. Guado: più danni.	Hill: less damage. Woods and dunes: cavalry fights worse. Ford: more damage.
+La riserva nemica resta nascosta: serve un comandante con almeno %d stelle.	The enemy reserve stays hidden: you need a commander with at least %d stars.
+Le unità non schierate entrano come rinforzi nelle caselle libere della riserva.	Units not deployed join as reinforcements in free reserve squares.
+%s: perdete %d uomini, il nemico %d.	%s: you lose %d men, the enemy %d.
+Unità in rotta: %d.	Units routed: %d.
+Tiro, salva %d	Missiles, volley %d
+Mischia, turno %d	Melee, round %d
+Inseguimento	Pursuit
+Collina: chi la tiene subisce meno danni	Hill: whoever holds it takes less damage
+Bosco: la cavalleria combatte peggio, i tiratori colpiscono meno	Woods: cavalry fights worse, missiles hit less
+Dune: la cavalleria combatte peggio	Dunes: cavalry fights worse
+Guado: chi ci sta subisce più danni	Ford: whoever stands in it takes more damage
+Assalto a %s	Assault on %s
+Tiro	Missiles
+Aggiramento	Flanking
+grado %d di %d	level %d of %d
+difesa sulle mura	defence on the walls
+alla resa per fame	to surrender by starvation
+primo anno di assedio	first year of siege
+assedio da %d anni	besieged for %d years
+assedio da un anno	besieged for a year
+colonne: %d	columns: %d
+1 armata	1 army
+%d armate	%d armies
+Ritirata	Retreat
+Le armate si schierano	The armies deploy
+Preparazione	Preparation
+Scegliete una tessera, poi una casella delle vostre tre file. Clic su una tessera schierata per riprenderla. Ogni generale rafforza solo la propria armata.	Pick a card, then a square in your three rows. Click a deployed card to take it back. Each general strengthens only his own army.
+Scelta: %s	Selected: %s
+Fino a %d tessere per parte su %d colonne. Le unità in più restano [b]rinforzi[/b] ed entrano dalla fase di mischia nelle caselle libere della riserva.	Up to %d cards per side on %d columns. Extra units stay as [b]reinforcements[/b] and enter from the melee phase into free reserve squares.
+Preparazione dell'assalto	Assault preparation
+Bersaglio delle macchine	Siege engine target
+Muro ovest	West wall
+Porta	Gate
+Muro est	East wall
+Le vostre %d macchine tirano sul tratto scelto con forza ×%s: chi lo difende cade prima.	Your %d engines shoot at the chosen section with strength ×%s: its defenders fall sooner.
+Non avete macchine d'assedio: le mura si prendono con le scale e con l'ariete.	You have no siege engines: the walls must be taken with ladders and the ram.
+Come si sale	How to climb
+Scale	Ladders
+Ariete alla porta	Ram at the gate
+Mina sotto il muro	Mine under the wall
+Serve almeno un anno di assedio per scavarla.	It takes at least a year of siege to dig it.
+La cavalleria non carica le mura e all'assalto combatte a ×%s: tenetela in riserva.	Cavalry cannot charge walls and fights at ×%s in an assault: keep it in reserve.
+Comandanti in campo	Commanders on the field
+Le stelle di ogni generale rafforzano tutte le tessere della sua armata, dovunque siano schierate.	Each general's stars strengthen every card of his army, wherever it is deployed.
+Fermati a ogni fase	Stop at each phase
+La battaglia si ferma quando cambia fase: potete decidere se continuare o suonare la ritirata.	The battle pauses when the phase changes: you can decide whether to go on or sound the retreat.
+[b]Rinforzi %s[/b]: %d tessere entrano ora in riserva.	[b]%s reinforcements[/b]: %d cards now enter the reserve.
+[b]I vostri rinforzi[/b]: %d tessere entrano ora in riserva.	[b]Your reinforcements[/b]: %d cards now enter the reserve.
+Tutte le unità sono sulla tavola: nessun rinforzo in attesa.	All units are on the table: no reinforcements waiting.
+[b]Rinforzi in attesa[/b]: %d vostre tessere e %d nemiche entrano dalla mischia nelle caselle libere della riserva.	[b]Reinforcements waiting[/b]: %d of your cards and %d enemy cards enter from the melee into free reserve squares.
+Ala sinistra	Left wing
+Centro	Centre
+Ala destra	Right wing
+Terra di nessuno	No man's land
+in rotta	routing
+aggira	flanking
+rinforzo	reinforcement
+Cortile	Courtyard
+Sulle mura	On the walls
+Spianata	Glacis
+Macchine e riserva	Engines and reserve
+Probabilità di prendere il castello	Chance of taking the castle
+Probabilità di tenere il castello	Chance of holding the castle
+Forza stimata con questo schieramento	Estimated strength with this deployment
+Assalto %d%%	Assault %d%%
+Difesa %d%%	Defence %d%%
+Voi %d%%	You %d%%
+Voi …	You …
+in automatico %d%%	auto-resolve %d%%
+Schierate [b]%d[/b] / %d	Deployed [b]%d[/b] / %d
+Nemici visti [b]%d[/b] / %d	Enemies seen [b]%d[/b] / %d
+Cosa fanno le mura	What the walls do
+Chi difende il castello combatte con il moltiplicatore del grado: %s.	The castle's defenders fight with the level multiplier: %s.
+Le macchine dell'assediante colpiscono il tratto scelto con forza ×%s.	The besieger's engines hit the chosen section with strength ×%s.
+Un tratto rimasto senza difensori è una breccia: chi è di fronte colpisce di fianco il tratto più vicino.	A section left without defenders is a breach: whoever faces it strikes the nearest section in the flank.
+La cavalleria all'assalto non carica e combatte a ×%s.	Cavalry in an assault does not charge and fights at ×%s.
+Consigli del generale	The general's advice
+Cronaca	Chronicle
+ala sinistra	left wing
+ala destra	right wing
+Cavalleria sull'%s: può aggirare la linea nemica.	Cavalry on the %s: it can outflank the enemy line.
+Lance sull'%s: reggono la carica di %s.	Spears on the %s: they will hold the charge of %s.
+%s scoperta: chi la attacca colpirà di fianco.	%s exposed: whoever attacks it will strike the flank.
+%s scoperta: %s vi prenderanno sul fianco.	%s exposed: %s will take you in the flank.
+%d tiratori in seconda linea: %d salve prima del contatto.	%d missile units in the second line: %d volleys before contact.
+%d tiratori in prima linea: la cavalleria nemica li travolge.	%d missile units in the front line: enemy cavalry will ride them down.
+%d varchi al centro davanti a nemici schierati: vi colpiranno di fianco.	%d gaps in the centre facing deployed enemies: they will strike your flank.
+%s sulla collina: subiscono meno danni.	%s on the hill: they take less damage.
+%s nel bosco o tra le dune: la cavalleria combatte peggio.	%s in the woods or dunes: cavalry fights worse.
+%d unità non schierate: entrano come rinforzi solo dalla mischia.	%d units not deployed: they enter as reinforcements only from the melee.
+Schieramento ordinato: ali coperte e centro compatto.	Orderly deployment: wings covered and a solid centre.
+Pausa	Pause
+Velocità ×1	Speed ×1
+Esito, prigionieri e ritirate passano alla finestra delle battaglie, come in automatico	Outcome, prisoners and retreats go to the battle window, as in auto-resolve
+Vai all'esito	Go to the outcome
+Continua l'assedio	Continue the siege
+Resta nelle mura	Stay behind the walls
+Ritirati prima dello scontro	Withdraw before the clash
+Dai l'assalto	Launch the assault
+Difendi le mura	Defend the walls
+Tenta la sortita	Attempt the sally
+Respingi la sortita	Repel the sally
+Interrompi l'assalto	Break off the assault
+Abbandona le mura	Abandon the walls
+Rientra nelle mura	Return inside the walls
+Suona la ritirata	Sound the retreat
+Perdite: voi %s, il nemico %s.	Losses: you %s, the enemy %s.
+Salva %d: nessun tiratore a portata.	Volley %d: no missile units in range.
+Le linee si studiano: nessun colpo in questo passo.	The lines size each other up: no blows this step.
+ (vostri)	 (yours)
+ (nemici)	 (enemy)
+Salva %d: cadono %d dei vostri e %d nemici prima del contatto.	Volley %d: %d of yours and %d enemies fall before contact.
+Le lance reggono %d cariche di cavalleria.	The spears hold %d cavalry charges.
+L'urto: perdete %d uomini, il nemico %d.	The clash: you lose %d men, the enemy %d.
+Turno %d: perdete %d uomini, il nemico %d.	Round %d: you lose %d men, the enemy %d.
+L'inseguimento costa %d uomini a chi ripiega.	The pursuit costs the retreating side %d men.
+Fine	End
+Inseguimento: i vinti perdono altri %d uomini.	Pursuit: the defeated lose another %d men.
+Fianco	Flank
+%s aggirano la linea e colpiscono di fianco.	%s get round the line and strike the flank.
+Rotta	Rout
+%s vanno in rotta.	%s rout.
+Rinforzi	Reinforcements
+Entrano in riserva %d tessere vostre e %d nemiche.	%d of your cards and %d enemy cards enter the reserve.
+Tiro, salva %d di %d	Missiles, volley %d of %d
+Suonare la ritirata?	Sound the retreat?
+Interrompere l'assalto?	Break off the assault?
+Rientrare nelle mura?	Return inside the walls?
+Cosa costa	What it costs
+uomini	men
+Lascia una retroguardia	Leave a rearguard
+Un'unità copre la ritirata: l'inseguimento costa la metà, ma quella unità resta sul campo fino alla fine.	One unit covers the retreat: the pursuit costs half, but that unit stays on the field to the end.
+La ritirata si può suonare in ogni momento dello svolgimento: durante il tiro costa poco, più si combatte più costa. Lasciano prigionieri solo gli uomini ancora a contatto.	The retreat can be sounded at any moment: during the missile phase it costs little, the longer you fight the more it costs. Only men still in contact are taken prisoner.
+L'assedio non finisce: gli assedianti restano sotto le mura e la resa per fame si allontana.	The siege does not end: the besiegers stay under the walls and surrender by starvation moves further away.
+La porta copre il rientro: niente prigionieri, l'assedio continua con gli stessi tempi.	The gate covers the return: no prisoners, the siege goes on as before.
+Se continuate	If you continue
+Continua a combattere	Keep fighting
+Continua l'assalto	Continue the assault
+Continua la sortita	Continue the sally
+L'assedio continua	The siege continues
+La guarnigione torna dentro	The garrison goes back inside
+Nessuna provincia vicina libera	No free neighbouring province
+Ritirata nel castello	Retreat into the castle
+Ritirata verso %s	Retreat towards %s
+Ritirata dalle mura	Retreat from the walls
+Chi è sotto le mura perde circa %d uomini mentre ripiega.	Those under the walls lose about %d men as they fall back.
++%d anno	+%d year
++%d anni	+%d years
+Resa per fame più lontana	Starvation further away
+La guarnigione, rincuorata, resiste più a lungo prima di cedere.	The heartened garrison holds out longer before giving in.
+Nessuno: l'assalto si interrompe e gli assedianti restano al campo.	None: the assault stops and the besiegers stay in camp.
+Respinto	Repelled
+Esito	Outcome
+L'assalto fallisce, ma l'assedio resta in piedi.	The assault fails, but the siege goes on.
+Rientro dalla porta	Back through the gate
+Chi è fuori perde circa %d uomini mentre la porta si richiude.	Those outside lose about %d men as the gate closes.
+Nessuno: la porta copre la ritirata.	None: the gate covers the retreat.
+invariata	unchanged
+Resa per fame	Starvation
+L'assedio continua con gli stessi tempi di prima.	The siege goes on with the same timing as before.
+Gli assedianti tengono il campo e prendono valore.	The besiegers hold the field and gain valour.
+tiro	missiles
+carica	charge
+mischia	melee
+Fase di %s più %d cavallerie nemiche ancora fresche: circa %d uomini.	%s phase plus %d enemy cavalry units still fresh: about %d men.
+Con la retroguardia l'inseguimento si dimezza (senza: %d%%): circa %d uomini.	With the rearguard the pursuit is halved (without: %d%%): about %d men.
+Resta prigioniero il %d%% dei sopravvissuti: la quota di uomini ancora a contatto in prima linea.	%d%% of the survivors are taken prisoner: the share of men still in contact in the front line.
+Retroguardia	Rearguard
+%s (%s) restano sul campo: uccisi o catturati.	%s (%s) stay on the field: killed or captured.
+Nessuna unità sacrificata.	No unit sacrificed.
+%s tengono il campo e prendono valore.	%s hold the field and gain valour.
+%s tiene il campo e prende valore.	%s holds the field and gains valour.
+sguarnito	undefended
+breccia	breach
+Tenuta del tratto: uomini ancora a difenderlo	Section hold: men still defending it
+Ariete	Ram
+Mina	Mine
+collina	hill
+bosco	woods
+dune	dunes
+guado	ford
+Collina: meno danni	Hill: less damage
+Bosco: frena la cavalleria	Woods: slows cavalry
+Dune: frenano la cavalleria	Dunes: slow cavalry
+Guado: più danni	Ford: more damage
+Assalto · %s · AD %d	Assault · %s · AD %d
+Sortita · %s · AD %d	Sally · %s · AD %d
+%s assaltano il castello di %s	%s assault the castle of %s
+%s assalta il castello di %s	%s assaults the castle of %s
+La guarnigione di %s esce contro di voi	The garrison of %s sallies out against you
+Rinuncia all'assalto	Call off the assault
+Forte	Fort
+Mastio	Keep
+Cittadella	Citadel
+assalto interrotto, l'assedio continua	assault broken off, the siege goes on
+rientra nelle mura	returns inside the walls
+L'esercito %d e' gia' a %s	Army %d is already in %s
+Tutti salgono subito, ma al %d%% della forza; senza scale si combatte al %d%%.	Everyone climbs at once, but at %d%% strength; without ladders you fight at %d%%.
++%d%% contro chi difende la porta.	+%d%% against the gate's defenders.
+Dopo un anno di assedio: +%d%% nel tratto scelto, ma salta la prima salva.	After a year of siege: +%d%% on the chosen section, but the first volley is lost.
+Ordini tra le fasi	Orders between phases
+Facoltativi: valgono dalla prossima mischia finché non li cambiate. %s (%d stelle) dà %d ordini per passo; [b]ne restano %d[/b].	Optional: they apply from the next melee until you change them. %s (%d stars) gives %d orders per step; [b]%d left[/b].
+Tieni	Hold
+Avanza	Advance
+Aggira	Outflank
+Rinforza	Reinforce
+Ripiega	Fall back
+La battaglia si ferma quando cambia fase: potete dare ordini o suonare la ritirata.	The battle pauses when the phase changes: you can give orders or sound the retreat.
+Ordine	Order
+%s: %s.	%s: %s.
+Il nemico ordina: %s, %s.	The enemy orders: %s, %s.
+%s suonano la ritirata.	%s sound the retreat.
+%s suona la ritirata.	%s sounds the retreat.
+Le flotte si muovono solo per mare (%s e' terra)	Fleets move only by sea (%s is land)
+La flotta %d e' gia' a %s	Fleet %d is already in %s
