@@ -125,6 +125,7 @@ const MOD_UNIT_CARD := Vector2(52, 68)   ## carta di un'unita' nella striscia, c
 const MOD_CARD_OVERLAP := 7.0            ## le carte di una fila si sovrappongono un poco: 10 per fila, 2 file
 const MOD_STRIP_BODY_MAX := 142.0        ## altezza massima delle carte (due file), oltre si scorre
 const MOD_ACTIONS_W := 74.0              ## colonna dei comandi a destra della striscia
+const MOD_ACTIONS_ROWS := 6               ## comandi per colonna: oltre si apre un'altra colonna (04/12/2026, uscivano dalla finestra)
 const MOD_END := Vector2(131, 31)        ## pulsante di fine anno in basso a destra (236x56 a 1080 righe, come la tavola)
 const MOD_MARGIN := 9.0                  ## distanza dai bordi della finestra
 const MOD_ICON := Vector2(24, 24)        ## pulsanti quadrati del gruppo (44x44 a 1080 righe)
@@ -202,7 +203,8 @@ var _review_scroll: ScrollContainer
 var _review_text: Label
 var _details_button: Button
 var _dismiss_button: Button
-var _actions_box: BoxContainer          ## comandi dell'esercito scelto, prima di «Congeda» (colonna nella veste moderna)
+var _actions_box: Container             ## comandi dell'esercito scelto, prima di «Congeda» (griglia nella veste moderna)
+var _actions_extra := 0.0               ## larghezza in piu' della striscia per le colonne di comandi oltre la prima
 var _strip_panel: Control                ## pannello della striscia (veste moderna): misura secondo il contenuto
 var _strip_size := MOD_STRIP
 var _strip_hint: Label                   ## «Esc per chiudere · trascina...» nell'intestazione della striscia
@@ -418,6 +420,7 @@ func show_review(title: String, items: Array, lines: PackedStringArray, details:
 	_review_text.visible = items.is_empty() and not lines.is_empty()
 	_details_button.visible = details
 	if moderna:
+		_fit_actions()
 		# niente di scelto: la striscia sparisce e le righe (guerre, vittoria, avvisi) vanno sotto il gruppo in alto
 		var chosen := title != "" or not items.is_empty() or not side.is_empty()
 		_strip.visible = chosen
@@ -438,6 +441,8 @@ func show_review(title: String, items: Array, lines: PackedStringArray, details:
 ## comandi stanno qui): ogni voce {"id", "testo", "suggerimento", "attivo"}; il clic emette `action_pressed(id)`.
 func set_actions(actions: Array) -> void:
 	for c in _actions_box.get_children():
+		if c == _dismiss_button or c == _details_button:
+			continue   # veste moderna: «Congeda» e «Dettagli» stanno nella stessa griglia, in fondo
 		_actions_box.remove_child(c)
 		c.queue_free()
 	for item in actions:
@@ -448,6 +453,32 @@ func set_actions(actions: Array) -> void:
 		b.mouse_default_cursor_shape = Control.CURSOR_ARROW if b.disabled else Control.CURSOR_POINTING_HAND
 		b.pressed.connect(func() -> void: action_pressed.emit(str(a.get("id", ""))))
 		_actions_box.add_child(b)
+	if moderna:
+		_fit_actions()
+		_fit_strip()
+
+
+## Veste moderna: i comandi stanno in colonne di al piu' MOD_ACTIONS_ROWS, «Congeda» e «Dettagli» in fondo; ogni colonna
+## in piu' allarga la striscia, cosi' con poche carte e molti comandi nulla esce dalla finestra.
+func _fit_actions() -> void:
+	var grid := _actions_box as GridContainer
+	if grid == null:
+		return
+	for b in [_dismiss_button, _details_button]:
+		if b != null and b.get_parent() == grid:
+			grid.move_child(b, grid.get_child_count() - 1)
+	var shown := 0
+	for c in grid.get_children():
+		if (c as Control).visible:
+			shown += 1
+	grid.columns = maxi(1, ceili(float(shown) / float(MOD_ACTIONS_ROWS)))
+	_actions_extra = float(grid.columns - 1) * (MOD_ACTIONS_W + 3.0)
+
+
+## Numero di colonne dei comandi (veste moderna), per i test.
+func action_columns() -> int:
+	var grid := _actions_box as GridContainer
+	return grid.columns if grid != null else 1
 
 
 ## Pulsante «Congeda» accanto a «Dettagli»: visibile per un esercito o una flotta propri, acceso con delle unita' scelte.
@@ -462,6 +493,9 @@ func set_dismiss(shown: bool, enabled: bool = false, text: String = Lang.t("Cong
 	var icon := _dismiss_button.get_node_or_null("Icona") as Control
 	if icon != null:
 		icon.queue_redraw()
+	if moderna:
+		_fit_actions()
+		_fit_strip()
 
 
 func set_minimap(img: Image, map_size: Vector2) -> void:
@@ -890,14 +924,14 @@ func _build_review_modern(parent: Control) -> Control:
 	_review_text.custom_minimum_size = Vector2(MOD_STRIP.x - 2.0 * MOD_ACTIONS_W - 40.0, 0)   # misura giusta anche prima del primo ordinamento
 	_review_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	content.add_child(_review_text)
-	var actions := VBoxContainer.new()
-	actions.add_theme_constant_override("separation", 3)
+	var actions := GridContainer.new()
+	actions.columns = 1
+	actions.add_theme_constant_override("h_separation", 3)
+	actions.add_theme_constant_override("v_separation", 3)
 	actions.custom_minimum_size = Vector2(MOD_ACTIONS_W, 0)
 	actions.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	body.add_child(actions)
-	_actions_box = VBoxContainer.new()
-	_actions_box.add_theme_constant_override("separation", 3)
-	actions.add_child(_actions_box)
+	_actions_box = actions
 	_dismiss_button = _action_button(Lang.t("Congeda"), "congeda")
 	_dismiss_button.visible = false
 	_dismiss_button.pressed.connect(func() -> void: dismiss_pressed.emit())
@@ -928,11 +962,13 @@ func _fit_strip() -> void:
 	var body_h := _review_box.get_combined_minimum_size().y
 	_review_scroll.custom_minimum_size.y = minf(body_h, MOD_STRIP_BODY_MAX)
 	# senza carte la striscia e' larga quanto serve (agente: ritratto, nome e «Dettagli»)
-	_strip_panel.custom_minimum_size.x = 0.0 if _strip_compact else MOD_STRIP.x
+	_fit_actions()
+	var wide := MOD_STRIP.x + _actions_extra
+	_strip_panel.custom_minimum_size.x = 0.0 if _strip_compact else wide
 	_review_text.custom_minimum_size.x = 260.0 if _strip_compact else MOD_STRIP.x - 2.0 * MOD_ACTIONS_W - 40.0
 	_strip_panel.reset_size()
 	var min_size := _strip_panel.get_combined_minimum_size()
-	_strip_size = Vector2(minf(min_size.x, MOD_STRIP.x) if _strip_compact else MOD_STRIP.x, minf(min_size.y, MOD_STRIP.y))
+	_strip_size = Vector2(minf(min_size.x, wide) if _strip_compact else wide, minf(min_size.y, MOD_STRIP.y))
 	_strip_panel.size = _strip_size
 	if is_inside_tree() and _strip != null:
 		_layout_modern(get_viewport().get_visible_rect().size)

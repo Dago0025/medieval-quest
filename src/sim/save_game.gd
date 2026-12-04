@@ -396,6 +396,7 @@ static func from_dict(data: Dictionary, campaign: CampaignData, units: UnitProdL
 	_remap_merged_seas(state)   # 16/11/2026: flotte e rotte nelle zone del Mediterraneo unite ad altre
 	CharacterFactory.rename_reserved_heirs(state)   # 16/11/2026: gli eredi Darkos degli Auror prendono un nome proprio
 	GameCommands.consolidate_garrisons(state)   # 02/12/2026: castelli con piu' di 3 armate (salvataggi di prima)
+	GeneralUnits.sync(state)   # 04/12/2026: i generali dei salvataggi di prima ricevono la loro unita'
 	if version < 14:
 		world_palaces(state)   # ADR-180: palazzo reale ed emissario per le fazioni del mondo
 	return {"ok": true, "errore": "", "stato": state}

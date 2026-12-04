@@ -167,3 +167,30 @@ func test_carte_delle_unita_chiare_e_accavallate(t: TestContext) -> void:
 	var chosen := ((cards[3] as Control).get_node("Carta") as Panel).get_theme_stylebox("panel") as StyleBoxFlat
 	t.assert_eq(chosen.border_width_left, 2, "carta scelta: filo piu' spesso")
 	hud.free()
+
+
+## Poche carte e molti comandi (04/12/2026, Federico: «i pulsanti finiscono fuori finestra»): i comandi vanno in colonne di al
+## piu' MOD_ACTIONS_ROWS, la striscia si allarga e la sua altezza resta dentro MOD_STRIP.y, «Congeda» e «Dettagli» compresi.
+func test_molti_comandi_in_colonne(t: TestContext) -> void:
+	var hud := _hud()
+	var img := Image.create(8, 8, false, Image.FORMAT_RGBA8)
+	var tex := ImageTexture.create_from_image(img)
+	var items: Array = []
+	for i in 2:
+		items.append({"immagine": tex, "misura": OriginalHud.ARMY_CARD, "didascalia": "54", "armi": 4, "armatura": 4, "suggerimento": "Unità %d" % i})
+	hud.show_review("Esercito 3399", items, PackedStringArray(), true, {}, OriginalHud.ARMY_COLUMNS)
+	var actions: Array = []
+	for id in ["annulla_ordini", "castello", "bersaglio", "ripristina", "riaddestra", "serra_ranghi", "fraziona", "comandante"]:
+		actions.append({"id": id, "testo": id, "suggerimento": "", "attivo": true})
+	hud.set_actions(actions)
+	hud.set_dismiss(true, true)
+	t.assert_eq(hud.action_columns(), 2, "otto comandi più Congeda e Dettagli: due colonne")
+	var grid := hud._actions_box as GridContainer
+	t.assert_true(grid.get_combined_minimum_size().y <= 6.0 * 20.0, "al massimo sei comandi in altezza")
+	t.assert_true(grid.get_child(grid.get_child_count() - 1) == hud._details_button, "Dettagli in fondo")
+	t.assert_true(hud._strip_size.y <= OriginalHud.MOD_STRIP.y, "la striscia resta nella sua altezza")
+	t.assert_true(hud._strip_size.x > OriginalHud.MOD_STRIP.x, "la striscia si allarga per la seconda colonna")
+	hud.set_actions([])
+	hud.set_dismiss(false)
+	t.assert_eq(hud.action_columns(), 1, "senza comandi torna una colonna")
+	hud.free()

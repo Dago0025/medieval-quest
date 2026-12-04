@@ -97,7 +97,7 @@ func test_vizi_e_virtu_in_italiano(t: TestContext) -> void:
 	t.assert_eq(CampaignUiText.vnv_name(s, "fearsome"), "Capacità di comando")
 	t.assert_eq(CampaignUiText.vnv_label(s, "fearsome", 3), "Grande condottiero")
 	t.assert_eq(CampaignUiText.vnv_label(s, "fearsome", 9), "Condottiero leggendario", "oltre l'ultimo livello: l'ultimo titolo")
-	t.assert_eq(CampaignUiText.vnv_label(s, "educated", 2), "Istruzione (livello 2)", "senza titoli: nome e livello")
+	t.assert_eq(CampaignUiText.vnv_label(s, "mightywarrior", 2), "Possente guerriero (livello 2)", "senza titoli: nome e livello")
 	t.assert_eq(CampaignUiText.vnv_name(s, "secret_tyrant"), "Tirannia (segreto)")
 	t.assert_eq(CampaignUiText.vnv_name(s, "catena_inventata"), "Catena Inventata", "sconosciuta: id leggibile")
 	var cfg := ConfigFile.new()

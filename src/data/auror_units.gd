@@ -306,6 +306,10 @@ static func ensure_king_guard(state: GameState) -> void:
 	if unit.unique:
 		_pull_unique(state, army, unit)   # Ankalagon: la stessa pila torna da Darkos, non se ne crea un'altra
 	_ensure_stack(state, army, unit)
+	for st in army.stacks:
+		if st.unit_id.to_lower() == unit.id.to_lower():
+			GeneralUnits.bind(army, st, king)   # 04/12/2026: Ankalagon e' l'unita' di Darkos e lo porta ovunque
+			break
 
 
 ## Vero se la pila e' la guardia unica del re (Ankalagon, 23/11/2026): non si separa dall'esercito del re.
@@ -334,8 +338,7 @@ static func _pull_unique(state: GameState, army: Army, unit: UnitType) -> void:
 			var st: UnitStack = other.stacks[i]
 			other.stacks.remove_at(i)
 			if other.stacks.is_empty():
-				var c := state.commander_of(other.id)
-				if c != null:
+				for c in state.characters_in(other.id):
 					c.army = 0
 				state.remove_army(other)
 			_make_room(state, army)
@@ -364,8 +367,8 @@ static func _make_room(state: GameState, army: Army) -> void:
 		var cheapest_cost := 0
 		for i in army.stacks.size():
 			var u := state.units.get_unit(army.stacks[i].unit_id)
-			if u != null and u.unique:
-				continue
+			if (u != null and u.unique) or army.stacks[i].general > 0:
+				continue   # mai un'unita' unica ne' l'unita' di un generale (04/12/2026)
 			var cost := u.cost if u != null else 0
 			if cheapest < 0 or cost < cheapest_cost:
 				cheapest = i

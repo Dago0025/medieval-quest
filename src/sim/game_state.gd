@@ -339,6 +339,10 @@ var _province_by_id := {}
 var _character_by_id := {}
 var _leader_cache := {}
 var _commander_cache := {}
+var _commander_version := -1
+var _chars_by_army := {}
+var _chars_by_army_count := -1
+var _stars_cache := {}
 
 
 func _init(campaign_data: CampaignData = null, unit_table: UnitProdLoader.UnitTable = null, building_table: BuildingProdLoader.BuildingTable = null, rule_set: Rules = null) -> void:
@@ -576,16 +580,85 @@ func heir_of(faction_id: String) -> Character:
 func commander_of(army_id: int) -> Character:
 	if army_id <= 0:
 		return null
+	_refresh_by_army()
 	var cached: Variant = _commander_cache.get(army_id)
 	if cached != null:
 		var hit: Character = cached
 		if hit.alive and hit.army == army_id:
 			return hit
-	for c in characters:
+	var here: Array = _chars_by_army.get(army_id, [])
+	var best: Character = null
+	var best_rank := -1
+	var alive := 0
+	for item in here:
+		var c: Character = item
 		if c.alive and c.army == army_id:
-			_commander_cache[army_id] = c
-			return c
-	return null
+			alive += 1
+			if best == null:
+				best = c
+	if alive > 1:
+		# piu' generali nello stesso esercito (04/12/2026): comanda quello con la precedenza piu' alta
+		var a := army(army_id)
+		best = null
+		for item in here:
+			var c: Character = item
+			if not c.alive or c.army != army_id:
+				continue
+			var rank := GeneralUnits.precedence(self, c, a)
+			if best == null or rank > best_rank:
+				best = c
+				best_rank = rank
+	if best != null:
+		_commander_cache[army_id] = best
+	return best
+
+
+## Indice esercito -> personaggi, rifatto solo quando qualcuno cambia esercito (Character.placement_version).
+func _refresh_by_army() -> void:
+	if _commander_version == Character.placement_version and _chars_by_army_count == characters.size():
+		return
+	_commander_version = Character.placement_version
+	_chars_by_army_count = characters.size()
+	_commander_cache.clear()
+	_chars_by_army.clear()
+	for c in characters:
+		if c.army > 0 and c.alive:
+			if not _chars_by_army.has(c.army):
+				_chars_by_army[c.army] = []
+			(_chars_by_army[c.army] as Array).append(c)
+
+
+## Rifa' la scelta dei comandanti (stelle e ruoli cambiano senza spostare nessuno: successione, vizi e virtu').
+func invalidate_commanders() -> void:
+	_commander_cache.clear()
+	_stars_cache.clear()
+
+
+## Stelle del personaggio per la precedenza nel comando, ricordate fino a `invalidate_commanders` (una volta l'anno).
+func stars_of(c: Character) -> int:
+	if c == null or rules == null or campaign == null:
+		return 0
+	var hit: Variant = _stars_cache.get(c.id)
+	if hit != null:
+		return int(hit)
+	var n := c.stars(rules, campaign)
+	_stars_cache[c.id] = n
+	return n
+
+
+## Personaggi vivi nell'esercito (con la loro unita'), il comandante per primo.
+func characters_in(army_id: int) -> Array[Character]:
+	var out: Array[Character] = []
+	if army_id <= 0:
+		return out
+	var lead := commander_of(army_id)
+	if lead != null:
+		out.append(lead)
+	for item in _chars_by_army.get(army_id, []):
+		var c: Character = item
+		if c.alive and c.army == army_id and c != lead:
+			out.append(c)
+	return out
 
 
 ## Governatore della provincia (chi ne detiene il titolo), null se non ce n'e'.

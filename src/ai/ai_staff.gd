@@ -87,6 +87,8 @@ static func _commanders(plan: AiPlan, chars: Array) -> void:
 			var c2: Character = item
 			if used.has(c2.id) or c2 == current:
 				continue
+			if GameCommands.commander_move_problem(state, army, c2) != "":
+				continue   # 04/12/2026: il generale porta la sua unita', non sempre si puo' (castello, esercito pieno)
 			var v := int(command[c2.id])
 			if v > best_value:
 				best = c2

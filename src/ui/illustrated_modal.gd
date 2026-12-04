@@ -190,6 +190,22 @@ func get_width() -> float:
 	return _width
 
 
+## Altezza della testata (veste moderna) o della scena con l'immagine (veste classica) data da `set_width`.
+func full_header_height() -> float:
+	return roundf(_width * (HEADER_RATIO if _header != null else RATIO))
+
+
+## Accorcia la testata, per le finestre con molto contenuto (finestra di battaglia con molte armate, 04/12/2026);
+## `set_width` la riporta all'altezza piena. L'immagine resta ritagliata al centro.
+func set_header_height(height: float) -> void:
+	var h := clampf(height, 0.0, full_header_height())
+	if _header != null:
+		_header.custom_minimum_size.y = h
+	else:
+		_stage.custom_minimum_size.y = h
+	reset_size()
+
+
 ## Immagine di sfondo (null = fondo di cuoio).
 func set_picture(tex: Texture2D) -> void:
 	_picture.texture = tex

@@ -30,6 +30,13 @@ var crusade := {}
 ## Unione ordinata trascinando l'esercito su un altro proprio in una regione confinante: id dell'esercito in cui confluire
 ## all'arrivo (0 = nessuna). Vedi `GameCommands.order_merge` e `TurnProcessor._merge_arrivals`.
 var merge_target := 0
+## Personaggio scelto per il comando quando nell'esercito ci sono piu' generali (GameCommands.set_commander); vale solo se e'
+## ancora nell'esercito, il capo comanda comunque (04/12/2026). 0 = la precedenza normale.
+var leader_pick := 0:
+	set(value):
+		if leader_pick != value:
+			leader_pick = value
+			Character.placement_version += 1
 ## Esercito trascinato sul castello di una propria provincia confinante (richiesta di Federico, 2026-11-10): all'arrivo si
 ## barrica con le unita' che ci stanno. Vedi `GameCommands.order_garrison_move` e `TurnProcessor._garrison_arrivals`.
 var garrison_on_arrival := false
@@ -125,6 +132,8 @@ func to_dict() -> Dictionary:
 		d["crociata"] = crusade.duplicate(true)
 	if merge_target > 0:
 		d["unisci_a"] = merge_target
+	if leader_pick > 0:
+		d["comandante_scelto"] = leader_pick
 	if garrison_on_arrival:
 		d["barrica_all_arrivo"] = true
 	if attack_target > 0:
@@ -160,6 +169,7 @@ static func from_dict(d: Dictionary) -> Army:
 		var crusade_data: Dictionary = cd
 		a.crusade = crusade_data.duplicate(true)
 	a.merge_target = int(d.get("unisci_a", 0))
+	a.leader_pick = int(d.get("comandante_scelto", 0))
 	a.garrison_on_arrival = bool(d.get("barrica_all_arrivo", false))
 	a.attack_target = int(d.get("attacca_flotta", 0))
 	a.loyal_to = str(d.get("lealisti", ""))

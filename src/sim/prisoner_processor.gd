@@ -73,6 +73,7 @@ static func take_share(state: GameState, army: Army, region_id: String, captor: 
 			continue
 		var copy := UnitStack.from_dict(st.to_dict())
 		copy.men = n
+		copy.general = 0   # i soldati presi non portano via il generale
 		st.men -= n
 		taken.append(copy.to_dict())
 		men += n
@@ -93,8 +94,7 @@ static func capture_army(state: GameState, army: Army, region_id: String, captor
 			taken.append(st.to_dict())
 			men += st.men
 	var people: Array = []
-	var c := state.commander_of(army.id)
-	if c != null and c.alive:
+	for c in state.characters_in(army.id):   # 04/12/2026: tutti i generali dell'esercito, ognuno con la sua unita'
 		people.append(c.id)
 	if not taken.is_empty() or not people.is_empty():
 		_add(state, captor, army.faction, region_id, taken, people, captor_commander_id)
@@ -105,10 +105,12 @@ static func capture_army(state: GameState, army: Army, region_id: String, captor
 static func capture_commander(state: GameState, army_id: int, faction_id: String, region_id: String, captor: String, captor_commander_id: int) -> bool:
 	if not _takes_prisoners(state, captor, faction_id):
 		return false
-	var c := state.commander_of(army_id)
-	if c == null or not c.alive:
+	var people: Array = []
+	for c in state.characters_in(army_id):   # 04/12/2026: tutti i generali dell'esercito annientato
+		people.append(c.id)
+	if people.is_empty():
 		return false
-	_add(state, captor, faction_id, region_id, [], [c.id], captor_commander_id)
+	_add(state, captor, faction_id, region_id, [], people, captor_commander_id)
 	return true
 
 

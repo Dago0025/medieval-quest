@@ -80,7 +80,11 @@ static func commander_stack(state: GameState, army: Army) -> int:
 ## Pennacchio dell'originale sulla carta della pila del comandante: corona del re, insegna dell'erede e dei principi, del
 ## generale per gli altri ("" se l'esercito non ha comandante).
 static func commander_pennant(state: GameState, army: Army) -> String:
-	var c := state.commander_of(army.id) if army != null else null
+	return character_pennant(state.commander_of(army.id) if army != null else null)
+
+
+## Pennacchio di un personaggio sulla carta della sua unita' (04/12/2026: anche i generali in sottordine).
+static func character_pennant(c: Character) -> String:
 	if c == null:
 		return ""
 	match c.role:
@@ -106,9 +110,15 @@ static func commander_badge(state: GameState, army: Army, index: int) -> Diction
 			return {}
 		var caption := admiral_caption(state, army)
 		return {"immagine": ADMIRAL_PENNANT, "nota": Lang.t("Nave dell'%s") % caption}
-	if army == null or index < 0 or index != commander_stack(state, army):
+	if army == null or index < 0 or index >= army.stacks.size():
 		return {}
-	return {"immagine": commander_pennant(state, army), "nota": commander_stack_note(state, army)}
+	if index == commander_stack(state, army):
+		return {"immagine": commander_pennant(state, army), "nota": commander_stack_note(state, army)}
+	# 04/12/2026: un generale in sottordine combatte nella sua unita' e la porta con se' se la si separa
+	var who := GeneralUnits.general_of(state, army, army.stacks[index])
+	if who == null:
+		return {}
+	return {"immagine": character_pennant(who), "nota": general_stack_note(state, army, who)}
 
 
 ## Personaggio legato alla carta `index` dell'esercito (il comandante sulla sua pila), 0 per le altre: il clic destro su
@@ -122,17 +132,20 @@ static func led_unit(state: GameState, c: Character) -> Dictionary:
 	var army := state.army(c.army)
 	if army == null or army.stacks.is_empty():
 		return {}
-	var index := commander_stack(state, army) if state.commander_of(army.id) == c else -1
+	var index := commander_stack(state, army) if state.commander_of(army.id) == c else GeneralUnits.stack_of(army, c)
 	if index < 0 or index >= army.stacks.size():
 		return {}
 	return {"esercito": army.id, "pila": index}
 
 
 static func card_character(state: GameState, army: Army, index: int) -> int:
-	if army == null or index < 0 or index != commander_stack(state, army):
+	if army == null or index < 0 or index >= army.stacks.size():
 		return 0
-	var c := state.commander_of(army.id)
-	return c.id if c != null else 0
+	if index == commander_stack(state, army):
+		var c := state.commander_of(army.id)
+		return c.id if c != null else 0
+	var who := GeneralUnits.general_of(state, army, army.stacks[index])   # generale in sottordine (04/12/2026)
+	return who.id if who != null else 0
 
 
 ## Sala dei regnanti (richiesta di Federico dell'11/11/2026): i capi in carica di tutte le fazioni vive, il giocatore per
@@ -190,7 +203,19 @@ static func commander_caption(state: GameState, army: Army) -> String:
 
 ## Chi guida la pila del comandante, per il suggerimento della carta: «Unità del re Knud II».
 static func commander_stack_note(state: GameState, army: Army) -> String:
-	var c := state.commander_of(army.id) if army != null else null
+	return _character_unit_note(state, state.commander_of(army.id) if army != null else null)
+
+
+## Nota della carta di un generale in sottordine: di chi e' l'unita' e chi comanda l'esercito (04/12/2026).
+static func general_stack_note(state: GameState, army: Army, c: Character) -> String:
+	var note := _character_unit_note(state, c)
+	var lead := state.commander_of(army.id) if army != null else null
+	if note != "" and lead != null and lead != c:
+		note += "\n" + Lang.t("In sottordine: comanda %s. Separata, porta con sé il suo generale.") % lead.full_name()
+	return note
+
+
+static func _character_unit_note(state: GameState, c: Character) -> String:
 	if c == null:
 		return ""
 	var who := Lang.t("del generale")
@@ -1558,6 +1583,7 @@ const TERM_LABELS := {
 	"scomunica": "Scomunica",
 	"occupazione": "Occupazione",
 	"fazione": "Tratti della fazione",
+	"vizi_virtu": "Vizi e virtù di governatore e capo",
 }
 
 
@@ -1665,6 +1691,37 @@ static func vnv_texts(state: GameState, c: Character) -> PackedStringArray:
 	chains.sort()
 	for chain in chains:
 		out.append(vnv_label(state, str(chain), int_of(c.vnv[chain])))
+	return out
+
+
+## Effetti di un vizio o di una virtù al livello dato, per il suggerimento: «+1 acume · +10% agricoltura» (ADR-189). Gli
+## effetti sulle province valgono per quella che governa, o per tutto il regno se la catena è del capo.
+static func vnv_effects(state: GameState, chain: String, level: int) -> String:
+	if state == null or state.rules == null or not state.rules.vnv.has_chain(chain):
+		return ""
+	var v := state.rules.vnv
+	var parts := PackedStringArray()
+	var attrs := [[Character.ATTR_COMMAND, "comando"], [Character.ATTR_DREAD, "terrore"], [Character.ATTR_PIETY, "pietà"],
+		[Character.ATTR_ACUMEN, "acume"], [Character.ATTR_LOYALTY, "lealtà"], [Character.ATTR_INFLUENCE, "influenza"]]
+	for a in attrs:
+		var d := v.delta(chain, level, str(a[0]))
+		if d != 0:
+			parts.append("%s %s" % [signed(d), Lang.t(str(a[1]))])
+	var where := Lang.t("nel regno") if v.leader_only(chain) else Lang.t("nella provincia governata")
+	for k in [["agricoltura", "%s%% agricoltura %s"], ["commercio", "%s%% commercio %s"], ["felicita", "%s lealtà della popolazione %s"]]:
+		var d := v.delta(chain, level, str(k[0]))
+		if d != 0:
+			parts.append(Lang.t(str(k[1])) % [signed(d), where])
+	return " · ".join(parts)
+
+
+## Suggerimenti dei vizi e delle virtù di un personaggio, nello stesso ordine di `vnv_texts`.
+static func vnv_tooltips(state: GameState, c: Character) -> PackedStringArray:
+	var out := PackedStringArray()
+	var chains: Array = c.vnv.keys()
+	chains.sort()
+	for chain in chains:
+		out.append(vnv_effects(state, str(chain), int_of(c.vnv[chain])))
 	return out
 
 
@@ -1911,8 +1968,8 @@ static func eligible_commanders(state: GameState, army: Army) -> Array[Character
 	if current != null and current.role == Character.ROLE_LEADER:
 		return out
 	for c in state.characters_of(army.faction):
-		if c.army == army.id:
-			continue
+		if c == current:
+			continue   # 04/12/2026: i generali in sottordine nello stesso esercito si possono scegliere
 		if not c.can_command(state.rules.dynasty, state.year):
 			continue
 		if state.character_region(c) != army.region:
@@ -1925,7 +1982,11 @@ static func eligible_commanders(state: GameState, army: Army) -> Array[Character
 static func commander_option_text(state: GameState, c: Character) -> String:
 	var text := Lang.t("%s · %s · lealtà %d") % [c.full_name(), stars_text(c.stars(state.rules, state.campaign)), attr_value(state, c, Character.ATTR_LOYALTY)]
 	if c.army > 0:
-		text += Lang.t(" (guida l'esercito %d)") % c.army
+		var lead := state.commander_of(c.army)
+		if lead == c:
+			text += Lang.t(" (guida l'esercito %d)") % c.army
+		else:
+			text += Lang.t(" (con la sua unità nell'esercito %d)") % c.army
 	return text
 
 
@@ -2047,7 +2108,7 @@ static func loyalty_terms_of(raw: Variant) -> Array[Dictionary]:
 ## Dettaglio dell'ultimo calcolo della lealta' (`ProvinceState.last_loyalty`, chiavi italiane).
 const LOYALTY_DETAIL_KEYS := ["last_loyalty", "ultima_lealta"]
 ## Termini del dettaglio, nell'ordine in cui si mostrano; tutti tranne «base» solo se diversi da zero.
-const LOYALTY_DETAIL_TERMS := ["base", "tassa", "guarnigione", "edifici", "ribellione_regionale", "religione", "distanza", "terrore", "acume", "spie", "inquisitori", "inquisitore", "scomunica", "occupazione", "fazione", "luogo"]
+const LOYALTY_DETAIL_TERMS := ["base", "tassa", "guarnigione", "edifici", "ribellione_regionale", "religione", "distanza", "terrore", "acume", "spie", "inquisitori", "inquisitore", "scomunica", "occupazione", "fazione", "luogo", "vizi_virtu"]
 
 
 ## Coppie [termine, valore] del dettaglio della lealta': solo i termini noti (non «somma», «uomini», «passi»), con

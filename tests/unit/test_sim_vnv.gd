@@ -74,7 +74,7 @@ func test_file_mancante_usa_i_valori_predefiniti(t: TestContext) -> void:
 
 func test_catene_del_primo_gruppo(t: TestContext) -> void:
 	var v := VnvRules.new()
-	t.assert_eq(v.order, PackedStringArray(["fearsome", "tyrant", "vaccilator", "killer", "butcher"]))
+	t.assert_eq(v.order.slice(0, 5), PackedStringArray(["fearsome", "tyrant", "vaccilator", "killer", "butcher"]), "il primo gruppo resta in testa")
 	for chain in v.order:
 		t.assert_true(v.has_chain(chain))
 		t.assert_true(v.level_count(chain) >= 1)
@@ -86,9 +86,9 @@ func test_catene_del_primo_gruppo(t: TestContext) -> void:
 	t.assert_eq(v.counter_of("butcher"), "prigionieri")
 	t.assert_true(v.leader_only("tyrant"))
 	t.assert_false(v.leader_only("fearsome"))
-	t.assert_false(v.has_chain("pride"))
-	t.assert_eq(v.counter_of("pride"), "")
-	t.assert_eq(v.level_count("pride"), 0)
+	t.assert_false(v.has_chain("incest"))
+	t.assert_eq(v.counter_of("incest"), "")
+	t.assert_eq(v.level_count("incest"), 0)
 
 
 func test_soglie_e_livelli(t: TestContext) -> void:
@@ -103,7 +103,7 @@ func test_soglie_e_livelli(t: TestContext) -> void:
 	t.assert_eq(v.level_for_count("fearsome", 3), 1)
 	t.assert_eq(v.level_for_count("fearsome", 11), 2)
 	t.assert_eq(v.level_for_count("fearsome", 1000), 4)
-	t.assert_eq(v.level_for_count("pride", 1000), 0)
+	t.assert_eq(v.level_for_count("incest", 1000), 0)
 
 
 func test_effetti_sugli_attributi(t: TestContext) -> void:
@@ -118,7 +118,7 @@ func test_effetti_sugli_attributi(t: TestContext) -> void:
 	t.assert_eq(v.delta("vaccilator", 3, Character.ATTR_LOYALTY), -3)
 	t.assert_eq(v.delta("butcher", 1, Character.ATTR_DREAD), 2)
 	t.assert_eq(v.delta("fearsome", 0, Character.ATTR_COMMAND), 0)
-	t.assert_eq(v.delta("pride", 1, Character.ATTR_COMMAND), 0)
+	t.assert_eq(v.delta("incest", 1, Character.ATTR_COMMAND), 0)
 
 
 func test_id_dei_vizi_del_gioco(t: TestContext) -> void:

@@ -177,6 +177,87 @@ func test_finestra_riaperta_non_si_allarga(t: TestContext) -> void:
 	view.free()
 
 
+## Molte armate (04/12/2026, sei armate Auror contro una: i pulsanti uscivano dallo schermo): righe compatte, elenco
+## scorrevole accorciato da `fit_height`, pulsanti dentro l'altezza chiesta; con poche armate tutto come prima.
+func test_molte_armate_righe_compatte_e_scorrimento(t: TestContext) -> void:
+	var s := _scenario()
+	var r := YearRunner.start(s, "FN_BETA", TableRules.POLICY_ALWAYS)
+	if r.pending == null:
+		t.assert_true(false, "battaglia attesa")
+		return
+	var w := CampaignUiBattle.window(s, "FN_BETA", r.pending)
+	var view := BattleChoiceView.new()
+	view.set_width(988.0)
+	view.show_window(s, w, TableRules.POLICY_ALWAYS)
+	var few := view.needed_height()
+	view.fit_height(few + 100.0)
+	t.assert_false(view.is_scrolling(), "con poche armate gli elenchi sono interi")
+	var enemy: Dictionary = (w["lati"] as Array)[1]
+	var one: Dictionary = (enemy["armate"] as Array)[0]
+	var many: Array = []
+	for i in 8:
+		var row := one.duplicate()
+		row["carte"] = (one["carte"] as Array) + (one["carte"] as Array) + (one["carte"] as Array)
+		row["comanda"] = i == 0
+		many.append(row)
+	enemy["armate"] = many
+	view.show_window(s, w, TableRules.POLICY_ALWAYS)
+	var full := view.needed_height()
+	t.assert_true(full < few + 8.0 * 90.0, "righe compatte: otto armate non occupano otto righe intere")
+	view.fit_height(few + 160.0)
+	t.assert_true(view.is_scrolling(), "l'elenco delle otto armate scorre")
+	t.assert_true(view.needed_height() <= few + 161.0, "la vista sta nell'altezza chiesta")
+	var buttons := 0
+	for n in view.find_children("*", "Button", true, false):
+		if (n as Button).text == Lang.t("Risolvi in automatico"):
+			buttons += 1
+			t.assert_false(n.get_parent() is ScrollContainer or n.get_parent().get_parent() is ScrollContainer, "pulsanti fuori dall'elenco")
+	t.assert_eq(buttons, 1, "il pulsante dell'automatico c'e'")
+	view.fit_height(INF)
+	t.assert_false(view.is_scrolling(), "senza limite gli elenchi tornano interi")
+	view.free()
+
+
+## Armata piena sulla tavola (04/12/2026: «con armata piena la finestra spinge in basso i pulsanti»): il vassoio delle
+## tessere e la cronaca scorrono dentro i fogli, e i fogli non chiedono piu' altezza di quella che la pagina ha.
+func test_tavola_armata_piena_scorre(t: TestContext) -> void:
+	var s := _scenario()
+	var a := s.army(3)
+	var unit_id := a.stacks[0].unit_id
+	while a.stacks.size() < 20:
+		a.stacks.append(s.new_stack("FN_ALPHA", unit_id, 60))
+	var r := YearRunner.start(s, "FN_ALPHA", TableRules.POLICY_ALWAYS)
+	if r.pending == null:
+		t.assert_true(false, "battaglia attesa")
+		return
+	var view := BattleTableView.new()
+	var battle := WarProcessor.prepare_table(s, r.pending)
+	view.open(s, "FN_ALPHA", r.pending, battle)
+	view._on_clear()
+	view._tab = r.pending.armies_of("FN_ALPHA").find(a) + 1   # il vassoio dell'armata piena
+	view._refresh()
+	var tray := view._left_sheet.find_child("Vassoio", true, false) as ScrollContainer
+	t.assert_true(tray != null, "vassoio scorrevole")
+	if tray == null:
+		view.free()
+		return
+	t.assert_true((tray.get_child(0) as Control).get_child_count() >= 20, "tutte le tessere dell'armata nel vassoio")
+	t.assert_true(tray.custom_minimum_size.y <= 2.0 * 60.0 + 7.0 + 0.5, "il vassoio chiede al massimo due file")
+	t.assert_true(view._left_sheet.get_child(0) is ScrollContainer, "il foglio sinistro scorre se serve")
+	var content := (view._left_sheet.get_child(0) as ScrollContainer).get_child(0) as Control
+	t.assert_true(content.get_combined_minimum_size().y < BattleTableView.DESIGN.y - 200.0, "il foglio sinistro sta nella pagina")
+	view._on_start()
+	view._timer.stop()
+	for i in 12:
+		if battle.finished:
+			break
+		view._advance()
+	var chronicle := view._right_sheet.find_child("Cronaca", true, false)
+	t.assert_true(chronicle is ScrollContainer, "la cronaca scorre")
+	t.assert_true(view._right_sheet.get_child(0) is ScrollContainer, "il foglio destro scorre se serve")
+	view.free()
+
+
 ## Assalto con il castello visto dall'alto (bozze 6 e 7): la tavola mostra il disegno del castello e le carte del
 ## difensore; lo svolgimento arriva in fondo.
 func test_tavola_assalto_con_il_castello_dall_alto(t: TestContext) -> void:

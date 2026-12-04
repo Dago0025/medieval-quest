@@ -119,6 +119,10 @@ var _reach_shown := {}             ## regione -> REACH_* mostrate ora (vuoto = n
 var _map_material: ShaderMaterial
 var _border_layer: BorderLayer
 var _name_layer: NameLayer          ## nomi delle regioni sulla mappa del mondo (ADR-077); N li mostra o li nasconde
+var _decor_layer: DecorLayer        ## rose dei venti, navi e mostri marini sulla mappa del mondo (04/12/2026)
+var _map_decor_button: Button
+var _aged_layer: AgedLayer          ## velo anticato su plancia e decorazioni (04/12/2026)
+var _map_aged_button: Button
 var _border_thread: Thread
 var _vector_borders := true       ## B alterna vettoriali (true) e shader (false)
 var _religion_tint := false       ## R alterna la tinta dei proprietari (false) e quella della religione maggioritaria (true)
@@ -349,6 +353,8 @@ var _news_items: Array[Dictionary] = []      ## veste moderna: «Novità del tur
 var _prisoner_panel: PanelContainer  ## finestra dei prigionieri (ADR-073): libera, riscatto, giustizia; paga o rifiuta
 var _battle_panel: IllustratedModal   ## ADR-177: scelta prima dello scontro (tavola di guerra, automatico, ritirata)
 var _battle_view: BattleChoiceView
+const BATTLE_PANEL_MARGIN := 16.0       ## spazio libero sopra e sotto la finestra di battaglia
+const BATTLE_HEADER_MIN := 150.0        ## testata minima della finestra di battaglia quando non ci sta
 var _table_view: BattleTableView        ## ADR-177: la tavola di guerra (schieramento e svolgimento)
 var _year_runner: YearRunner = null   ## ADR-177: anno in corso fermo su una battaglia del giocatore (null = nessuno)
 var _runner_year := 0                 ## anno giocato dal fine anno in corso
@@ -430,6 +436,15 @@ func _ready() -> void:
 	_border_layer.name = "Borders"
 	_world.add_child(_border_layer)
 	_world.move_child(_border_layer, _sprite.get_index() + 1)   # subito sopra la mappa
+	_decor_layer = DecorLayer.new()
+	_decor_layer.name = "Decor"
+	_decor_layer.camera = _camera
+	_world.add_child(_decor_layer)
+	_world.move_child(_decor_layer, _sprite.get_index() + 1)   # sopra la plancia, sotto confini, nomi e pedine
+	_aged_layer = AgedLayer.new()
+	_aged_layer.name = "Aged"
+	_world.add_child(_aged_layer)
+	_world.move_child(_aged_layer, _decor_layer.get_index() + 1)   # sopra plancia e decorazioni, sotto confini, nomi e pedine
 	_name_layer = NameLayer.new()
 	_name_layer.name = "Names"
 	_name_layer.camera = _camera
@@ -810,6 +825,7 @@ func _load_map() -> bool:
 	image.generate_mipmaps()
 	_region_map = RegionMap.new(lbm, _data)
 	_map_size = Vector2(lbm.width, lbm.height)
+	_aged_layer.set_map_size(_map_size)
 	# La texture può avere una risoluzione diversa dalla bitmap: la scala riporta tutto ai pixel della bitmap.
 	_sprite.texture = ImageTexture.create_from_image(image)
 	_sprite.scale = Vector2(lbm.width / float(image.get_width()), lbm.height / float(image.get_height()))
@@ -835,6 +851,8 @@ func _load_map() -> bool:
 	_compute_anchors(lbm)
 	if lbm is WorldMap:
 		_name_layer.set_regions(_data, lbm as WorldMap)   # la plancia del mondo non ha i nomi dipinti
+		_decor_layer.load_decorations((lbm as WorldMap).auror_variant)
+		_update_decor_button()
 	_top_bar.visible = false   # l'originale non ha barra in alto: tesoreria, anno e pulsanti stanno nella barra in basso
 	_hud.visible = true
 	_layout_hud()
@@ -963,6 +981,17 @@ func _build_map_options() -> void:
 	_map_tint_button = _make_button(Lang.t("Tinta (R)"))
 	_map_tint_button.pressed.connect(_toggle_religion_tint)
 	box.add_child(_map_tint_button)
+	_map_decor_button = _make_button(Lang.t("Nascondi le decorazioni della mappa"))
+	_map_decor_button.pressed.connect(func() -> void:
+		_decor_layer.set_shown(not _decor_layer.shown)
+		_update_decor_button())
+	_map_decor_button.visible = false   # solo sulla mappa del mondo, quando le decorazioni ci sono
+	box.add_child(_map_decor_button)
+	_map_aged_button = _make_button(Lang.t("Togli l'effetto anticato"))
+	_map_aged_button.pressed.connect(func() -> void:
+		_aged_layer.set_shown(not _aged_layer.shown)
+		_map_aged_button.text = Lang.t("Togli l'effetto anticato") if _aged_layer.shown else Lang.t("Rimetti l'effetto anticato"))
+	box.add_child(_map_aged_button)
 	var tilt := _make_button(Lang.t("Prospettiva piatta o inclinata (P)"))
 	tilt.pressed.connect(func() -> void:
 		if _projection.is_flat():
@@ -975,6 +1004,14 @@ func _build_map_options() -> void:
 	var help := _make_button(Lang.t("Comandi e tasti (H)"))
 	help.pressed.connect(func() -> void: _help_panel.visible = not _help_panel.visible)
 	box.add_child(help)
+
+
+## Pulsante delle decorazioni (rose dei venti, navi, mostri marini): visibile solo se la mappa ne ha.
+func _update_decor_button() -> void:
+	if _map_decor_button == null or _decor_layer == null:
+		return
+	_map_decor_button.visible = _decor_layer.item_count() > 0
+	_map_decor_button.text = Lang.t("Nascondi le decorazioni della mappa") if _decor_layer.shown else Lang.t("Mostra le decorazioni della mappa")
 
 
 func _toggle_map_options() -> void:
@@ -1121,6 +1158,7 @@ func _on_viewport_resized() -> void:
 	_border_layer.set_zoom(_zoom)
 	_clamp_camera()
 	_on_viewport_resized_alerts()
+	_fit_battle_panel()
 
 
 # --- Partita -------------------------------------------------------------------
@@ -7733,9 +7771,32 @@ func _show_battle_choice(pending: PendingBattle) -> void:
 	_battle_panel.set_picture(EventArt.theme_texture("battaglia_vittoria", pending.region_id()))
 	_battle_view.show_window(_state, data, _year_runner.policy if _year_runner != null else UserSettings.battle_policy())
 	_battle_panel.visible = true
-	_battle_panel.reset_size()
-	_battle_panel.call_deferred("reset_size")   # dopo che le etichette nuove hanno misurato il testo
+	_fit_battle_panel()
+	call_deferred("_fit_battle_panel")   # dopo che le etichette nuove hanno misurato il testo
 	_focus_region_if_known(pending.region_id())
+
+
+## La finestra di battaglia sta sempre nello schermo (con molte armate i pulsanti finivano sotto il bordo, 04/12/2026):
+## prima si accorcia la testata con l'immagine fino a BATTLE_HEADER_MIN, poi scorrono gli elenchi delle armate.
+func _fit_battle_panel() -> void:
+	if _battle_panel == null or not _battle_panel.visible:
+		return
+	var avail := get_viewport().get_visible_rect().size.y - 2.0 * BATTLE_PANEL_MARGIN
+	var full := _battle_panel.full_header_height()
+	_battle_panel.set_header_height(full)
+	_battle_view.fit_height(INF)
+	# fuori dal contenuto (cornice, margini, testata) misurato una volta: il contenuto si misura dai pezzi
+	var chrome := _battle_panel.get_combined_minimum_size().y - _battle_panel.body.get_combined_minimum_size().y
+	var excess := chrome + _battle_view.needed_height() - avail
+	if excess > 0.0:
+		var header := maxf(minf(BATTLE_HEADER_MIN, full), full - excess)
+		excess -= full - header
+		_battle_panel.set_header_height(header)
+	if excess > 0.0:
+		_battle_view.fit_height(_battle_view.needed_height() - excess)
+	_battle_panel.reset_size()
+	# ricentrata: ridotta dopo essere stata piu' alta, la finestra restava spostata verso l'alto
+	_battle_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 
 
 ## Porta la mappa sul luogo della battaglia, se la regione ha un punto di ancoraggio.
@@ -11192,8 +11253,13 @@ func _show_character_info_modern(c: Character) -> void:
 	chips.add_theme_constant_override("h_separation", 6)
 	chips.add_theme_constant_override("v_separation", 6)
 	side.add_child(chips)
-	for t in traits:
-		chips.add_child(_trait_chip(t))
+	var tips := CampaignUiText.vnv_tooltips(_state, c)   # ADR-189: effetti al passaggio del mouse
+	for i in traits.size():
+		var chip: Control = _trait_chip(traits[i])
+		if i < tips.size() and tips[i] != "":
+			chip.tooltip_text = tips[i]
+			chip.mouse_filter = Control.MOUSE_FILTER_STOP
+		chips.add_child(chip)
 	if traits.is_empty():
 		var none := Label.new()
 		none.text = Lang.t("nessuno per ora")

@@ -59,7 +59,14 @@ var counters := {}
 
 var title := ""              ## id della provincia che governa ("" = nessun titolo)
 var office := ""             ## carica di Stato: edificio associato in minuscolo ("" = nessuna)
-var army := 0                ## id dell'esercito che comanda (0 = nessuno)
+## id dell'esercito in cui si trova con la sua unita' (0 = nessuno). Ne comanda uno solo per esercito, quello di grado piu'
+## alto (GeneralUnits.precedence); gli altri restano nell'esercito con la loro unita' (04/12/2026).
+var army := 0:
+	set(value):
+		if army != value:
+			army = value
+			Character.placement_version += 1   # GameState.commander_of rifa' la sua cache
+static var placement_version := 0
 var region := ""             ## dove si trova quando non comanda un esercito
 var alive := true
 var old_age := 40            ## soglia di vecchiaia, estratta alla creazione

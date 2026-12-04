@@ -15,3 +15,6 @@ originale/
 
 # Installer: cartella di lavoro e file prodotti (installer/prepara_installer.py)
 installer/build/
+
+# Materiali di lavoro e verifiche locali (carte prima/dopo, sorgenti delle immagini): non vanno nel repo ne' nel gioco
+_ia_locale/

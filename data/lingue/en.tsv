@@ -2898,3 +2898,22 @@ Il nemico ordina: %s, %s.	The enemy orders: %s, %s.
 %s suona la ritirata.	%s sounds the retreat.
 Le flotte si muovono solo per mare (%s e' terra)	Fleets move only by sea (%s is land)
 La flotta %d e' gia' a %s	Fleet %d is already in %s
+%s e' una cosa sola con il suo cavaliere: non si congeda	%s is one with its rider: it cannot be dismissed
+%s e' con la sua unità in un altro esercito, dentro o fuori dal castello: uniteli prima	%s is with his unit in another army, one inside the castle and one outside: join them first
+L'esercito %d e' pieno: non c'e' posto per l'unità di %s	Army %d is full: there is no room for %s's unit
+Nell'esercito %d ogni unità ha già il suo generale	Every unit of army %d already has its general
+L'unità di %s è la sua guardia: non si congeda da sola	%s's unit is his guard: it cannot be dismissed on its own
+In sottordine: comanda %s. Separata, porta con sé il suo generale.	Second in command: %s leads. Split off, the unit takes its general along.
+ (con la sua unità nell'esercito %d)	 (with his unit in army %d)
+Nascondi le decorazioni della mappa	Hide the map decorations
+Mostra le decorazioni della mappa	Show the map decorations
+Togli l'effetto anticato	Remove the aged look
+Rimetti l'effetto anticato	Restore the aged look
+Mappa Mundi	Mappa Mundi
+Vizi e virtù di governatore e capo	Vices and virtues of governor and leader
+influenza	influence
+nel regno	across the realm
+nella provincia governata	in the governed province
+%s%% agricoltura %s	%s%% farming %s
+%s%% commercio %s	%s%% trade %s
+%s lealtà della popolazione %s	%s popular loyalty %s

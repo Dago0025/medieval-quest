@@ -112,6 +112,8 @@ static func _give_guard(state: GameState, c: Character, unit: UnitType, mounted:
 		var cheapest := -1
 		var cheapest_cost := 0
 		for i in army.stacks.size():
+			if army.stacks[i].general > 0:
+				continue   # l'unita' di un generale e' lui: non si stacca (04/12/2026)
 			var u := state.units.get_unit(army.stacks[i].unit_id)
 			var cost := u.cost if u != null else 0
 			if cheapest < 0 or cost < cheapest_cost:
@@ -124,6 +126,7 @@ static func _give_guard(state: GameState, c: Character, unit: UnitType, mounted:
 		other.stacks.append(moved)
 	var stack := state.new_stack(c.faction, unit.id, unit.men)
 	army.stacks.append(stack)
+	GeneralUnits.bind(army, stack, c)   # 04/12/2026: la guardia diventa la sua unita'
 	state.add_event(GameState.EV_ROYAL_GUARD, {
 		"fazione": c.faction,
 		"regione": army.region,

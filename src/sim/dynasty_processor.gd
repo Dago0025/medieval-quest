@@ -31,6 +31,7 @@ static func process_year(state: GameState) -> void:
 	_after_battles(state)
 	_province_influence(state)
 	_tax_counters(state)
+	VnvYearly.process_year(state)   # ADR-189: vizi e virtu' di istruzione, religione, sviluppo e ozio
 	_aging(state, new_year)
 	_coming_of_age(state, new_year)
 	_successions(state, new_year)
@@ -161,10 +162,13 @@ static func _roll_star(state: GameState, c: Character, won: bool, region_id: Str
 
 
 ## Assegna i vizi e le virtu' delle catene attive il cui contatore ha raggiunto la soglia di un livello
-## piu' alto di quello posseduto (EV_VNV_GAINED).
-static func check_vnv(state: GameState, c: Character) -> void:
+## piu' alto di quello posseduto (EV_VNV_GAINED). Con `only_counters` guarda solo le catene di quei contatori (VnvYearly:
+## i contatori alzati nell'anno, per non ripassare tutte le catene di ogni personaggio).
+static func check_vnv(state: GameState, c: Character, only_counters: Dictionary = {}) -> void:
 	var rules := state.rules.vnv
 	for chain in rules.order:
+		if not only_counters.is_empty() and not only_counters.has(rules.counter_of(chain)):
+			continue
 		if rules.leader_only(chain) and c.role != Character.ROLE_LEADER:
 			continue
 		var count := int(c.counters.get(rules.counter_of(chain), 0))
@@ -676,13 +680,22 @@ static func _hero_region(state: GameState, hero: HeroesData.FamousHero) -> Strin
 static func ensure_commanders(state: GameState, rng: RandomNumberGenerator, at_year: int) -> void:
 	if state.characters.is_empty():
 		return
+	state.invalidate_commanders()   # stelle e ruoli cambiati nell'anno
+	GeneralUnits.sync(state)
 	var commanded := {}
 	for c in state.characters:
 		if not c.alive or c.army <= 0:
 			continue
 		var a := state.army(c.army)
-		if a == null or a.faction != c.faction or commanded.has(c.army):
+		if a == null or a.faction != c.faction:
 			c.army = 0
+			continue
+		if not a.is_fleet and GeneralUnits.stack_of(a, c) < 0:
+			c.army = 0   # 04/12/2026: in un esercito di terra si sta con la propria unita'; senza resta libero nella regione
+			c.region = a.region
+			continue
+		if commanded.has(c.army) and a.is_fleet:
+			c.army = 0   # una flotta ha un solo personaggio a bordo
 			continue
 		c.region = a.region
 		commanded[c.army] = true
@@ -697,6 +710,7 @@ static func ensure_commanders(state: GameState, rng: RandomNumberGenerator, at_y
 		pick.army = a.id
 		pick.region = a.region
 		commanded[a.id] = true
+	GeneralUnits.sync(state)   # i nuovi comandanti prendono la loro unita'
 
 
 static func _free_character(state: GameState, faction_id: String, region_id: String, at_year: int) -> Character:

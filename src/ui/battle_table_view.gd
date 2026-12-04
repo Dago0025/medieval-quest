@@ -39,6 +39,8 @@ const GREEN_GOOD := Color("2f5d23")
 const OCHRE := Color("a5781f")
 const PLAQUE_FAINT := Color("c3b08a")
 const CASTLE_NAMES := ["Forte", "Mastio", "Castello", "Cittadella", "Fortezza"]
+const TRAY_ROWS := 2            ## file di tessere che il vassoio chiede da solo; le altre scorrono
+const SCROLL_BAR := 12          ## larghezza lasciata alla barra di scorrimento del vassoio
 
 var _state: GameState
 var _pending: PendingBattle
@@ -354,7 +356,7 @@ func _refresh_left() -> void:
 	_clear(_left_sheet)
 	_left_sheet.custom_minimum_size.x = _p(290 if not _playing else 270)
 	var box := _vbox(10)
-	_left_sheet.add_child(box)
+	_left_sheet.add_child(_scrolled(box))
 	if _playing:
 		_left_play(box)
 		return
@@ -398,7 +400,9 @@ func _refresh_left() -> void:
 	tray.columns = 4
 	tray.add_theme_constant_override("h_separation", _p(7))
 	tray.add_theme_constant_override("v_separation", _p(7))
-	var card_w := (_p(290) - 2 * _p(14) - 3 * _p(7)) / 4
+	# spazio per la barra di scorrimento: con un'armata piena il vassoio scorre (04/12/2026, «spinge in basso i pulsanti»)
+	var card_w := (_p(290) - 2 * _p(14) - 3 * _p(7) - _p(SCROLL_BAR)) / 4
+	var in_tray := 0
 	for u in _battle.side_units(_side):
 		if u.army_number != _tab or _placement.has(u.key()):
 			continue
@@ -408,10 +412,17 @@ func _refresh_left() -> void:
 			_refresh()})
 		card.tooltip_text = _unit_label(u)
 		tray.add_child(card)
-	box.add_child(tray)
+		in_tray += 1
+	# il vassoio prende lo spazio libero del foglio e scorre se le tessere non ci stanno; da solo ne chiede al massimo
+	# TRAY_ROWS file, cosi' il foglio non allunga piu' la pagina oltre lo schermo
+	var tray_scroll := _scrolled(tray)
+	tray_scroll.name = "Vassoio"
+	var rows := ceili(in_tray / 4.0)
+	var shown_rows := mini(rows, TRAY_ROWS)
+	tray_scroll.custom_minimum_size.y = shown_rows * _p(60) + maxi(0, shown_rows - 1) * _p(7)
+	box.add_child(tray_scroll)
 	var chosen := _unit_by_key(_selected)
 	box.add_child(_text(Lang.t("Scelta: %s") % _unit_label(chosen) if chosen != null else "", 14, WINE, "bold", true))
-	box.add_child(_spacer())
 	var total := _battle.rules.rows * _battle.columns
 	box.add_child(_note(Lang.t("Fino a %d tessere per parte su %d colonne. Le unità in più restano [b]rinforzi[/b] ed entrano dalla fase di mischia nelle caselle libere della riserva.") % [total, _battle.columns]))
 
@@ -1022,7 +1033,7 @@ func _refresh_right() -> void:
 	_clear(_right_sheet)
 	_right_sheet.custom_minimum_size.x = _p(300 if not _playing else 320)
 	var box := _vbox(11 if not _playing else 10)
-	_right_sheet.add_child(box)
+	_right_sheet.add_child(_scrolled(box))
 	if _playing:
 		_right_play(box)
 		return
@@ -1134,8 +1145,6 @@ func _right_play(box: VBoxContainer) -> void:
 	box.add_child(_rule())
 	box.add_child(_caps(Lang.t("Cronaca")))
 	var lines := _vbox(7)
-	lines.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	lines.clip_contents = true
 	var start := maxi(0, _log.size() - 9)
 	for i in range(start, _log.size()):
 		var entry: Array = _log[i]
@@ -1147,7 +1156,15 @@ func _right_play(box: VBoxContainer) -> void:
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(t)
 		lines.add_child(row)
-	box.add_child(lines)
+	# la cronaca scorre nello spazio che resta e mostra sempre l'ultima riga (con molte armate l'elenco sopra cresce)
+	var chronicle := _scrolled(lines)
+	chronicle.name = "Cronaca"
+	chronicle.custom_minimum_size.y = _p(120)
+	box.add_child(chronicle)
+	var bar := chronicle.get_v_scroll_bar()
+	bar.changed.connect(func() -> void:
+		if is_instance_valid(chronicle):
+			chronicle.scroll_vertical = int(bar.max_value))
 
 
 ## Tenuta di un'armata: uomini non in rotta sugli uomini di partenza, in percentuale.
@@ -2327,6 +2344,20 @@ func _pad(child: Control, horizontal: int, top: int, bottom := -1) -> MarginCont
 	m.add_theme_constant_override("margin_bottom", _p(top if bottom < 0 else bottom))
 	m.add_child(child)
 	return m
+
+
+## Contenitore che scorre in verticale: riempie lo spazio del genitore (gli spaziatori di `content` funzionano come
+## prima) e, se il contenuto e' piu' alto, scorre invece di allungare la pagina oltre lo schermo.
+func _scrolled(content: Control) -> ScrollContainer:
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.add_child(content)
+	return sc
 
 
 func _spacer() -> Control:

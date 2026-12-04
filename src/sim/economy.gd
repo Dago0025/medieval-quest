@@ -35,10 +35,12 @@ static func province_income(state: GameState, province: ProvinceState, acumen: D
 	var factor := acumen_multiplier(state, province, acumen)
 	var income_factor := province.temp_factor(ProvinceState.TEMP_INCOME) * LegendarySites.region_factor(state, province.id, "reddito")   # luoghi leggendari
 	var traits := rules.traits   # ADR-089: tratti storici della fazione proprietaria
-	var farm := roundi(float(region.income) * rules.annual_scale * rules.farm_multiplier(province.level_of(rules.farm_family)) * rules.tax_multiplier(province.tax_level) * factor * province.temp_factor(ProvinceState.TEMP_FARM) * income_factor * traits.farm_factor(province.owner) * LegendarySites.region_factor(state, province.id, "agricoltura"))
+	var vnv_farm := vnv_factor(state, province, acumen, "agricoltura")   # ADR-189: vizi e virtu' del governatore e del capo
+	var vnv_trade := vnv_factor(state, province, acumen, "commercio")
+	var farm := roundi(float(region.income) * rules.annual_scale * rules.farm_multiplier(province.level_of(rules.farm_family)) * rules.tax_multiplier(province.tax_level) * factor * province.temp_factor(ProvinceState.TEMP_FARM) * income_factor * traits.farm_factor(province.owner) * LegendarySites.region_factor(state, province.id, "agricoltura") * vnv_farm)
 	var mines := roundi(float(mine_income(state, province)) * rules.mine_scale * income_factor * traits.mine_factor(province.owner) * LegendarySites.region_factor(state, province.id, "miniere"))
 	var parts := trade_breakdown(state, province, region, factor)
-	var trade := roundi(float(int(parts["locale"]) + int(parts["marittimo"]) + int(parts["importazioni"])) * income_factor * traits.trade_factor(province.owner) * LegendarySites.region_factor(state, province.id, "commercio"))
+	var trade := roundi(float(int(parts["locale"]) + int(parts["marittimo"]) + int(parts["importazioni"])) * income_factor * traits.trade_factor(province.owner) * LegendarySites.region_factor(state, province.id, "commercio") * vnv_trade)
 	result["commercio_locale"] = int(parts["locale"])
 	result["commercio_marittimo"] = int(parts["marittimo"])
 	result["importazioni"] = int(parts["importazioni"])
@@ -317,17 +319,43 @@ static func faction_upkeep(state: GameState, faction_id: String) -> int:
 static func acumen_table(state: GameState) -> Dictionary:
 	var governors := {}
 	var leaders := {}
+	var governor_chars := {}
+	var leader_chars := {}
 	for c in state.characters:
 		if not c.alive:
 			continue
 		var value := c.effective(Character.ATTR_ACUMEN, state.rules, state.campaign)
 		if c.title != "":
 			governors[c.title] = value
+			governor_chars[c.title] = c
 		if c.role == Character.ROLE_LEADER:
 			leaders[c.faction] = value
+			leader_chars[c.faction] = c
 	if governors.is_empty() and leaders.is_empty():
 		return {}
-	return {"governatori": governors, "capi": leaders}
+	# ADR-189: effetti dei vizi e delle virtu' su agricoltura e commercio, solo per le province che ne hanno
+	var vnv := {}
+	for pv in state.provinces:
+		var g: Character = governor_chars.get(pv.id, null)
+		var k: Character = leader_chars.get(pv.owner, null)
+		var farm := VnvYearly.value_with(state, pv, g, k, "agricoltura")
+		var trade := VnvYearly.value_with(state, pv, g, k, "commercio")
+		if farm != 0 or trade != 0:
+			vnv[pv.id] = {"agricoltura": farm, "commercio": trade}
+	return {"governatori": governors, "capi": leaders, "vnv": vnv}
+
+
+## Fattore di agricoltura o commercio dovuto ai vizi e alle virtu' (ADR-189): dalla tabella di `acumen_table` se c'e',
+## altrimenti calcolato sulla provincia.
+static func vnv_factor(state: GameState, province: ProvinceState, table: Dictionary, key: String) -> float:
+	var pct := 0
+	if table.has("vnv"):
+		var rows: Dictionary = table["vnv"]
+		var row: Dictionary = rows.get(province.id, {})
+		pct = int(row.get(key, 0))
+	elif table.is_empty():
+		pct = VnvYearly.province_value(state, province, key)
+	return 1.0 if pct == 0 else maxf(0.1, 1.0 + float(pct) / 100.0)
 
 
 ## Moltiplicatore di agricoltura e commercio per l'acume (1,0 senza personaggi). Se la tabella e' vuota

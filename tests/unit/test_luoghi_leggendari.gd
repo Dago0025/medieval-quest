@@ -55,7 +55,7 @@ func _world() -> GameState:
 func test_il_catalogo_reale_e_senza_errori(t: TestContext) -> void:
 	var sites := LegendarySites.load_file()
 	t.assert_eq(sites.errors.size(), 0, "nessun errore: %s" % ", ".join(sites.errors))
-	t.assert_eq(sites.sites.size(), 39, "38 luoghi piu' il Trono d'Oro")
+	t.assert_eq(sites.sites.size(), 50, "49 luoghi piu' il Trono d'Oro (11 nuovi il 04/12/2026)")
 	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/mappa_mondo/mondo.json"))
 	var ids := {}
 	for r in info["regions"]:

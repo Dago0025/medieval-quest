@@ -56,6 +56,8 @@ static func info(state: GameState, army: Army, index: int) -> Dictionary:
 	var note := ""
 	if index == CampaignUiText.commander_stack(state, army):
 		note = CampaignUiText.commander_stack_note(state, army)
+	elif index >= 0 and index < army.stacks.size() and GeneralUnits.general_of(state, army, army.stacks[index]) != null:
+		note = CampaignUiText.general_stack_note(state, army, GeneralUnits.general_of(state, army, army.stacks[index]))
 	return {
 		"unita": st.unit_id,
 		"nome": CampaignUiText.unit_name(st.unit_id),

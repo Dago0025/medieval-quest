@@ -110,6 +110,7 @@ static func rest_of_year(state: GameState, ctx: Dictionary) -> Dictionary:
 	AurorUnits.ensure_king_guard(state)   # ADR-074: il re degli Auror ha sempre i Corazzieri del Drago
 	HistoricalLimits.update_contact(state)   # ADR-114: arrivo degli europei nelle Americhe (cavalli ai popoli del Nuovo Mondo)
 	RoyalGuard.ensure(state)   # ADR-114: ogni capo combatte con un'unita' a cavallo (a piedi chi non ha cavalli)
+	GeneralUnits.sync(state)   # 04/12/2026: ogni generale nella sua unita' (guardie nuove, successioni, prigionieri)
 	Rivalry.decay(state)   # «IA competitiva» §3.6: i rancori calano ogni anno
 	for f in state.factions:
 		f.close_year()   # saldo reale dell'anno e spese per voce (2026-11-13)
