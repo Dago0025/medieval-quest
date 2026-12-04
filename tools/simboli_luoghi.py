@@ -543,4 +543,7 @@ SIMBOLI = {
     "kaaba": kaaba, "ziggurat": ziggurat, "conchiglia": scallop, "muraglia": great_wall, "monte": mountain, "torri": towers,
     "loto": lotus, "cupola": dome, "libro": book, "gemma": gem, "corona": crown, "gradoni": step_pyramid, "tumulo": mound,
     "sole": sun, "fontana": fountain, "citta": city, "alghe": weed, "terrazze": terraces, "trono": throne,
+    # luoghi del 04/12/2026: simboli dipinti (tools/simboli_dipinti); a codice resta un ripiego simile
+    "astrolabio": sun, "facciata": temple, "porta_ferro": rampart, "campane": dome, "bodhi": tree, "impronta": mountain,
+    "stupa": dome, "roccia_rossa": mound, "kukulkan": step_pyramid, "colibri": labyrinth, "onda": whirlpool,
 }

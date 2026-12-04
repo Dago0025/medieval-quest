@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://4gw0mi2iaan"
-path="res://.godot/imported/loto_storico.png-3e58319820fc2f56af956b1b6648f41b.ctex"
+uid="uid://iji20eljwmqw"
+path="res://.godot/imported/facciata_storico.png-53fd4d6a8de962e891579c5ed28fbb39.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/luoghi/simboli/loto_storico.png"
-dest_files=["res://.godot/imported/loto_storico.png-3e58319820fc2f56af956b1b6648f41b.ctex"]
+source_file="res://assets/luoghi/simboli/facciata_storico.png"
+dest_files=["res://.godot/imported/facciata_storico.png-53fd4d6a8de962e891579c5ed28fbb39.ctex"]
 
 [params]
 

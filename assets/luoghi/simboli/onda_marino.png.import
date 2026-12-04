@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b8ykdu8uuy474"
-path="res://.godot/imported/vallo_mitologico.png-83b738d927c1e01cec234a035663b871.ctex"
+uid="uid://brfv0mbnlyink"
+path="res://.godot/imported/onda_marino.png-76785d8f6b2bac990890d9937e37f1a6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/luoghi/simboli/vallo_mitologico.png"
-dest_files=["res://.godot/imported/vallo_mitologico.png-83b738d927c1e01cec234a035663b871.ctex"]
+source_file="res://assets/luoghi/simboli/onda_marino.png"
+dest_files=["res://.godot/imported/onda_marino.png-76785d8f6b2bac990890d9937e37f1a6.ctex"]
 
 [params]
 

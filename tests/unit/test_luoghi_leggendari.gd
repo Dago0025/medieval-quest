@@ -350,3 +350,11 @@ func test_roma_a_sud_del_porto(t: TestContext) -> void:
 	var roma = sites.site("roma")
 	t.assert_true(port != Vector2.ZERO, "Roma ha il porto")
 	t.assert_true(roma.position.y > port.y and roma.position.distance_to(port) < 40.0, "a sud del porto: %s, porto %s" % [roma.position, port])
+
+
+## Ogni luogo ha un simbolo suo (richiesta di Federico del 04/12/2026: i luoghi nuovi riusavano i medaglioni di altri).
+func test_ogni_luogo_ha_il_suo_medaglione(t: TestContext) -> void:
+	var seen := {}
+	for s in LegendarySites.load_file().sites:
+		t.assert_false(seen.has(s.symbol), "%s: simbolo %s gia' usato da %s" % [s.id, s.symbol, seen.get(s.symbol, "")])
+		seen[s.symbol] = s.id

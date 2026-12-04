@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cq1csc5diqwgy"
-path="res://.godot/imported/albero_storico.png-cb4e0d89f36612f8e47398dce050f52c.ctex"
+uid="uid://evh2prk2vybr"
+path="res://.godot/imported/roccia_rossa_mitologico.png-27dbcc2853ef8d3426af69571f1df141.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/luoghi/simboli/albero_storico.png"
-dest_files=["res://.godot/imported/albero_storico.png-cb4e0d89f36612f8e47398dce050f52c.ctex"]
+source_file="res://assets/luoghi/simboli/roccia_rossa_mitologico.png"
+dest_files=["res://.godot/imported/roccia_rossa_mitologico.png-27dbcc2853ef8d3426af69571f1df141.ctex"]
 
 [params]
 
