@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b0hei0rrd3pjt"
+path="res://.godot/imported/messaggero_delle_stelle.webp-b4d556a4236e63c6724e6656ba30b234.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/eventi/storici/messaggero_delle_stelle.webp"
+dest_files=["res://.godot/imported/messaggero_delle_stelle.webp-b4d556a4236e63c6724e6656ba30b234.ctex"]
 
 [params]
 

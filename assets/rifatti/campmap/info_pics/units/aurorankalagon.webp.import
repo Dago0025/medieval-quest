@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://77m1hdxewswi"
+path="res://.godot/imported/aurorankalagon.webp-d907422bcb4294b0b61c04774a48f857.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/aurorankalagon.webp"
+dest_files=["res://.godot/imported/aurorankalagon.webp-d907422bcb4294b0b61c04774a48f857.ctex"]
 
 [params]
 

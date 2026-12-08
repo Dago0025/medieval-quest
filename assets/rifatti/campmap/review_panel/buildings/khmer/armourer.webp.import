@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cxkiq5fx7rh5r"
+path="res://.godot/imported/armourer.webp-d922af85b8de567a6adcb57157bc6a8a.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/khmer/armourer.webp"
+dest_files=["res://.godot/imported/armourer.webp-d922af85b8de567a6adcb57157bc6a8a.ctex"]
 
 [params]
 

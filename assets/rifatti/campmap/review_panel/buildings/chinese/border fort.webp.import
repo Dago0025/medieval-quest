@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ddqi120ydq8l5"
+path="res://.godot/imported/border fort.webp-52ae937f42078e3e4d575db21c4e42a7.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/chinese/border fort.webp"
+dest_files=["res://.godot/imported/border fort.webp-52ae937f42078e3e4d575db21c4e42a7.ctex"]
 
 [params]
 

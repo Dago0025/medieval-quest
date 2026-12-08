@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dsec1iw0au0g8"
+path="res://.godot/imported/military academy.webp-189cc2f670141adf47d93f95bd803e5f.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/auror/military academy.webp"
+dest_files=["res://.godot/imported/military academy.webp-189cc2f670141adf47d93f95bd803e5f.ctex"]
 
 [params]
 

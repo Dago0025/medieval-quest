@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://kf8hm8gncdk2"
+path="res://.godot/imported/kaaba_storico.webp-f5c445e95a215bddecb1ac64237afddc.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/luoghi/simboli/kaaba_storico.webp"
+dest_files=["res://.godot/imported/kaaba_storico.webp-f5c445e95a215bddecb1ac64237afddc.ctex"]
 
 [params]
 

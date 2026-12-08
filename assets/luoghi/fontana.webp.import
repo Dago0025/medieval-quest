@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dych8pf87t3rc"
+path="res://.godot/imported/fontana.webp-099294d564a707f3c7259bb37a8865d7.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/luoghi/fontana.webp"
+dest_files=["res://.godot/imported/fontana.webp-099294d564a707f3c7259bb37a8865d7.ctex"]
 
 [params]
 

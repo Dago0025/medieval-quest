@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c8r2u2wn18uuk"
+path="res://.godot/imported/icon_heretic.webp-e36fd20cc636200267c3dbf2c1bee01b.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/parchments/icon_heretic.webp"
+dest_files=["res://.godot/imported/icon_heretic.webp-e36fd20cc636200267c3dbf2c1bee01b.ctex"]
 
 [params]
 

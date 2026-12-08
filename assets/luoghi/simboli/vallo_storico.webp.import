@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b04g5882pceja"
+path="res://.godot/imported/vallo_storico.webp-91b7c85768c12c0ef1bfc588a58d4294.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/luoghi/simboli/vallo_storico.webp"
+dest_files=["res://.godot/imported/vallo_storico.webp-91b7c85768c12c0ef1bfc588a58d4294.ctex"]
 
 [params]
 

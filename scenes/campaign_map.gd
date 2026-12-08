@@ -414,6 +414,7 @@ var _unit_info_type: Label
 var _unit_info_leader: Label
 var _unit_info_text: Label
 var _unit_info_desc_head: Label
+var _unit_info_quote: PanelContainer
 var _unit_info_sections: VBoxContainer
 var _unit_info_scroll: ScrollContainer
 var _unit_info_costs: GridContainer
@@ -9038,11 +9039,14 @@ func _build_unit_info_panel() -> void:
 	desc_head.theme_type_variation = "Subtitle"
 	right.add_child(desc_head)
 	_unit_info_desc_head = desc_head
+	_unit_info_quote = PanelContainer.new()
+	_unit_info_quote.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	right.add_child(_unit_info_quote)
 	_unit_info_text = Label.new()
 	_unit_info_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_unit_info_text.custom_minimum_size = Vector2(INFO_RIGHT_WIDTH, 0)
+	_unit_info_text.custom_minimum_size = Vector2(INFO_RIGHT_WIDTH - 24.0, 0)
 	_unit_info_text.add_theme_font_size_override("font_size", 15)
-	right.add_child(_unit_info_text)
+	_unit_info_quote.add_child(_unit_info_text)
 
 
 ## Fondo della vetrina: carta piu' scura in basso, un'ombra ovale per terra sotto la figura.
@@ -9128,11 +9132,34 @@ func _set_unit_info_side(tex: Texture2D) -> void:
 	# 08/12/2026 (Federico): con la card a tutto lato descrizione in cima e dati raggruppati sotto (i costi vanno nel
 	# riquadro dell'arruolamento, _info_unit_compact); per gli edifici l'ordine di prima
 	_unit_info_costs.visible = not on
-	var order: Array = [_unit_info_leader, _unit_info_desc_head, _unit_info_text, _unit_info_sections] if on \
-		else [_unit_info_leader, _unit_info_sections, _unit_info_desc_head, _unit_info_text]
+	var order: Array = [_unit_info_leader, _unit_info_desc_head, _unit_info_quote, _unit_info_sections] if on \
+		else [_unit_info_leader, _unit_info_sections, _unit_info_desc_head, _unit_info_quote]
 	for i in order.size():
 		_unit_info_right.move_child(order[i], i)
 	_unit_info_desc_head.visible = not on
+	# 08/12/2026 (Federico): descrizione in evidenza come una citazione, filo d'oro a sinistra e corsivo
+	if on:
+		var q := StyleBoxFlat.new()
+		q.bg_color = Color(1.0, 0.98, 0.92, 0.45)
+		q.border_color = UiTheme.GOLD_DEEP
+		q.border_width_left = 3
+		q.corner_radius_top_right = 8
+		q.corner_radius_bottom_right = 8
+		q.content_margin_left = 16
+		q.content_margin_right = 12
+		q.content_margin_top = 10
+		q.content_margin_bottom = 10
+		_unit_info_quote.add_theme_stylebox_override("panel", q)
+		var it := UiTheme.italic_font()
+		if it != null:
+			_unit_info_text.add_theme_font_override("font", it)
+		_unit_info_text.add_theme_font_size_override("font_size", 16)
+		_unit_info_text.add_theme_color_override("font_color", UiTheme.INK_TITLE)
+	else:
+		_unit_info_quote.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		_unit_info_text.remove_theme_font_override("font")
+		_unit_info_text.add_theme_font_size_override("font_size", 15)
+		_unit_info_text.remove_theme_color_override("font_color")
 	for side in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
 		_unit_info_margin.add_theme_constant_override(side, 22 if on else (12 if side.ends_with("left") or side.ends_with("right") else 10))
 	if on:
@@ -9319,11 +9346,21 @@ func _info_unit_compact(data: Dictionary) -> void:
 		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var ratio := clampf(float(men) / float(full), 0.0, 1.0)
-		bar.draw.connect(func() -> void:
+		bar.draw.connect(func() -> void:   # 08/12/2026: barra stondata
 			var sz := bar.size
-			bar.draw_rect(Rect2(Vector2.ZERO, sz), Color(UiTheme.LEATHER, 0.25))
-			bar.draw_rect(Rect2(Vector2.ZERO, Vector2(sz.x * ratio, sz.y)), UiTheme.INK_GOOD if ratio >= 0.75 else (Color("a87a1c") if ratio >= 0.4 else UiTheme.INK_BAD))
-			bar.draw_rect(Rect2(Vector2.ZERO, sz), Color(UiTheme.LEATHER, 0.8), false, 1.0))
+			var back := StyleBoxFlat.new()
+			back.bg_color = Color(UiTheme.LEATHER, 0.22)
+			back.border_color = Color(UiTheme.LEATHER, 0.6)
+			back.set_border_width_all(1)
+			back.set_corner_radius_all(int(sz.y / 2.0))
+			back.anti_aliasing = true
+			bar.draw_style_box(back, Rect2(Vector2.ZERO, sz))
+			if ratio > 0.0:
+				var fill := StyleBoxFlat.new()
+				fill.bg_color = UiTheme.INK_GOOD if ratio >= 0.75 else (Color("a87a1c") if ratio >= 0.4 else UiTheme.INK_BAD)
+				fill.set_corner_radius_all(int(sz.y / 2.0))
+				fill.anti_aliasing = true
+				bar.draw_style_box(fill, Rect2(Vector2.ZERO, Vector2(maxf(sz.y, sz.x * ratio), sz.y))))
 		line.add_child(bar)
 		stats.add_child(line)
 		tiles.append(_info_tile(Lang.t("Valore"), str(int(stack["valore"])), Lang.t("Esperienza della pila")))
@@ -9356,7 +9393,7 @@ func _info_unit_compact(data: Dictionary) -> void:
 		v.text = str(row[1])
 		v.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		v.custom_minimum_size = Vector2(INFO_RIGHT_WIDTH - INFO_LABEL_WIDTH - 40.0, 0)
+		v.custom_minimum_size = Vector2(INFO_RIGHT_WIDTH - INFO_LABEL_WIDTH - 20.0, 0)
 		v.add_theme_font_size_override("font_size", 14)
 		line.add_child(v)
 		rec.add_child(line)
@@ -9364,18 +9401,11 @@ func _info_unit_compact(data: Dictionary) -> void:
 
 ## Riquadro di pergamena chiara con titolo piccolo in maiuscoletto, dentro le sezioni della scheda; restituisce il contenitore.
 func _info_group(title: String) -> VBoxContainer:
-	var panel := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(1.0, 0.98, 0.92, 0.55)
-	sb.border_color = Color(UiTheme.LEATHER, 0.35)
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(10)
-	sb.set_content_margin_all(10)
-	panel.add_theme_stylebox_override("panel", sb)
-	_unit_info_sections.add_child(panel)
-	var box := VBoxContainer.new()
+	var box := VBoxContainer.new()   # 08/12/2026 (Federico): senza cornice, solo titolo e contenuto
 	box.add_theme_constant_override("separation", 6)
-	panel.add_child(box)
+	_unit_info_sections.add_child(box)
+	if _unit_info_sections.get_child_count() > 1:
+		box.add_child(UiTheme.divider())
 	var t := Label.new()
 	t.text = title.to_upper()
 	t.add_theme_font_size_override("font_size", 12)
@@ -9392,7 +9422,7 @@ func _info_compact_grid(box: VBoxContainer, tiles: Array[PanelContainer], column
 	grid.add_theme_constant_override("h_separation", 6)
 	grid.add_theme_constant_override("v_separation", 6)
 	box.add_child(grid)
-	var w := (INFO_RIGHT_WIDTH - 20.0 - 6.0 * (columns - 1)) / columns
+	var w := (INFO_RIGHT_WIDTH - 6.0 * (columns - 1)) / columns
 	for t in tiles:
 		t.custom_minimum_size = Vector2(w, 0)
 		grid.add_child(t)

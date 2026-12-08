@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://2ny8ahdx8yib"
+path="res://.godot/imported/cnosso.webp-a1b193135e0154d8a1f160a223f54bcc.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/luoghi/cnosso.webp"
+dest_files=["res://.godot/imported/cnosso.webp-a1b193135e0154d8a1f160a223f54bcc.ctex"]
 
 [params]
 

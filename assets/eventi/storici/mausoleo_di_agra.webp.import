@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://djl063mf7b3o7"
+path="res://.godot/imported/mausoleo_di_agra.webp-ff0e8c934500392bedb1dc36cc36e216.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/eventi/storici/mausoleo_di_agra.webp"
+dest_files=["res://.godot/imported/mausoleo_di_agra.webp-ff0e8c934500392bedb1dc36cc36e216.ctex"]
 
 [params]
 

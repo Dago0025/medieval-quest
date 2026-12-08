@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dd5xmapyufdno"
+path="res://.godot/imported/storia_di_genji.webp-5d3d86f1fd405b2e462a44873d3a50da.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/eventi/storici/storia_di_genji.webp"
+dest_files=["res://.godot/imported/storia_di_genji.webp-5d3d86f1fd405b2e462a44873d3a50da.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dvrth2atlnr3g"
+path="res://.godot/imported/aurordragonbombard.webp-64b179f269e383b57781aa074c1630ec.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/aurordragonbombard.webp"
+dest_files=["res://.godot/imported/aurordragonbombard.webp-64b179f269e383b57781aa074c1630ec.ctex"]
 
 [params]
 

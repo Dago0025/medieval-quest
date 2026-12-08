@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c6auswqyn5grl"
+path="res://.godot/imported/arquebusier.webp-9b7c0acc85de5fabd9cc6b2069d5eca6.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/arquebusier.webp"
+dest_files=["res://.godot/imported/arquebusier.webp-9b7c0acc85de5fabd9cc6b2069d5eca6.ctex"]
 
 [params]
 

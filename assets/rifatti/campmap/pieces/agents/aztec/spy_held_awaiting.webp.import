@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bq2645x3uxqep"
+path="res://.godot/imported/spy_held_awaiting.webp-4b36a51e8cc38593c18fa823a5afdeb9.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/pieces/agents/aztec/spy_held_awaiting.webp"
+dest_files=["res://.godot/imported/spy_held_awaiting.webp-4b36a51e8cc38593c18fa823a5afdeb9.ctex"]
 
 [params]
 

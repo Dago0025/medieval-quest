@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ds82p54l2rfut"
+path="res://.godot/imported/armourers guild.webp-20b5462623e34e2644e75f0722209cde.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/aztec/armourers guild.webp"
+dest_files=["res://.godot/imported/armourers guild.webp-20b5462623e34e2644e75f0722209cde.ctex"]
 
 [params]
 

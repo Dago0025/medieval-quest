@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dfshmvh37nkdj"
+path="res://.godot/imported/spy.webp-c667513f10a3492afa2be2aacae026e7.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/agents/inca/spy.webp"
+dest_files=["res://.godot/imported/spy.webp-c667513f10a3492afa2be2aacae026e7.ctex"]
 
 [params]
 

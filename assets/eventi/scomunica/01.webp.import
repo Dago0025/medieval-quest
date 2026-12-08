@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://5r26lnflsvnm"
+path="res://.godot/imported/01.webp-ebbadd9e67e0b65683438325b4a12b84.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/eventi/scomunica/01.webp"
+dest_files=["res://.godot/imported/01.webp-ebbadd9e67e0b65683438325b4a12b84.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://n8tg4ebgvhey"
+path="res://.godot/imported/metalsmiths workshop.webp-f2920a3925c465dd91fd2d55e20765ee.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/mississippian/metalsmiths workshop.webp"
+dest_files=["res://.godot/imported/metalsmiths workshop.webp-f2920a3925c465dd91fd2d55e20765ee.ctex"]
 
 [params]
 

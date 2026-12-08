@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bv3t0ooj3y2qs"
+path="res://.godot/imported/crusade.webp-6275ca8be959d18de376422cebcd9fa3.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/agents/crusade.webp"
+dest_files=["res://.godot/imported/crusade.webp-6275ca8be959d18de376422cebcd9fa3.ctex"]
 
 [params]
 

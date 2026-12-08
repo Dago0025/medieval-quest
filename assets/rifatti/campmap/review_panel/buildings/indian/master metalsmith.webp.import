@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bywujguiyd58c"
+path="res://.godot/imported/master metalsmith.webp-edeed5abf05087ff93d1bbf47ccee1b8.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/indian/master metalsmith.webp"
+dest_files=["res://.godot/imported/master metalsmith.webp-edeed5abf05087ff93d1bbf47ccee1b8.ctex"]
 
 [params]
 

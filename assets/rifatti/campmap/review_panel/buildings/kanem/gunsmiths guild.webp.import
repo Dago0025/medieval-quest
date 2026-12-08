@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d1bxd6boslbmd"
+path="res://.godot/imported/gunsmiths guild.webp-167f3ff461e8801da584e6b1a4396e42.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/kanem/gunsmiths guild.webp"
+dest_files=["res://.godot/imported/gunsmiths guild.webp-167f3ff461e8801da584e6b1a4396e42.ctex"]
 
 [params]
 

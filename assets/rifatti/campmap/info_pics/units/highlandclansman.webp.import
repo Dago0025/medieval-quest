@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://udwa3f4b0rlh"
+path="res://.godot/imported/highlandclansman.webp-48a267e16eafa8a129a47240fa9c3e6a.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/highlandclansman.webp"
+dest_files=["res://.godot/imported/highlandclansman.webp-48a267e16eafa8a129a47240fa9c3e6a.ctex"]
 
 [params]
 

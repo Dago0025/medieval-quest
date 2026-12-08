@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b117ri5tcturo"
+path="res://.godot/imported/tumulo_storico.webp-ae6e3c3e81dabaa8c982dc3b2de996e5.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/luoghi/simboli/tumulo_storico.webp"
+dest_files=["res://.godot/imported/tumulo_storico.webp-ae6e3c3e81dabaa8c982dc3b2de996e5.ctex"]
 
 [params]
 

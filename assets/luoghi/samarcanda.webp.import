@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://btxubrlm3ngp4"
+path="res://.godot/imported/samarcanda.webp-75f162d2d30aa19dcd5c56a8ae4b0efd.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/luoghi/samarcanda.webp"
+dest_files=["res://.godot/imported/samarcanda.webp-75f162d2d30aa19dcd5c56a8ae4b0efd.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dvdn5ctprou0m"
+path="res://.godot/imported/templarfootknights.webp-a868b33e5b1633731cc6779884847247.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/templarfootknights.webp"
+dest_files=["res://.godot/imported/templarfootknights.webp-a868b33e5b1633731cc6779884847247.ctex"]
 
 [params]
 

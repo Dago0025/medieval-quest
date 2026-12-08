@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cburapa0nnamx"
+path="res://.godot/imported/bowyers workshop.webp-56b2eec47ffa325d0ccbd4e267739c5e.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/inca/bowyers workshop.webp"
+dest_files=["res://.godot/imported/bowyers workshop.webp-56b2eec47ffa325d0ccbd4e267739c5e.ctex"]
 
 [params]
 

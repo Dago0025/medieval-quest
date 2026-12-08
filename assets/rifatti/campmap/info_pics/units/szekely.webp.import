@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://8vvllf128h3o"
+path="res://.godot/imported/szekely.webp-4e6f8334a7b229a27c0aee978daecc35.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/szekely.webp"
+dest_files=["res://.godot/imported/szekely.webp-4e6f8334a7b229a27c0aee978daecc35.ctex"]
 
 [params]
 

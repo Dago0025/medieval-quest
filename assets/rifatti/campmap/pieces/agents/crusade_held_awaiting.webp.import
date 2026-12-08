@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dfs405pvm8gbw"
+path="res://.godot/imported/crusade_held_awaiting.webp-f2e727162a3975fbcc14d2bb40737f0a.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/pieces/agents/crusade_held_awaiting.webp"
+dest_files=["res://.godot/imported/crusade_held_awaiting.webp-f2e727162a3975fbcc14d2bb40737f0a.ctex"]
 
 [params]
 

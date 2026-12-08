@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://br0aly5amt8j8"
+path="res://.godot/imported/conchiglia_storico.webp-f8a9bcce22c83b4ee7181bbd39f755c2.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/luoghi/simboli/conchiglia_storico.webp"
+dest_files=["res://.godot/imported/conchiglia_storico.webp-f8a9bcce22c83b4ee7181bbd39f755c2.ctex"]
 
 [params]
 

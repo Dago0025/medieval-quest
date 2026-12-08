@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b5kwtn8waqklw"
+path="res://.godot/imported/shaman.webp-6fb5cbc1e57c0a7f625f3fa172ed6896.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/agents/aztec/shaman.webp"
+dest_files=["res://.godot/imported/shaman.webp-6fb5cbc1e57c0a7f625f3fa172ed6896.ctex"]
 
 [params]
 

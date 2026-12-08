@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ch4bu56d4onhq"
+path="res://.godot/imported/royal palace.webp-13074ced35d938affa22a305f1822d39.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/aztec/royal palace.webp"
+dest_files=["res://.godot/imported/royal palace.webp-13074ced35d938affa22a305f1822d39.ctex"]
 
 [params]
 

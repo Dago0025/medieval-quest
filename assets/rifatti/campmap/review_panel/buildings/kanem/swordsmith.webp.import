@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://nuqs4wtot8wf"
+path="res://.godot/imported/swordsmith.webp-cb36c1da664cf78f6668cd62dace6876.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/kanem/swordsmith.webp"
+dest_files=["res://.godot/imported/swordsmith.webp-cb36c1da664cf78f6668cd62dace6876.ctex"]
 
 [params]
 

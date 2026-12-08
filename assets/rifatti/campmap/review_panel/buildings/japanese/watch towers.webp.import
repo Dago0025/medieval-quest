@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d2k02s6agdoe8"
+path="res://.godot/imported/watch towers.webp-624d569a4c07883eb1c8d2f2bb4e5510.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/japanese/watch towers.webp"
+dest_files=["res://.godot/imported/watch towers.webp-624d569a4c07883eb1c8d2f2bb4e5510.ctex"]
 
 [params]
 

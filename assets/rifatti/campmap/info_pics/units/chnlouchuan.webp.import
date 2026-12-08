@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cx3ga3wue0113"
+path="res://.godot/imported/chnlouchuan.webp-4682f59083e8ceda7ed3d913231c8158.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/chnlouchuan.webp"
+dest_files=["res://.godot/imported/chnlouchuan.webp-4682f59083e8ceda7ed3d913231c8158.ctex"]
 
 [params]
 

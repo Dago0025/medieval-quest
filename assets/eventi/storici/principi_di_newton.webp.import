@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ee20xt2w05m7"
+path="res://.godot/imported/principi_di_newton.webp-10aa4e50161c524ac7c6fae302a1183b.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/eventi/storici/principi_di_newton.webp"
+dest_files=["res://.godot/imported/principi_di_newton.webp-10aa4e50161c524ac7c6fae302a1183b.ctex"]
 
 [params]
 

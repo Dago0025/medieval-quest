@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://psi3254c385r"
+path="res://.godot/imported/canone_di_avicenna.webp-f74bf84edbe577e6ad1d85937b16118a.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/eventi/storici/canone_di_avicenna.webp"
+dest_files=["res://.godot/imported/canone_di_avicenna.webp-f74bf84edbe577e6ad1d85937b16118a.ctex"]
 
 [params]
 

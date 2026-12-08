@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://qscvgb81dff"
+path="res://.godot/imported/icon_generalship.webp-2c5f04dd0e6f3eaeb586cf9a8abf0592.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/parchments/icon_generalship.webp"
+dest_files=["res://.godot/imported/icon_generalship.webp-2c5f04dd0e6f3eaeb586cf9a8abf0592.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c2gwwg5ucai7s"
+path="res://.godot/imported/emissary.webp-744fe91ce255d03184edd51f7e561a7b.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/agents/asian/emissary.webp"
+dest_files=["res://.godot/imported/emissary.webp-744fe91ce255d03184edd51f7e561a7b.ctex"]
 
 [params]
 

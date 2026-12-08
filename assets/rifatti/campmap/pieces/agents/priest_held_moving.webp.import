@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://2a4ep81yqmoi"
+path="res://.godot/imported/priest_held_moving.webp-f682a859b3d5ebc529eb4f68a8c7d8b7.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/pieces/agents/priest_held_moving.webp"
+dest_files=["res://.godot/imported/priest_held_moving.webp-f682a859b3d5ebc529eb4f68a8c7d8b7.ctex"]
 
 [params]
 

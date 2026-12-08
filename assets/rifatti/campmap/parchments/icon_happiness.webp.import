@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ckvrlsnhsym8x"
+path="res://.godot/imported/icon_happiness.webp-0ecfa0134e649890e110eed260f945d3.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/parchments/icon_happiness.webp"
+dest_files=["res://.godot/imported/icon_happiness.webp-0ecfa0134e649890e110eed260f945d3.ctex"]
 
 [params]
 

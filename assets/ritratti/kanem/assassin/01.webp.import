@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cws37h1xppxwe"
+path="res://.godot/imported/01.webp-d1b1c87e7c5a70b1f8421f0ebafed058.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ritratti/kanem/assassin/01.webp"
+dest_files=["res://.godot/imported/01.webp-d1b1c87e7c5a70b1f8421f0ebafed058.ctex"]
 
 [params]
 

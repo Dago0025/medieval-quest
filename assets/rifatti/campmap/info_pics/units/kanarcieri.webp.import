@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dqp1h22e65ixx"
+path="res://.godot/imported/kanarcieri.webp-6eead9ae6b7609cf2f4655b0a44522ff.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/kanarcieri.webp"
+dest_files=["res://.godot/imported/kanarcieri.webp-6eead9ae6b7609cf2f4655b0a44522ff.ctex"]
 
 [params]
 

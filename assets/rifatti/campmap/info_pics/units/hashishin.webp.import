@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dnsgj4i77seow"
+path="res://.godot/imported/hashishin.webp-12934f26bc7ef6168841b9d64273908e.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/hashishin.webp"
+dest_files=["res://.godot/imported/hashishin.webp-12934f26bc7ef6168841b9d64273908e.ctex"]
 
 [params]
 

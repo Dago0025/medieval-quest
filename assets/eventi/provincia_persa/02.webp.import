@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bisbms5evjrx6"
+path="res://.godot/imported/02.webp-cc4bafd3c167a9c96799ca8d91615e5b.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/eventi/provincia_persa/02.webp"
+dest_files=["res://.godot/imported/02.webp-cc4bafd3c167a9c96799ca8d91615e5b.ctex"]
 
 [params]
 

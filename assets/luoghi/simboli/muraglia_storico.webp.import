@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bbtg2amh0wulf"
+path="res://.godot/imported/muraglia_storico.webp-b1aa59c6e8414f5a2f9bb897266574e8.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/luoghi/simboli/muraglia_storico.webp"
+dest_files=["res://.godot/imported/muraglia_storico.webp-b1aa59c6e8414f5a2f9bb897266574e8.ctex"]
 
 [params]
 

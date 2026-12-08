@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bnskck46352u"
+path="res://.godot/imported/monarciericorazzati.webp-1eab8cb6f182dec75c4e18286d2152a5.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/monarciericorazzati.webp"
+dest_files=["res://.godot/imported/monarciericorazzati.webp-1eab8cb6f182dec75c4e18286d2152a5.ctex"]
 
 [params]
 

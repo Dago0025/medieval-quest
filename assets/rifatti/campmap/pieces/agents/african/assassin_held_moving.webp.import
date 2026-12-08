@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://khcwfmrxp7sd"
+path="res://.godot/imported/assassin_held_moving.webp-9ca26e73f00031182e03b976deca9e2c.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/pieces/agents/african/assassin_held_moving.webp"
+dest_files=["res://.godot/imported/assassin_held_moving.webp-9ca26e73f00031182e03b976deca9e2c.ctex"]
 
 [params]
 

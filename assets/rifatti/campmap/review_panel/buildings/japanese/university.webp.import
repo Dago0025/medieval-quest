@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://msmx4scmevki"
+path="res://.godot/imported/university.webp-47918dffee106920272b3136706c1ab4.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/japanese/university.webp"
+dest_files=["res://.godot/imported/university.webp-47918dffee106920272b3136706c1ab4.ctex"]
 
 [params]
 

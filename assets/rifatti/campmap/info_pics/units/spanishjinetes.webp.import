@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cy0ewe5musyjg"
+path="res://.godot/imported/spanishjinetes.webp-451ec2dc994f60776961270f9239683a.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/spanishjinetes.webp"
+dest_files=["res://.godot/imported/spanishjinetes.webp-451ec2dc994f60776961270f9239683a.ctex"]
 
 [params]
 

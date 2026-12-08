@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dcmw03qqhxyqu"
+path="res://.godot/imported/torri_storico.webp-49baf2f62f1926dab53f3baebb1e6633.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/luoghi/simboli/torri_storico.webp"
+dest_files=["res://.godot/imported/torri_storico.webp-49baf2f62f1926dab53f3baebb1e6633.ctex"]
 
 [params]
 

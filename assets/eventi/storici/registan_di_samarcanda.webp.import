@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://gpcrct3jjuk4"
+path="res://.godot/imported/registan_di_samarcanda.webp-b85a250e41801d769c3383578d9e56d7.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/eventi/storici/registan_di_samarcanda.webp"
+dest_files=["res://.godot/imported/registan_di_samarcanda.webp-b85a250e41801d769c3383578d9e56d7.ctex"]
 
 [params]
 

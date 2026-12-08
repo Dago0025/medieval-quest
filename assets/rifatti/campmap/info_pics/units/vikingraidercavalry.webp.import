@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dtruip8jkh2vl"
+path="res://.godot/imported/vikingraidercavalry.webp-862bcbe082dcd641c76b6fb73581018d.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/vikingraidercavalry.webp"
+dest_files=["res://.godot/imported/vikingraidercavalry.webp-862bcbe082dcd641c76b6fb73581018d.ctex"]
 
 [params]
 

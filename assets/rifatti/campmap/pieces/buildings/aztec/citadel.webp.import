@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ckx64rc2yl4en"
+path="res://.godot/imported/citadel.webp-72cd63a2682a48700d2463185621e95c.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/pieces/buildings/aztec/citadel.webp"
+dest_files=["res://.godot/imported/citadel.webp-72cd63a2682a48700d2463185621e95c.ctex"]
 
 [params]
 

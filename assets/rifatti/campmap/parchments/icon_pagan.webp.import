@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://6hjaftng3l2e"
+path="res://.godot/imported/icon_pagan.webp-72882bf41e05fe995ad4db5da8eac521.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/parchments/icon_pagan.webp"
+dest_files=["res://.godot/imported/icon_pagan.webp-72882bf41e05fe995ad4db5da8eac521.ctex"]
 
 [params]
 

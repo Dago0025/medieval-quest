@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dxlinsmkrmdi3"
+path="res://.godot/imported/koreanskirmishers.webp-027da770a69faa1c16b4721c739ca92a.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/koreanskirmishers.webp"
+dest_files=["res://.godot/imported/koreanskirmishers.webp-027da770a69faa1c16b4721c739ca92a.ctex"]
 
 [params]
 

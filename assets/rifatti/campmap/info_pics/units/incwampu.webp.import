@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bm40205n2jhjf"
+path="res://.godot/imported/incwampu.webp-b2f0c7869e864c71d9e1a28c4b416ec2.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/incwampu.webp"
+dest_files=["res://.godot/imported/incwampu.webp-b2f0c7869e864c71d9e1a28c4b416ec2.ctex"]
 
 [params]
 

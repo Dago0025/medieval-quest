@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ceuepj5wp16ck"
+path="res://.godot/imported/slavjavelinmen.webp-7d3625635dac4326c2a8686c1e2a57a0.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/slavjavelinmen.webp"
+dest_files=["res://.godot/imported/slavjavelinmen.webp-7d3625635dac4326c2a8686c1e2a57a0.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ces4c5j3twxdd"
+path="res://.godot/imported/ore_gold.webp-0b30647cd9dfd187f0957a72e2344615.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/parchments/icons/ore_gold.webp"
+dest_files=["res://.godot/imported/ore_gold.webp-0b30647cd9dfd187f0957a72e2344615.ctex"]
 
 [params]
 

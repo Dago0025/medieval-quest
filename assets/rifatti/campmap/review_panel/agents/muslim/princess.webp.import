@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://sr6x6r0uy665"
+path="res://.godot/imported/princess.webp-2c92e12a78183244e74109122ba11d5f.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/agents/muslim/princess.webp"
+dest_files=["res://.godot/imported/princess.webp-2c92e12a78183244e74109122ba11d5f.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://baa3gy8flhuvs"
+path="res://.godot/imported/tavern2.webp-b00314df46ed6264fde262d3898ec61a.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/khmer/tavern2.webp"
+dest_files=["res://.godot/imported/tavern2.webp-b00314df46ed6264fde262d3898ec61a.ctex"]
 
 [params]
 

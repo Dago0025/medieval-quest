@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cgkqkeitui34u"
+path="res://.godot/imported/monte_mitologico.webp-1cfd58cc8f7560300823284d52649e7a.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/luoghi/simboli/monte_mitologico.webp"
+dest_files=["res://.godot/imported/monte_mitologico.webp-1cfd58cc8f7560300823284d52649e7a.ctex"]
 
 [params]
 

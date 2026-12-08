@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://gbtqfqqh1hfn"
+path="res://.godot/imported/princess_held_awaiting.webp-dc58d0a14cf9921882431c770a445810.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/pieces/agents/aztec/princess_held_awaiting.webp"
+dest_files=["res://.godot/imported/princess_held_awaiting.webp-dc58d0a14cf9921882431c770a445810.ctex"]
 
 [params]
 

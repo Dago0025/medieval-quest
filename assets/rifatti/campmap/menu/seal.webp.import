@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bd0ilcjxrfhmo"
+path="res://.godot/imported/seal.webp-50366438222bded4383bf29579a11b76.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/menu/seal.webp"
+dest_files=["res://.godot/imported/seal.webp-50366438222bded4383bf29579a11b76.ctex"]
 
 [params]
 

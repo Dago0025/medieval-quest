@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c4h3mrj2yd308"
+path="res://.godot/imported/01.webp-00f88bf40f77437e77dd48f448a03fcc.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ritratti/inca/religious/01.webp"
+dest_files=["res://.godot/imported/01.webp-00f88bf40f77437e77dd48f448a03fcc.ctex"]
 
 [params]
 

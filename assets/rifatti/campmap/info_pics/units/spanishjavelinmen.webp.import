@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bef2o1jsh21g3"
+path="res://.godot/imported/spanishjavelinmen.webp-2c720a1772d8c2406d415bc7dba70e22.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/spanishjavelinmen.webp"
+dest_files=["res://.godot/imported/spanishjavelinmen.webp-2c720a1772d8c2406d415bc7dba70e22.ctex"]
 
 [params]
 

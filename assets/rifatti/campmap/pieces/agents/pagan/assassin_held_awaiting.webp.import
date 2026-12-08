@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://n1p8ge8kk1kp"
+path="res://.godot/imported/assassin_held_awaiting.webp-749a93b348a85eb6bb81c7e1a4bc2946.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/pieces/agents/pagan/assassin_held_awaiting.webp"
+dest_files=["res://.godot/imported/assassin_held_awaiting.webp-749a93b348a85eb6bb81c7e1a4bc2946.ctex"]
 
 [params]
 

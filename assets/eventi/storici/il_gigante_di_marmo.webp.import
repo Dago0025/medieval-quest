@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c0j8prxo0mj8q"
+path="res://.godot/imported/il_gigante_di_marmo.webp-4031cc0249afe7771f77e5f6eb8aa70b.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/eventi/storici/il_gigante_di_marmo.webp"
+dest_files=["res://.godot/imported/il_gigante_di_marmo.webp-4031cc0249afe7771f77e5f6eb8aa70b.ctex"]
 
 [params]
 

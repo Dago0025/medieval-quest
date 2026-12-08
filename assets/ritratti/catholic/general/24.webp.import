@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dnpywqcgonrcv"
+path="res://.godot/imported/24.webp-076ea12b21a4411046f1e6aa0027522f.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ritratti/catholic/general/24.webp"
+dest_files=["res://.godot/imported/24.webp-076ea12b21a4411046f1e6aa0027522f.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bprhhk7bsilcp"
+path="res://.godot/imported/roma.webp-e0beecd436252053204bdb2dfff6d173.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/luoghi/roma.webp"
+dest_files=["res://.godot/imported/roma.webp-e0beecd436252053204bdb2dfff6d173.ctex"]
 
 [params]
 

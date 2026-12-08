@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cy173qlk36ux8"
+path="res://.godot/imported/college of surgeons.webp-5c028c9be244e8838ee2d8b8a5b40725.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/aztec/college of surgeons.webp"
+dest_files=["res://.godot/imported/college of surgeons.webp-5c028c9be244e8838ee2d8b8a5b40725.ctex"]
 
 [params]
 

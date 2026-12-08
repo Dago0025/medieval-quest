@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cy5bxlxobpqi7"
+path="res://.godot/imported/klibanophoroi.webp-73a553ba19211e00b6f783a388a12cae.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/klibanophoroi.webp"
+dest_files=["res://.godot/imported/klibanophoroi.webp-73a553ba19211e00b6f783a388a12cae.ctex"]
 
 [params]
 

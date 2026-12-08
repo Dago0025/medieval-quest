@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cwvevte0mi20g"
+path="res://.godot/imported/almohadurbanmilitia.webp-d82ce4b698be20a568b17ba871f2e0eb.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/almohadurbanmilitia.webp"
+dest_files=["res://.godot/imported/almohadurbanmilitia.webp-d82ce4b698be20a568b17ba871f2e0eb.ctex"]
 
 [params]
 

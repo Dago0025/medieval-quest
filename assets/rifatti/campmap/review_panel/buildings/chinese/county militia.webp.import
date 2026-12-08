@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bmvoalvqfdn1g"
+path="res://.godot/imported/county militia.webp-9c4e17970d8bb000f45e748da8734092.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/chinese/county militia.webp"
+dest_files=["res://.godot/imported/county militia.webp-9c4e17970d8bb000f45e748da8734092.ctex"]
 
 [params]
 

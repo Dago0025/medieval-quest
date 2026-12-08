@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cgid7h516xm35"
+path="res://.godot/imported/kangiavellotti.webp-6c9b7e69711bd1abf4986712f7be1dfd.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/kangiavellotti.webp"
+dest_files=["res://.godot/imported/kangiavellotti.webp-6c9b7e69711bd1abf4986712f7be1dfd.ctex"]
 
 [params]
 

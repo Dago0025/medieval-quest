@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bykis3fle0luf"
+path="res://.godot/imported/pictishmountedcrossbows.webp-3c8fdb9463e9c47486e295015d6d175a.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/pictishmountedcrossbows.webp"
+dest_files=["res://.godot/imported/pictishmountedcrossbows.webp-3c8fdb9463e9c47486e295015d6d175a.ctex"]
 
 [params]
 

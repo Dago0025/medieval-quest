@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://tay582lhi32s"
+path="res://.godot/imported/icon_excomm.webp-caa3bab4c62e2493a6cf464a9f67e274.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/parchments/icon_excomm.webp"
+dest_files=["res://.godot/imported/icon_excomm.webp-caa3bab4c62e2493a6cf464a9f67e274.ctex"]
 
 [params]
 

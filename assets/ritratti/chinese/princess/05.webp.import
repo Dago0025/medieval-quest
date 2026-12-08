@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bepece2cp5d0m"
+path="res://.godot/imported/05.webp-0de35c03bd51e719de709c43e41383f0.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ritratti/chinese/princess/05.webp"
+dest_files=["res://.godot/imported/05.webp-0de35c03bd51e719de709c43e41383f0.ctex"]
 
 [params]
 

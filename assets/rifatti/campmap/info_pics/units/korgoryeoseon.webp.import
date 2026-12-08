@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://4b762nhw263f"
+path="res://.godot/imported/korgoryeoseon.webp-938c6913587d8fcd7a9cc316031e8a93.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/korgoryeoseon.webp"
+dest_files=["res://.godot/imported/korgoryeoseon.webp-938c6913587d8fcd7a9cc316031e8a93.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c0f60wfh1bbg1"
+path="res://.godot/imported/master armourer.webp-3c84fb7cdf46720f96915cbd44581328.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/indian/master armourer.webp"
+dest_files=["res://.godot/imported/master armourer.webp-3c84fb7cdf46720f96915cbd44581328.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://rypoah8qfpgs"
+path="res://.godot/imported/bulgarianbrigands.webp-0c48001024074e5d36958fb1cc77d359.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/bulgarianbrigands.webp"
+dest_files=["res://.godot/imported/bulgarianbrigands.webp-0c48001024074e5d36958fb1cc77d359.ctex"]
 
 [params]
 

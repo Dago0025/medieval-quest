@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://e6l0goits8gq"
+path="res://.godot/imported/07.webp-29eb1e69caf04967346c599e5a95b441.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ritratti/chinese/general/07.webp"
+dest_files=["res://.godot/imported/07.webp-29eb1e69caf04967346c599e5a95b441.ctex"]
 
 [params]
 

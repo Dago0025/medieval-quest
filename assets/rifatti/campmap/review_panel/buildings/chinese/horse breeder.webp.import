@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://klwwocyyp6yh"
+path="res://.godot/imported/horse breeder.webp-ad577f811691eb9fdac52f9dcf4a5144.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/chinese/horse breeder.webp"
+dest_files=["res://.godot/imported/horse breeder.webp-ad577f811691eb9fdac52f9dcf4a5144.ctex"]
 
 [params]
 

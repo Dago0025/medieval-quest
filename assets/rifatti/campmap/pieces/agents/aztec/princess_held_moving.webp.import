@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bktxjpmm4psy3"
+path="res://.godot/imported/princess_held_moving.webp-a44833d29dc7de2b1b102c25b849dcb5.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/pieces/agents/aztec/princess_held_moving.webp"
+dest_files=["res://.godot/imported/princess_held_moving.webp-a44833d29dc7de2b1b102c25b849dcb5.ctex"]
 
 [params]
 

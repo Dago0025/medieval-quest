@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dqtaucinodew3"
+path="res://.godot/imported/icon_loyalty.webp-652c2e2c314b590aa50de0a4d7d41643.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/parchments/icon_loyalty.webp"
+dest_files=["res://.godot/imported/icon_loyalty.webp-652c2e2c314b590aa50de0a4d7d41643.ctex"]
 
 [params]
 

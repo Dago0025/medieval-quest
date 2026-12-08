@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dg0j2tsv3ajxl"
+path="res://.godot/imported/master horse breeder.webp-c23a35d1572e5b303755e4bd3a4a7624.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/mississippian/master horse breeder.webp"
+dest_files=["res://.godot/imported/master horse breeder.webp-c23a35d1572e5b303755e4bd3a4a7624.ctex"]
 
 [params]
 

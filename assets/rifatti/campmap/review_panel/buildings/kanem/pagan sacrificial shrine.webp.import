@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://csppk76pb2120"
+path="res://.godot/imported/pagan sacrificial shrine.webp-13a4490ad24a2ff1f3c7baaa6eccaae6.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/kanem/pagan sacrificial shrine.webp"
+dest_files=["res://.godot/imported/pagan sacrificial shrine.webp-13a4490ad24a2ff1f3c7baaa6eccaae6.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://chyit122lscyq"
+path="res://.godot/imported/riforma_di_zurigo.webp-11613161b8dd0ecf880f1a3da4ce72d7.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/eventi/storici/riforma_di_zurigo.webp"
+dest_files=["res://.godot/imported/riforma_di_zurigo.webp-11613161b8dd0ecf880f1a3da4ce72d7.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://beh4cxb80yeb4"
+path="res://.godot/imported/grandinquisitor_held_awaiting.webp-e8b07a761f8ea23ac7c1d3501d696093.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/pieces/agents/grandinquisitor_held_awaiting.webp"
+dest_files=["res://.godot/imported/grandinquisitor_held_awaiting.webp-e8b07a761f8ea23ac7c1d3501d696093.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dy2w7b720nmhn"
+path="res://.godot/imported/saharancavalry.webp-633a4ff54a06f22d79b9d80f8d4248df.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/saharancavalry.webp"
+dest_files=["res://.godot/imported/saharancavalry.webp-633a4ff54a06f22d79b9d80f8d4248df.ctex"]
 
 [params]
 

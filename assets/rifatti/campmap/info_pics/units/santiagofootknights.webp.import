@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dt6c04icjsww4"
+path="res://.godot/imported/santiagofootknights.webp-d378b7eb64f9cd4b8e9d9cb7bf9613ef.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/santiagofootknights.webp"
+dest_files=["res://.godot/imported/santiagofootknights.webp-d378b7eb64f9cd4b8e9d9cb7bf9613ef.ctex"]
 
 [params]
 

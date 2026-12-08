@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://rdp1ypl382dd"
+path="res://.godot/imported/aurordragoncustodians.webp-ee97ae9f0cb46710ff4726e4d93bc14a.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/aurordragoncustodians.webp"
+dest_files=["res://.godot/imported/aurordragoncustodians.webp-ee97ae9f0cb46710ff4726e4d93bc14a.ctex"]
 
 [params]
 

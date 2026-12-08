@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://boxp8aysnb1wv"
+path="res://.godot/imported/shaman_held_moving.webp-d4c5909500c50b2b003541dab3c7f80a.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/pieces/agents/mississippian/shaman_held_moving.webp"
+dest_files=["res://.godot/imported/shaman_held_moving.webp-d4c5909500c50b2b003541dab3c7f80a.ctex"]
 
 [params]
 

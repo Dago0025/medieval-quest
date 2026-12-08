@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bvi4h5iofmava"
+path="res://.godot/imported/murabitininfantry.webp-11a31d65bbeb09db47b8e3b2a751725e.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/murabitininfantry.webp"
+dest_files=["res://.godot/imported/murabitininfantry.webp-11a31d65bbeb09db47b8e3b2a751725e.ctex"]
 
 [params]
 

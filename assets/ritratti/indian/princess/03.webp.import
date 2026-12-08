@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://xfvdah087f3h"
+path="res://.godot/imported/03.webp-5d748e89c6a3f0ddb81c049091eb32f0.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ritratti/indian/princess/03.webp"
+dest_files=["res://.godot/imported/03.webp-5d748e89c6a3f0ddb81c049091eb32f0.ctex"]
 
 [params]
 

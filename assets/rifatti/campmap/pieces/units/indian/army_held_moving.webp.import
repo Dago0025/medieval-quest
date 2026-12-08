@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dv1tqa6qbktso"
+path="res://.godot/imported/army_held_moving.webp-9d9f913757ed8fa6e5f64c4f59ea4c17.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/pieces/units/indian/army_held_moving.webp"
+dest_files=["res://.godot/imported/army_held_moving.webp-9d9f913757ed8fa6e5f64c4f59ea4c17.ctex"]
 
 [params]
 

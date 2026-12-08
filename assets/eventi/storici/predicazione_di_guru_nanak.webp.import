@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://biu2eaqypub3c"
+path="res://.godot/imported/predicazione_di_guru_nanak.webp-f22c8f7fffb1d81696001210f4918012.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/eventi/storici/predicazione_di_guru_nanak.webp"
+dest_files=["res://.godot/imported/predicazione_di_guru_nanak.webp-f22c8f7fffb1d81696001210f4918012.ctex"]
 
 [params]
 

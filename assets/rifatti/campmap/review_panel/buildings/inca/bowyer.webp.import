@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ds6djygsg1t7w"
+path="res://.godot/imported/bowyer.webp-01f1e8be2c022a986c4249fbad6f1925.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/inca/bowyer.webp"
+dest_files=["res://.godot/imported/bowyer.webp-01f1e8be2c022a986c4249fbad6f1925.ctex"]
 
 [params]
 

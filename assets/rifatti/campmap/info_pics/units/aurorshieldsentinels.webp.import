@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c22q7ninq0oav"
+path="res://.godot/imported/aurorshieldsentinels.webp-62cb8c6c90592297a25c4173ff56d54a.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/aurorshieldsentinels.webp"
+dest_files=["res://.godot/imported/aurorshieldsentinels.webp-62cb8c6c90592297a25c4173ff56d54a.ctex"]
 
 [params]
 

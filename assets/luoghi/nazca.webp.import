@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ckjmhvhauwr5o"
+path="res://.godot/imported/nazca.webp-d42ae6c36f8de886437fd9da04c6708a.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/luoghi/nazca.webp"
+dest_files=["res://.godot/imported/nazca.webp-d42ae6c36f8de886437fd9da04c6708a.ctex"]
 
 [params]
 

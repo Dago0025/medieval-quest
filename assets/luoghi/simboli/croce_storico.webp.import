@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bacddil382rgp"
+path="res://.godot/imported/croce_storico.webp-347a8c5621c9072954f354e8a3d74be0.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/luoghi/simboli/croce_storico.webp"
+dest_files=["res://.godot/imported/croce_storico.webp-347a8c5621c9072954f354e8a3d74be0.ctex"]
 
 [params]
 

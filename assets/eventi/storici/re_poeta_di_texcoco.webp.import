@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cgusa73qjtuu5"
+path="res://.godot/imported/re_poeta_di_texcoco.webp-74712a3e7e5e016ec37919a61a19603c.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/eventi/storici/re_poeta_di_texcoco.webp"
+dest_files=["res://.godot/imported/re_poeta_di_texcoco.webp-74712a3e7e5e016ec37919a61a19603c.ctex"]
 
 [params]
 

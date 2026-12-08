@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cs8x53eu4cdc1"
+path="res://.godot/imported/bonnachts.webp-5c8be126359d17a22d08c01a30917cb6.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/bonnachts.webp"
+dest_files=["res://.godot/imported/bonnachts.webp-5c8be126359d17a22d08c01a30917cb6.ctex"]
 
 [params]
 

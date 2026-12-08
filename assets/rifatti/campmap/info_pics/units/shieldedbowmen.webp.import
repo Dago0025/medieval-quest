@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bl0ffw2xanmuv"
+path="res://.godot/imported/shieldedbowmen.webp-05c67911c4acf4297143eab68f356c84.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/shieldedbowmen.webp"
+dest_files=["res://.godot/imported/shieldedbowmen.webp-05c67911c4acf4297143eab68f356c84.ctex"]
 
 [params]
 

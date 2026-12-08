@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ct2g271niyn6y"
+path="res://.godot/imported/town watch.webp-009016edf090810be8eace21107427d4.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/auror/town watch.webp"
+dest_files=["res://.godot/imported/town watch.webp-009016edf090810be8eace21107427d4.ctex"]
 
 [params]
 

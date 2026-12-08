@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://db7xvkkbnjatd"
+path="res://.godot/imported/avizfootknights.webp-f371739c9f8ca2b17fbbc58322b7f96a.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/avizfootknights.webp"
+dest_files=["res://.godot/imported/avizfootknights.webp-f371739c9f8ca2b17fbbc58322b7f96a.ctex"]
 
 [params]
 

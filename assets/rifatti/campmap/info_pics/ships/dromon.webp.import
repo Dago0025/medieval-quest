@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dnmhvmmqhewuk"
+path="res://.godot/imported/dromon.webp-f4c6b7cb1cbb771a210d7e87a70f70ff.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/ships/dromon.webp"
+dest_files=["res://.godot/imported/dromon.webp-f4c6b7cb1cbb771a210d7e87a70f70ff.ctex"]
 
 [params]
 

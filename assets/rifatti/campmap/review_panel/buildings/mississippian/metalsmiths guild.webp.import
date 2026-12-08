@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bvbbpu1niicjo"
+path="res://.godot/imported/metalsmiths guild.webp-ffa5a9e4f8f88646ad7fcd6c1ffd9761.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/mississippian/metalsmiths guild.webp"
+dest_files=["res://.godot/imported/metalsmiths guild.webp-ffa5a9e4f8f88646ad7fcd6c1ffd9761.ctex"]
 
 [params]
 

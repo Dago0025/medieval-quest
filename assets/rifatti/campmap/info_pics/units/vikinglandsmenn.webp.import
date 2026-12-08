@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cr3k2n35fhqwh"
+path="res://.godot/imported/vikinglandsmenn.webp-09ca41d692985ce6c72c2d9a77e52efc.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/vikinglandsmenn.webp"
+dest_files=["res://.godot/imported/vikinglandsmenn.webp-09ca41d692985ce6c72c2d9a77e52efc.ctex"]
 
 [params]
 

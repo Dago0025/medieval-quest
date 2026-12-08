@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c86qf3n3bc60t"
+path="res://.godot/imported/pavisecrossbows.webp-cb596e191b919e1bc7d8a291a75fbce2.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/pavisecrossbows.webp"
+dest_files=["res://.godot/imported/pavisecrossbows.webp-cb596e191b919e1bc7d8a291a75fbce2.ctex"]
 
 [params]
 

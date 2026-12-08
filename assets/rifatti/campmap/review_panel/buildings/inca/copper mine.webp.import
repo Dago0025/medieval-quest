@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c0jbjw1pin6cs"
+path="res://.godot/imported/copper mine.webp-a08ed8823976ee23ff4cc355382d99f9.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/inca/copper mine.webp"
+dest_files=["res://.godot/imported/copper mine.webp-a08ed8823976ee23ff4cc355382d99f9.ctex"]
 
 [params]
 

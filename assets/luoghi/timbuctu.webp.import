@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://pbpcc3dfhjqd"
+path="res://.godot/imported/timbuctu.webp-d38292e22bd2c9ea3acef658cb7a0c43.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/luoghi/timbuctu.webp"
+dest_files=["res://.godot/imported/timbuctu.webp-d38292e22bd2c9ea3acef658cb7a0c43.ctex"]
 
 [params]
 

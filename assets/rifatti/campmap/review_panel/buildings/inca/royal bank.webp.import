@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b0y8he24htu5a"
+path="res://.godot/imported/royal bank.webp-f012c5bfb64ac643eca12a7ccae9856b.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/inca/royal bank.webp"
+dest_files=["res://.godot/imported/royal bank.webp-f012c5bfb64ac643eca12a7ccae9856b.ctex"]
 
 [params]
 

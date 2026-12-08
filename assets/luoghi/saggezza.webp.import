@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b6ca06hmmdrp3"
+path="res://.godot/imported/saggezza.webp-2fdc53671b3bade1d77767148b884e88.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/luoghi/saggezza.webp"
+dest_files=["res://.godot/imported/saggezza.webp-2fdc53671b3bade1d77767148b884e88.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dhstbxrjwfydm"
+path="res://.godot/imported/dieci_giorni_scomparsi.webp-981b5d930f01c43b6a123bf25ab291c2.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/eventi/storici/dieci_giorni_scomparsi.webp"
+dest_files=["res://.godot/imported/dieci_giorni_scomparsi.webp-981b5d930f01c43b6a123bf25ab291c2.ctex"]
 
 [params]
 

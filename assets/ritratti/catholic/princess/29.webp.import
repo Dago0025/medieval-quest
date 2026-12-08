@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c8qa60u5u3r5x"
+path="res://.godot/imported/29.webp-1e13c7ea40be589408c9589a40a614ba.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ritratti/catholic/princess/29.webp"
+dest_files=["res://.godot/imported/29.webp-1e13c7ea40be589408c9589a40a614ba.ctex"]
 
 [params]
 

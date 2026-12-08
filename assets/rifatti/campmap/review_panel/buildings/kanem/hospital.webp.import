@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b4lwiau6h84i3"
+path="res://.godot/imported/hospital.webp-dad43bf902efc7b6e5f8df41ce8527f2.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/kanem/hospital.webp"
+dest_files=["res://.godot/imported/hospital.webp-dad43bf902efc7b6e5f8df41ce8527f2.ctex"]
 
 [params]
 

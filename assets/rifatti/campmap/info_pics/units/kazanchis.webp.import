@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bln37wxdduswb"
+path="res://.godot/imported/kazanchis.webp-bdf606f2f4af10155392d450dbde579f.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/kazanchis.webp"
+dest_files=["res://.godot/imported/kazanchis.webp-bdf606f2f4af10155392d450dbde579f.ctex"]
 
 [params]
 

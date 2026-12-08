@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dsp1lmo7m82u7"
+path="res://.godot/imported/spy_held_moving.webp-f49ae077d8272df9c28843fbb432e781.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/pieces/agents/muslim/spy_held_moving.webp"
+dest_files=["res://.godot/imported/spy_held_moving.webp-f49ae077d8272df9c28843fbb432e781.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bi8osch385iw3"
+path="res://.godot/imported/shipyard1.webp-318b061da466651975c5e9869cec1566.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/japanese/shipyard1.webp"
+dest_files=["res://.godot/imported/shipyard1.webp-318b061da466651975c5e9869cec1566.ctex"]
 
 [params]
 

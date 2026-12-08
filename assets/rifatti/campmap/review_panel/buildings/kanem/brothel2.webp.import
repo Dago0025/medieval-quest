@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://urxjr65dvmm7"
+path="res://.godot/imported/brothel2.webp-e8f73bfd81b82ac1c443e833e5bd1172.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/kanem/brothel2.webp"
+dest_files=["res://.godot/imported/brothel2.webp-e8f73bfd81b82ac1c443e833e5bd1172.ctex"]
 
 [params]
 

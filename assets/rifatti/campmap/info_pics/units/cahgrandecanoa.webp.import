@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://88comub4ka7s"
+path="res://.godot/imported/cahgrandecanoa.webp-7bf44cea26b37c9ec5d3176058bd22b3.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/cahgrandecanoa.webp"
+dest_files=["res://.godot/imported/cahgrandecanoa.webp-7bf44cea26b37c9ec5d3176058bd22b3.ctex"]
 
 [params]
 

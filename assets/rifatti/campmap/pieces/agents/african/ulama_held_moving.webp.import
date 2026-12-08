@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://di8l1nxxqjsq3"
+path="res://.godot/imported/ulama_held_moving.webp-84ea8efe8ce273111ce365fb8c5b17f1.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/pieces/agents/african/ulama_held_moving.webp"
+dest_files=["res://.godot/imported/ulama_held_moving.webp-84ea8efe8ce273111ce365fb8c5b17f1.ctex"]
 
 [params]
 

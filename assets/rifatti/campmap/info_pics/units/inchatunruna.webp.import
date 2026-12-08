@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://doaddc613nj4j"
+path="res://.godot/imported/inchatunruna.webp-0fc578f32811a426bb1156d3c7af47d4.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/inchatunruna.webp"
+dest_files=["res://.godot/imported/inchatunruna.webp-0fc578f32811a426bb1156d3c7af47d4.ctex"]
 
 [params]
 

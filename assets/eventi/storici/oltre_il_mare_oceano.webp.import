@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bnu6i5h5e8aqi"
+path="res://.godot/imported/oltre_il_mare_oceano.webp-c03e0c58782f716dc72d6e82b24d75e2.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/eventi/storici/oltre_il_mare_oceano.webp"
+dest_files=["res://.godot/imported/oltre_il_mare_oceano.webp-c03e0c58782f716dc72d6e82b24d75e2.ctex"]
 
 [params]
 

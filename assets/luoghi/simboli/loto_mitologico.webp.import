@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b852kg8fdxko8"
+path="res://.godot/imported/loto_mitologico.webp-1cd180e3f6154e393b52d25fe1032133.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/luoghi/simboli/loto_mitologico.webp"
+dest_files=["res://.godot/imported/loto_mitologico.webp-1cd180e3f6154e393b52d25fe1032133.ctex"]
 
 [params]
 

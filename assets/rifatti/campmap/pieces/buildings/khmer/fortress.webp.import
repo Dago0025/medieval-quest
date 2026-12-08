@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c57xc4a2gmgu4"
+path="res://.godot/imported/fortress.webp-b5482e7be39b8d7a4250916100a65185.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/pieces/buildings/khmer/fortress.webp"
+dest_files=["res://.godot/imported/fortress.webp-b5482e7be39b8d7a4250916100a65185.ctex"]
 
 [params]
 

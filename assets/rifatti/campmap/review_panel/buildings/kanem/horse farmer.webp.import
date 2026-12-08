@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://coh2vg20rbwp4"
+path="res://.godot/imported/horse farmer.webp-3ed9efc63fcba330956b7b8653ca4410.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/kanem/horse farmer.webp"
+dest_files=["res://.godot/imported/horse farmer.webp-3ed9efc63fcba330956b7b8653ca4410.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cl5pomfu2c5l4"
+path="res://.godot/imported/mediumcavalry.webp-2cb6c19b9f55672958396b120f62c6b2.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/mediumcavalry.webp"
+dest_files=["res://.godot/imported/mediumcavalry.webp-2cb6c19b9f55672958396b120f62c6b2.ctex"]
 
 [params]
 

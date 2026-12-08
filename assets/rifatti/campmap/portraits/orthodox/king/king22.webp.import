@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dhjyfljiycpmu"
+path="res://.godot/imported/king22.webp-0035e3068988dfd35d816e09b24754ed.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/portraits/orthodox/king/king22.webp"
+dest_files=["res://.godot/imported/king22.webp-0035e3068988dfd35d816e09b24754ed.ctex"]
 
 [params]
 

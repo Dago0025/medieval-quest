@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ct7j0dxoh8fdi"
+path="res://.godot/imported/sirene.webp-ee21cca1d83f24c72da514d4b9eafb89.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/luoghi/sirene.webp"
+dest_files=["res://.godot/imported/sirene.webp-ee21cca1d83f24c72da514d4b9eafb89.ctex"]
 
 [params]
 

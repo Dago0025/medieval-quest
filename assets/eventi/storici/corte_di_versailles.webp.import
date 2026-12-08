@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bupjuw1uv632g"
+path="res://.godot/imported/corte_di_versailles.webp-d56d5fe8b0d5784d96b94d23975f0916.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/eventi/storici/corte_di_versailles.webp"
+dest_files=["res://.godot/imported/corte_di_versailles.webp-d56d5fe8b0d5784d96b94d23975f0916.ctex"]
 
 [params]
 

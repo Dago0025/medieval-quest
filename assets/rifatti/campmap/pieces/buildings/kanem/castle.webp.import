@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b7a5n5pfbbh4u"
+path="res://.godot/imported/castle.webp-1d9cf4bc96fadb1736ec0e78a7f8682f.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/pieces/buildings/kanem/castle.webp"
+dest_files=["res://.godot/imported/castle.webp-1d9cf4bc96fadb1736ec0e78a7f8682f.ctex"]
 
 [params]
 

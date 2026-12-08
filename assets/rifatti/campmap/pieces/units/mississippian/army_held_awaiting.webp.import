@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://1p4o5xiho4mh"
+path="res://.godot/imported/army_held_awaiting.webp-ef62ea729b7687a32950afc54d856ded.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/pieces/units/mississippian/army_held_awaiting.webp"
+dest_files=["res://.godot/imported/army_held_awaiting.webp-ef62ea729b7687a32950afc54d856ded.ctex"]
 
 [params]
 

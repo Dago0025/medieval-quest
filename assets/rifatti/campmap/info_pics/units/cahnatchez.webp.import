@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b3svnkbas1x8n"
+path="res://.godot/imported/cahnatchez.webp-01a2095ba69a6090aed73643bee753bd.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/cahnatchez.webp"
+dest_files=["res://.godot/imported/cahnatchez.webp-01a2095ba69a6090aed73643bee753bd.ctex"]
 
 [params]
 

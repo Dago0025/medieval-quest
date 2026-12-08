@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ett0xdlph52i"
+path="res://.godot/imported/02.webp-7cfc702b56bbf501c6044fef2a2f9efe.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/eventi/assalto_sconfitta/02.webp"
+dest_files=["res://.godot/imported/02.webp-7cfc702b56bbf501c6044fef2a2f9efe.ctex"]
 
 [params]
 

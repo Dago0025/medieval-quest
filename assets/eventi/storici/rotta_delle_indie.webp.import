@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d3tcfdhrhnqi1"
+path="res://.godot/imported/rotta_delle_indie.webp-bd74b81acc3f635142211113d137dc19.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/eventi/storici/rotta_delle_indie.webp"
+dest_files=["res://.godot/imported/rotta_delle_indie.webp-bd74b81acc3f635142211113d137dc19.ctex"]
 
 [params]
 

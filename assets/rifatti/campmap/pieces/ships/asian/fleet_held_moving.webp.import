@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cpuok6ttivpmx"
+path="res://.godot/imported/fleet_held_moving.webp-4123e5249520be354495e0fc35968995.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/pieces/ships/asian/fleet_held_moving.webp"
+dest_files=["res://.godot/imported/fleet_held_moving.webp-4123e5249520be354495e0fc35968995.ctex"]
 
 [params]
 

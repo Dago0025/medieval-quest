@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cmqlqpwh8126y"
+path="res://.godot/imported/uppsala.webp-c6197445a09d30caeba820d93bd3d535.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/luoghi/uppsala.webp"
+dest_files=["res://.godot/imported/uppsala.webp-c6197445a09d30caeba820d93bd3d535.ctex"]
 
 [params]
 

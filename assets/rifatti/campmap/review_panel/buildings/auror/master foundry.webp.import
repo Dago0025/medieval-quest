@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b8u105l0iv62l"
+path="res://.godot/imported/master foundry.webp-8e0ec84c14abbdbbeac6c02974d50dcb.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/auror/master foundry.webp"
+dest_files=["res://.godot/imported/master foundry.webp-8e0ec84c14abbdbbeac6c02974d50dcb.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dfer3h2gsbpoj"
+path="res://.godot/imported/culverincrew.webp-e0b2769dc6c6debdefb7f502571702ca.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/culverincrew.webp"
+dest_files=["res://.godot/imported/culverincrew.webp-e0b2769dc6c6debdefb7f502571702ca.ctex"]
 
 [params]
 

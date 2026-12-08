@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dnrrq21gxodpl"
+path="res://.godot/imported/khmlancieri.webp-417fccc87c8a8019184bd71efedfa729.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/khmlancieri.webp"
+dest_files=["res://.godot/imported/khmlancieri.webp-417fccc87c8a8019184bd71efedfa729.ctex"]
 
 [params]
 

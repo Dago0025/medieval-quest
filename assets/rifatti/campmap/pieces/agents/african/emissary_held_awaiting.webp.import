@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bcsy15gk71mgf"
+path="res://.godot/imported/emissary_held_awaiting.webp-4e809868eb16fb2a7d92d5413ce25572.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/pieces/agents/african/emissary_held_awaiting.webp"
+dest_files=["res://.godot/imported/emissary_held_awaiting.webp-4e809868eb16fb2a7d92d5413ce25572.ctex"]
 
 [params]
 

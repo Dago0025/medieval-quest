@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://itxb3742rpnq"
+path="res://.godot/imported/wargalley.webp-a4bcfd8575cc757bff7bed8669816935.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/ships/wargalley.webp"
+dest_files=["res://.godot/imported/wargalley.webp-a4bcfd8575cc757bff7bed8669816935.ctex"]
 
 [params]
 

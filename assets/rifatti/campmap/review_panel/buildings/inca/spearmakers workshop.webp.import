@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cr67qkn7qcg06"
+path="res://.godot/imported/spearmakers workshop.webp-f3ef8a2c0164149c5ac564753eef70b1.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/inca/spearmakers workshop.webp"
+dest_files=["res://.godot/imported/spearmakers workshop.webp-f3ef8a2c0164149c5ac564753eef70b1.ctex"]
 
 [params]
 

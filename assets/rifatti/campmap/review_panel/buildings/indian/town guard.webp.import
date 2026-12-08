@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bm00ow4eyyone"
+path="res://.godot/imported/town guard.webp-55edc609c7b5200a2792ae8c70ee0d2d.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/indian/town guard.webp"
+dest_files=["res://.godot/imported/town guard.webp-55edc609c7b5200a2792ae8c70ee0d2d.ctex"]
 
 [params]
 

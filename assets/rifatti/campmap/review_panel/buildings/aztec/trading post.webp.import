@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dy0g8emvg5ljw"
+path="res://.godot/imported/trading post.webp-8e64e7be40ed8fcea9dbe2a0fc729077.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/aztec/trading post.webp"
+dest_files=["res://.godot/imported/trading post.webp-8e64e7be40ed8fcea9dbe2a0fc729077.ctex"]
 
 [params]
 

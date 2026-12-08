@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://da2lrg25oh34"
+path="res://.godot/imported/incchampi.webp-ba6c3915f96afca9a9a2f9e6e142867e.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/incchampi.webp"
+dest_files=["res://.godot/imported/incchampi.webp-ba6c3915f96afca9a9a2f9e6e142867e.ctex"]
 
 [params]
 

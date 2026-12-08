@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dswql5mjaonp4"
+path="res://.godot/imported/chichen_itza.webp-6839c574e5aca6cf5a10bc6fc59afa04.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/luoghi/chichen_itza.webp"
+dest_files=["res://.godot/imported/chichen_itza.webp-6839c574e5aca6cf5a10bc6fc59afa04.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ran20sgm1u0s"
+path="res://.godot/imported/coustillier.webp-4add33482f92f7f53e1f9b460eab50a0.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/coustillier.webp"
+dest_files=["res://.godot/imported/coustillier.webp-4add33482f92f7f53e1f9b460eab50a0.ctex"]
 
 [params]
 

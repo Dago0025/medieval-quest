@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b2leic8b626pq"
+path="res://.godot/imported/fleet_held_moving.webp-d411a9cb38f2ada55e9f82b37247439f.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/pieces/ships/khmer/fleet_held_moving.webp"
+dest_files=["res://.godot/imported/fleet_held_moving.webp-d411a9cb38f2ada55e9f82b37247439f.ctex"]
 
 [params]
 

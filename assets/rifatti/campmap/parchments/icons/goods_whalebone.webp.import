@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://syt668wqbt4m"
+path="res://.godot/imported/goods_whalebone.webp-cad58d501a471a832e38bcd2b6e4ff31.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/parchments/icons/goods_whalebone.webp"
+dest_files=["res://.godot/imported/goods_whalebone.webp-cad58d501a471a832e38bcd2b6e4ff31.ctex"]
 
 [params]
 

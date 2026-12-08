@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c4kf1gxkvc170"
+path="res://.godot/imported/dharma monastery.webp-6471dc449fd79476557fc732c7d6a789.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/indian/dharma monastery.webp"
+dest_files=["res://.godot/imported/dharma monastery.webp-6471dc449fd79476557fc732c7d6a789.ctex"]
 
 [params]
 

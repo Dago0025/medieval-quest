@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ccmmfdgsxliv2"
+path="res://.godot/imported/keep.webp-aa2392a02a3296931d90222334e75644.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/indian/keep.webp"
+dest_files=["res://.godot/imported/keep.webp-aa2392a02a3296931d90222334e75644.ctex"]
 
 [params]
 

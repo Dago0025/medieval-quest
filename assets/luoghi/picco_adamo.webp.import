@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://sldlpv5h5hxa"
+path="res://.godot/imported/picco_adamo.webp-6642c8b82fb9a628f1597e6a730f66dd.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/luoghi/picco_adamo.webp"
+dest_files=["res://.godot/imported/picco_adamo.webp-6642c8b82fb9a628f1597e6a730f66dd.ctex"]
 
 [params]
 

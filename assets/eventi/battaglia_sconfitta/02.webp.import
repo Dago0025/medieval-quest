@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d34id666gjlcf"
+path="res://.godot/imported/02.webp-8fea44a0e409aab9c4be83ab0c38a1b8.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/eventi/battaglia_sconfitta/02.webp"
+dest_files=["res://.godot/imported/02.webp-8fea44a0e409aab9c4be83ab0c38a1b8.ctex"]
 
 [params]
 

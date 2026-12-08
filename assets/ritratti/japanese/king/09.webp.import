@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bd6jbp2cnt67p"
+path="res://.godot/imported/09.webp-d44129e38073a3f1dc60d24bb70eade8.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ritratti/japanese/king/09.webp"
+dest_files=["res://.godot/imported/09.webp-d44129e38073a3f1dc60d24bb70eade8.ctex"]
 
 [params]
 

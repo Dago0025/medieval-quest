@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://rmbqqo4uajef"
+path="res://.godot/imported/gold mine complex.webp-2914d089130feaa0f1df510fa240f6e1.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/aztec/gold mine complex.webp"
+dest_files=["res://.godot/imported/gold mine complex.webp-2914d089130feaa0f1df510fa240f6e1.ctex"]
 
 [params]
 

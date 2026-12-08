@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://xv0xcequkium"
+path="res://.godot/imported/02.webp-61bdad4b0b1304c2c32d2127b89db2f1.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/eventi/conquista/02.webp"
+dest_files=["res://.godot/imported/02.webp-61bdad4b0b1304c2c32d2127b89db2f1.ctex"]
 
 [params]
 

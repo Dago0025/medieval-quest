@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bxm55ax7hkkhd"
+path="res://.godot/imported/japronin.webp-7f42d5b83b3c3c279fdaeee5f9965835.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/japronin.webp"
+dest_files=["res://.godot/imported/japronin.webp-7f42d5b83b3c3c279fdaeee5f9965835.ctex"]
 
 [params]
 

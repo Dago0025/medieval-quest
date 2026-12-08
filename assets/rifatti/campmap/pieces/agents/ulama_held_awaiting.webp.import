@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dd3dbp1rtrxq4"
+path="res://.godot/imported/ulama_held_awaiting.webp-953752719c2f0bd3b0f8a9ba340f32d7.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/pieces/agents/ulama_held_awaiting.webp"
+dest_files=["res://.godot/imported/ulama_held_awaiting.webp-953752719c2f0bd3b0f8a9ba340f32d7.ctex"]
 
 [params]
 

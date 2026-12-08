@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://oqpwo46k1lje"
+path="res://.godot/imported/goods_spice.webp-e9fa8816d9be7192958854a64f1f49a5.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/parchments/icons/goods_spice.webp"
+dest_files=["res://.godot/imported/goods_spice.webp-e9fa8816d9be7192958854a64f1f49a5.ctex"]
 
 [params]
 

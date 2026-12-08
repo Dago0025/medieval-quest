@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dwjhehuqpo6cy"
+path="res://.godot/imported/ore_rocksalt.webp-d66b0f56856902f95b2a11461a66f3c8.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/parchments/icons/ore_rocksalt.webp"
+dest_files=["res://.godot/imported/ore_rocksalt.webp-d66b0f56856902f95b2a11461a66f3c8.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dpn0ai18eavnx"
+path="res://.godot/imported/monastery.webp-2985c7ab1ddd3c76662705491859cfed.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/catholic/monastery.webp"
+dest_files=["res://.godot/imported/monastery.webp-2985c7ab1ddd3c76662705491859cfed.ctex"]
 
 [params]
 

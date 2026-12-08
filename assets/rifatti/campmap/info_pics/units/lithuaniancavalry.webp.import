@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cf0b4o1pdytlg"
+path="res://.godot/imported/lithuaniancavalry.webp-a389d8fa56d705494da9b4eafcbca01b.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/lithuaniancavalry.webp"
+dest_files=["res://.godot/imported/lithuaniancavalry.webp-a389d8fa56d705494da9b4eafcbca01b.ctex"]
 
 [params]
 

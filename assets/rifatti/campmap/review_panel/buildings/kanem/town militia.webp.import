@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c1gjkuyp1eh4o"
+path="res://.godot/imported/town militia.webp-ba43e4061e5693016d390bb8c54690c4.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/kanem/town militia.webp"
+dest_files=["res://.godot/imported/town militia.webp-ba43e4061e5693016d390bb8c54690c4.ctex"]
 
 [params]
 

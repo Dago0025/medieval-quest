@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dv2se3i1p2xku"
+path="res://.godot/imported/byzantinelancers.webp-f3a6f0244016b68f9aed6c5dc4070fc0.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/byzantinelancers.webp"
+dest_files=["res://.godot/imported/byzantinelancers.webp-f3a6f0244016b68f9aed6c5dc4070fc0.ctex"]
 
 [params]
 

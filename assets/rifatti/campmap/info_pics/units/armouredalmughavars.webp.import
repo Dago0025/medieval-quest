@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://by8dqct0km1r7"
+path="res://.godot/imported/armouredalmughavars.webp-8159a255352a82769b240a4e5c663b67.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/armouredalmughavars.webp"
+dest_files=["res://.godot/imported/armouredalmughavars.webp-8159a255352a82769b240a4e5c663b67.ctex"]
 
 [params]
 

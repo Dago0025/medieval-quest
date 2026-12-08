@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cvffnfxo22gts"
+path="res://.godot/imported/goldenhordehorsearchers.webp-ee7fb0160ffac34c11bbd094a0789269.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/goldenhordehorsearchers.webp"
+dest_files=["res://.godot/imported/goldenhordehorsearchers.webp-ee7fb0160ffac34c11bbd094a0789269.ctex"]
 
 [params]
 

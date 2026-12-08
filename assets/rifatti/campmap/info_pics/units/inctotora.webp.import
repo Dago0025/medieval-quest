@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ce2skml15htms"
+path="res://.godot/imported/inctotora.webp-01c2546830ca551306d8c084704c25e5.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/inctotora.webp"
+dest_files=["res://.godot/imported/inctotora.webp-01c2546830ca551306d8c084704c25e5.ctex"]
 
 [params]
 

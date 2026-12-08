@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b1hev3lx47msg"
+path="res://.godot/imported/army_leader_held_moving.webp-d73ce99810f2bbf708bcd9f8aaf9cd64.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/pieces/units/khmer/army_leader_held_moving.webp"
+dest_files=["res://.godot/imported/army_leader_held_moving.webp-d73ce99810f2bbf708bcd9f8aaf9cd64.ctex"]
 
 [params]
 

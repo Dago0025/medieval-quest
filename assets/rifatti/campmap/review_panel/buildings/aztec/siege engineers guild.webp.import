@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://glugfq0ytj6e"
+path="res://.godot/imported/siege engineers guild.webp-1c265bd907eff309db4fa82ddfa88b36.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/aztec/siege engineers guild.webp"
+dest_files=["res://.godot/imported/siege engineers guild.webp-1c265bd907eff309db4fa82ddfa88b36.ctex"]
 
 [params]
 

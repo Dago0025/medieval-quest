@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://doiumfedgu5oi"
+path="res://.godot/imported/korhwacha.webp-1ebdaa99f57ef4aeb076cd1aac104c82.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/korhwacha.webp"
+dest_files=["res://.godot/imported/korhwacha.webp-1ebdaa99f57ef4aeb076cd1aac104c82.ctex"]
 
 [params]
 

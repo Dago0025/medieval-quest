@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dxov362mv45cy"
+path="res://.godot/imported/port.webp-3e14196795a048fca9603ce44551abbe.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/inca/port.webp"
+dest_files=["res://.godot/imported/port.webp-3e14196795a048fca9603ce44551abbe.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://p5mgo6vkrxud"
+path="res://.godot/imported/icon_dread.webp-87b99ffc75557e6127fb78024ae84b20.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/parchments/icon_dread.webp"
+dest_files=["res://.godot/imported/icon_dread.webp-87b99ffc75557e6127fb78024ae84b20.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b0hhpn7b4bo7u"
+path="res://.godot/imported/muslimpeasants.webp-d8ff7534c8e692d5b9bbe1bd42dc0a7a.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/muslimpeasants.webp"
+dest_files=["res://.godot/imported/muslimpeasants.webp-d8ff7534c8e692d5b9bbe1bd42dc0a7a.ctex"]
 
 [params]
 

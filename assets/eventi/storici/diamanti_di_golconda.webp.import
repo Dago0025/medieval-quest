@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://vsyi51eh4qed"
+path="res://.godot/imported/diamanti_di_golconda.webp-61157ea752b2d9171c98d226bf4adb70.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/eventi/storici/diamanti_di_golconda.webp"
+dest_files=["res://.godot/imported/diamanti_di_golconda.webp-61157ea752b2d9171c98d226bf4adb70.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b4ubhtvg2j8y3"
+path="res://.godot/imported/flotta_di_rajendra_chola.webp-b0ba0c58a1d1cfbefc988dd56da01585.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/eventi/storici/flotta_di_rajendra_chola.webp"
+dest_files=["res://.godot/imported/flotta_di_rajendra_chola.webp-b0ba0c58a1d1cfbefc988dd56da01585.ctex"]
 
 [params]
 

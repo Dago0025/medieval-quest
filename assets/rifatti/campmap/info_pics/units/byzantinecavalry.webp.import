@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://baxrlxwsdqmlu"
+path="res://.godot/imported/byzantinecavalry.webp-b3165e3ef85228989fc2f94ee29b4ab3.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/byzantinecavalry.webp"
+dest_files=["res://.godot/imported/byzantinecavalry.webp-b3165e3ef85228989fc2f94ee29b4ab3.ctex"]
 
 [params]
 

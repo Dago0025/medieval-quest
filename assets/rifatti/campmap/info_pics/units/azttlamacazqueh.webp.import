@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bawpkcw4u8ph3"
+path="res://.godot/imported/azttlamacazqueh.webp-f59b119f842962bb0f46b32f8574e0b3.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/azttlamacazqueh.webp"
+dest_files=["res://.godot/imported/azttlamacazqueh.webp-f59b119f842962bb0f46b32f8574e0b3.ctex"]
 
 [params]
 

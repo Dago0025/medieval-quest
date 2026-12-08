@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dldxduegvksxy"
+path="res://.godot/imported/army_leader_held_awaiting.webp-c1377f057d5bbf21079e167c0f6397e3.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/pieces/units/asian/army_leader_held_awaiting.webp"
+dest_files=["res://.godot/imported/army_leader_held_awaiting.webp-c1377f057d5bbf21079e167c0f6397e3.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dl8d8cyy002yf"
+path="res://.godot/imported/monk_held_awaiting.webp-ada7d6a0c0a2ef54697f38bc0947127b.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/pieces/agents/khmer/monk_held_awaiting.webp"
+dest_files=["res://.godot/imported/monk_held_awaiting.webp-ada7d6a0c0a2ef54697f38bc0947127b.ctex"]
 
 [params]
 

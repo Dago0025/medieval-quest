@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c30qxiy3rbafq"
+path="res://.godot/imported/muraglia.webp-d29f29898e2aa9d24334dd4e5e1a9f2c.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/luoghi/muraglia.webp"
+dest_files=["res://.godot/imported/muraglia.webp-d29f29898e2aa9d24334dd4e5e1a9f2c.ctex"]
 
 [params]
 

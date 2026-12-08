@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d135mlmifyjdt"
+path="res://.godot/imported/marshals palace.webp-6e8f095e0e9c343ab418f90ce0272e57.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/catholic/marshals palace.webp"
+dest_files=["res://.godot/imported/marshals palace.webp-6e8f095e0e9c343ab418f90ce0272e57.ctex"]
 
 [params]
 

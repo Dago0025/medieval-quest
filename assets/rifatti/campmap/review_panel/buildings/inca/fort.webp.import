@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://db0o88dofrbua"
+path="res://.godot/imported/fort.webp-bd53baa24db8065992164d9575caf345.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/inca/fort.webp"
+dest_files=["res://.godot/imported/fort.webp-bd53baa24db8065992164d9575caf345.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://2tb4fnq1yony"
+path="res://.godot/imported/01.webp-54067164cea0bdb118a20d6d4d348a07.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ritratti/japanese/religious/01.webp"
+dest_files=["res://.godot/imported/01.webp-54067164cea0bdb118a20d6d4d348a07.ctex"]
 
 [params]
 

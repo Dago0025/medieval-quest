@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://rsprsu8yy4rs"
+path="res://.godot/imported/armourers workshop.webp-957cd08084d1e0e47e8b5ae6d166b2b1.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/japanese/armourers workshop.webp"
+dest_files=["res://.godot/imported/armourers workshop.webp-957cd08084d1e0e47e8b5ae6d166b2b1.ctex"]
 
 [params]
 

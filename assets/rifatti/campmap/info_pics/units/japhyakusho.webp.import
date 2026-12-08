@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://buu2wabx5dom4"
+path="res://.godot/imported/japhyakusho.webp-14acb0d8f29da3cb35824d73dfcc7122.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/info_pics/units/japhyakusho.webp"
+dest_files=["res://.godot/imported/japhyakusho.webp-14acb0d8f29da3cb35824d73dfcc7122.ctex"]
 
 [params]
 

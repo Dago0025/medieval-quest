@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bvelebqg1i6bw"
+path="res://.godot/imported/cupola_storico.webp-8c31e737ef7cce7ba73fefbc44af15e4.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/luoghi/simboli/cupola_storico.webp"
+dest_files=["res://.godot/imported/cupola_storico.webp-8c31e737ef7cce7ba73fefbc44af15e4.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ds6ovnwuim5pq"
+path="res://.godot/imported/bell foundry.webp-1b48f9eb287870d856df10531257ba76.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/auror/bell foundry.webp"
+dest_files=["res://.godot/imported/bell foundry.webp-1b48f9eb287870d856df10531257ba76.ctex"]
 
 [params]
 
