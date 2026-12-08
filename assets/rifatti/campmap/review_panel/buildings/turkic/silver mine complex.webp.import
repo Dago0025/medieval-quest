@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c4truh0nnr7da"
+path="res://.godot/imported/silver mine complex.webp-8917a6fadd0afdaf9f1d8706564956dd.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/turkic/silver mine complex.webp"
+dest_files=["res://.godot/imported/silver mine complex.webp-8917a6fadd0afdaf9f1d8706564956dd.ctex"]
 
 [params]
 

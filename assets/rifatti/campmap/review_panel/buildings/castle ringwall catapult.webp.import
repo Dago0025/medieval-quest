@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://f4sg070ronua"
+path="res://.godot/imported/castle ringwall catapult.webp-7bac136c7bae5c58b6bd3a0e47a9cf2a.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/castle ringwall catapult.webp"
+dest_files=["res://.godot/imported/castle ringwall catapult.webp-7bac136c7bae5c58b6bd3a0e47a9cf2a.ctex"]
 
 [params]
 

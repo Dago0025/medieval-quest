@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bmo6katgw2vno"
+path="res://.godot/imported/improved farmland1.webp-7c9db0e30a226fbb17d7c5c9d186206c.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/improved farmland1.webp"
+dest_files=["res://.godot/imported/improved farmland1.webp-7c9db0e30a226fbb17d7c5c9d186206c.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bquau0nnh074p"
+path="res://.godot/imported/is_king_mon.webp-7ca38f9ced1c7fb63d7ecae0e2e6bfbb.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/is_king_mon.webp"
+dest_files=["res://.godot/imported/is_king_mon.webp-7ca38f9ced1c7fb63d7ecae0e2e6bfbb.ctex"]
 
 [params]
 

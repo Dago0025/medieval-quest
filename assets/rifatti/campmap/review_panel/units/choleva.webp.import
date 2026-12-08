@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dfu375k7cmrus"
+path="res://.godot/imported/choleva.webp-06814cfa947c20f8a4cecd41b610e3e3.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/choleva.webp"
+dest_files=["res://.godot/imported/choleva.webp-06814cfa947c20f8a4cecd41b610e3e3.ctex"]
 
 [params]
 

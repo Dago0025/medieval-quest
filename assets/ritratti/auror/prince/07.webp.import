@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bpkayi82605y1"
+path="res://.godot/imported/07.webp-ecd07127517271957da8827a9bc23e95.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ritratti/auror/prince/07.webp"
+dest_files=["res://.godot/imported/07.webp-ecd07127517271957da8827a9bc23e95.ctex"]
 
 [params]
 

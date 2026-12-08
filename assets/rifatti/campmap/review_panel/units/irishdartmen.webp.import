@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://coxsu2d5m72j1"
+path="res://.godot/imported/irishdartmen.webp-6e6019f0680fe64c796dcda71adb9abf.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/irishdartmen.webp"
+dest_files=["res://.godot/imported/irishdartmen.webp-6e6019f0680fe64c796dcda71adb9abf.ctex"]
 
 [params]
 

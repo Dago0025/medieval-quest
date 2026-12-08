@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dr42ekwdbuwk4"
+path="res://.godot/imported/fn_norwegian.webp-b285984860bf20108a6155bcfea7aa43.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/stemmi/fn_norwegian.webp"
+dest_files=["res://.godot/imported/fn_norwegian.webp-b285984860bf20108a6155bcfea7aa43.ctex"]
 
 [params]
 

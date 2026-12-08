@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b051pqgjv5rll"
+path="res://.godot/imported/voynukblades.webp-342fdd41c8c6f888eb0eeeed22a9f439.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/voynukblades.webp"
+dest_files=["res://.godot/imported/voynukblades.webp-342fdd41c8c6f888eb0eeeed22a9f439.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://jsjbw53qed71"
+path="res://.godot/imported/fn_karakhanids.webp-6300197e6db6e909e1f1f4ef7dfa843b.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/stemmi/fn_karakhanids.webp"
+dest_files=["res://.godot/imported/fn_karakhanids.webp-6300197e6db6e909e1f1f4ef7dfa843b.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c58fgnefc7pie"
+path="res://.godot/imported/salt mine.webp-9b11d9d45613160ba7bec8a711e381f9.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/turkic/salt mine.webp"
+dest_files=["res://.godot/imported/salt mine.webp-9b11d9d45613160ba7bec8a711e381f9.ctex"]
 
 [params]
 

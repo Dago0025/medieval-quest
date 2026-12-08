@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://5kt2g3brhbe"
+path="res://.godot/imported/crossbows.webp-6013efac434ade105ea9a838781037ce.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/crossbows.webp"
+dest_files=["res://.godot/imported/crossbows.webp-6013efac434ade105ea9a838781037ce.ctex"]
 
 [params]
 

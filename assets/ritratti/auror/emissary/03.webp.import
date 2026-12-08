@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://6eg3ps023jj"
+path="res://.godot/imported/03.webp-9e003ae6d9672edffa5092f84edce9de.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ritratti/auror/emissary/03.webp"
+dest_files=["res://.godot/imported/03.webp-9e003ae6d9672edffa5092f84edce9de.ctex"]
 
 [params]
 

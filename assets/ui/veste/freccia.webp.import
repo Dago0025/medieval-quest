@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://5dbb1wx02h7p"
+path="res://.godot/imported/freccia.webp-b9b00d93c96f8de43546c7a519ee1e41.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ui/veste/freccia.webp"
+dest_files=["res://.godot/imported/freccia.webp-b9b00d93c96f8de43546c7a519ee1e41.ctex"]
 
 [params]
 

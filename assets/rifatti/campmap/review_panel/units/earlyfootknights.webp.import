@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d2l2ffw62qgmt"
+path="res://.godot/imported/earlyfootknights.webp-d8dd905632fce3a0bf94378e549c4627.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/earlyfootknights.webp"
+dest_files=["res://.godot/imported/earlyfootknights.webp-d8dd905632fce3a0bf94378e549c4627.ctex"]
 
 [params]
 

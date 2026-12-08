@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bv8n2dmpnvma7"
+path="res://.godot/imported/siege engineers workshop.webp-96d07aec4d2af8ab5386b6ef49e3864e.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/siege engineers workshop.webp"
+dest_files=["res://.godot/imported/siege engineers workshop.webp-96d07aec4d2af8ab5386b6ef49e3864e.ctex"]
 
 [params]
 

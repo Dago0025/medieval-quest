@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bwtpjite7xb0j"
+path="res://.godot/imported/06.webp-4860cfeba11312b6e0f9dc220edda1e7.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ritratti/orthodox/king/06.webp"
+dest_files=["res://.godot/imported/06.webp-4860cfeba11312b6e0f9dc220edda1e7.ctex"]
 
 [params]
 

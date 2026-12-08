@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://blnvvlwaf48lt"
+path="res://.godot/imported/fiannaeireann.webp-f7af7212373a58a96db633d988f4cce4.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/fiannaeireann.webp"
+dest_files=["res://.godot/imported/fiannaeireann.webp-f7af7212373a58a96db633d988f4cce4.ctex"]
 
 [params]
 

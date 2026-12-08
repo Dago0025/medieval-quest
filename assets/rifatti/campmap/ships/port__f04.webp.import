@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://82dau3myu6px"
+path="res://.godot/imported/port__f04.webp-f431e97bd692ac18a35343ce7adabfc0.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/ships/port__f04.webp"
+dest_files=["res://.godot/imported/port__f04.webp-f431e97bd692ac18a35343ce7adabfc0.ctex"]
 
 [params]
 

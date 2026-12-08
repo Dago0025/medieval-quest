@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cxtnq5p6eotve"
+path="res://.godot/imported/citadel barbican.webp-0ad6f67e8a81c5846969ef1102a61b29.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/citadel barbican.webp"
+dest_files=["res://.godot/imported/citadel barbican.webp-0ad6f67e8a81c5846969ef1102a61b29.ctex"]
 
 [params]
 

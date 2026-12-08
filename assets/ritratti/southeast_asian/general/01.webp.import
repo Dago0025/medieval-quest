@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://clulou2v000wh"
+path="res://.godot/imported/01.webp-742f68326c095d1ee49f16ca2a7e6b40.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ritratti/southeast_asian/general/01.webp"
+dest_files=["res://.godot/imported/01.webp-742f68326c095d1ee49f16ca2a7e6b40.ctex"]
 
 [params]
 

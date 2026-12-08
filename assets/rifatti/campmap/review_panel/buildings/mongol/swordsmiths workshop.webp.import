@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ckv1x5cpvpxwk"
+path="res://.godot/imported/swordsmiths workshop.webp-8568f23f3d3a8f2eea9772ee00b90ce0.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/mongol/swordsmiths workshop.webp"
+dest_files=["res://.godot/imported/swordsmiths workshop.webp-8568f23f3d3a8f2eea9772ee00b90ce0.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://be3xq8luw575y"
+path="res://.godot/imported/koreanguardsmen.webp-94df7f1847fbfff63d188a99745622fe.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/koreanguardsmen.webp"
+dest_files=["res://.godot/imported/koreanguardsmen.webp-94df7f1847fbfff63d188a99745622fe.ctex"]
 
 [params]
 

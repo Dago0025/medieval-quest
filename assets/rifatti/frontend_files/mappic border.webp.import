@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cp34kl0yso318"
+path="res://.godot/imported/mappic border.webp-25cd28d783837ea4093e7bf3ece8a1bc.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/frontend_files/mappic border.webp"
+dest_files=["res://.godot/imported/mappic border.webp-25cd28d783837ea4093e7bf3ece8a1bc.ctex"]
 
 [params]
 

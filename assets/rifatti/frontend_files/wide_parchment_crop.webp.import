@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://beb0ku18fpkwj"
+path="res://.godot/imported/wide_parchment_crop.webp-4050902acd389c350167b2bbbe757d5f.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/frontend_files/wide_parchment_crop.webp"
+dest_files=["res://.godot/imported/wide_parchment_crop.webp-4050902acd389c350167b2bbbe757d5f.ctex"]
 
 [params]
 

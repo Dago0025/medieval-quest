@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c61l2ldscy07q"
+path="res://.godot/imported/druzhinainfantry.webp-39a5c24e2d63a8aa81278942c67692fe.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/druzhinainfantry.webp"
+dest_files=["res://.godot/imported/druzhinainfantry.webp-39a5c24e2d63a8aa81278942c67692fe.ctex"]
 
 [params]
 

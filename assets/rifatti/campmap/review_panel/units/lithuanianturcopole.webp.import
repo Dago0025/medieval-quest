@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d3624ct2h0jec"
+path="res://.godot/imported/lithuanianturcopole.webp-a52eddd70406aa4a3715922ebd9799fd.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/lithuanianturcopole.webp"
+dest_files=["res://.godot/imported/lithuanianturcopole.webp-a52eddd70406aa4a3715922ebd9799fd.ctex"]
 
 [params]
 

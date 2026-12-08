@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bjlqowkxmnhv3"
+path="res://.godot/imported/church.webp-8503440212446355db6ad1186ec2e13f.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/pagan/church.webp"
+dest_files=["res://.godot/imported/church.webp-8503440212446355db6ad1186ec2e13f.ctex"]
 
 [params]
 

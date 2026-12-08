@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://r276ffsjdgci"
+path="res://.godot/imported/pagan shrine.webp-761c19cf5d070dd731298133c0b46f04.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/pagan shrine.webp"
+dest_files=["res://.godot/imported/pagan shrine.webp-761c19cf5d070dd731298133c0b46f04.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b74qoaa6ylwu2"
+path="res://.godot/imported/mosque.webp-24fdf24ba31e7f5181689e2ec851aa38.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/muslim/mosque.webp"
+dest_files=["res://.godot/imported/mosque.webp-24fdf24ba31e7f5181689e2ec851aa38.ctex"]
 
 [params]
 

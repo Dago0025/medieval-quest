@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d07uoct1qqb6t"
+path="res://.godot/imported/09.webp-e2d43c961c21a226c964f8937dacb904.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ritratti/pagan/king/09.webp"
+dest_files=["res://.godot/imported/09.webp-e2d43c961c21a226c964f8937dacb904.ctex"]
 
 [params]
 

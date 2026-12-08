@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dpbjsm5s6kvrr"
+path="res://.godot/imported/baronial estate.webp-5b8c2a024ef959d9eb1f9e422842f309.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/muslim/baronial estate.webp"
+dest_files=["res://.godot/imported/baronial estate.webp-5b8c2a024ef959d9eb1f9e422842f309.ctex"]
 
 [params]
 

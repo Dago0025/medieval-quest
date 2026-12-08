@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cjviaxmli2rof"
+path="res://.godot/imported/fn_mississippians.webp-dceeabfe2030114ca36fdbce0986f98a.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/stemmi/fn_mississippians.webp"
+dest_files=["res://.godot/imported/fn_mississippians.webp-dceeabfe2030114ca36fdbce0986f98a.ctex"]
 
 [params]
 

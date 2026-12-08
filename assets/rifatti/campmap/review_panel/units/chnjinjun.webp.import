@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dc4itgfo46jnq"
+path="res://.godot/imported/chnjinjun.webp-843a403a921dd30750ccc92f9cae0c32.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/chnjinjun.webp"
+dest_files=["res://.godot/imported/chnjinjun.webp-843a403a921dd30750ccc92f9cae0c32.ctex"]
 
 [params]
 

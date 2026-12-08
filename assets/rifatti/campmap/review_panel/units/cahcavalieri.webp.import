@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://kdpvntte4324"
+path="res://.godot/imported/cahcavalieri.webp-74a4ec86a986fbe75cdfb2b5b6a570cc.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/cahcavalieri.webp"
+dest_files=["res://.godot/imported/cahcavalieri.webp-74a4ec86a986fbe75cdfb2b5b6a570cc.ctex"]
 
 [params]
 

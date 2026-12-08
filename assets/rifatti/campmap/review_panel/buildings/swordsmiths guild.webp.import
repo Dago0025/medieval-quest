@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b4cuaom3qtn6c"
+path="res://.godot/imported/swordsmiths guild.webp-330268329bcae6c2683de41dd581b0ae.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/swordsmiths guild.webp"
+dest_files=["res://.godot/imported/swordsmiths guild.webp-330268329bcae6c2683de41dd581b0ae.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://vkjad2qkea51"
+path="res://.godot/imported/napthathrowers.webp-afe433a68b9ae86c2371f1b098575e1a.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/napthathrowers.webp"
+dest_files=["res://.godot/imported/napthathrowers.webp-afe433a68b9ae86c2371f1b098575e1a.ctex"]
 
 [params]
 

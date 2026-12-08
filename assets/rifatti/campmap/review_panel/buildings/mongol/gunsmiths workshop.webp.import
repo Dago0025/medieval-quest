@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://86cfh7qcts5w"
+path="res://.godot/imported/gunsmiths workshop.webp-f98aa11586c1fa48d951fd24803a6e9e.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/mongol/gunsmiths workshop.webp"
+dest_files=["res://.godot/imported/gunsmiths workshop.webp-f98aa11586c1fa48d951fd24803a6e9e.ctex"]
 
 [params]
 

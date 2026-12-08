@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cbbejc8bix5io"
+path="res://.godot/imported/fn_sicilian.webp-ca5ca5e92e2e9988e4348d867a2805f1.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/stemmi/fn_sicilian.webp"
+dest_files=["res://.godot/imported/fn_sicilian.webp-ca5ca5e92e2e9988e4348d867a2805f1.ctex"]
 
 [params]
 

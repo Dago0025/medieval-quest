@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c7sijjw1pupxw"
+path="res://.godot/imported/muster field.webp-9fb2933df659081fcac854bb058b2389.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/muster field.webp"
+dest_files=["res://.godot/imported/muster field.webp-9fb2933df659081fcac854bb058b2389.ctex"]
 
 [params]
 

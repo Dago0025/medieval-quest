@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://reruao4di2pi"
+path="res://.godot/imported/bowyers guild.webp-7c6cc833cd0b2b31a0ef8a0a77f57229.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/bowyers guild.webp"
+dest_files=["res://.godot/imported/bowyers guild.webp-7c6cc833cd0b2b31a0ef8a0a77f57229.ctex"]
 
 [params]
 

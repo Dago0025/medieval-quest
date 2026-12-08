@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cr2ndr0iwd75q"
+path="res://.godot/imported/01.webp-e852a053791043797c2e4b399fb49eb6.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ritratti/mississippian/assassin/01.webp"
+dest_files=["res://.godot/imported/01.webp-e852a053791043797c2e4b399fb49eb6.ctex"]
 
 [params]
 

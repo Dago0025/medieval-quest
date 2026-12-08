@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://djd8bxh558x6j"
+path="res://.godot/imported/chograndenave.webp-34f32df36cc4b3a6a1ee7d97cfc3e83b.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/chograndenave.webp"
+dest_files=["res://.godot/imported/chograndenave.webp-34f32df36cc4b3a6a1ee7d97cfc3e83b.ctex"]
 
 [params]
 

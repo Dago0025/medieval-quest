@@ -413,6 +413,7 @@ var _unit_info_name: Label
 var _unit_info_type: Label
 var _unit_info_leader: Label
 var _unit_info_text: Label
+var _unit_info_desc_head: Label
 var _unit_info_sections: VBoxContainer
 var _unit_info_scroll: ScrollContainer
 var _unit_info_costs: GridContainer
@@ -9036,6 +9037,7 @@ func _build_unit_info_panel() -> void:
 	desc_head.text = Lang.t("Descrizione")
 	desc_head.theme_type_variation = "Subtitle"
 	right.add_child(desc_head)
+	_unit_info_desc_head = desc_head
 	_unit_info_text = Label.new()
 	_unit_info_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_unit_info_text.custom_minimum_size = Vector2(INFO_RIGHT_WIDTH, 0)
@@ -9123,11 +9125,14 @@ func _set_unit_info_side(tex: Texture2D) -> void:
 	_unit_info_side.visible = on
 	_unit_info_side_pic.texture = tex
 	_unit_info_left.visible = not on
-	var target: Container = _unit_info_right if on else _unit_info_left
-	if _unit_info_costs.get_parent() != target:
-		_unit_info_costs.get_parent().remove_child(_unit_info_costs)
-		target.add_child(_unit_info_costs)
-		target.move_child(_unit_info_costs, 0 if on else target.get_child_count() - 1)
+	# 08/12/2026 (Federico): con la card a tutto lato descrizione in cima e dati raggruppati sotto (i costi vanno nel
+	# riquadro dell'arruolamento, _info_unit_compact); per gli edifici l'ordine di prima
+	_unit_info_costs.visible = not on
+	var order: Array = [_unit_info_leader, _unit_info_desc_head, _unit_info_text, _unit_info_sections] if on \
+		else [_unit_info_leader, _unit_info_sections, _unit_info_desc_head, _unit_info_text]
+	for i in order.size():
+		_unit_info_right.move_child(order[i], i)
+	_unit_info_desc_head.visible = not on
 	for side in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
 		_unit_info_margin.add_theme_constant_override(side, 22 if on else (12 if side.ends_with("left") or side.ends_with("right") else 10))
 	if on:
@@ -9290,6 +9295,107 @@ func _info_row_section(title: String, rows: Array) -> void:
 		v.add_theme_font_size_override("font_size", 15)
 		line.add_child(v)
 		_unit_info_sections.add_child(line)
+
+
+## Scheda dell'unita' con la card a tutto lato (08/12/2026, Federico: «statistiche accorpate meglio, ora sono
+## dispersive»): due riquadri. «Caratteristiche»: uomini con la barra, poi in un'unica griglia a 4 colonne valore,
+## armi, armatura e i valori di battaglia o di mare. «Arruolamento»: i costi in una fila e sotto requisiti, epoche, uomini.
+func _info_unit_compact(data: Dictionary) -> void:
+	var stack: Dictionary = data.get("pila", {})
+	var stats := _info_group(Lang.t("Caratteristiche") if not bool(data.get("nave", false)) else Lang.t("Caratteristiche in mare"))
+	var tiles: Array[PanelContainer] = []
+	if not stack.is_empty():
+		var men := int(stack["uomini"])
+		var full := maxi(1, int(stack["pieni"]))
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 10)
+		var l := Label.new()
+		l.text = Lang.t("Uomini %d su %d") % [men, int(stack["pieni"])]
+		l.custom_minimum_size = Vector2(130, 0)
+		l.add_theme_font_size_override("font_size", 14)
+		line.add_child(l)
+		var bar := Control.new()
+		bar.custom_minimum_size = Vector2(0, 10)
+		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var ratio := clampf(float(men) / float(full), 0.0, 1.0)
+		bar.draw.connect(func() -> void:
+			var sz := bar.size
+			bar.draw_rect(Rect2(Vector2.ZERO, sz), Color(UiTheme.LEATHER, 0.25))
+			bar.draw_rect(Rect2(Vector2.ZERO, Vector2(sz.x * ratio, sz.y)), UiTheme.INK_GOOD if ratio >= 0.75 else (Color("a87a1c") if ratio >= 0.4 else UiTheme.INK_BAD))
+			bar.draw_rect(Rect2(Vector2.ZERO, sz), Color(UiTheme.LEATHER, 0.8), false, 1.0))
+		line.add_child(bar)
+		stats.add_child(line)
+		tiles.append(_info_tile(Lang.t("Valore"), str(int(stack["valore"])), Lang.t("Esperienza della pila")))
+		for kind in [["armi", "Armi"], ["armatura", "Armatura"]]:
+			var lvl := int(stack[kind[0]])
+			var metal := Lang.t(str(TroopUpgrades.METALS[clampi(lvl, 1, TroopUpgrades.MAX_LEVEL)])) if lvl > 0 else Lang.t("nessuno")
+			tiles.append(_info_tile(Lang.t(str(kind[1])), ("+%d" % lvl) if lvl > 0 else "—", "%s: %s" % [Lang.t(str(kind[1])), metal], OriginalHud.upgrade_icon(str(kind[0]), lvl)))
+	for r in data.get("combattimento", []):
+		var row: Array = r
+		tiles.append(_info_tile(str(row[0]), str(row[1]), str(row[2]) if row.size() > 2 else ""))
+	_info_compact_grid(stats, tiles, 4)
+	var rec := _info_group(Lang.t(CampaignUiUnitInfo.SECTION_RECRUIT))
+	var costs: Array[PanelContainer] = []
+	for r in data.get("costi", []):
+		var row: Array = r
+		var parts := str(row[1]).split(" ", true, 1)
+		costs.append(_info_tile(str(row[0]) + ("" if parts.size() < 2 else " (%s)" % parts[1]), parts[0], "%s: %s" % [row[0], row[1]]))
+	_info_compact_grid(rec, costs, 3)
+	for r in data.get("arruolamento", []):
+		var row: Array = r
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 10)
+		var k := Label.new()
+		k.text = str(row[0])
+		k.custom_minimum_size = Vector2(INFO_LABEL_WIDTH - 20.0, 0)
+		k.add_theme_font_size_override("font_size", 14)
+		k.add_theme_color_override("font_color", UiTheme.INK_FAINT)
+		line.add_child(k)
+		var v := Label.new()
+		v.text = str(row[1])
+		v.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		v.custom_minimum_size = Vector2(INFO_RIGHT_WIDTH - INFO_LABEL_WIDTH - 40.0, 0)
+		v.add_theme_font_size_override("font_size", 14)
+		line.add_child(v)
+		rec.add_child(line)
+
+
+## Riquadro di pergamena chiara con titolo piccolo in maiuscoletto, dentro le sezioni della scheda; restituisce il contenitore.
+func _info_group(title: String) -> VBoxContainer:
+	var panel := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1.0, 0.98, 0.92, 0.55)
+	sb.border_color = Color(UiTheme.LEATHER, 0.35)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(10)
+	sb.set_content_margin_all(10)
+	panel.add_theme_stylebox_override("panel", sb)
+	_unit_info_sections.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	panel.add_child(box)
+	var t := Label.new()
+	t.text = title.to_upper()
+	t.add_theme_font_size_override("font_size", 12)
+	t.add_theme_color_override("font_color", UiTheme.INK_FAINT)
+	box.add_child(t)
+	return box
+
+
+func _info_compact_grid(box: VBoxContainer, tiles: Array[PanelContainer], columns: int) -> void:
+	if tiles.is_empty():
+		return
+	var grid := GridContainer.new()
+	grid.columns = columns
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	box.add_child(grid)
+	var w := (INFO_RIGHT_WIDTH - 20.0 - 6.0 * (columns - 1)) / columns
+	for t in tiles:
+		t.custom_minimum_size = Vector2(w, 0)
+		grid.add_child(t)
 
 
 func _info_section_title(title: String) -> void:
@@ -9483,6 +9589,8 @@ func _show_unit_data(data: Dictionary) -> void:
 			_info_row_section(Lang.t("Effetti"), [["", Lang.t("Nessun effetto diretto: serve ad altri edifici o alle unità.")]])
 		_info_row_section(Lang.t("Requisiti"), data.get("requisiti", []))
 		_info_unlocks_section(data.get("sblocca", PackedStringArray()))
+	elif _unit_info_side.visible:
+		_info_unit_compact(data)
 	else:
 		_info_stack_section(data.get("pila", {}))
 		var fight: Array = data.get("combattimento", [])

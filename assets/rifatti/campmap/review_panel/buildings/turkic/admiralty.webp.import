@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://4kf833yreyrs"
+path="res://.godot/imported/admiralty.webp-406a2e11e1760b08922c2c5fec300dd1.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/turkic/admiralty.webp"
+dest_files=["res://.godot/imported/admiralty.webp-406a2e11e1760b08922c2c5fec300dd1.ctex"]
 
 [params]
 

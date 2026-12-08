@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bx1lj3orbv4bm"
+path="res://.godot/imported/reliquary.webp-2869fdee14a680c0bf9bb73960bea7f2.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/orthodox/reliquary.webp"
+dest_files=["res://.godot/imported/reliquary.webp-2869fdee14a680c0bf9bb73960bea7f2.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://l1ni57vef2by"
+path="res://.godot/imported/01.webp-37a00fde5791c0b94d8e86cf589fbcf1.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ritratti/korean/princess/01.webp"
+dest_files=["res://.godot/imported/01.webp-37a00fde5791c0b94d8e86cf589fbcf1.ctex"]
 
 [params]
 

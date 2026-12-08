@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://pwsi2of441ik"
+path="res://.godot/imported/almughavars.webp-55f62349cc585bf9ebd9ab06e8c97d46.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/almughavars.webp"
+dest_files=["res://.godot/imported/almughavars.webp-55f62349cc585bf9ebd9ab06e8c97d46.ctex"]
 
 [params]
 

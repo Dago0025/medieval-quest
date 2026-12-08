@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://drgebwslol6n"
+path="res://.godot/imported/medaglione_military_premuto.webp-0fb6ffa3f1f6facaa32c8abb7afa9dc5.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ui/veste/medaglione_military_premuto.webp"
+dest_files=["res://.godot/imported/medaglione_military_premuto.webp-0fb6ffa3f1f6facaa32c8abb7afa9dc5.ctex"]
 
 [params]
 

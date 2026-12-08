@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c6mcsdobblha"
+path="res://.godot/imported/icona.webp-e1162b78fdb301df7531ba4898e290ef.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/icona.webp"
+dest_files=["res://.godot/imported/icona.webp-e1162b78fdb301df7531ba4898e290ef.ctex"]
 
 [params]
 

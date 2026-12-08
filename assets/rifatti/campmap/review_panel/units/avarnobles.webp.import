@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cwb5hhjxr1hrb"
+path="res://.godot/imported/avarnobles.webp-feb5289979076cf7704939b04e148607.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/avarnobles.webp"
+dest_files=["res://.godot/imported/avarnobles.webp-feb5289979076cf7704939b04e148607.ctex"]
 
 [params]
 

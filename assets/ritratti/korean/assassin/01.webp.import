@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://du1nvqj0dfu1d"
+path="res://.godot/imported/01.webp-90da6a47cb829a3b4522f86a49eee53c.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ritratti/korean/assassin/01.webp"
+dest_files=["res://.godot/imported/01.webp-90da6a47cb829a3b4522f86a49eee53c.ctex"]
 
 [params]
 

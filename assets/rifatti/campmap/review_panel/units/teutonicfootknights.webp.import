@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cvsn1qfdp4eli"
+path="res://.godot/imported/teutonicfootknights.webp-539332897231fe787d62a1969447daf9.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/teutonicfootknights.webp"
+dest_files=["res://.godot/imported/teutonicfootknights.webp-539332897231fe787d62a1969447daf9.ctex"]
 
 [params]
 

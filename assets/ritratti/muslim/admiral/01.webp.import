@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c4rti2syyopic"
+path="res://.godot/imported/01.webp-7510d37b872b696c181bf7c52b6b0751.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ritratti/muslim/admiral/01.webp"
+dest_files=["res://.godot/imported/01.webp-7510d37b872b696c181bf7c52b6b0751.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cpjwa3q6ll036"
+path="res://.godot/imported/master spearmaker.webp-c12666bc3a18b787f5fba7f69e953b7d.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/turkic/master spearmaker.webp"
+dest_files=["res://.godot/imported/master spearmaker.webp-c12666bc3a18b787f5fba7f69e953b7d.ctex"]
 
 [params]
 

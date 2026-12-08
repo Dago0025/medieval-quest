@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dx8hk4khsuehh"
+path="res://.godot/imported/pagan monument.webp-507f400bffdd9e7b709a52609f0a8b21.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/pagan monument.webp"
+dest_files=["res://.godot/imported/pagan monument.webp-507f400bffdd9e7b709a52609f0a8b21.ctex"]
 
 [params]
 

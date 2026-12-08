@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dyapr14k40nt8"
+path="res://.godot/imported/06.webp-98c42c42147fd43676d6ec8e6eb958a2.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ritratti/auror/admiral/06.webp"
+dest_files=["res://.godot/imported/06.webp-98c42c42147fd43676d6ec8e6eb958a2.ctex"]
 
 [params]
 

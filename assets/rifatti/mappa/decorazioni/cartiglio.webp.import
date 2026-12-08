@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bsu85jx5qsr58"
+path="res://.godot/imported/cartiglio.webp-2acbc0b4c37091fac7a96e214009eb8e.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/mappa/decorazioni/cartiglio.webp"
+dest_files=["res://.godot/imported/cartiglio.webp-2acbc0b4c37091fac7a96e214009eb8e.ctex"]
 
 [params]
 

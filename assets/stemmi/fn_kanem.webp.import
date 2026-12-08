@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://qtgqix2hustl"
+path="res://.godot/imported/fn_kanem.webp-3e9172b8e6069170864f8466bc1adc7d.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/stemmi/fn_kanem.webp"
+dest_files=["res://.godot/imported/fn_kanem.webp-3e9172b8e6069170864f8466bc1adc7d.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cjylkojjh8cck"
+path="res://.godot/imported/04.webp-e5bc1c5f134464a15520312dbab80d40.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ritratti/pagan/prince/04.webp"
+dest_files=["res://.godot/imported/04.webp-e5bc1c5f134464a15520312dbab80d40.ctex"]
 
 [params]
 

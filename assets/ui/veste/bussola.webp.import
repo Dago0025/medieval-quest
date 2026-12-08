@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dkdon1hgoac8n"
+path="res://.godot/imported/bussola.webp-c1d0a5d266e68434543710ef540a1e8e.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ui/veste/bussola.webp"
+dest_files=["res://.godot/imported/bussola.webp-c1d0a5d266e68434543710ef540a1e8e.ctex"]
 
 [params]
 

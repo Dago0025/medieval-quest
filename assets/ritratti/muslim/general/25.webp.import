@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bmuyecc48bj2"
+path="res://.godot/imported/25.webp-c1ec4316e615e6b70ac3f19cd0598859.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ritratti/muslim/general/25.webp"
+dest_files=["res://.godot/imported/25.webp-c1ec4316e615e6b70ac3f19cd0598859.ctex"]
 
 [params]
 

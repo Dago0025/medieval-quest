@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dnyivf3woqf7i"
+path="res://.godot/imported/keep curtainwall ballista.webp-bd3c0d232c9793171aa1b8a708131180.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/keep curtainwall ballista.webp"
+dest_files=["res://.godot/imported/keep curtainwall ballista.webp-bd3c0d232c9793171aa1b8a708131180.ctex"]
 
 [params]
 

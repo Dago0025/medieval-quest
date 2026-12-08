@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c3atai11pors8"
+path="res://.godot/imported/genoesesailors.webp-1cdd479c0b79c59f35e755863ac7d191.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/genoesesailors.webp"
+dest_files=["res://.godot/imported/genoesesailors.webp-1cdd479c0b79c59f35e755863ac7d191.ctex"]
 
 [params]
 

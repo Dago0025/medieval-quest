@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c4fqlgcenncbd"
+path="res://.godot/imported/darkageknights.webp-9e251900f41eae183a503ae876c200eb.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/darkageknights.webp"
+dest_files=["res://.godot/imported/darkageknights.webp-9e251900f41eae183a503ae876c200eb.ctex"]
 
 [params]
 

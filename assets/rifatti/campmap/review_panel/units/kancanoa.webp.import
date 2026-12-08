@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dj0r6162p2k7b"
+path="res://.godot/imported/kancanoa.webp-2d9addde882e278842fd95c994101836.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/kancanoa.webp"
+dest_files=["res://.godot/imported/kancanoa.webp-2d9addde882e278842fd95c994101836.ctex"]
 
 [params]
 

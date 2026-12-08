@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b8h35vtbvupap"
+path="res://.godot/imported/gunsmith.webp-af31a5fac322dfdcbad61c7fd0da59cf.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/gunsmith.webp"
+dest_files=["res://.godot/imported/gunsmith.webp-af31a5fac322dfdcbad61c7fd0da59cf.ctex"]
 
 [params]
 

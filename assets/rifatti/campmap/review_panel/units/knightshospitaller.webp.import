@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://j74hb3k7x50t"
+path="res://.godot/imported/knightshospitaller.webp-3f8e17801c78812a4dd78fe5b75d9c1c.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/knightshospitaller.webp"
+dest_files=["res://.godot/imported/knightshospitaller.webp-3f8e17801c78812a4dd78fe5b75d9c1c.ctex"]
 
 [params]
 

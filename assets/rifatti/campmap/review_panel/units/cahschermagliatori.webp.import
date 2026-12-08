@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bf25b2o6tw7y1"
+path="res://.godot/imported/cahschermagliatori.webp-1b6790141a950a8728aa7dbda449fa88.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/cahschermagliatori.webp"
+dest_files=["res://.godot/imported/cahschermagliatori.webp-1b6790141a950a8728aa7dbda449fa88.ctex"]
 
 [params]
 

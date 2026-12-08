@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cdmdxinw81lx6"
+path="res://.godot/imported/slavwarriors.webp-75f8e1f8105a28a204ec0da4a7dfd240.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/slavwarriors.webp"
+dest_files=["res://.godot/imported/slavwarriors.webp-75f8e1f8105a28a204ec0da4a7dfd240.ctex"]
 
 [params]
 

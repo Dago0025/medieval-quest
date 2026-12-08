@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bcem2gwyexh8j"
+path="res://.godot/imported/01.webp-743a875586de206d31ef63797114777b.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ritratti/mississippian/general/01.webp"
+dest_files=["res://.godot/imported/01.webp-743a875586de206d31ef63797114777b.ctex"]
 
 [params]
 

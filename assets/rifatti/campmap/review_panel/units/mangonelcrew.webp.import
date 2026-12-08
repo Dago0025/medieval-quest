@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c86phm7acabbg"
+path="res://.godot/imported/mangonelcrew.webp-7c1bb19bc58788731ac151c319c02f7a.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/mangonelcrew.webp"
+dest_files=["res://.godot/imported/mangonelcrew.webp-7c1bb19bc58788731ac151c319c02f7a.ctex"]
 
 [params]
 

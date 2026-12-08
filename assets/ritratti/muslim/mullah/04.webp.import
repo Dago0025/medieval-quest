@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://gadel4bgv7qg"
+path="res://.godot/imported/04.webp-dd6f7cff49263b9bd3e2b144fb153c06.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ritratti/muslim/mullah/04.webp"
+dest_files=["res://.godot/imported/04.webp-dd6f7cff49263b9bd3e2b144fb153c06.ctex"]
 
 [params]
 

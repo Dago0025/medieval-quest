@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bwly35h3elnwx"
+path="res://.godot/imported/11.webp-ff039bb25ddae4e433d087ee07abbb4d.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ritratti/catholic/pope/11.webp"
+dest_files=["res://.godot/imported/11.webp-ff039bb25ddae4e433d087ee07abbb4d.ctex"]
 
 [params]
 

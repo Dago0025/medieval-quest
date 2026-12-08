@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cmogp5pex8aec"
+path="res://.godot/imported/constables palace.webp-e6b7082bab0d2827af4fb0ffecf5ecd5.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/pagan/constables palace.webp"
+dest_files=["res://.godot/imported/constables palace.webp-e6b7082bab0d2827af4fb0ffecf5ecd5.ctex"]
 
 [params]
 

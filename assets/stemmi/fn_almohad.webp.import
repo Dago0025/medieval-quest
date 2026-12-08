@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cmpdwo4rew5ou"
+path="res://.godot/imported/fn_almohad.webp-c9e189539894924f1c5a3c69135cf464.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/stemmi/fn_almohad.webp"
+dest_files=["res://.godot/imported/fn_almohad.webp-c9e189539894924f1c5a3c69135cf464.ctex"]
 
 [params]
 

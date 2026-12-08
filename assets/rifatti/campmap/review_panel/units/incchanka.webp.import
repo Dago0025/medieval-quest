@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dqi8kht78er80"
+path="res://.godot/imported/incchanka.webp-c6aee6b23f323c3422af13e3cfb77627.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/incchanka.webp"
+dest_files=["res://.godot/imported/incchanka.webp-c6aee6b23f323c3422af13e3cfb77627.ctex"]
 
 [params]
 

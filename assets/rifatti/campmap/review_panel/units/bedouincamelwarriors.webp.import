@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bgx66ci5icd6g"
+path="res://.godot/imported/bedouincamelwarriors.webp-98a2ab762bccbe0e1e9f01235f90fe94.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/bedouincamelwarriors.webp"
+dest_files=["res://.godot/imported/bedouincamelwarriors.webp-98a2ab762bccbe0e1e9f01235f90fe94.ctex"]
 
 [params]
 

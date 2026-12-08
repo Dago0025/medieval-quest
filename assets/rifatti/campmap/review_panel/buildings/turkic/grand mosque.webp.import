@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dgjj6r5daiupy"
+path="res://.godot/imported/grand mosque.webp-34fa486bedf4babacd14003ba9450b81.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/turkic/grand mosque.webp"
+dest_files=["res://.godot/imported/grand mosque.webp-34fa486bedf4babacd14003ba9450b81.ctex"]
 
 [params]
 

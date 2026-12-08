@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d16lqg2by5cms"
+path="res://.godot/imported/chocavalleria.webp-be8e066013c6374fdf40dc2301ccd3ba.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/chocavalleria.webp"
+dest_files=["res://.godot/imported/chocavalleria.webp-be8e066013c6374fdf40dc2301ccd3ba.ctex"]
 
 [params]
 

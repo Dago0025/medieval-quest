@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://p1iok575aerc"
+path="res://.godot/imported/03.webp-c4cda1d6b0e58a452db2e8ea863bd8ec.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ritratti/orthodox/assassin/03.webp"
+dest_files=["res://.godot/imported/03.webp-c4cda1d6b0e58a452db2e8ea863bd8ec.ctex"]
 
 [params]
 

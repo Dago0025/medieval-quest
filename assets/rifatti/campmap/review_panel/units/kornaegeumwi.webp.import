@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d1vfeja0qfh8d"
+path="res://.godot/imported/kornaegeumwi.webp-22ffba31a74f790f55e6265289c3af4e.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/kornaegeumwi.webp"
+dest_files=["res://.godot/imported/kornaegeumwi.webp-22ffba31a74f790f55e6265289c3af4e.ctex"]
 
 [params]
 

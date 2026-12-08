@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bb4wry37x7c1v"
+path="res://.godot/imported/dismountedfaris.webp-481193d0ca3e2885cef4589c7b58f964.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/dismountedfaris.webp"
+dest_files=["res://.godot/imported/dismountedfaris.webp-481193d0ca3e2885cef4589c7b58f964.ctex"]
 
 [params]
 

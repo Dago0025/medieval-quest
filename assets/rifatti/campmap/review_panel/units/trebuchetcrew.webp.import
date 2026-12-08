@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bhpo647x2ayax"
+path="res://.godot/imported/trebuchetcrew.webp-da8ab5a06d9c3f541d4384cb28916e35.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/trebuchetcrew.webp"
+dest_files=["res://.godot/imported/trebuchetcrew.webp-da8ab5a06d9c3f541d4384cb28916e35.ctex"]
 
 [params]
 

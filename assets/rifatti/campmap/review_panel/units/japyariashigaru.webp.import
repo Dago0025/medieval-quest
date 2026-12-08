@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cnphr76feytqe"
+path="res://.godot/imported/japyariashigaru.webp-86319782798ec10bc7268c96782b3727.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/japyariashigaru.webp"
+dest_files=["res://.godot/imported/japyariashigaru.webp-86319782798ec10bc7268c96782b3727.ctex"]
 
 [params]
 

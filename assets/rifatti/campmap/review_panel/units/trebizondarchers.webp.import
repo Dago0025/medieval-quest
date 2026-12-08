@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bej2s6p1b010d"
+path="res://.godot/imported/trebizondarchers.webp-0bcf5218417d75aae90f550ba7045f8a.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/trebizondarchers.webp"
+dest_files=["res://.godot/imported/trebizondarchers.webp-0bcf5218417d75aae90f550ba7045f8a.ctex"]
 
 [params]
 

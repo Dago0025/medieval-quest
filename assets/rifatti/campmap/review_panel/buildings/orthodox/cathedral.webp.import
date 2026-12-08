@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bhaohcpuomdlh"
+path="res://.godot/imported/cathedral.webp-f2daf60be9fd2463858f398149da2cc2.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/orthodox/cathedral.webp"
+dest_files=["res://.godot/imported/cathedral.webp-f2daf60be9fd2463858f398149da2cc2.ctex"]
 
 [params]
 

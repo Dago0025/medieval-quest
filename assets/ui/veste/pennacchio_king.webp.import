@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b2twaotgsn87q"
+path="res://.godot/imported/pennacchio_king.webp-0a038203f0f24224a2e922cc50c81747.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ui/veste/pennacchio_king.webp"
+dest_files=["res://.godot/imported/pennacchio_king.webp-0a038203f0f24224a2e922cc50c81747.ctex"]
 
 [params]
 

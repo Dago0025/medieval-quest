@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dwm20shj8oec8"
+path="res://.godot/imported/berbercamel.webp-f4fc0c461dab84dc5a9ad0d512636ecd.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/berbercamel.webp"
+dest_files=["res://.godot/imported/berbercamel.webp-f4fc0c461dab84dc5a9ad0d512636ecd.ctex"]
 
 [params]
 

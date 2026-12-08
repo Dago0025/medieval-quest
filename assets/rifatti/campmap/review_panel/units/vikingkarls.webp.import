@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d1lp1qe0mll63"
+path="res://.godot/imported/vikingkarls.webp-0d78c728c13e1ef804f0d46e0b4daa3d.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/vikingkarls.webp"
+dest_files=["res://.godot/imported/vikingkarls.webp-0d78c728c13e1ef804f0d46e0b4daa3d.ctex"]
 
 [params]
 

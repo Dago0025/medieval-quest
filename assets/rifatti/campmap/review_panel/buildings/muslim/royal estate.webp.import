@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d3cuvaofjwxuo"
+path="res://.godot/imported/royal estate.webp-a8101daffc84d5e084c9ff759aff56e4.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/muslim/royal estate.webp"
+dest_files=["res://.godot/imported/royal estate.webp-a8101daffc84d5e084c9ff759aff56e4.ctex"]
 
 [params]
 

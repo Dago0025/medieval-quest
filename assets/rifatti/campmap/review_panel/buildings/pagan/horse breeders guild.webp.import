@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d218bwcs182gm"
+path="res://.godot/imported/horse breeders guild.webp-05e5c9e35caf32d08c423235522059d2.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/pagan/horse breeders guild.webp"
+dest_files=["res://.godot/imported/horse breeders guild.webp-05e5c9e35caf32d08c423235522059d2.ctex"]
 
 [params]
 

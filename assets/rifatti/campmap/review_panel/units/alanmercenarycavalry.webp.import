@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://brhif451ri63f"
+path="res://.godot/imported/alanmercenarycavalry.webp-4aa030ec1f23356665296a2de95b9fe3.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/alanmercenarycavalry.webp"
+dest_files=["res://.godot/imported/alanmercenarycavalry.webp-4aa030ec1f23356665296a2de95b9fe3.ctex"]
 
 [params]
 

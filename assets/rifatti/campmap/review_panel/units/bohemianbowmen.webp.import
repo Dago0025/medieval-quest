@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://68ri2wli4tiu"
+path="res://.godot/imported/bohemianbowmen.webp-c9952f1398320477c61e918419c2272d.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/bohemianbowmen.webp"
+dest_files=["res://.godot/imported/bohemianbowmen.webp-c9952f1398320477c61e918419c2272d.ctex"]
 
 [params]
 

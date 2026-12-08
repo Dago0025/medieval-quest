@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://be63fluivw414"
+path="res://.godot/imported/normanfootknights.webp-8acd55dda43972fe6f106cde4557f7f4.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/normanfootknights.webp"
+dest_files=["res://.godot/imported/normanfootknights.webp-8acd55dda43972fe6f106cde4557f7f4.ctex"]
 
 [params]
 

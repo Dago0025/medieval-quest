@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://crj5yhuho5kbh"
+path="res://.godot/imported/15.webp-890cfc7f5005708c81ff5f95505f6e06.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ritratti/catholic/king/15.webp"
+dest_files=["res://.godot/imported/15.webp-890cfc7f5005708c81ff5f95505f6e06.ctex"]
 
 [params]
 

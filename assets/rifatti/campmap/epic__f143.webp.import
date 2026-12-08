@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://fag70edkasox"
+path="res://.godot/imported/epic__f143.webp-674ecba480d2ceaffe154e69d28fa01b.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/epic__f143.webp"
+dest_files=["res://.godot/imported/epic__f143.webp-674ecba480d2ceaffe154e69d28fa01b.ctex"]
 
 [params]
 

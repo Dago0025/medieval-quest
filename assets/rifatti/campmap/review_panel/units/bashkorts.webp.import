@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://wj7w5behua6p"
+path="res://.godot/imported/bashkorts.webp-c0f1dddeb15bff5dfaa61a699b9db7c2.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/bashkorts.webp"
+dest_files=["res://.godot/imported/bashkorts.webp-c0f1dddeb15bff5dfaa61a699b9db7c2.ctex"]
 
 [params]
 

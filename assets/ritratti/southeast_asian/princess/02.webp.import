@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://drwrdmx7cjajw"
+path="res://.godot/imported/02.webp-9e23480f50a818b95006b7a959cd832f.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ritratti/southeast_asian/princess/02.webp"
+dest_files=["res://.godot/imported/02.webp-9e23480f50a818b95006b7a959cd832f.ctex"]
 
 [params]
 

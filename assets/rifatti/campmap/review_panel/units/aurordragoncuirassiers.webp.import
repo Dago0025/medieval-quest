@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bcvgrtv3c8lj1"
+path="res://.godot/imported/aurordragoncuirassiers.webp-c887398fca17baece7e5e3f42627591e.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/aurordragoncuirassiers.webp"
+dest_files=["res://.godot/imported/aurordragoncuirassiers.webp-c887398fca17baece7e5e3f42627591e.ctex"]
 
 [params]
 

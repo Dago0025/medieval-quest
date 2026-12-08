@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c1l5kotf6g1ck"
+path="res://.godot/imported/01.webp-1dbb335cd50e5ff51d06e35b45b93bfc.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ritratti/aztec/spy/01.webp"
+dest_files=["res://.godot/imported/01.webp-1dbb335cd50e5ff51d06e35b45b93bfc.ctex"]
 
 [params]
 

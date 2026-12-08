@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cruv04f8e5ibw"
+path="res://.godot/imported/10.webp-29033cd5b13fce0b70ed71ecd3af6e63.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ritratti/muslim/prince/10.webp"
+dest_files=["res://.godot/imported/10.webp-29033cd5b13fce0b70ed71ecd3af6e63.ctex"]
 
 [params]
 

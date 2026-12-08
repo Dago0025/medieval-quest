@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bcp0rqkbxnfwx"
+path="res://.godot/imported/knightssantiago.webp-2e8c58f7a66f968072cfa2fc779769d2.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/knightssantiago.webp"
+dest_files=["res://.godot/imported/knightssantiago.webp-2e8c58f7a66f968072cfa2fc779769d2.ctex"]
 
 [params]
 

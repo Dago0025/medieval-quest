@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bcgn1jix2tdu5"
+path="res://.godot/imported/merchant.webp-bf8c39f60d57414306429ad1c500f262.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/buildings/turkic/merchant.webp"
+dest_files=["res://.godot/imported/merchant.webp-bf8c39f60d57414306429ad1c500f262.ctex"]
 
 [params]
 

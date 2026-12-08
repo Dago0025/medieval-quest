@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c7cyd5ge6dvpg"
+path="res://.godot/imported/03.webp-62a45c03f32f2b04a9973dff4c746c17.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ritratti/aztec/princess/03.webp"
+dest_files=["res://.godot/imported/03.webp-62a45c03f32f2b04a9973dff4c746c17.ctex"]
 
 [params]
 

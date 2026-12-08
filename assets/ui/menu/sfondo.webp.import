@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b6xeh8htelvsc"
+path="res://.godot/imported/sfondo.webp-e562536b68ae98bcb298daf2a32c51e7.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ui/menu/sfondo.webp"
+dest_files=["res://.godot/imported/sfondo.webp-e562536b68ae98bcb298daf2a32c51e7.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d4j7m3kthpqhe"
+path="res://.godot/imported/housecarle.webp-f01e99289b5d1e7c03e2db6d0d32631c.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/housecarle.webp"
+dest_files=["res://.godot/imported/housecarle.webp-f01e99289b5d1e7c03e2db6d0d32631c.ctex"]
 
 [params]
 

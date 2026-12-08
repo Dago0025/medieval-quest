@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bcfwwm0if54kc"
+path="res://.godot/imported/janissarybows.webp-1881b6e5edc2d919686b13f421d11487.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/janissarybows.webp"
+dest_files=["res://.godot/imported/janissarybows.webp-1881b6e5edc2d919686b13f421d11487.ctex"]
 
 [params]
 

@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://fxdtj3csrb58"
+path="res://.godot/imported/saxonhuscarles.webp-1f25127e833ce856400adb7b93084d6d.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/saxonhuscarles.webp"
+dest_files=["res://.godot/imported/saxonhuscarles.webp-1f25127e833ce856400adb7b93084d6d.ctex"]
 
 [params]
 

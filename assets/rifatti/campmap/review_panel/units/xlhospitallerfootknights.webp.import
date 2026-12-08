@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ckac3w78u80jc"
+path="res://.godot/imported/xlhospitallerfootknights.webp-b24a2de1491c77a876d37cb8f309d707.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/xlhospitallerfootknights.webp"
+dest_files=["res://.godot/imported/xlhospitallerfootknights.webp-b24a2de1491c77a876d37cb8f309d707.ctex"]
 
 [params]
 

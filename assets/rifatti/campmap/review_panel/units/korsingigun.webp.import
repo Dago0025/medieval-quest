@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b0mops3pg5dwh"
+path="res://.godot/imported/korsingigun.webp-e42d6576c24fc3fe21a7d1ab035ad1ca.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/korsingigun.webp"
+dest_files=["res://.godot/imported/korsingigun.webp-e42d6576c24fc3fe21a7d1ab035ad1ca.ctex"]
 
 [params]
 

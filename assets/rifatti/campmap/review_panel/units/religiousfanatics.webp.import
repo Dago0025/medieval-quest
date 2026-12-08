@@ -3,6 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ctsplgofvil1j"
+path="res://.godot/imported/religiousfanatics.webp-5930560a3a78c242afe10adf6bcc9b7d.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/rifatti/campmap/review_panel/units/religiousfanatics.webp"
+dest_files=["res://.godot/imported/religiousfanatics.webp-5930560a3a78c242afe10adf6bcc9b7d.ctex"]
 
 [params]
 

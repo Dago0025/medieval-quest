@@ -441,6 +441,7 @@ static func province_header(d: Dictionary, width: float, castle_icon: Texture2D,
 		right.add_child(ci)
 	# frecce e chiusura
 	var tools := hbox(6)
+	tools.alignment = BoxContainer.ALIGNMENT_END   # 08/12/2026: senza le frecce (regioni altrui) la X resta a destra
 	tools.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	tools.offset_left = -136
 	tools.offset_right = -18
