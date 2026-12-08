@@ -5,11 +5,11 @@ Uso:  python tools/prepara_edifici_auror.py <media/auror_edifici> <media/convers
 Le immagini (Edit by Prompt 2 sulle icone occidentali rifatte, prompt nel documento di progetto prompt/edifici_auror.md):
   AB###.png        base Auror della base occidentale B### (stessa inquadratura): come prepara_edifici, ogni edificio E### che
                    usa quella base riceve base Auror + il suo simbolo, in
-                   assets/rifatti/campmap/review_panel/buildings/auror/<nome del livello>.png (272x200).
+                   assets/rifatti/campmap/review_panel/buildings/auror/<nome del livello>.webp (272x200).
                    BuildingArt la sceglie per la religione IMPERIAL (Culto Imperiale, solo in modalita' Auror).
-  AC_<GRADO>.png   castelli dello stile «auror» (CastleStyle): icona review_panel/buildings/auror/<grado>.png e pedina
-                   pieces/buildings/auror/<grado>.png (stendardo e aste dell'originale, come prepara_castelli_mappa).
-  AC_ATLANTIDE.png fortezza della regione natia (FortressArt): fortezza_auror.png, icona e pedina (gia' grigia: niente
+  AC_<GRADO>.png   castelli dello stile «auror» (CastleStyle): icona review_panel/buildings/auror/<grado>.webp e pedina
+                   pieces/buildings/auror/<grado>.webp (stendardo e aste dell'originale, come prepara_castelli_mappa).
+  AC_ATLANTIDE.png fortezza della regione natia (FortressArt): fortezza_auror.webp, icona e pedina (gia' grigia: niente
                    stone_grey; prepara_fortezza_auror.atlantide schiarisce le ombre e ammorbidisce l'ombra a terra).
 Con --indice si aggiungono a data/ui/indice_immagini.txt le voci campmap/review_panel/Buildings/Auror/<Nome>.BIF che mancano
 (AssetLibrary trova le varianti solo nell'indice).
@@ -35,7 +35,10 @@ INDEX_TAG = "rifatta-auror"
 def save(img, *parts):
     d = os.path.join(OUT, *parts)
     os.makedirs(os.path.dirname(d), exist_ok=True)
-    img.save(d, optimize=True)
+    if parts[0] == "pieces":   # pedine: colori chiave ricolorati a codice (PieceArt), senza perdita
+        img.save(d, "WEBP", lossless=True, exact=True, method=6)
+    else:
+        img.save(d, "WEBP", quality=90, method=6)
     return d
 
 
@@ -66,7 +69,7 @@ def buildings(src, icons):
             if key in names:
                 continue
             names[key] = name
-            save(img, "review_panel", "buildings", FOLDER, key + ".png")
+            save(img, "review_panel", "buildings", FOLDER, key + ".webp")
             out.append((name, img))
     return out
 
@@ -78,17 +81,17 @@ def castles(src):
         if not os.path.isfile(p):
             continue
         icon = icon_from(pe.cut_grey(p, pe.BASE_KEEP))
-        save(icon, "review_panel", "buildings", FOLDER, tier.lower() + ".png")
+        save(icon, "review_panel", "buildings", FOLDER, tier.lower() + ".webp")
         _, piece = build(tier, p)
-        save(piece, "pieces", "buildings", FOLDER, tier.lower() + ".png")
+        save(piece, "pieces", "buildings", FOLDER, tier.lower() + ".webp")
         out += [(tier, icon), (tier + " mappa", piece)]
     p = os.path.join(src, "AC_ATLANTIDE.png")
     if os.path.isfile(p):
         art, body = atlantide(p)
         icon = icon_from(art)
         _, piece = piece_from(art, body)
-        save(icon, "review_panel", "buildings", "fortezza_auror.png")
-        save(piece, "pieces", "buildings", "fortezza_auror.png")
+        save(icon, "review_panel", "buildings", "fortezza_auror.webp")
+        save(piece, "pieces", "buildings", "fortezza_auror.webp")
         out += [("fortezza", icon), ("fortezza mappa", piece)]
     return out
 

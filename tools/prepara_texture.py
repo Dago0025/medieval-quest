@@ -6,7 +6,7 @@ Uso:  python tools/prepara_texture.py <immagine> legno|pergamena [--larghezza 25
 Ritaglia dal centro (o dalla zona indicata in frazioni 0-1) un rettangolo delle proporzioni chieste, lo porta alla misura
 e sfuma i bordi con la copia traslata di mezzo lato, cosi' l'immagine combacia con se stessa. Con `--asse x` la rende
 ripetibile solo in orizzontale: e' il caso delle assi di legno della barra, che e' piu' bassa della texture e non la
-ripete mai in verticale (le fughe tra le assi restano nette). Scrive assets/ui/veste/<nome>.png, che
+ripete mai in verticale (le fughe tra le assi restano nette). Scrive assets/ui/veste/<nome>.webp (senza perdita), che
 `OriginalHud` carica al posto delle tinte piatte. Va bene per materiali uniformi (legno, pergamena, pietra); cornici e
 pulsanti con un disegno vanno ritagliati a nove parti, non resi ripetibili.
 """
@@ -52,9 +52,9 @@ def main():
     cw, ch = (w, int(w / ratio)) if w / h <= ratio else (int(h * ratio), h)
     img = img.crop(((w - cw) // 2, (h - ch) // 2, (w - cw) // 2 + cw, (h - ch) // 2 + ch))
     img = img.resize((args.larghezza, args.altezza), Image.LANCZOS)
-    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "ui", "veste", args.nome + ".png")
+    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "ui", "veste", args.nome + ".webp")
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    seamless(img, args.asse).save(out)
+    seamless(img, args.asse).save(out, "WEBP", lossless=True, exact=True, method=6)
     print("scritta", os.path.normpath(out))
 
 

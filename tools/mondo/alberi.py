@@ -1,6 +1,6 @@
 """Boschi disegnati sulla plancia: piccoli alberi a gruppi, come nella MapTex originale (ADR-077).
 
-Uso: python3 alberi.py <cartella geo> <cartella out>   (modifica <out>/finale/plancia.jpg)
+Uso: python3 alberi.py <cartella geo> <cartella out>   (modifica <out>/finale/plancia.webp)
 """
 import os
 import sys
@@ -37,7 +37,7 @@ def make_tree(size, canopy, dark, light, conifer=False):
     return im.resize(size, Image.LANCZOS)
 
 
-def main(geo, out, src='plancia_base.jpg', dst='plancia.jpg'):
+def main(geo, out, src='plancia_base.jpg', dst='plancia.webp'):
     path = os.path.join(out, 'finale', dst)
     base = Image.open(os.path.join(out, 'finale', src)).convert('RGB')
     W, H = base.size
@@ -96,7 +96,10 @@ def main(geo, out, src='plancia_base.jpg', dst='plancia.jpg'):
         else:
             t = broad[rng.integers(len(broad))] if rng.random() > 0.25 or a < 42 else conif[rng.integers(len(conif))]
         base.paste(t, (x - t.width // 2, y - t.height), t)
-    base.save(path, quality=92)
+    if path.endswith('.webp'):   # ADR-173
+        base.save(path, 'WEBP', quality=90, method=6)
+    else:
+        base.save(path, quality=92)
     print('alberi', int(pick.sum()))
 
 

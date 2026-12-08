@@ -3,7 +3,7 @@
 Uso:  python tools/prepara_barra.py <cartella delle immagini> [--prova <foglio.png>]
 
 Legge dalla cartella le immagini generate (un soggetto su fondo nero, Intel AI Playground, preset Pro Image), le
-scontorna come i medaglioni (`prepara_medaglioni.cut_out`) e scrive in assets/ui/veste:
+scontorna come i medaglioni (`prepara_medaglioni.cut_out`) e scrive in assets/ui/veste (WebP senza perdita, ADR-173):
 - carta_build.png, carta_trainunit.png   232x212: il disegno delle due carte ai lati dello stemma, su fondo di noce
   scuro (4 volte il riquadro 58x53 dentro la cornice d'ottone della carta), da button_build.png e button_trainunit.png;
 - freccia.png                            64x208, punta in su, fondo trasparente (la freccia in giu' e' la stessa
@@ -137,7 +137,7 @@ def pennant(symbol, opts):
 
 def proof(done, path):
     here = os.path.dirname(os.path.abspath(__file__))
-    wood_path = os.path.join(here, "..", "assets", "ui", "veste", "legno.png")
+    wood_path = os.path.join(here, "..", "assets", "ui", "veste", "legno.webp")
     sheet = Image.new("RGBA", (900, 560), (0x2a, 0x1b, 0x10, 255))
     if os.path.exists(wood_path):
         wood = Image.open(wood_path).convert("RGBA")
@@ -193,7 +193,7 @@ def main():
         if path:
             done["pennacchio_" + name] = pennant(cut_out(path), opts)
     for name, img in done.items():
-        img.save(os.path.join(dest, name + ".png"), optimize=True)
+        img.save(os.path.join(dest, name + ".webp"), "WEBP", lossless=True, exact=True, method=6)
         print(name, img.size)
     if args.prova:
         proof(done, args.prova)

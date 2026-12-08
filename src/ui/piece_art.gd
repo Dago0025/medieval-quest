@@ -148,6 +148,14 @@ static func unit_card(campaign: CampaignData, faction_id: String, unit_id: Strin
 	var key := "carta|%s|%s" % [faction_id, unit_id.to_lower()]
 	if _cache.has(key):
 		return _cache[key]
+	var full := AssetLibrary.unit_full_card(unit_id)   # 06/12/2026: carta a figura intera con fondo
+	if full == null:   # unita' che usano la carta di un'altra (`carta`/`modello`, es. Maya -> Aztechi): la sua carta intera
+		var shown := AssetLibrary.unit_card_path(unit_id)
+		if shown != "" and shown.get_file().get_basename().to_lower() != unit_id.to_lower():
+			full = AssetLibrary.unit_full_card(shown.get_file().get_basename())
+	if full != null:
+		_cache[key] = full
+		return full
 	var tex: Texture2D = null
 	var f := campaign.faction(faction_id) if campaign != null else null
 	var culture := faction_culture(f) if f != null else ""   # carte d'agente per cultura, come le pedine

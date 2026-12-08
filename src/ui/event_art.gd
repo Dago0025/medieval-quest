@@ -8,12 +8,12 @@ const TABLE := "res://data/ui/illustrazioni.cfg"
 const EPIC_SIZE := Vector2(320, 240)
 const END_SIZE := Vector2(640, 480)
 
-## Serie proprie per tema (richiesta di Federico del 2026-11-20): assets/eventi/<tema>/01.png, 02.png... (1280x720, da
+## Serie proprie per tema (richiesta di Federico del 2026-11-20): assets/eventi/<tema>/01.webp, 02.webp... (1280x720, da
 ## tools/prepara_tavole.py). Se un tema ne ha, si sceglie solo tra quelle; altrimenti le tavole di illustrazioni.cfg [temi].
 const OWN_DIR := "res://assets/eventi/"
 const OWN_MAX := 30
 ## Vignetta propria di un evento storico (richiesta di Federico del 28/11/2026, eventi 1000-1086 e 1441-1700):
-## assets/eventi/storici/<chiave>.png (1280x720, da tools/prepara_tavole.py, codice V_<CHIAVE>). Se manca vale la tavola
+## assets/eventi/storici/<chiave>.webp (1280x720, da tools/prepara_tavole.py, codice V_<CHIAVE>). Se manca vale la tavola
 ## di illustrazioni.cfg [storici] o del tema.
 const HISTORICAL_DIR := "res://assets/eventi/storici/"
 
@@ -44,7 +44,7 @@ static func _folder_paths(theme: String) -> PackedStringArray:
 	var out := PackedStringArray()
 	if theme != "":
 		for n in range(1, OWN_MAX + 1):
-			var path := "%s%s/%02d.png" % [OWN_DIR, theme, n]
+			var path := "%s%s/%02d.webp" % [OWN_DIR, theme, n]
 			if not ResourceLoader.exists(path):
 				break
 			out.append(path)
@@ -93,7 +93,7 @@ static func window_texture(w: Dictionary) -> Texture2D:
 static func historical_own_path(key: String) -> String:
 	if key == "":
 		return ""
-	var path := HISTORICAL_DIR + key.to_lower() + ".png"
+	var path := HISTORICAL_DIR + key.to_lower() + ".webp"
 	return path if ResourceLoader.exists(path) else ""
 
 
@@ -174,7 +174,7 @@ static func end_picture_path(faction_id: String, religion: String, outcome: Stri
 	return str(cfg.get_value("fine", "sconfitta_%s" % folder, cfg.get_value("fine", "sconfitta_Catholic", "")))
 
 
-## Immagine di fine partita: la tavola unica assets/eventi/fine/01.png (richiesta di Federico del 2026-11-20: una sola per
+## Immagine di fine partita: la tavola unica assets/eventi/fine/01.webp (richiesta di Federico del 2026-11-20: una sola per
 ## tutte le fazioni e tutti gli esiti), altrimenti quella dell'installazione scelta da end_picture_path.
 static func end_texture(faction_id: String, religion: String, outcome: String, player_won: bool) -> Texture2D:
 	var own := _folder_paths("fine")

@@ -4,7 +4,7 @@ Uso:  python tools/prepara_agenti.py <cartella conversione_agenti> [AG## ...] [-
 
 Per ogni voce di conversione_agenti/_strumenti/coda.json prende risultati/<file> (1024x1024 su grigio), toglie fondo e
 ombra e posa la figura in basso al centro su 200x200 (4 volte la carta 50x50) con lo stesso taglio delle carte delle
-unita' (tools/prepara_unita.py). Scrive assets/rifatti/campmap/review_panel/agents[/muslim|/pagan]/<nome>.png per la
+unita' (tools/prepara_unita.py). Scrive assets/rifatti/campmap/review_panel/agents[/muslim|/pagan]/<nome>.webp per la
 sorgente e per le carte identiche (`uguali`: l'assassino pagano e' quello comune, le tre principesse sono una).
 PieceArt.unit_card sceglie la cartella di cultura come per le pedine (AssetLibrary.unit_card_path con `culture`).
 """
@@ -22,8 +22,8 @@ OUT = os.path.join(HERE, "..", "assets", "rifatti")
 
 
 def target(original):
-    # campmap/review_panel/Agents/MUSLIM/Spy.BIF -> assets/rifatti/campmap/review_panel/agents/muslim/spy.png
-    return os.path.join(OUT, os.path.splitext(original.lower())[0] + ".png")
+    # campmap/review_panel/Agents/MUSLIM/Spy.BIF -> assets/rifatti/campmap/review_panel/agents/muslim/spy.webp
+    return os.path.join(OUT, os.path.splitext(original.lower())[0] + ".webp")
 
 
 def main():
@@ -46,7 +46,7 @@ def main():
         for original in [it["sorgente"]] + it.get("uguali", []):
             dest = target(original)
             os.makedirs(os.path.dirname(dest), exist_ok=True)
-            img.save(dest, optimize=True)
+            img.save(dest, "WEBP", quality=90, method=6)
         done.append((it, img))
     print("carte scritte:", len(done))
     if sheet and done:

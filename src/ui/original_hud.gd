@@ -148,7 +148,7 @@ const HELP_HINT_FONT := 7                   ## «H: comandi e tasti» sotto le c
 const HELP_HINT_LIGHT := Color("e8d6a0")    ## pergamena chiara sul legno della veste nuova
 ## Bussola dei luoghi leggendari nell'angolo in basso a sinistra della minimappa (richiesta di Federico del 26/11/2026).
 const COMPASS := Vector2(26, 26)   ## bussola dei luoghi senza anello (28/11/2026): piu' grande, prima 20
-## Texture ripetibili della veste nuova (facoltative): `legno.png` e `pergamena.png`. Se mancano restano le tinte piatte.
+## Texture ripetibili della veste nuova (facoltative): `legno.webp` e `pergamena.webp`. Se mancano restano le tinte piatte.
 ## Si rigenerano con tools/genera_texture_base.py o si sostituiscono con tools/prepara_texture.py (immagini dipinte).
 const SKIN_DIR := "res://assets/ui/veste/"
 ## Cornice della barra nella veste nuova (richiesta di Federico dell'11/11): il legno sporge di BAR_PAD attorno ai
@@ -1074,14 +1074,16 @@ func _unit_card_modern(item: Dictionary, index: int) -> Control:
 	card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	holder.add_child(card)
-	var glow := TextureRect.new()
-	glow.texture = _card_glow()
-	glow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	glow.stretch_mode = TextureRect.STRETCH_SCALE
-	glow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	glow.modulate = Color(1, 0.93, 0.7) if chosen else Color.WHITE
-	card.add_child(glow)
+	var full := AssetLibrary.is_full_card(item.get("immagine"))   # prova 06/12/2026: figura intera con fondo dipinto
+	if not full:
+		var glow := TextureRect.new()
+		glow.texture = _card_glow()
+		glow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		glow.stretch_mode = TextureRect.STRETCH_SCALE
+		glow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		glow.modulate = Color(1, 0.93, 0.7) if chosen else Color.WHITE
+		card.add_child(glow)
 	var pic := TextureRect.new()
 	pic.name = "Figura"
 	pic.texture = item.get("immagine")
@@ -1091,7 +1093,13 @@ func _unit_card_modern(item: Dictionary, index: int) -> Control:
 	pic.position = Vector2(2, 2)
 	pic.size = Vector2(size.x - 2.0 - MOD_CARD_OVERLAP * 0.5, roundf(size.y * 0.78))
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if full:
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		pic.position = Vector2.ZERO
+		pic.size = size
 	card.add_child(pic)
+	if full:
+		card.add_child(_full_card_shade(size))
 	var rim := Panel.new()   # il filo sopra la figura (i figli ritagliati coprirebbero il bordo)
 	var rim_sb := sb.duplicate() as StyleBoxFlat
 	rim_sb.draw_center = false
@@ -1116,7 +1124,7 @@ func _unit_card_modern(item: Dictionary, index: int) -> Control:
 	shield.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shield.draw.connect(func() -> void: _draw_unit_shield(shield))
 	mark.add_child(shield)
-	var values := _strip_label(8, Color("5a3d10"), true)
+	var values := _strip_label(8, Color("f3dfa6") if full else Color("5a3d10"), true)
 	values.text = "%d·%d" % [int(item.get("armi", 0)), int(item.get("armatura", 0))]
 	values.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 	mark.add_child(values)
@@ -1124,7 +1132,7 @@ func _unit_card_modern(item: Dictionary, index: int) -> Control:
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	foot.add_child(gap)
-	var men := _strip_label(8, Color("2a1c10"), true)
+	var men := _strip_label(8, Color("f6edd6") if full else Color("2a1c10"), true)
 	men.name = "Uomini"
 	men.text = str(item.get("didascalia", ""))
 	men.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
@@ -1150,6 +1158,28 @@ func _unit_card_modern(item: Dictionary, index: int) -> Control:
 
 
 static var _glow_tex: GradientTexture2D
+
+
+## Velo scuro in basso sulle carte a figura intera, perche' scudo, valori e uomini si leggano sul fondo dipinto.
+static func _full_card_shade(size: Vector2) -> TextureRect:
+	var g := Gradient.new()
+	g.set_color(0, Color(0.05, 0.035, 0.02, 0.0))
+	g.set_color(1, Color(0.05, 0.035, 0.02, 0.85))
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill_from = Vector2(0.5, 0.0)
+	tex.fill_to = Vector2(0.5, 1.0)
+	tex.width = 4
+	tex.height = 32
+	var shade := TextureRect.new()
+	shade.name = "Velo"
+	shade.texture = tex
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.stretch_mode = TextureRect.STRETCH_SCALE
+	shade.position = Vector2(0, roundf(size.y * 0.62))
+	shade.size = Vector2(size.x, size.y - roundf(size.y * 0.62))
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return shade
 
 
 ## Luce al centro delle carte (radiale, da carta chiara a carta appena ambrata).
@@ -2133,7 +2163,7 @@ func _draw_compass() -> void:
 			c.draw_circle(m, r * (0.45 + 0.5 * k), Color(0.05, 0.03, 0.02, 0.07 + 0.10 * (1.0 - k)))
 	var painted := painted_texture("bussola")
 	if painted != null:
-		# rosa dei venti dipinta (assets/ui/veste/bussola.png, tools/prepara_simboli_luoghi.py): piu' chiara se accesa
+		# rosa dei venti dipinta (assets/ui/veste/bussola.webp, tools/prepara_simboli_luoghi.py): piu' chiara se accesa
 		var side := s.x * (1.0 if _compass_on else 0.94)
 		var tint := Color(1.35, 1.25, 1.05) if _compass_on else (Color(1.2, 1.15, 1.05) if _compass_hover else Color.WHITE)
 		c.draw_texture_rect(painted, Rect2(m - Vector2(side, side) / 2.0, Vector2(side, side)), false, tint)
@@ -2658,13 +2688,13 @@ func _flat_panel(size: Vector2) -> Panel:
 
 ## Texture della veste nuova, se c'e' ed e' importata; altrimenti null.
 static func skin_texture(name: String) -> Texture2D:
-	var path := SKIN_DIR + name + ".png"
+	var path := SKIN_DIR + name + ".webp"
 	if not ResourceLoader.exists(path):
 		return null
 	return load(path) as Texture2D
 
 
-## Medaglione dipinto di un pulsante informativo (ADR-038): `assets/ui/veste/medaglione_<nome><stato>.png`, 140x132, dai
+## Medaglione dipinto di un pulsante informativo (ADR-038): `assets/ui/veste/medaglione_<nome><stato>.webp`, 140x132, dai
 ## simboli generati con l'IA locale (`tools/prepara_medaglioni.py`). Stati: "" normale, "_sopra" col puntatore sopra,
 ## "_premuto". Sullo schermo e' largo da 50 a 80 punti: porta le riduzioni intermedie (mipmap), altrimenti rimpicciolito
 ## sgrana. Null se il file manca.
@@ -2672,7 +2702,7 @@ static func medallion_texture(name: String, state: String = "") -> Texture2D:
 	return painted_texture("medaglione_" + name + state)
 
 
-## Immagine dipinta della veste nuova (`assets/ui/veste/<nome>.png`: medaglioni, carte, freccia, pennacchi; ADR-038 e
+## Immagine dipinta della veste nuova (`assets/ui/veste/<nome>.webp`: medaglioni, carte, freccia, pennacchi; ADR-038 e
 ## 040) con le riduzioni intermedie (mipmap): sono molto piu' grandi della misura a schermo e senza sgranerebbero. Chi la
 ## mostra usa il filtro LINEAR_WITH_MIPMAPS. Null se il file manca: allora si usa l'immagine dell'originale.
 static var _painted: Dictionary = {}
@@ -2692,7 +2722,7 @@ static func painted_texture(name: String) -> Texture2D:
 
 
 ## Pennacchio del comandante per il percorso dell'originale (`campmap/is_king_mon.BIF`, `is_heir_mon`, `is_noble_mon`,
-## `is_merc_mon`): con la veste nuova quello dipinto (`pennacchio_king.png` ...), altrimenti, o se manca, quello
+## `is_merc_mon`): con la veste nuova quello dipinto (`pennacchio_king.webp` ...), altrimenti, o se manca, quello
 ## dell'installazione. Null se non c'e' nessuno dei due.
 static func pennant_texture(original_path: String) -> Texture2D:
 	if original_path == "":

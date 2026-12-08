@@ -4,8 +4,8 @@ Uso:  python tools/prepara_unita_auror.py <cartella media di AI Playground> [--f
 
 Per ogni sezione di data/unita_auror.cfg prende `immagine` (1024x1024 su grigio uniforme) e, con le stesse funzioni di
 tools/prepara_unita.py (fondo e ombra tolti, figura in basso al centro), scrive:
-  assets/rifatti/campmap/review_panel/units/<id>.png   carta 200x200 (4 volte la carta 50x50)
-  assets/rifatti/campmap/info_pics/units/<id>.png      scheda 732x896 (figura sotto nome e dati)
+  assets/rifatti/campmap/review_panel/units/<id>.webp  carta 200x200 (4 volte la carta 50x50)
+  assets/rifatti/campmap/info_pics/units/<id>.webp     scheda 732x896 (figura sotto nome e dati)
 Queste unita' non hanno originale: AssetLibrary.unit_card_path e unit_picture usano direttamente la versione rifatta.
 """
 import configparser
@@ -83,9 +83,9 @@ def main():
         os.remove(flat)
         card = sharpen(pu.card_from(art), 1.0, 120)
         for sub, img in (("review_panel/units", card), ("info_pics/units", sharpen(pu.sheet(art), 1.2, 80))):
-            d = os.path.join(OUT, sub, uid.lower() + ".png")
+            d = os.path.join(OUT, sub, uid.lower() + ".webp")
             os.makedirs(os.path.dirname(d), exist_ok=True)
-            img.save(d, optimize=True)
+            img.save(d, "WEBP", quality=90, method=6)
         done.append((uid, card))
     print("unita' preparate:", len(done))
     if sheet_path:

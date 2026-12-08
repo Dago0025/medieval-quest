@@ -11,8 +11,8 @@ Formato (little endian): "MQB1" magic u32 0x4D514231, versione u32 = 1, larghezz
 ogni polilinea: gruppo_a u16, gruppo_b u16, tipo u8, chiusa u8, punti u32, punti x (x, y) float32.
 Gruppo = indice della regione (terra 1.., mare SEA_FIRST..); 0 = nessuna regione.
 
-Uso: python3 confini_mondo.py <regioni.npy | regioni.png> <uscita.bin> [sea_first]
-(regioni.png = la bitmap di data/mappa_mondo, indice = R + 256 G)
+Uso: python3 confini_mondo.py <regioni.npy | regioni.webp> <uscita.bin> [sea_first]
+(regioni.webp = la bitmap di data/mappa_mondo, indice = R + 256 G)
 """
 import struct
 import sys
@@ -61,7 +61,7 @@ def simplify(pts, tol):
 
 
 def load_labels(src):
-    if src.lower().endswith('.png'):
+    if src.lower().endswith(('.png', '.webp')):
         from PIL import Image
         Image.MAX_IMAGE_PIXELS = None
         rgb = np.asarray(Image.open(src).convert('RGB')).astype(np.int64)

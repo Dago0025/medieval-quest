@@ -104,7 +104,7 @@ static func shield_image(faction_id: String, size: Vector2i) -> Image:
 		return _svg_cache[key]
 	var img: Image = null
 	if not path.to_lower().ends_with(".svg"):
-		# stemma dipinto (PNG importato, come auror.png ricavato da un'immagine generata): si riduce alla misura chiesta
+		# stemma dipinto (immagine importata, come auror.webp ricavato da un'immagine generata): si riduce alla misura chiesta
 		var tex := load(path) as Texture2D if ResourceLoader.exists(path) else null
 		if tex != null:
 			img = tex.get_image()

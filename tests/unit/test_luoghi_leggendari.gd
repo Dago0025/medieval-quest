@@ -66,7 +66,7 @@ func test_il_catalogo_reale_e_senza_errori(t: TestContext) -> void:
 		t.assert_eq(bool(ids.get(s.region, false)), s.is_sea(), "%s: i luoghi marini stanno in mare" % s.id)
 		t.assert_true(s.has_position, "%s: posizione sulla plancia" % s.id)
 		t.assert_true(s.name != "" and s.name_en != "" and s.description != "" and s.description_en != "", "%s: testi nelle due lingue" % s.id)
-		t.assert_true(FileAccess.file_exists("res://assets/luoghi/simboli/%s_%s.png" % [s.symbol, s.category]), "%s: simbolo del medaglione" % s.id)
+		t.assert_true(FileAccess.file_exists("res://assets/luoghi/simboli/%s_%s.webp" % [s.symbol, s.category]), "%s: simbolo del medaglione" % s.id)
 		count[s.region] = int(count.get(s.region, 0)) + 1
 	for r in count:
 		t.assert_true(int(count[r]) <= 2, "al massimo due luoghi per regione (%s)" % r)

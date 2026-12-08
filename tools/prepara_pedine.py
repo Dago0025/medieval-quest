@@ -10,7 +10,7 @@ Per ogni pedina:
 - rimette i colori chiave che il gioco ricolora (PieceArt): stendardo rosso puro (v,0,0), fascia della base magenta
   (v,0,v) e orlo ciano (0,v,v), solo nelle zone dove l'originale li aveva (allargate di poco), cosi' il rosso dello
   scudo o di un pennacchio non diventa colore di fazione;
-- scrive assets/rifatti/<percorso originale minuscolo>.png e accanto .cfg con i rettangoli (pixel della rifatta) di
+- scrive assets/rifatti/<percorso originale minuscolo>.webp (senza perdita) e accanto .cfg con i rettangoli (pixel della rifatta) di
   stendardo, base e scudo (.cfg), che PieceArt usa per ricolorare solo li' e per posare lo stemma della fazione.
 """
 import argparse, json, os, sys
@@ -376,10 +376,10 @@ def main():
             continue
         a, layout = process(e, res, args.campmap)
         # `destinazione`: pedina nuova disegnata sulla sagoma di un'altra (le asiatiche del Dharma sulle pagane, 22/11/2026)
-        rel = os.path.splitext(e.get('destinazione', e['sorgente']))[0].lower() + '.png'   # come AssetLibrary.remade_path: senza .bif
+        rel = os.path.splitext(e.get('destinazione', e['sorgente']))[0].lower() + '.webp'   # come AssetLibrary.remade_path: senza .bif
         dst = os.path.join(OUT, rel)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
-        Image.fromarray(a).save(dst)
+        Image.fromarray(a).save(dst, "WEBP", lossless=True, exact=True, method=6)
         write_layout(dst[:-4] + '.cfg', layout)
         done.append((e['id'], a))
         print(e['id'], os.path.basename(rel), a.shape[1], 'x', a.shape[0], layout['_copertura'])

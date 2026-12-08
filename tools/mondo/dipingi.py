@@ -1,7 +1,7 @@
 """Plancia dipinta del mondo in stile pergamena, con la tavolozza della MapTex originale (ADR-077).
 
 Uso: python3 dipingi.py <cartella geo> <cartella out> [fattore di riduzione per le prove]
-Ingressi in <out>: terra.npy, laghi.npy, fiumi.png. Uscita: <out>/finale/plancia.jpg
+Ingressi in <out>: terra.npy, laghi.npy, fiumi.png. Uscita: <out>/finale/plancia.webp
 """
 import os
 import sys
@@ -75,7 +75,7 @@ def canal_mask(X, Y):
 
 
 def main(geo, out, reduce=1, variant=None):
-    """variant: None, oppure 'atlantide' (isola della modalita' Auror: ridipinge solo le fasce dell'isola su plancia.jpg)."""
+    """variant: None, oppure 'atlantide' (isola della modalita' Auror: ridipinge solo le fasce dell'isola su plancia.webp)."""
     fin = os.path.join(out, 'finale')
     os.makedirs(fin, exist_ok=True)
     land = np.load(os.path.join(out, 'terra.npy')).astype(bool)
@@ -187,10 +187,13 @@ def main(geo, out, reduce=1, variant=None):
         col = np.clip(col, 0, 255).astype(np.uint8)
         result[y0:y1] = col[y0 - ya:y0 - ya + (y1 - y0)]
         print('fascia', y0, '/', H, flush=True)
-    name = 'plancia.jpg' if reduce == 1 else 'plancia_prova_%d.jpg' % reduce
+    name = 'plancia.webp' if reduce == 1 else 'plancia_prova_%d.jpg' % reduce
     if variant == 'atlantide':
         name = 'plancia_auror_base.jpg'
-    Image.fromarray(result).save(os.path.join(fin, name), quality=92)
+    if name.endswith('.webp'):   # ADR-173
+        Image.fromarray(result).save(os.path.join(fin, name), 'WEBP', quality=90, method=6)
+    else:
+        Image.fromarray(result).save(os.path.join(fin, name), quality=92)
 
 
 if __name__ == '__main__':

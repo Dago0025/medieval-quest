@@ -4,16 +4,16 @@ extends LbmReader
 ## con le stesse logiche; mantieni la divisione attuale dell'Europa»). Prende il posto di LukMap.Lbm quando i dati di
 ## `data/mappa_mondo/` ci sono.
 ##
-## - `regioni.png`: bitmap delle regioni a 16 bit, indice = R + 256 G (0 = nessuna regione, terra 1.., mare `sea_first`..).
+## - `regioni.webp` (WebP senza perdita, ADR-173): bitmap delle regioni a 16 bit, indice = R + 256 G (0 = nessuna regione, terra 1.., mare `sea_first`..).
 ##   Una sola voce per regione: il gruppo della regione e' l'indice stesso (RegionMap in modalita' mondo).
-## - `regioni_auror.png`, `plancia_auror.jpg`, `confini_auror.bin`: la stessa mappa con l'isola di Atlantide (ADR-078), solo
+## - `regioni_auror.webp`, `plancia_auror.webp`, `confini_auror.bin`: la stessa mappa con l'isola di Atlantide (ADR-078), solo
 ##   in modalita' Auror.
 ## - `mondo.json`: dimensioni, `sea_first` e per ogni regione id, indice, mare sì/no, `auror` (solo con l'isola) e `origin`
 ##   (punto interno, ancora delle zone di mare).
-## - `plancia.jpg`: la plancia dipinta, alla stessa risoluzione della bitmap.
+## - `plancia.webp`: la plancia dipinta, alla stessa risoluzione della bitmap.
 ## - `confini.bin`: confini vettoriali precalcolati (BorderExtractor.load_world).
-## - `regioni_vista.png`, `regioni_vista_auror.png`: la bitmap con i confini interni allineati alle polilinee levigate, solo
-##   per lo shader (fasce dei proprietari, provincia scelta, regioni raggiungibili); la logica legge `regioni.png`.
+## - `regioni_vista.webp`, `regioni_vista_auror.webp`: la bitmap con i confini interni allineati alle polilinee levigate, solo
+##   per lo shader (fasce dei proprietari, provincia scelta, regioni raggiungibili); la logica legge `regioni.webp`.
 ## - `startpos_mondo.txt`, `startpos_atlantide.txt`: righe dello startpos per la geometria del mondo (`startpos_text`).
 ## Tutto e' generato da tools/mondo/ (vedi tools/mondo/LEGGIMI.md).
 
@@ -53,15 +53,15 @@ static func map_id() -> String:
 
 
 static func index_path(auror: bool) -> String:
-	return DIR + ("regioni_auror.png" if auror else "regioni.png")
+	return DIR + ("regioni_auror.webp" if auror else "regioni.webp")
 
 
 static func texture_path(auror: bool) -> String:
-	return DIR + ("plancia_auror.jpg" if auror else "plancia.jpg")
+	return DIR + ("plancia_auror.webp" if auror else "plancia.webp")
 
 
 static func view_index_path(auror: bool) -> String:
-	return DIR + ("regioni_vista_auror.png" if auror else "regioni_vista.png")
+	return DIR + ("regioni_vista_auror.webp" if auror else "regioni_vista.webp")
 
 
 static func borders_path(auror: bool) -> String:
@@ -145,7 +145,7 @@ func to_image() -> Image:
 	return Image.create_from_data(width, height, false, Image.FORMAT_RG8, _rg)
 
 
-## Bitmap per lo shader: `regioni_vista*.png` (confini levigati, tools/mondo/regioni_vista.py) se c'e' ed ha le stesse
+## Bitmap per lo shader: `regioni_vista*.webp` (confini levigati, tools/mondo/regioni_vista.py) se c'e' ed ha le stesse
 ## dimensioni, altrimenti quella della logica. Solo grafica: clic e pedine usano sempre index_at.
 func view_image() -> Image:
 	var img := _read_image(view_index_path(auror_variant))

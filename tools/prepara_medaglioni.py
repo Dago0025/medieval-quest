@@ -6,11 +6,11 @@ Per ogni pulsante (military, alliance, economy, spy, heirs) legge <cartella>/but
 centro su fondo nero (Intel AI Playground, preset Pro Image). Lo scontorna dal nero partendo dai bordi (il nero chiuso
 dentro la figura resta), lo posa su un disco scuro dentro un anello d'ottone uguale per tutti e scrive in
 assets/ui/veste tre stati da 140x132 (4 volte il 35x33 dell'originale, cerchio di raggio 66 centrato):
-- medaglione_<nome>.png          normale, fondo di noce scuro;
-- medaglione_<nome>_sopra.png    col puntatore sopra, fondo rosso come nell'originale;
-- medaglione_<nome>_premuto.png  premuto, rosso piu' cupo e simbolo abbassato.
+- medaglione_<nome>.webp         normale, fondo di noce scuro;
+- medaglione_<nome>_sopra.webp   col puntatore sopra, fondo rosso come nell'originale;
+- medaglione_<nome>_premuto.webp premuto, rosso piu' cupo e simbolo abbassato.
 Con --prova salva anche un foglio di confronto (misura piena e misura a schermo sul legno).
-Con --simboli scrive anche simbolo_<nome>.png (128x128): il solo simbolo scontornato, senza disco ne' anello, per i
+Con --simboli scrive anche simbolo_<nome>.webp (128x128): il solo simbolo scontornato, senza disco ne' anello, per i
 pulsanti quadrati della veste moderna (ADR-164: «le icone vanno tolte da quei cerchi d'ottone»).
 """
 import argparse
@@ -183,7 +183,7 @@ def bare(symbol, side=128, pad=4, crop=1.0):
 def proof(done, path):
     """Foglio di prova: sopra i tre stati a misura piena, sotto a 52x50 e 63x59 (schermi alti 900 e 1080) sul legno."""
     here = os.path.dirname(os.path.abspath(__file__))
-    wood_path = os.path.join(here, "..", "assets", "ui", "veste", "legno.png")
+    wood_path = os.path.join(here, "..", "assets", "ui", "veste", "legno.webp")
     sheet = Image.new("RGBA", (20 + 150 * len(NAMES), 20 + 3 * 140 + 150), (0x2a, 0x1b, 0x10, 255))
     if os.path.exists(wood_path):
         wood = Image.open(wood_path).convert("RGBA")
@@ -216,11 +216,11 @@ def main():
         symbol = cut_out(os.path.join(args.cartella, "button_%s.png" % name), tweaks)
         for state in FIELDS:
             img = medallion(symbol, state, tweaks)
-            img.save(os.path.join(dest, "medaglione_%s%s.png" % (name, state)), optimize=True)
+            img.save(os.path.join(dest, "medaglione_%s%s.webp" % (name, state)), "WEBP", lossless=True, exact=True, method=6)
             done[name + state] = img
         print("medaglione_%s: simbolo %dx%d" % (name, symbol.width, symbol.height))
         if args.simboli:
-            bare(symbol, crop=BARE_CROP.get(name, 1.0)).save(os.path.join(dest, "simbolo_%s.png" % name), optimize=True)
+            bare(symbol, crop=BARE_CROP.get(name, 1.0)).save(os.path.join(dest, "simbolo_%s.webp" % name), "WEBP", lossless=True, exact=True, method=6)
     if args.prova:
         proof(done, args.prova)
 

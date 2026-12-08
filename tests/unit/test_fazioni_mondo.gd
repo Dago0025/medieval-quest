@@ -234,7 +234,7 @@ func test_maya_e_karakhanidi_con_gli_asset_esistenti(t: TestContext) -> void:
 		t.assert_eq(AssetLibrary.unit_card_path("MayBalam"), AssetLibrary.unit_card_path("AztOcelomeh"), "stessa carta degli Aztechi")
 		t.assert_true(AssetLibrary.unit_card_path("KrkGhulam") != "", "carta della cavalleria ghulam")
 		t.assert_true(AssetLibrary.unit_picture("MayCanoa") != null, "scheda della canoa (dalla canoa azteca o dal suo modello)")
-	t.assert_true(FileAccess.file_exists("res://assets/stemmi/fn_maya.png") and FileAccess.file_exists("res://assets/stemmi/fn_karakhanids.png"), "stemmi")
+	t.assert_true(FileAccess.file_exists("res://assets/stemmi/fn_maya.webp") and FileAccess.file_exists("res://assets/stemmi/fn_karakhanids.webp"), "stemmi")
 	t.assert_eq(SimUtil.faction_label("FN_KARAKHANIDS"), "Karakhanidi")
 	var heroes: HeroesData = d["heroes"]
 	t.assert_eq(heroes.forenames_of("FN_MAYA")[0], "K'ak'upakal")
@@ -260,7 +260,7 @@ func test_pueblo_rivali_dei_cahokia(t: TestContext) -> void:
 	t.assert_eq(PortraitArt.culture_of("FN_PUEBLO"), "mississippian")
 	t.assert_eq(PieceArt.own_culture("FN_PUEBLO"), "Mississippian")
 	t.assert_true(Rules.load_file().history.horseless_factions.has("FN_PUEBLO"), "senza cavalli fino agli stranieri")
-	t.assert_true(FileAccess.file_exists("res://assets/stemmi/fn_pueblo.png"))
+	t.assert_true(FileAccess.file_exists("res://assets/stemmi/fn_pueblo.webp"))
 	t.assert_eq((d["heroes"] as HeroesData).forenames_of("FN_PUEBLO")[0], "Tawakwaptiwa")
 
 
@@ -279,7 +279,7 @@ func test_ghana_e_zimbabwe_rivali_del_kanem(t: TestContext) -> void:
 		t.assert_eq(c.faction(f).religion, "REL_PAGAN", f)
 		t.assert_eq(PortraitArt.culture_of(f), "kanem", "ritratti del Kanem")
 		t.assert_eq(PieceArt.own_culture(f), "African", "pedine del Kanem")
-		t.assert_true(FileAccess.file_exists("res://assets/stemmi/%s.png" % f.to_lower()), "stemma proprio")
+		t.assert_true(FileAccess.file_exists("res://assets/stemmi/%s.webp" % f.to_lower()), "stemma proprio")
 	t.assert_true(c.region("ID_GAO").neighbours.has("ID_GHANA") and c.region("ID_GAO").neighbours.has("ID_HAUSA"), "Gao conteso col Kanem")
 	var units: UnitProdLoader.UnitTable = d["units"]
 	var ghana := {}

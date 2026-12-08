@@ -5,7 +5,7 @@ Per ogni luogo di data/luoghi/luoghi.cfg cerca il pixel piu' vicino al punto rea
   - non copre il castello (SetCastle / 16, il castello sta sopra il punto), le pedine alla sua destra, il porto (SetPort),
     il nome della regione (mondo.json "label") ne' le pedine delle zone di mare (ancora "origin");
   - sta ad almeno DIST_LUOGHI px dagli altri luoghi.
-  - per i luoghi di terra, sta sulla terra anche nella plancia dipinta (plancia.jpg), a MARGINE_COSTA px dal mare
+  - per i luoghi di terra, sta sulla terra anche nella plancia dipinta (plancia.webp), a MARGINE_COSTA px dal mare
     dipinto: la costa disegnata non coincide con quella della bitmap delle regioni (Roma finiva in mare, 28/11/2026);
     se nella regione la terra asciutta e' tutta sotto castello e pedine, sulla terra accanto della stessa terraferma.
 Nelle regioni troppo piccole (isole) il punto puo' uscire dalla regione, entro FUORI_MAX px da essa.
@@ -105,12 +105,12 @@ def main():
     castelli, porti = leggi_startpos([os.path.join(mm, "startpos_mondo.txt"), os.path.join(mm, "startpos_atlantide.txt")])
     rg = {}
     for auror in (False, True):
-        img = np.array(Image.open(os.path.join(mm, "regioni_auror.png" if auror else "regioni.png")).convert("RGB"))
+        img = np.array(Image.open(os.path.join(mm, "regioni_auror.webp" if auror else "regioni.webp")).convert("RGB"))
         rg[auror] = img[..., 0].astype(np.int32) + 256 * img[..., 1].astype(np.int32)
     H, W = rg[False].shape
     pl = {}
     for auror in (False, True):
-        img = np.array(Image.open(os.path.join(mm, "plancia_auror.jpg" if auror else "plancia.jpg")).convert("RGB")).astype(np.int16)
+        img = np.array(Image.open(os.path.join(mm, "plancia_auror.webp" if auror else "plancia.webp")).convert("RGB")).astype(np.int16)
         # terra dipinta: beige/verde con il blu ben sotto rosso e verde; mare e filetto di costa hanno blu >= rosso
         pl[auror] = (np.minimum(img[..., 0], img[..., 1]) - img[..., 2]) > 20
     fatti = {}

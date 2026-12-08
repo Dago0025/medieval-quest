@@ -21,7 +21,7 @@ func test_immagini_e_cartiglio(t: TestContext) -> void:
 	var roses := 0
 	var title := false
 	for d in items:
-		var path := DecorLayer.IMAGE_DIR + str(d["immagine"]) + ".png"
+		var path := DecorLayer.IMAGE_DIR + str(d["immagine"]) + ".webp"
 		t.assert_true(ResourceLoader.exists(path), "immagine %s" % path)
 		t.assert_true(float(d["w"]) > 100.0 and float(d["h"]) > 50.0, "misura di %s" % d["id"])
 		if d.has("lunghezza_rotte"):

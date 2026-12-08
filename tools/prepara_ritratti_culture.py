@@ -6,7 +6,7 @@ Uso:  python tools/prepara_ritratti_culture.py <cartella ritratti> [--stretto]
 
 Cerca in ogni sottocartella i file <CULTURA>-<RUOLO>-NN.png (codici dei documenti dei prompt del progetto MTW:
 GIA-R-01, CIN-PS-03, KAN-SA-01...), li ritaglia come gli altri ritratti (prepara_rifatti.portrait, 384x568) e li salva
-in assets/ritratti/<cultura>/<ruolo>/NN.png. Le cartelle di destinazione vengono svuotate prima, cosi' la serie
+in assets/ritratti/<cultura>/<ruolo>/NN.webp. Le cartelle di destinazione vengono svuotate prima, cosi' la serie
 corrisponde sempre ai file archiviati.
 """
 import os, re, sys
@@ -39,10 +39,10 @@ def main():
         dest = os.path.join(root, "assets", "ritratti", culture, role)
         os.makedirs(dest, exist_ok=True)
         for old in os.listdir(dest):
-            if old.endswith(".png"):
+            if old.endswith((".png", ".webp")):
                 os.remove(os.path.join(dest, old))
         for n, path in sorted(items):
-            portrait(path, zoom=stretto and role != "princess").save(os.path.join(dest, "%02d.png" % n), optimize=True)
+            portrait(path, zoom=stretto and role != "princess").save(os.path.join(dest, "%02d.webp" % n), "WEBP", quality=90, method=6)
         print("%s/%s: %d" % (culture, role, len(items)))
 
 

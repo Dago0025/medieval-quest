@@ -1,4 +1,4 @@
-"""Ritagli di controllo dei confini sulla plancia: vista_confini.py <regioni.png> <plancia.jpg> <uscita_prefisso> [nome:x0,y0,x1,y1 ...]"""
+"""Ritagli di controllo dei confini sulla plancia: vista_confini.py <regioni.webp> <plancia.webp> <uscita_prefisso> [nome:x0,y0,x1,y1 ...]"""
 import sys
 import numpy as np
 from PIL import Image

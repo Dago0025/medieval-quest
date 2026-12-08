@@ -17,7 +17,7 @@ func test_ogni_evento_storico_ha_una_tavola_vera(t: TestContext) -> void:
 	t.assert_eq(EventArt.historical_frame(54, ""), 148, "il giudizio di Dio (la peste nera) sono i ratti")
 
 
-## Eventi aggiunti il 28/11/2026: la vignetta propria assets/eventi/storici/<chiave>.png vince sulla tavola, se c'e'.
+## Eventi aggiunti il 28/11/2026: la vignetta propria assets/eventi/storici/<chiave>.webp vince sulla tavola, se c'e'.
 func test_vignetta_propria_degli_eventi_nuovi(t: TestContext) -> void:
 	EventArt.reset()
 	t.assert_eq(EventArt.historical_own_path(""), "", "senza chiave nessuna vignetta")

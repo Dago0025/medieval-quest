@@ -29,12 +29,12 @@ func test_le_serie_dei_ruoli(t: TestContext) -> void:
 func test_ritratti_scelti_per_fazione(t: TestContext) -> void:
 	PortraitArt.reset()
 	for seed in range(1, 60):
-		t.assert_eq(PortraitArt.pick_for_faction("catholic", "emissary", "FN_DANISH", seed).get_file(), "01.png", "emissario Auror")
-		t.assert_eq(PortraitArt.pick_for_faction("catholic", "emissary", "FN_ENGLISH", seed).get_file(), "02.png", "emissario inglese")
-		t.assert_true(PortraitArt.pick_for_faction("catholic", "emissary", "FN_CRUSADERS", seed).get_file() != "01.png", "il ritratto Auror resta agli Auror")
-		t.assert_true(PortraitArt.pick_for_faction("catholic", "admiral", "FN_DANISH", seed).get_file() in ["01.png", "02.png"], "ammiragli Auror")
-	t.assert_eq(PortraitArt.owners_of("catholic", "emissary", "res://x/05.png"), PackedStringArray(["FN_ITALIAN", "FN_GENOANS", "FN_PAPIST"]))
-	t.assert_eq(PortraitArt.owners_of("muslim", "assassin", "res://x/01.png"), PackedStringArray(["*"]), "nizarita per tutti")
+		t.assert_eq(PortraitArt.pick_for_faction("catholic", "emissary", "FN_DANISH", seed).get_file(), "01.webp", "emissario Auror")
+		t.assert_eq(PortraitArt.pick_for_faction("catholic", "emissary", "FN_ENGLISH", seed).get_file(), "02.webp", "emissario inglese")
+		t.assert_true(PortraitArt.pick_for_faction("catholic", "emissary", "FN_CRUSADERS", seed).get_file() != "01.webp", "il ritratto Auror resta agli Auror")
+		t.assert_true(PortraitArt.pick_for_faction("catholic", "admiral", "FN_DANISH", seed).get_file() in ["01.webp", "02.webp"], "ammiragli Auror")
+	t.assert_eq(PortraitArt.owners_of("catholic", "emissary", "res://x/05.webp"), PackedStringArray(["FN_ITALIAN", "FN_GENOANS", "FN_PAPIST"]))
+	t.assert_eq(PortraitArt.owners_of("muslim", "assassin", "res://x/01.webp"), PackedStringArray(["*"]), "nizarita per tutti")
 
 
 func test_agenti_per_tipo_e_religione(t: TestContext) -> void:

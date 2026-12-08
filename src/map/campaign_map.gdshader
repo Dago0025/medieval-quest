@@ -85,7 +85,7 @@ void fragment() {
 		if (owner.a > 0.0 && center_info.b > 0.9) {
 			// fascia del proprietario: c'e' una regione di terra di un altro proprietario entro owner_band_px.
 			// 16 direzioni su due raggi a mezzo pixel dello schermo dal bordo interno: il bordo della fascia e' sfumato
-			// su un pixel invece che a scalini (23/11/2026). Sulla mappa del mondo index_tex e' regioni_vista.png, con i
+			// su un pixel invece che a scalini (23/11/2026). Sulla mappa del mondo index_tex e' regioni_vista.webp, con i
 			// confini gia' allineati alle linee levigate.
 			float band = 0.5 * owner_band_px * texels_per_px;
 			float hit = 0.0;

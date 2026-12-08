@@ -146,7 +146,7 @@ SetFactionCol:: FN_DANISH 255 255 255 255 0 0
 	t.assert_eq(campaign.faction("FN_DANISH").color_primary, Color("ffffff"))
 	t.assert_eq(campaign.faction("FN_DANISH").color_secondary, Color("141414"), "nero al posto del rosso dei dati")
 	var img := FactionStyle.shield_image("FN_DANISH", Vector2i(34, 40))
-	t.assert_true(img != null, "stemma reso (auror.png, dall'11/11 un'immagine dipinta al posto dell'SVG)")
+	t.assert_true(img != null, "stemma reso (auror.webp, dall'11/11 un'immagine dipinta al posto dell'SVG)")
 	t.assert_eq(img.get_size(), Vector2i(34, 40))
 	t.assert_true(img.get_pixel(0, 39).a < 0.1, "fuori dallo scudo: trasparente")
 	var light := 0
@@ -366,7 +366,7 @@ func _luminance(c: Color) -> float:
 ## Veste nuova (ADR-028): menu e finestre nella cornice a nove parti di legno e ottone, con il contenuto ben dentro.
 func test_pannelli_con_la_cornice_della_veste_nuova(t: TestContext) -> void:
 	if OriginalHud.skin_texture("pannello") == null:
-		t.skip("assets/ui/veste/pannello.png non importata")
+		t.skip("assets/ui/veste/pannello.webp non importata")
 		return
 	var before := OriginalHud.veste_nuova
 	var was_modern := UiTheme.modern
@@ -388,8 +388,8 @@ func test_pannelli_con_la_cornice_della_veste_nuova(t: TestContext) -> void:
 
 ## Immagini rifatte (ADR-043): il percorso nel progetto ricalca quello dell'originale, in minuscolo e in PNG.
 func test_percorso_delle_immagini_rifatte(t: TestContext) -> void:
-	t.assert_eq(AssetLibrary.remade_path("campmap/Portraits/Catholic/King/king58.tga"), "res://assets/rifatti/campmap/portraits/catholic/king/king58.png")
-	t.assert_eq(AssetLibrary.remade_path("campmap\\review_panel\\buildings\\spearmaker.BIF"), "res://assets/rifatti/campmap/review_panel/buildings/spearmaker.png")
+	t.assert_eq(AssetLibrary.remade_path("campmap/Portraits/Catholic/King/king58.tga"), "res://assets/rifatti/campmap/portraits/catholic/king/king58.webp")
+	t.assert_eq(AssetLibrary.remade_path("campmap\\review_panel\\buildings\\spearmaker.BIF"), "res://assets/rifatti/campmap/review_panel/buildings/spearmaker.webp")
 	t.assert_true(AssetLibrary.remade("campmap/che/non/esiste.tga") == null)
 	var king := AssetLibrary.remade("campmap/Portraits/Catholic/King/king58.tga")
 	t.assert_true(king != null and king.get_size() == Vector2(384, 568), "il re cattolico rifatto c'e'")

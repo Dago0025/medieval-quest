@@ -486,6 +486,9 @@ static func picture(tex: Texture2D, size: Vector2) -> TextureRect:
 	r.custom_minimum_size = size
 	r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS   # le immagini rifatte sono piu' grandi del riquadro
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if AssetLibrary.is_full_building(tex):   # edificio a immagine piena (07/12/2026): riempie il riquadro, ritaglio ai lati
+		r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		return r
 	if tex != null and size.x > float(tex.get_width()) * 1.2 and wants_sharpen(tex):
 		var shader := load(SHARPEN_SHADER) as Shader
 		if shader != null:
@@ -533,6 +536,18 @@ static func portrait(tex: Texture2D, size: Vector2) -> Control:
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.draw.connect(func() -> void: draw_portrait_frame(frame))
 	holder.add_child(frame)
+	return holder
+
+
+## Edificio a immagine piena (08/12/2026, Federico: «una cornice e meno ritaglio per mantenere l'aspetto quadrato»):
+## riquadro quadrato del lato minore di `size`, immagine intera con la cornice sottile dei ritratti. Le icone ritagliate
+## (stili senza immagine piena) restano come prima.
+static func building_picture(tex: Texture2D, size: Vector2) -> Control:
+	if not AssetLibrary.is_full_building(tex):
+		return picture(tex, size)
+	var side := minf(size.x, size.y)
+	var holder := portrait(tex, Vector2(side, side))
+	holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	return holder
 
 
@@ -591,7 +606,7 @@ static func _font(path: String, weight: int) -> Font:
 
 ## Pannello rifinito: carta, bordo di cuoio di 2 pixel con angoli stondati, ombra morbida.
 ## Pannello di menu e finestre. Con la veste nuova (ADR-028, scelta di Federico dell'11/11) e' la cornice a nove parti di
-## `assets/ui/veste/pannello.png`: legno, filo d'ottone, borchie e grana leggera di pergamena, angoli stondati (centro e
+## `assets/ui/veste/pannello.webp`: legno, filo d'ottone, borchie e grana leggera di pergamena, angoli stondati (centro e
 ## bordi si ripetono senza giunte; si rigenera con tools/genera_pannello.py). Senza la veste nuova, o se l'immagine
 ## manca, resta il pannello color carta di ADR-023.
 static func _panel_box(radius: int, margin: int) -> StyleBox:

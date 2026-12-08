@@ -220,9 +220,9 @@ static func colored(line: Dictionary) -> String:
 # --- finestre illustrate e scelte ------------------------------------------------------------------------------------------
 
 
-## Tavola dipinta del luogo (assets/luoghi/<id>.png, tools/prepara_luoghi.py), "" se non c'e' ancora.
+## Tavola dipinta del luogo (assets/luoghi/<id>.webp, tools/prepara_luoghi.py), "" se non c'e' ancora.
 static func image_path(site_id: String) -> String:
-	var path := "res://assets/luoghi/%s.png" % site_id
+	var path := "res://assets/luoghi/%s.webp" % site_id
 	return path if ResourceLoader.exists(path) else ""
 
 

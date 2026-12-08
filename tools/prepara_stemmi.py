@@ -3,9 +3,9 @@
 Uso:  python tools/prepara_stemmi.py <conversione_pedine> [--solo ST01,ST02] [--cfg]
 
 Per ogni ST##_<fazione>.png di risultati/: toglie il fondo grigio (come tools/prepara_pedine.py), ritaglia lo scudo e lo
-mette in assets/stemmi/<fazione minuscola>.png a 136x160 (4 volte lo scudo 34x40, come auror.png), centrato e
+mette in assets/stemmi/<fazione minuscola>.webp a 136x160 (4 volte lo scudo 34x40, come auror.webp), centrato e
 appoggiato in basso (gli Auror in auror.png, ST00, rifatto il 15/11 nello stesso stile). Con --cfg scrive le voci in data/fazioni.cfg [stemmi] (gli Auror restano col loro stemma).
-ST31 = Danesi dello scenario storico (ADR-068): assets/stemmi/fn_danish.png, in data/fazioni.cfg [stemmi_storico].
+ST31 = Danesi dello scenario storico (ADR-068): assets/stemmi/fn_danish.webp, in data/fazioni.cfg [stemmi_storico].
 """
 import argparse, json, os, re, sys
 import numpy as np
@@ -48,7 +48,7 @@ def write_cfg(factions):
     lines = [l for l in body.split('\n') if l.strip()]
     entries = {l.split('=', 1)[0]: l for l in lines if not l.startswith(';')}
     for fid in factions:
-        entries[fid] = '%s="res://assets/stemmi/%s.png"' % (fid, fid.lower())
+        entries[fid] = '%s="res://assets/stemmi/%s.webp"' % (fid, fid.lower())
     comments = [l for l in lines if l.startswith(';')]
     note = "; stemmi dipinti con AI Playground dagli scudi dell'originale (tools/prepara_stemmi.py, 2026-11-15)"
     if note not in comments:
@@ -80,11 +80,11 @@ def main():
         name = 'auror' if auror else e['fazione'].lower()
         if auror:
             im = bianco_e_nero(im)
-        im.save(os.path.join(ROOT, 'assets', 'stemmi', name + '.png'))
+        im.save(os.path.join(ROOT, 'assets', 'stemmi', name + '.webp'), 'WEBP', lossless=True, exact=True, method=6)
         done.append((e['fazione'], im))
         print(e['id'], e['fazione'])
     if args.cfg and done:
-        write_cfg([f for f, _ in done if f != 'FN_DANISH'])   # FN_DANISH: auror.png in [stemmi], fn_danish.png in [stemmi_storico]
+        write_cfg([f for f, _ in done if f != 'FN_DANISH'])   # FN_DANISH: auror.webp in [stemmi], fn_danish.webp in [stemmi_storico]
     if args.foglio and done:
         sheet = Image.new('RGBA', (min(len(done), 10) * 146, ((len(done) + 9) // 10) * 170), (60, 60, 60, 255))
         for i, (_, im) in enumerate(done):

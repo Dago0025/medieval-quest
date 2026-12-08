@@ -3,10 +3,10 @@
 Uso:  python tools/prepara_pennacchio_ammiraglio.py <cartella conversione_icone>
 
 L'originale non ha un distintivo per gli ammiragli: si parte dal drappo bianco del generale (assets/ui/veste/
-pennacchio_noble.png, dipinto con l'IA locale), si toglie il sigillo ricopiando sopra il panno delle stesse colonne preso
+pennacchio_noble.webp, dipinto con l'IA locale), si toglie il sigillo ricopiando sopra il panno delle stesse colonne preso
 piu' in basso (le pieghe del drappo sono verticali) e al suo posto si posa l'ancora dipinta dell'Ammiragliato
 (conversione_icone/risultati/S19.png, il simbolo usato anche sulle icone degli edifici). Risultato:
-assets/ui/veste/pennacchio_admiral.png, 112x248 come gli altri pennacchi (OriginalHud.pennant_texture).
+assets/ui/veste/pennacchio_admiral.webp, 112x248 come gli altri pennacchi (OriginalHud.pennant_texture).
 """
 import os
 import sys
@@ -28,7 +28,7 @@ def main():
     if len(sys.argv) < 2:
         print(__doc__)
         sys.exit(2)
-    base = Image.open(os.path.join(VESTE, "pennacchio_noble.png")).convert("RGBA")
+    base = Image.open(os.path.join(VESTE, "pennacchio_noble.webp")).convert("RGBA")
     a = np.asarray(base).copy()
     y0, y1 = SEAL_ROWS
     a[y0:y1] = a[CLOTH_FROM:CLOTH_FROM + (y1 - y0)]
@@ -42,8 +42,8 @@ def main():
     out.alpha_composite(anchor, (ANCHOR_CENTER[0] - anchor.width // 2, ANCHOR_CENTER[1] - anchor.height // 2))
     # il drappo resta dentro il suo contorno
     out.putalpha(base.getchannel("A"))
-    dest = os.path.join(VESTE, "pennacchio_admiral.png")
-    out.save(dest, optimize=True)
+    dest = os.path.join(VESTE, "pennacchio_admiral.webp")
+    out.save(dest, "WEBP", lossless=True, exact=True, method=6)
     print(os.path.relpath(dest, os.path.join(HERE, "..")), out.size)
 
 

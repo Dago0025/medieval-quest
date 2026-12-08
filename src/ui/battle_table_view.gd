@@ -1658,7 +1658,7 @@ func _show_retreat_modal() -> void:
 	hero.clip_contents = true
 	col.add_child(hero)
 	var pic := TextureRect.new()
-	var hero_path := "res://assets/eventi/%s/01.png" % ("assalto_sconfitta" if kind == "assalto" else ("sortita" if kind == "sortita" else "battaglia_sconfitta"))
+	var hero_path := "res://assets/eventi/%s/01.webp" % ("assalto_sconfitta" if kind == "assalto" else ("sortita" if kind == "sortita" else "battaglia_sconfitta"))
 	pic.texture = load(hero_path) as Texture2D if ResourceLoader.exists(hero_path) else null
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED

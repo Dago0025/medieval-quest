@@ -7,7 +7,7 @@ media/edifici_culture/_strumenti/coda.json) stanno in <media/edifici_culture>/<c
   giapponese JB, cinese CB, indiano HB, khmer KB, mongolo NB, azteco ZB, inca QB, mississippiano MB, africano FB,
   arabo AB, turco TB (29/11/2026: Egiziani e Almohadi, Turchi e Karakhanidi; gli Arabi tengono le varianti musulmane).
 Come prepara_edifici_auror: ogni edificio E### di lotto/composizione.json che usa la base B### riceve la base dello stile
-+ il suo simbolo, in assets/rifatti/campmap/review_panel/buildings/<stile>/<nome del livello>.png (272x200).
++ il suo simbolo, in assets/rifatti/campmap/review_panel/buildings/<stile>/<nome del livello>.webp (272x200).
 Per gli stili del Dharma le basi della chiesa, del monastero e della cattedrale (B060, B061, B057) diventano tempio, monastero
 e grande pagoda del Dharma (nomi di prepara_asiatici.DHARMA), non chiesa, monastero e cattedrale.
 BuildingArt sceglie la cartella dello stile (data/edifici_culture.cfg, RegionStyle.building_style) prima di quella della
@@ -49,7 +49,7 @@ DHARMA = {"B060": "dharma temple", "B061": "dharma monastery", "B057": "great pa
 def save(img, *parts):
     d = os.path.join(OUT, *parts)
     os.makedirs(os.path.dirname(d), exist_ok=True)
-    img.save(d, optimize=True)
+    img.save(d, "WEBP", quality=90, method=6)
     return d
 
 
@@ -76,7 +76,7 @@ def style_buildings(src, icons, folder, prefix, style, dharma):
             if b is None:
                 continue
             img = pe.compose(b, pe.original_box(icons, bid), None, None)
-            save(img, "review_panel", "buildings", style, label + ".png")
+            save(img, "review_panel", "buildings", style, label + ".webp")
             names[label] = label
             out.append((label, img))
     for eid, e in sorted(comp["edifici"].items()):
@@ -100,7 +100,7 @@ def style_buildings(src, icons, folder, prefix, style, dharma):
             if key in names or key in kept:
                 continue
             names[key] = name
-            save(img, "review_panel", "buildings", style, key + ".png")
+            save(img, "review_panel", "buildings", style, key + ".webp")
             out.append((name, img))
     return out
 

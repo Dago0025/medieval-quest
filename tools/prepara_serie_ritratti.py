@@ -8,7 +8,7 @@ Uso:  python tools/prepara_serie_ritratti.py <religione> <ruolo> <immagine n. 1>
   la prima diventa il numero N (--da, 1 se assente), la seconda N+1 e cosi' via.
 
 Ogni immagine e' ritagliata e ridotta come i ritratti rifatti (384x568, la parte alta resta intera, vedi
-prepara_rifatti.portrait) e salvata in assets/ritratti/<religione>/<ruolo>/<NN>.png. Quando la cartella ha almeno un
+prepara_rifatti.portrait) e salvata in assets/ritratti/<religione>/<ruolo>/<NN>.webp. Quando la cartella ha almeno un
 ritratto, PortraitArt sorteggia i personaggi di quella religione e di quel ruolo solo tra questi; per tornare ai
 ritratti dell'installazione basta svuotarla.
 """
@@ -38,8 +38,8 @@ def main():
     os.makedirs(folder, exist_ok=True)
     for n, source in enumerate(sources, start):
         img = portrait(source)
-        dest = os.path.join(folder, "%02d.png" % n)
-        img.save(dest, optimize=True)
+        dest = os.path.join(folder, "%02d.webp" % n)
+        img.save(dest, "WEBP", quality=90, method=6)
         print(os.path.relpath(dest, root), img.size, "<-", os.path.basename(source))
 
 

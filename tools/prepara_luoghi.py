@@ -1,5 +1,5 @@
 """Tavole dipinte dei luoghi leggendari (richiesta di Federico del 26/11/2026): dalle immagini di AI Playground
-(<media>/luoghi/L_<ID>.png, prompt nel doc di progetto prompt/luoghi_leggendari.md) a assets/luoghi/<id>.png, 1280x720
+(<media>/luoghi/L_<ID>.png, prompt nel doc di progetto prompt/luoghi_leggendari.md) a assets/luoghi/<id>.webp, 1280x720
 (16:9, ritaglio centrale come tools/prepara_tavole.py), importate da Godot in WebP con perdita (come le scene degli avvisi).
 Il gioco le mostra nella scheda del luogo e come sfondo delle finestre dei suoi eventi; senza tavola usa una tavola generica.
 
@@ -44,8 +44,8 @@ def main():
             nh = round(w * H / W)
             im = im.crop((0, (h - nh) // 2, w, (h - nh) // 2 + nh))
         im = im.resize((W, H), Image.LANCZOS)
-        dest = os.path.join(out_dir, site + ".png")
-        im.save(dest, optimize=True)
+        dest = os.path.join(out_dir, site + ".webp")
+        im.save(dest, "WEBP", quality=90, method=6)
         if not os.path.exists(dest + ".import"):
             open(dest + ".import", "w", encoding="utf-8", newline="\n").write(IMPORT)
         done += 1

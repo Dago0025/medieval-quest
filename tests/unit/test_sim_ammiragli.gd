@@ -168,6 +168,6 @@ func test_pennacchio_della_nave_dell_ammiraglio(t: TestContext) -> void:
 
 func test_il_dipinto_del_pennacchio_dell_ammiraglio(t: TestContext) -> void:
 	var tex := OriginalHud.painted_texture("pennacchio_admiral")
-	t.assert_true(tex != null, "assets/ui/veste/pennacchio_admiral.png")
+	t.assert_true(tex != null, "assets/ui/veste/pennacchio_admiral.webp")
 	if tex != null:
 		t.assert_eq(tex.get_size(), Vector2(112, 248), "come gli altri pennacchi")

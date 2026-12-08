@@ -1,6 +1,6 @@
 """Disegna a codice le icone e le pergamene dell'interfaccia che venivano ancora dall'originale (richiesta di Federico del
 18/11/2026: non usare piu' nulla del gioco originale). Le scrive come immagini rifatte (ADR-043) in
-`assets/rifatti/<percorso originale minuscolo>.png`, a 8 volte la misura dell'originale per le icone piccole (con le
+`assets/rifatti/<percorso originale minuscolo>.webp` (WebP senza perdita, ADR-173), a 8 volte la misura dell'originale per le icone piccole (con le
 mipmap del gioco restano nitide), cosi' AssetLibrary le usa al posto dell'originale senza toccare il codice.
 
 Uso: python tools/disegna_icone.py [cartella del progetto]   (predefinita: la cartella sopra tools/)
@@ -29,9 +29,9 @@ def save(img, original, frame=1):
     base = os.path.splitext(rel)[0]
     if frame > 1:
         base += "__f%02d" % frame
-    path = os.path.join(OUT, base + ".png")
+    path = os.path.join(OUT, base + ".webp")
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    img.save(path)
+    img.save(path, "WEBP", lossless=True, exact=True, method=6)
     return path
 
 
@@ -535,7 +535,7 @@ def main():
     written.append(save(ore_pile([(150, 155, 165), (95, 100, 112), (60, 64, 76), (35, 38, 48)], 11), "campmap/parchments/Icons/ore_lead.BIF"))
     written.append(save(ore_pile([(235, 238, 242), (190, 198, 206), (140, 150, 162), (95, 104, 118)], 23), "campmap/parchments/Icons/ore_tin.BIF"))
     for name in ("cotton", "fish", "glass", "linen", "pottery", "silk", "spice", "timber", "wool"):
-        first = os.path.join(OUT, "campmap", "parchments", "icons", "goods_%s.png" % name)
+        first = os.path.join(OUT, "campmap", "parchments", "icons", "goods_%s.webp" % name)
         if os.path.exists(first):
             written.append(save(highlighted(first), "campmap/parchments/Icons/goods_%s.BIF" % name, 2))
     for p in written:

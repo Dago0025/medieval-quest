@@ -6,7 +6,7 @@ L'immagine e' la stessa usata da tools/prepara_stemma.py (AIPG_Image_00034_, sce
 d'argento bordato di nero con il drago a tre teste si ricompone a 512x602 (stessa forma e proporzioni di auror.png, che
 e' 136x160) per avere un'icona nitida anche a 256 pixel. Scrive in assets:
 - icona.ico: 16, 24, 32, 48, 64, 128, 256 pixel (eseguibile Windows, export_presets.cfg e config/windows_native_icon);
-- icona.png: 256x256 (icona della finestra, config/icon).
+- icona.webp: 256x256 (icona della finestra, config/icon; WebP senza perdita).
 """
 import argparse
 import os
@@ -59,9 +59,9 @@ def main():
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets")
     shield = shield_image(args.immagine, args.zona)
     frames = [square(shield, s) for s in SIZES]
-    frames[-1].save(os.path.join(out, "icona.png"))
+    frames[-1].save(os.path.join(out, "icona.webp"), "WEBP", lossless=True, exact=True, method=6)
     frames[-1].save(os.path.join(out, "icona.ico"), sizes=[(s, s) for s in SIZES], append_images=frames[:-1])
-    print("scritti icona.ico", SIZES, "e icona.png 256x256")
+    print("scritti icona.ico", SIZES, "e icona.webp 256x256")
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@ extends RefCounted
 ## Immagini preparate da tools/prepara_fortezza_auror.py dal dipinto di AI Playground; finche' mancano resta il castello
 ## del grado, come in ogni altra provincia.
 
-const MAP_ORIGINAL := "campmap/pieces/buildings/FORTEZZA_AUROR.Buf"      ## -> assets/rifatti/.../fortezza_auror.png
+const MAP_ORIGINAL := "campmap/pieces/buildings/FORTEZZA_AUROR.Buf"      ## -> assets/rifatti/.../fortezza_auror.webp
 const ICON_ORIGINAL := "campmap/review_panel/buildings/FORTEZZA_AUROR.BIF"
 const MAP_SCALE := 1.5                                                    ## altezza sulla mappa rispetto agli altri castelli
 

@@ -12,7 +12,7 @@ Tipi:
              posata in basso su 200x200 trasparente (4 volte la carta 50x50 di campmap/review_panel/Units).
 
 Ogni percorso originale (come nel manifesto dell'esportazione, per esempio campmap/Portraits/Catholic/King/king58.tga)
-riceve la sua copia in assets/rifatti/<percorso in minuscolo, estensione .png>: AssetLibrary.texture la usa al posto
+riceve la sua copia in assets/rifatti/<percorso in minuscolo, estensione .webp>: AssetLibrary.texture la usa al posto
 dell'immagine dell'installazione (ADR-043). Per togliere una sostituzione basta cancellare il file.
 """
 import os
@@ -86,7 +86,7 @@ def card(path):
 def target(original):
     key = original.replace("\\", "/").lower()
     here = os.path.dirname(os.path.abspath(__file__))
-    return os.path.join(here, "..", "assets", "rifatti", os.path.splitext(key)[0] + ".png")
+    return os.path.join(here, "..", "assets", "rifatti", os.path.splitext(key)[0] + ".webp")
 
 
 def main():
@@ -98,7 +98,7 @@ def main():
     for original in originals:
         dest = target(original)
         os.makedirs(os.path.dirname(dest), exist_ok=True)
-        img.save(dest, optimize=True)
+        img.save(dest, "WEBP", quality=90, method=6)
         print(os.path.relpath(dest, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")), img.size)
 
 

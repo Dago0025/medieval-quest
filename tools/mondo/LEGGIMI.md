@@ -16,12 +16,12 @@ Ordine (cartella di lavoro `out`):
 5. `genera_startpos.py regioni_mondo.txt EARLY_XL.TXT out/finale/mondo.json out/finale` - righe dello startpos e nomi.
 6. `atlantide_dati.py out` - isola di Atlantide (variante della bitmap, startpos_atlantide.txt).
 7. `dipingi.py geo out 1`, poi `alberi.py geo out` (plancia), `dipingi.py geo out 1 atlantide` e
-   `alberi.py geo out plancia_auror_base.jpg plancia_auror.jpg` (plancia con l'isola).
+   `alberi.py geo out plancia_auror_base.jpg plancia_auror.webp` (plancia con l'isola).
 8. `confini_mondo.py out/finale/regioni.npy confini.bin` (e `regioni_auror.npy` -> `confini_auror.bin`).
-   Dal 23/11/2026 accetta anche `regioni.png` come ingresso e non usa piu' shapely (levigatura: interni 4 px, coste 1,5 px,
+   Dal 23/11/2026 accetta anche `regioni.webp` come ingresso e non usa piu' shapely (levigatura: interni 4 px, coste 1,5 px,
    Chaikin x3).
-8b. `regioni_vista.py regioni.png confini.bin regioni_vista.png` (e `regioni_auror.png confini_auror.bin
-   regioni_vista_auror.png`): bitmap con i confini interni allineati alle linee levigate, letta solo dallo shader della
+8b. `regioni_vista.py regioni.webp confini.bin regioni_vista.webp` (e `regioni_auror.webp confini_auror.bin
+   regioni_vista_auror.webp`): bitmap con i confini interni allineati alle linee levigate, letta solo dallo shader della
    mappa (fasce dei proprietari, provincia scelta). Va rifatta ogni volta che cambiano la bitmap o i confini.
 9. `etichette.py out` - punto del nome di ogni regione di terra (`label` in `mondo.json`, usato da NameLayer); poi
    `mondo.json` va ridotto alle chiavi id, index, sea, origin, label, pixels, auror prima di copiarlo in `data/mappa_mondo/`.
@@ -65,8 +65,8 @@ confinanti dello startpos restano quelli di prima (`CONFINANTI=bitmap` aggiunge 
 Controllo a vista: `vista_confini.py` (pixel) e `vista_vettori.py` (polilinee di confini.bin) sulla plancia.
 
 Atlantide: `atlantide.py` traccia tre fiumi inventati (`rivers()`, seme `RIVER_SEED` = 12) da est, ovest e nord del
-territorio centrale fino al mare; a sud il confine e' il canale. `atlantide_confini.py <regioni_auror.png> <mondo.json>
-<startpos_atlantide.txt> <plancia_auror.jpg> <uscita>` rifa' solo i territori dell'isola, castelli e porti dei quattro
+territorio centrale fino al mare; a sud il confine e' il canale. `atlantide_confini.py <regioni_auror.webp> <mondo.json>
+<startpos_atlantide.txt> <plancia_auror.webp> <uscita>` rifa' solo i territori dell'isola, castelli e porti dei quattro
 territori esterni, origine ed etichette in mondo.json, e dipinge i fiumi sulla plancia con l'isola.
 Ritocchi storici dopo la crescita (`ritocchi.py`, `RITOCCHI`): oggi Marche e Umbria dalla Toscana allo Stato della Chiesa,
 che cosi' tocca Roma. Li applica ridisegna_terre; sui dati gia' generati `applica_ritocchi.py <mappa_mondo> <geo>`.

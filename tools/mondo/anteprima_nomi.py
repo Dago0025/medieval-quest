@@ -20,7 +20,7 @@ for path in ([extra] if os.path.exists(extra) else []) + [os.path.join(out, 'nom
 x0, y0 = P.to_px(n, w); x1, y1 = P.to_px(s, e)
 x0, y0, x1, y1 = int(x0), int(y0), int(x1), int(y1)
 sub = lab[y0:y1:step, x0:x1:step]
-pl = Image.open(os.path.join(os.path.dirname(out), 'dati', 'plancia.jpg')).crop((x0, y0, x1, y1)).resize((sub.shape[1], sub.shape[0]))
+pl = Image.open(os.path.join(os.path.dirname(out), 'dati', 'plancia.webp')).crop((x0, y0, x1, y1)).resize((sub.shape[1], sub.shape[0]))
 p = np.asarray(pl).copy()
 ed = np.zeros(sub.shape, bool); ed[:, 1:] |= sub[:, 1:] != sub[:, :-1]; ed[1:, :] |= sub[1:, :] != sub[:-1, :]
 p[ed & (sub > 0) & (sub < 1024)] = [170, 20, 20]

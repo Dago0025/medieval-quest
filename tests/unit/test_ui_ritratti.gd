@@ -13,7 +13,7 @@ func _leader(faction_id: String, numeral: int) -> Character:
 func test_darkos_i_ha_il_suo_ritratto(t: TestContext) -> void:
 	FactionStyle.reset()
 	var path := FactionStyle.leader_portrait("FN_DANISH", 1)
-	t.assert_eq(path, "res://assets/ritratti/darkos_i.png")
+	t.assert_eq(path, "res://assets/ritratti/darkos_i.webp")
 	t.assert_true(FileAccess.file_exists(path), "l'immagine c'e'")
 	t.assert_eq(PortraitArt.custom_portrait_path(_leader("FN_DANISH", 1)), path)
 
@@ -59,8 +59,8 @@ func test_la_serie_dei_re_cattolici(t: TestContext) -> void:
 	PortraitArt.reset()
 	var kings := PortraitArt.series("Catholic", "King")
 	t.assert_eq(kings.size(), 51, "re n. 0 (prova dell'11/11) e i 50 nuovi")
-	t.assert_eq(kings[0], "res://assets/ritratti/catholic/king/00.png")
-	t.assert_eq(kings[50], "res://assets/ritratti/catholic/king/50.png")
+	t.assert_eq(kings[0], "res://assets/ritratti/catholic/king/00.webp")
+	t.assert_eq(kings[50], "res://assets/ritratti/catholic/king/50.webp")
 	var tex := PortraitArt.series_texture(kings[7])
 	t.assert_true(tex != null and tex.get_size() == Vector2(384, 568), "ritratto dipinto intero")
 	t.assert_true(tex.get_image().has_mipmaps(), "con le mipmap, ridotto non sgrana")

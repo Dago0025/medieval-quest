@@ -9,13 +9,13 @@ Dal 20/11/2026 le tavole fanno da sfondo alle finestre illustrate degli eventi (
 Uso:  python tools/prepara_tavole.py <cartella media di AI Playground> [--foglio anteprima.png]
 Legge <media>/tavole/T###.png, <media>/eventi/E_*.png, <media>/storici/V_*.png e <media>/fine_partita/F_*.png e scrive, come immagini rifatte
 (ADR-043) che AssetLibrary usa al posto dell'originale:
-- T###            -> assets/rifatti/campmap/epic__f###.png (1280x720, 16:9; la tavola 1 sarebbe epic.png)
-- E_<TEMA>_NN     -> assets/eventi/<tema>/NN.png (1280x720, 16:9; serie propria del tema, EventArt.own_paths)
-- V_<CHIAVE>      -> assets/eventi/storici/<chiave>.png (1280x720, 16:9; vignetta propria dell'evento storico di quella
+- T###            -> assets/rifatti/campmap/epic__f###.webp (1280x720, 16:9; la tavola 1 sarebbe epic.webp)
+- E_<TEMA>_NN     -> assets/eventi/<tema>/NN.webp (1280x720, 16:9; serie propria del tema, EventArt.own_paths)
+- V_<CHIAVE>      -> assets/eventi/storici/<chiave>.webp (1280x720, 16:9; vignetta propria dell'evento storico di quella
                      chiave, EventArt.historical_own_path; cartella <media>/storici, prompt in <media>/storici/PROMPT_VIGNETTE.md)
-- F_FINE          -> assets/eventi/fine/01.png (1280x960 col nastro): tavola unica di fine partita per tutti (dal 20/11/2026)
-- F_FN_<FAZIONE>  -> assets/rifatti/campmap/gameend/fn_<fazione>_win.png (schema precedente, 39 immagini)
-- F_AUROR         -> assets/rifatti/campmap/gameend/vikings/fn_07_win.png (percorso di illustrazioni.cfg [fine])
+- F_FINE          -> assets/eventi/fine/01.webp (1280x960 col nastro): tavola unica di fine partita per tutti (dal 20/11/2026)
+- F_FN_<FAZIONE>  -> assets/rifatti/campmap/gameend/fn_<fazione>_win.webp (schema precedente, 39 immagini)
+- F_AUROR         -> assets/rifatti/campmap/gameend/vikings/fn_07_win.webp (percorso di illustrazioni.cfg [fine])
 - F_SCONFITTA_OCCIDENTE / _ORIENTE / _ISLAM -> game_end_westfactions / eastfactions / islam
 Le schermate di fine partita ricevono in alto il nastro di pergamena dove il gioco scrive il titolo
 (illustrazioni.cfg [fine] nastro = Rect2(212, 9, 216, 30) sull'immagine 640x480).
@@ -128,23 +128,23 @@ def destination(code):
     m = re.fullmatch(r"T(\d{1,3})", code)
     if m:
         n = int(m.group(1))
-        return os.path.join(OUT, "epic.png" if n == 1 else "epic__f%02d.png" % n), False
+        return os.path.join(OUT, "epic.webp" if n == 1 else "epic__f%02d.webp" % n), False
     m = re.fullmatch(r"E_([A-Z_]+?)_(\d{1,2})", code)
     if m:
-        return os.path.join(EVENTS, m.group(1).lower(), "%02d.png" % int(m.group(2))), False
+        return os.path.join(EVENTS, m.group(1).lower(), "%02d.webp" % int(m.group(2))), False
     m = re.fullmatch(r"V_([A-Z0-9_]+)", code)
     if m:
-        return os.path.join(EVENTS, "storici", m.group(1).lower() + ".png"), False
+        return os.path.join(EVENTS, "storici", m.group(1).lower() + ".webp"), False
     if code == "F_FINE":
-        return os.path.join(EVENTS, "fine", "01.png"), True
+        return os.path.join(EVENTS, "fine", "01.webp"), True
     if code == "F_AUROR":
-        return os.path.join(OUT, "gameend", "vikings", "fn_07_win.png"), True
+        return os.path.join(OUT, "gameend", "vikings", "fn_07_win.webp"), True
     m = re.fullmatch(r"F_SCONFITTA_(\w+)", code)
     if m and m.group(1) in DEFEAT:
-        return os.path.join(OUT, "gameend", DEFEAT[m.group(1)] + ".png"), True
+        return os.path.join(OUT, "gameend", DEFEAT[m.group(1)] + ".webp"), True
     m = re.fullmatch(r"F_(FN_\w+)", code)
     if m:
-        return os.path.join(OUT, "gameend", m.group(1).lower() + "_win.png"), True
+        return os.path.join(OUT, "gameend", m.group(1).lower() + "_win.webp"), True
     return "", False
 
 
@@ -170,7 +170,7 @@ def main():
             if needs_ribbon:
                 im = ribbon(im)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
-            im.save(dst)
+            im.save(dst, "WEBP", quality=90, method=6)
             done.append(im)
             print(code.upper(), "->", os.path.relpath(dst, ROOT))
     if args.foglio and done:

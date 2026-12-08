@@ -3,8 +3,8 @@
 Uso:  python tools/prepara_stemma.py <immagine> [--zona x0,y0,x1,y1]
 
 Scrive in assets/stemmi:
-- auror_grande.png: l'emblema intero, nero pieno su fondo trasparente (menu e pannelli grandi);
-- auror.png: lo scudo d'argento bordato di nero con dentro la zona indicata (frazioni 0-1 dell'immagine; di
+- auror_grande.webp: l'emblema intero, nero pieno su fondo trasparente (menu e pannelli grandi);
+- auror.webp: lo scudo d'argento bordato di nero con dentro la zona indicata (frazioni 0-1 dell'immagine; di
   default l'emblema quasi intero), per pedine, stendardi e barra, dove lo stemma e' alto poche decine di pixel.
 Le fasce nere piene sul bordo alto e basso dell'immagine (difetti di generazione) vengono tolte.
 """
@@ -58,7 +58,7 @@ def main():
     box = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
     alpha = ((1.0 - white) * 255.0).astype(np.uint8)
     big = Image.merge("RGBA", [Image.new("L", (w, h), 16)] * 3 + [Image.fromarray(alpha, "L")]).crop(box)
-    big.save(os.path.join(out, "auror_grande.png"))
+    big.save(os.path.join(out, "auror_grande.webp"), "WEBP", lossless=True, exact=True, method=6)
     x0, y0, x1, y1 = [float(v) for v in args.zona.split(",")]
     figure = Image.fromarray(alpha, "L").crop((int(x0 * w), int(y0 * h), int(x1 * w), int(y1 * h)))
     sw, sh = SHIELD
@@ -70,8 +70,8 @@ def main():
     shield.paste(Image.new("RGBA", SHIELD, (255, 255, 255, 255)), (0, 0), shield_mask(SHIELD, 6))
     ink = Image.new("RGBA", figure.size, (16, 13, 10, 255))
     shield.paste(ink, ((sw - figure.size[0]) // 2, 16 + (room[1] - figure.size[1]) // 2), figure)
-    shield.save(os.path.join(out, "auror.png"))
-    print("scritti auror_grande.png", big.size, "e auror.png", SHIELD)
+    shield.save(os.path.join(out, "auror.webp"), "WEBP", lossless=True, exact=True, method=6)
+    print("scritti auror_grande.webp", big.size, "e auror.webp", SHIELD)
 
 
 if __name__ == "__main__":

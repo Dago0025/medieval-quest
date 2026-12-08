@@ -1,7 +1,7 @@
 """Unisce zone di mare della mappa del mondo (richiesta di Federico del 16/11/2026: Mediterraneo meno frammentato).
 
 Legge data/mappa_mondo/mari_uniti.cfg (zona tolta = zona che la assorbe) e riscrive in <uscita>:
-- regioni.png e regioni_auror.png: i pixel delle zone tolte prendono l'indice della zona che le assorbe;
+- regioni.webp e regioni_auror.webp: i pixel delle zone tolte prendono l'indice della zona che le assorbe;
 - regioni.npy e regioni_auror.npy (per confini_mondo.py);
 - mondo.json: senza le zone tolte, pixel sommati alla zona che le assorbe;
 - startpos_mondo.txt e startpos_atlantide.txt: SetNeighbours con le zone sostituite, senza doppioni ne' se stessa; le righe
@@ -43,7 +43,7 @@ def relabel_png(src, dst, npy, mapping):
     out = np.zeros_like(img)
     out[:, :, 0] = idx % 256
     out[:, :, 1] = idx // 256
-    Image.fromarray(out, "RGB").save(dst, optimize=True)
+    Image.fromarray(out, "RGB").save(dst, "WEBP", lossless=True, exact=True, method=6)   # indice: senza perdita
     np.save(npy, idx.astype(np.uint16))
     return idx
 
@@ -95,7 +95,7 @@ def main(src, dst):
     info["regions"] = [r for r in info["regions"] if r["id"] not in aliases]
     json.dump(info, open(os.path.join(dst, "mondo.json"), "w"), separators=(", ", ": "))
     for name in ["regioni", "regioni_auror"]:
-        idx = relabel_png(os.path.join(src, name + ".png"), os.path.join(dst, name + ".png"),
+        idx = relabel_png(os.path.join(src, name + ".webp"), os.path.join(dst, name + ".webp"),
                           os.path.join(dst, name + ".npy"), mapping)
         left = [k for k in mapping if (idx == k).any()]
         print(name, "indici rimasti delle zone tolte:", left)

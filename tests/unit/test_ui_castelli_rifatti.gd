@@ -52,9 +52,9 @@ func test_stendardo_ricolorato_anche_con_le_riduzioni(t: TestContext) -> void:
 
 ## Porto rifatto (ADR-061): un file per fotogramma, il primo senza suffisso.
 func test_percorso_dei_fotogrammi_rifatti(t: TestContext) -> void:
-	t.assert_eq(AssetLibrary.remade_path("campmap/ships/port.BIF"), "res://assets/rifatti/campmap/ships/port.png")
-	t.assert_eq(AssetLibrary.remade_path("campmap/ships/port.BIF", 1), "res://assets/rifatti/campmap/ships/port.png")
-	t.assert_eq(AssetLibrary.remade_path("campmap/ships/port.BIF", 3), "res://assets/rifatti/campmap/ships/port__f03.png")
+	t.assert_eq(AssetLibrary.remade_path("campmap/ships/port.BIF"), "res://assets/rifatti/campmap/ships/port.webp")
+	t.assert_eq(AssetLibrary.remade_path("campmap/ships/port.BIF", 1), "res://assets/rifatti/campmap/ships/port.webp")
+	t.assert_eq(AssetLibrary.remade_path("campmap/ships/port.BIF", 3), "res://assets/rifatti/campmap/ships/port__f03.webp")
 
 
 ## Porti rifatti (ADR-061): ognuno degli 8 orientamenti del molo ha la sua immagine, alla stessa proporzione del fotogramma

@@ -6,12 +6,12 @@ proprietario, la provincia scelta, le regioni raggiungibili e la tinta della rel
 della bitmap e uscivano dalla linea levigata. Qui i pixel vicini ai confini interni (terra-terra e mare-mare) vengono
 riassegnati alla regione che sta dalla loro parte della polilinea levigata.
 
-- Solo grafica: la logica del gioco (clic, pedine, adiacenze) continua a leggere regioni.png.
+- Solo grafica: la logica del gioco (clic, pedine, adiacenze) continua a leggere regioni.webp.
 - Le coste non si toccano (polilinee terra-mare escluse): la costa resta quella dipinta sulla plancia.
 - Un pixel cambia solo tra le due regioni della polilinea piu' vicina e solo entro STRISCIA pixel dal confine grezzo.
 
-Uso: python3 regioni_vista.py <regioni.png> <confini.bin> <uscita.png> [sea_first]
-Serve numpy, scipy, pillow. Da rifare quando cambiano regioni.png o confini.bin (passo 8b di LEGGIMI.md).
+Uso: python3 regioni_vista.py <regioni.webp> <confini.bin> <uscita.webp> [sea_first]
+Serve numpy, scipy, pillow. Da rifare quando cambiano regioni.webp o confini.bin (passo 8b di LEGGIMI.md).
 """
 import struct
 import sys
@@ -116,7 +116,7 @@ def main(src, borders_path, dst, sea_first=1024):
     rgb = np.zeros(out.shape + (3,), np.uint8)
     rgb[..., 0] = out & 255
     rgb[..., 1] = out >> 8
-    Image.fromarray(rgb, 'RGB').save(dst, optimize=True)
+    Image.fromarray(rgb, 'RGB').save(dst, 'WEBP', lossless=True, exact=True, method=6)   # indice: senza perdita
     print('pixel riassegnati', changed, 'su', labels.size, '(%.3f%%)' % (100.0 * changed / labels.size))
 
 

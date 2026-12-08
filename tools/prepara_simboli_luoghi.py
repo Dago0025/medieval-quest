@@ -1,13 +1,13 @@
 """Medaglioni dei luoghi leggendari e simbolo della bussola della minimappa.
 
-Legge simbolo e categoria di ogni luogo da data/luoghi/luoghi.cfg e scrive assets/luoghi/simboli/<simbolo>_<categoria>.png:
+Legge simbolo e categoria di ogni luogo da data/luoghi/luoghi.cfg e scrive assets/luoghi/simboli/<simbolo>_<categoria>.webp (senza perdita):
 fondo per categoria (senza anello d'ottone dal 28/11/2026: ombra interna e filo scuro sull'orlo) (storico bruno, mitologico viola con alone, marino verde-azzurro) e simbolo. Il
 simbolo e' quello dipinto (tools/simboli_dipinti/<simbolo>.png, richiesta di Federico del 27/11/2026) se c'e', altrimenti
 quello disegnato a codice da tools/simboli_luoghi.py. Il gioco li mostra sui luoghi della mappa (SiteLayer).
 
 Con --dipinti <cartella> importa prima le immagini generate con AI Playground (S_<simbolo>.png e S_bussola.png: un solo
 oggetto al centro su fondo nero): le scontorna dal nero come tools/prepara_medaglioni.py e le salva in
-tools/simboli_dipinti (fuori dal gioco, .gdignore); la bussola va in assets/ui/veste/bussola.png (solo il simbolo: ombra e alone
+tools/simboli_dipinti (fuori dal gioco, .gdignore); la bussola va in assets/ui/veste/bussola.webp (solo il simbolo: ombra e alone
 li disegna la barra, src/ui/original_hud.gd).
 
 Uso: python tools/prepara_simboli_luoghi.py [--dipinti <cartella>] [--prova <foglio.jpg>] [cartella del progetto]
@@ -55,7 +55,7 @@ def import_painted(folder, root):
             art.thumbnail((COMPASS, COMPASS), Image.LANCZOS)
             canvas = Image.new("RGBA", (COMPASS, COMPASS), (0, 0, 0, 0))
             canvas.alpha_composite(art, ((COMPASS - art.width) // 2, (COMPASS - art.height) // 2))
-            canvas.save(os.path.join(root, "assets", "ui", "veste", "bussola.png"), optimize=True)
+            canvas.save(os.path.join(root, "assets", "ui", "veste", "bussola.webp"), "WEBP", lossless=True, exact=True, method=6)
         else:
             if name not in SIMBOLI:
                 print("ignorato (simbolo sconosciuto):", name)
@@ -96,7 +96,7 @@ def main():
         art = painted(sym)
         n_painted += art is not None
         img = medallion(sym, cat, SIZE, art=art, reach=TWEAKS.get(sym, {}).get("raggio"), anello=False)
-        img.save(os.path.join(out_dir, f"{sym}_{cat}.png"))
+        img.save(os.path.join(out_dir, f"{sym}_{cat}.webp"), "WEBP", lossless=True, exact=True, method=6)
         done.append(img)
     print(len(used), "medaglioni in", out_dir, "-", n_painted, "dipinti")
     if args.prova:

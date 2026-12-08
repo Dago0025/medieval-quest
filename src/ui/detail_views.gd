@@ -12,8 +12,8 @@ const GOLD_LINE := Color("e3c06f")
 const TONES := {"guerra": Color("8f2219"), "alleato": Color("2f6b2a"), "alleanza": Color("2f6b2a"), "tregua": Color("2f5f94"),
 	"rotta": Color("7a5a12"), "neutrale": Color("c9b58c"), "proprio": Color("e3c06f")}
 const LANDSCAPE_DIR := "res://assets/paesaggi/"
-const LANDSCAPE_FALLBACK := "res://assets/ui/menu/sfondo.jpg"
-const STANDINGS_HEADER := "res://assets/eventi/fine/01.png"
+const LANDSCAPE_FALLBACK := "res://assets/ui/menu/sfondo.webp"
+const STANDINGS_HEADER := "res://assets/eventi/fine/01.webp"
 ## Colori del grafico della corsa: uno per serie, il giocatore in inchiostro scuro e piu' spesso.
 const SERIES_COLORS := [Color("2f5f94"), Color("8f2219"), Color("7a5a12"), Color("2f6b2a")]
 const PLAYER_SERIES := Color("2a1c10")
@@ -411,9 +411,11 @@ static func province_header(d: Dictionary, width: float, castle_icon: Texture2D,
 	right.alignment = BoxContainer.ALIGNMENT_END
 	right.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	right.offset_left = -560
-	right.offset_right = -60
+	right.offset_right = -24
 	right.offset_top = -160
 	right.offset_bottom = -12
+	# 08/12/2026 (Federico): l'icona del castello resta ferma sul bordo destro; con nomi lunghi il testo cresce a sinistra
+	right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	h.add_child(right)
 	var words := vbox(0)
 	words.alignment = BoxContainer.ALIGNMENT_END
@@ -434,7 +436,7 @@ static func province_header(d: Dictionary, width: float, castle_icon: Texture2D,
 		il.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		words.add_child(il)
 	if castle_icon != null:
-		var ci := UiTheme.picture(castle_icon, Vector2(190, 140))
+		var ci := UiTheme.building_picture(castle_icon, Vector2(190, 150))
 		ci.size_flags_vertical = Control.SIZE_SHRINK_END
 		right.add_child(ci)
 	# frecce e chiusura
@@ -822,7 +824,7 @@ static func buildings_strip(state: GameState, d: Dictionary, act: Dictionary, ic
 		var name := CampaignUiText.building_label(fam, lvl)
 		item.tooltip_text = name
 		var tex: Texture2D = icon_of.call(QueueItem.KIND_BUILDING, fam, lvl)
-		item.add_child(UiTheme.picture(tex, Vector2(96, 71)))
+		item.add_child(UiTheme.building_picture(tex, Vector2(96, 88)))
 		var nl := label(name, 12, Color("3d2b1a"))
 		nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

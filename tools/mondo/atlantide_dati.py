@@ -1,7 +1,7 @@
 """Dati dell'isola di Atlantide (ADR-078): variante della bitmap con i 5 territori, righe dello startpos, voci di mondo.json.
 
 Uso: python3 atlantide_dati.py <cartella out>
-Legge out/finale/regioni.npy e mondo.json; scrive regioni_auror.npy/.png, startpos_atlantide.txt e aggiunge a mondo.json
+Legge out/finale/regioni.npy e mondo.json; scrive regioni_auror.npy/.webp, startpos_atlantide.txt e aggiunge a mondo.json
 le regioni dell'isola (con "auror": true) e i loro confinanti in "neighbours_auror".
 """
 import json
@@ -59,7 +59,7 @@ def main(out):
     rgb = np.zeros((H, W, 3), np.uint8)
     rgb[..., 0] = lab_a & 255
     rgb[..., 1] = lab_a >> 8
-    Image.fromarray(rgb).save(os.path.join(fin, 'regioni_auror.png'), optimize=True)
+    Image.fromarray(rgb).save(os.path.join(fin, 'regioni_auror.webp'), 'WEBP', lossless=True, exact=True, method=6)
 
     id_of = {r['index']: r['id'] for r in regions}
     id_of.update({v: k for k, v in index.items()})

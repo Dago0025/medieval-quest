@@ -4,7 +4,7 @@ Uso:  python tools/prepara_ritratti_ruoli.py <cartella ritratti> [<ritratti_tutt
 
 Per ogni gruppo di ritratti_tutti.md (C-EM, O-SA, M-UL, P-AM, C-PA...) prende i file <CODICE>-NN.png della sua cartella,
 li ritaglia come gli altri ritratti (prepara_rifatti.portrait, 384x568) e li salva in
-assets/ritratti/<religione>/<ruolo>/NN.png. Scrive anche data/ritratti_fazioni.cfg: per ogni ritratto le fazioni a cui
+assets/ritratti/<religione>/<ruolo>/NN.webp. Scrive anche data/ritratti_fazioni.cfg: per ogni ritratto le fazioni a cui
 spetta, dalle annotazioni del documento («**C-EM-02** · Inglesi»), con i nomi italiani di data/fazioni.cfg; «tutti» = *.
 PortraitArt sceglie prima tra i ritratti della fazione, poi tra quelli comuni; i ritratti riservati ai soli Auror
 non escono per le altre fazioni.
@@ -77,7 +77,7 @@ def main():
         lines = []
         for f in files:
             k = int(f[len(code) + 1:-4])
-            portrait(os.path.join(src, folder, f)).save(os.path.join(dest, "%02d.png" % k), optimize=True)
+            portrait(os.path.join(src, folder, f)).save(os.path.join(dest, "%02d.webp" % k), "WEBP", quality=90, method=6)
             total += 1
             if (code, k) in who:
                 lines.append('%02d="%s"' % (k, ",".join(who[(code, k)])))

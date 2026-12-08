@@ -38,7 +38,7 @@ func load_decorations(auror: bool) -> bool:
 		queue_redraw()
 		return false
 	for d in data.get("decorazioni", []):
-		var path: String = IMAGE_DIR + str(d.get("immagine", "")) + ".png"
+		var path: String = IMAGE_DIR + str(d.get("immagine", "")) + ".webp"
 		var tex: Texture2D = load(path) as Texture2D if ResourceLoader.exists(path) else null
 		if tex == null:
 			push_warning("Decorazione della mappa senza immagine: %s" % path)

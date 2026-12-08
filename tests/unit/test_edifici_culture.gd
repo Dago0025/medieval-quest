@@ -63,7 +63,7 @@ func test_icone_degli_stili(t: TestContext) -> void:
 			continue
 		var n := 0
 		for f in d.get_files():
-			if f.ends_with(".png"):
+			if f.ends_with(".webp"):
 				n += 1
 		t.assert_true(n >= 60, "icone %s: %d" % [s, n])
 	BuildingArt.reset()
@@ -89,8 +89,8 @@ func test_arabi_e_turchi(t: TestContext) -> void:
 		var d := DirAccess.open(ICONS + s)
 		t.assert_true(d != null, "cartella delle icone %s" % s)
 		for tier in ["fort", "keep", "castle", "fortress", "citadel"]:
-			t.assert_true(FileAccess.file_exists("res://assets/rifatti/campmap/review_panel/buildings/%s/%s.png" % [s, tier]), "icona del castello %s %s" % [s, tier])
-			t.assert_true(FileAccess.file_exists("res://assets/rifatti/campmap/pieces/buildings/%s/%s.png" % [s, tier]), "pedina del castello %s %s" % [s, tier])
+			t.assert_true(FileAccess.file_exists("res://assets/rifatti/campmap/review_panel/buildings/%s/%s.webp" % [s, tier]), "icona del castello %s %s" % [s, tier])
+			t.assert_true(FileAccess.file_exists("res://assets/rifatti/campmap/pieces/buildings/%s/%s.webp" % [s, tier]), "pedina del castello %s %s" % [s, tier])
 	BuildingArt.reset()
 	var workshop := BuildingArt.icon_path("Armourers Workshop", "ARMOURER", "MUSLIM", "arab")
 	t.assert_true(workshop.to_lower().contains("/arab/"), "bottega araba al posto di quella europea: %s" % workshop)

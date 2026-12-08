@@ -31,7 +31,7 @@ static func role_folder(role: String) -> String:
 	return "General"
 
 
-## Serie nuova di ritratti di una religione e di un ruolo (ADR-044): `assets/ritratti/<religione>/<ruolo>/NN.png`,
+## Serie nuova di ritratti di una religione e di un ruolo (ADR-044): `assets/ritratti/<religione>/<ruolo>/NN.webp`,
 ## preparata da tools/prepara_serie_ritratti.py. Se la cartella ha ritratti, il sorteggio pesca solo da questi e non
 ## dall'installazione (Federico, 13/11/2026: 51 re cattolici nuovi al posto dei 94 dell'originale).
 const SERIES_DIR := "res://assets/ritratti/"
@@ -46,8 +46,8 @@ static func series(religion_dir: String, role_dir: String) -> PackedStringArray:
 	var dir := SERIES_DIR + key + "/"
 	var out := PackedStringArray()
 	if DirAccess.dir_exists_absolute(dir):
-		for f in ResourceLoader.list_directory(dir):   # anche nell'eseguibile, dove i PNG diventano risorse importate
-			if f.get_extension().to_lower() == "png":
+		for f in ResourceLoader.list_directory(dir):   # anche nell'eseguibile, dove le immagini diventano risorse importate
+			if f.get_extension().to_lower() == "webp":
 				out.append(dir + f)
 	out.sort()
 	_series[key] = out

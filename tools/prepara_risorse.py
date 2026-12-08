@@ -1,7 +1,7 @@
 """Icone di merci e giacimenti rifatte con AI Playground (ADR-071).
 
 Legge `AI-Playground/media/conversione_risorse/risultati/<ID>_<chiave>.png` (1024x1024 su grigio uniforme) e la coda
-`_strumenti/coda.json` (ID -> icona originale) e scrive in `assets/rifatti/campmap/parchments/icons/` un PNG per icona,
+`_strumenti/coda.json` (ID -> icona originale) e scrive in `assets/rifatti/campmap/parchments/icons/` un WebP senza perdita per icona,
 con il nome che AssetLibrary.remade_path si aspetta dall'originale. Il fondo grigio raggiungibile dai bordi diventa
 trasparente; i buchi interni grandi del colore del fondo (l'ansa del manico della brocca) pure, tranne dove il grigio fa
 parte del soggetto (celle del favo). Il soggetto ritagliato sta in una tela di 8 volte l'originale (144x160), centrato.
@@ -107,9 +107,9 @@ def main():
             print("manca", it["id"]); continue
         name = NEW_NAMES.get(it["id"], it["originale"].split(".")[0]).lower()
         icon = place(cut_grey(res, it["id"] in KEEP_HOLES))
-        icon.save(os.path.join(OUT, name + ".png"))
+        icon.save(os.path.join(OUT, name + ".webp"), "WEBP", lossless=True, exact=True, method=6)
         done.append((it, name, icon))
-        print(it["id"], "->", name + ".png")
+        print(it["id"], "->", name + ".webp")
     # foglio di controllo: grande, alla misura della pergamena (27x30) e su pergamena scura
     cell = 170
     sheet = Image.new("RGB", (cell * 6, ((len(done) + 5) // 6) * (cell + 50)), (214, 196, 160))

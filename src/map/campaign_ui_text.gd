@@ -96,7 +96,7 @@ static func character_pennant(c: Character) -> String:
 
 
 ## Pennacchio dell'ammiraglio: l'originale non ne ha uno, il percorso serve solo a OriginalHud.pennant_texture per trovare
-## il dipinto assets/ui/veste/pennacchio_admiral.png (ADR-062).
+## il dipinto assets/ui/veste/pennacchio_admiral.webp (ADR-062).
 const ADMIRAL_PENNANT := "campmap/is_admiral_mon.BIF"
 
 

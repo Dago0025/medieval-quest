@@ -1,12 +1,12 @@
 """Cornice a nove parti dei pannelli della veste nuova (ADR-027/028): legno, filo d'ottone e pergamena, angoli stondati.
 
-Uso:  python tools/genera_pannello.py     (legge assets/ui/veste/legno.png e pergamena.png, scrive pannello.png)
+Uso:  python tools/genera_pannello.py     (legge assets/ui/veste/legno.webp e pergamena.webp, scrive pannello.webp)
 
 L'immagine e' MARGIN + 256 + MARGIN pixel per lato. La cornice visibile e' spessa FRAME pixel; tra FRAME e MARGIN c'e'
 gia' pergamena, cosi' l'angolo interno stondato sta tutto nel pezzo d'angolo e il centro e' una piastrella intera: la
 pergamena e' campionata in modo periodico su tutta l'immagine e i bordi di legno sono strisce rese ripetibili sul loro
 asse, quindi `StyleBoxTexture` ripete centro e bordi senza giunte a ogni misura. Le forme sono disegnate a 4x e ridotte
-(bordi morbidi). Va rilanciato dopo aver cambiato legno.png o pergamena.png.
+(bordi morbidi). Va rilanciato dopo aver cambiato legno.webp o pergamena.webp.
 """
 import os
 
@@ -50,8 +50,8 @@ def disc(size, cx, cy, r):
 
 def main():
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "ui", "veste")
-    wood = np.asarray(Image.open(os.path.join(here, "legno.png")).convert("RGB"), dtype=float) * 0.72
-    paper = np.asarray(Image.open(os.path.join(here, "pergamena.png")).convert("RGB").resize((TILE, TILE), Image.LANCZOS), dtype=float)
+    wood = np.asarray(Image.open(os.path.join(here, "legno.webp")).convert("RGB"), dtype=float) * 0.72
+    paper = np.asarray(Image.open(os.path.join(here, "pergamena.webp")).convert("RGB").resize((TILE, TILE), Image.LANCZOS), dtype=float)
     paper = 0.5 * paper + 0.5 * PAPER_FLAT          # grana attenuata: il testo deve restare il protagonista
     size = TILE + 2 * MARGIN
     idx = (np.arange(size) - MARGIN) % TILE
@@ -80,8 +80,8 @@ def main():
         out = over(out, BRASS_LIGHT, disc(size, cx - 0.5, cy - 0.5, 0.7))
     alpha = rounded(size, 0, 9)
     rgba = np.concatenate([np.clip(out, 0, 255), alpha * 255.0], axis=-1).astype(np.uint8)
-    Image.fromarray(rgba, "RGBA").save(os.path.join(here, "pannello.png"))
-    print("scritta", os.path.normpath(os.path.join(here, "pannello.png")), (size, size))
+    Image.fromarray(rgba, "RGBA").save(os.path.join(here, "pannello.webp"), "WEBP", lossless=True, exact=True, method=6)
+    print("scritta", os.path.normpath(os.path.join(here, "pannello.webp")), (size, size))
 
 
 if __name__ == "__main__":

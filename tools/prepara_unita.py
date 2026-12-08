@@ -4,7 +4,7 @@ Uso:  python tools/prepara_unita.py <cartella conversione_icone> [ID ...] [--fog
 
 Per ogni U### / N### di conversione_icone/indice.csv prende risultati/<file> (1024x1024 su grigio uniforme), toglie il
 fondo grigio e l'ombra sul terreno, ritaglia la figura e la posa in basso al centro su 200x200 trasparente (4 volte la carta
-50x50 di campmap/review_panel/Units o Ships). Scrive assets/rifatti/campmap/review_panel/<units|ships>/<nome>.png, che
+50x50 di campmap/review_panel/Units o Ships). Scrive assets/rifatti/campmap/review_panel/<units|ships>/<nome>.webp, che
 AssetLibrary.texture usa al posto della carta dell'installazione (ADR-043). Con --fogli salva anche fogli di controllo
 (originale, rifatto su pergamena, rifatto su scuro).
 """
@@ -123,7 +123,7 @@ def target(original):
     # originale come review_panel/Units/Arbalester.BIF.png o review_panel/Ships/Baggala.BIF__f01.png
     folder, name = original.split("/")[1], original.split("/")[2]
     stem = name.split(".BIF")[0]
-    return os.path.join(OUT, folder.lower(), stem.lower() + ".png")
+    return os.path.join(OUT, folder.lower(), stem.lower() + ".webp")
 
 
 def main():
@@ -149,13 +149,13 @@ def main():
         img = card_from(art)
         dest = target(r["originale"])
         os.makedirs(os.path.dirname(dest), exist_ok=True)
-        img.save(dest, optimize=True)
+        img.save(dest, "WEBP", quality=90, method=6)
         done.append((r, img))
         folder, stem = r["originale"].split("/")[1], r["originale"].split("/")[2].split(".BIF")[0]
         if schede and info_pic_exists(folder, stem):
-            d = os.path.join(OUT, "..", "info_pics", folder.lower(), stem.lower() + ".png")
+            d = os.path.join(OUT, "..", "info_pics", folder.lower(), stem.lower() + ".webp")
             os.makedirs(os.path.dirname(d), exist_ok=True)
-            sheet(art).save(d, optimize=True)
+            sheet(art).save(d, "WEBP", quality=90, method=6)
             n_sheets += 1
     print("carte scritte:", len(done), "schede:", n_sheets)
     if sheets:

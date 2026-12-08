@@ -8,7 +8,7 @@ ricolori con la fazione e lo riempia secondo la guarnigione. Qui si tiene dell'i
 (stendardo, aste, ombra) e al posto della fortificazione si posa il dipinto nuovo del livello base di ogni grado, largo come
 la fortificazione originale e con il piede nello stesso punto. Le evoluzioni (cittadella con barbacane, torri dei cannoni...)
 non cambiano il castello sulla mappa: resta quello del grado (richiesta di Federico). Risultato in
-assets/rifatti/campmap/pieces/buildings/<nome>.png, alla stessa misura dell'originale (AssetLibrary.texture, ADR-043).
+assets/rifatti/campmap/pieces/buildings/<nome>.webp (senza perdita), alla stessa misura dell'originale (AssetLibrary.texture, ADR-043).
 """
 import os
 import sys
@@ -97,8 +97,8 @@ def main():
     pairs = []
     for name, base in TIERS:
         orig, img = build(name, os.path.join(src, "risultati", base + ".png"))
-        dest = os.path.join(OUT, name.lower() + ".png")
-        img.save(dest, optimize=True)
+        dest = os.path.join(OUT, name.lower() + ".webp")
+        img.save(dest, "WEBP", lossless=True, exact=True, method=6)
         print(os.path.relpath(dest, os.path.join(HERE, "..")), img.size)
         pairs.append((orig, img))
     if sheet_path:

@@ -3,8 +3,8 @@
 Uso:  python tools/prepara_fortezza_auror.py <dipinto AIPG 1:1 su grigio> [--foglio <png>] [--uscita <cartella assets>]
 
 Scrive (FortressArt li usa solo nella regione natia degli Auror, in modalita' Auror):
-  assets/rifatti/campmap/review_panel/buildings/fortezza_auror.png   icona 272x200 (come le icone rifatte degli edifici)
-  assets/rifatti/campmap/pieces/buildings/fortezza_auror.png         pedina: stendardo, aste e ombra del castello FORTRESS
+  assets/rifatti/campmap/review_panel/buildings/fortezza_auror.webp  icona 272x200 (come le icone rifatte degli edifici)
+  assets/rifatti/campmap/pieces/buildings/fortezza_auror.webp        pedina: stendardo, aste e ombra del castello FORTRESS
                                                                      dell'originale (rossi e magenta chiave, ricolorati da
                                                                      PieceArt) con la fortezza dipinta al posto delle mura
 Il dipinto si scontorna dal grigio come le basi degli edifici (prepara_edifici.cut_grey). Sulla mappa la pedina si disegna
@@ -183,9 +183,12 @@ def main():
     orig, piece = piece_from(art)
     piece = stone_grey(piece)
     for sub, img in (("review_panel/buildings", icon), ("pieces/buildings", piece)):
-        d = os.path.join(out_root, "rifatti", "campmap", sub, "fortezza_auror.png")
+        d = os.path.join(out_root, "rifatti", "campmap", sub, "fortezza_auror.webp")
         os.makedirs(os.path.dirname(d), exist_ok=True)
-        img.save(d, optimize=True)
+        if sub.startswith("pieces"):   # pedina: senza perdita (PieceArt)
+            img.save(d, "WEBP", lossless=True, exact=True, method=6)
+        else:
+            img.save(d, "WEBP", quality=90, method=6)
         print(os.path.normpath(d), img.size)
     if sheet:
         w = icon.width + orig.width + piece.width + 40

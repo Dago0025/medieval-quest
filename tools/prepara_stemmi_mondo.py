@@ -3,7 +3,7 @@
 semplice in rilievo. Dal 28/11/2026 in gioco ci sono gli stemmi dipinti in AI Playground (tools/prepara_stemmi_dipinti.py):
 questo strumento resta per una fazione nuova finche' non ha il suo stemma dipinto.
 Uso: python3 prepara_stemmi_mondo.py <stemma di riferimento.png> <cartella di uscita>
-Riferimento usato: assets/stemmi/fn_almohad.png (sagoma comune a tutti gli stemmi provvisori)."""
+Riferimento usato: assets/stemmi/fn_almohad.webp (sagoma comune a tutti gli stemmi provvisori)."""
 import math
 import os
 import sys
@@ -257,7 +257,7 @@ def make(ref, spec, out_path, seed):
         emboss(m, color, canvas)
     img = Image.fromarray((np.clip(canvas, 0, 1) * 255).astype(np.uint8), 'RGBA')
     img = img.resize(ref.size, Image.LANCZOS)
-    img.save(out_path)
+    img.save(out_path, 'WEBP', lossless=True, exact=True, method=6)
 
 
 SPECS = {
@@ -287,5 +287,5 @@ if __name__ == '__main__':
     ref = Image.open(sys.argv[1])
     os.makedirs(sys.argv[2], exist_ok=True)
     for k, (name, spec) in enumerate(SPECS.items()):
-        make(ref, spec, os.path.join(sys.argv[2], name + '.png'), 100 + k)
+        make(ref, spec, os.path.join(sys.argv[2], name + '.webp'), 100 + k)
         print(name)

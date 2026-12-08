@@ -5,8 +5,8 @@ Uso:  python tools/prepara_unita_xl.py <cartella con CODICE.png> <conversione_ic
 Le immagini approvate si chiamano UXnnn.png (unita' U nnn di conversione_icone/indice.csv) o NXnn.png (navi N nn) e stanno
 in AI-Playground/media/unita_xl. Per ogni immagine, con le funzioni di tools/prepara_unita.py (fondo e ombra tolti,
 figura in basso al centro), scrive al posto della carta convertita nel novembre (ADR-063):
-  assets/rifatti/campmap/review_panel/<units|ships>/<nome>.png   carta 200x200
-  assets/rifatti/campmap/info_pics/<units|ships>/<nome>.png      scheda 732x896
+  assets/rifatti/campmap/review_panel/<units|ships>/<nome>.webp  carta 200x200
+  assets/rifatti/campmap/info_pics/<units|ships>/<nome>.webp     scheda 732x896
 Le carte vecchie si rigenerano con tools/prepara_unita.py dalla cartella conversione_icone. Serve scipy.
 """
 import csv
@@ -50,10 +50,10 @@ def main():
         sub, base = tg[stem.upper()]
         art = pu.cut(os.path.join(folder, name))
         for kind, img in (("review_panel", pu.card_from(art)), ("info_pics", pu.sheet(art))):
-            d = os.path.join(out_root, kind, sub, base + ".png")
+            d = os.path.join(out_root, kind, sub, base + ".webp")
             os.makedirs(os.path.dirname(d), exist_ok=True)
-            img.save(d, optimize=True)
-        print(stem, "->", sub + "/" + base + ".png"); n += 1
+            img.save(d, "WEBP", quality=90, method=6)
+        print(stem, "->", sub + "/" + base + ".webp"); n += 1
     print("carte preparate:", n)
 
 

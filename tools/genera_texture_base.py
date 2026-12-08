@@ -1,6 +1,6 @@
 """Texture di base della veste nuova (ADR-027), generate a calcolo e ripetibili senza giunte.
 
-Uso:  python tools/genera_texture_base.py            (scrive assets/ui/veste/legno.png e pergamena.png)
+Uso:  python tools/genera_texture_base.py            (scrive assets/ui/veste/legno.webp e pergamena.webp)
 
 Il rumore e' filtrato nel dominio delle frequenze, quindi ogni immagine combacia con se stessa su tutti i lati.
 Sono un punto di partenza: `tools/prepara_texture.py` le sostituisce con immagini dipinte (IA locale o altro).
@@ -57,9 +57,9 @@ def parchment(seed=11):
 def main():
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "ui", "veste")
     os.makedirs(out, exist_ok=True)
-    wood().save(os.path.join(out, "legno.png"))
-    parchment().save(os.path.join(out, "pergamena.png"))
-    print("scritte legno.png e pergamena.png in", os.path.normpath(out))
+    wood().save(os.path.join(out, "legno.webp"), "WEBP", lossless=True, exact=True, method=6)
+    parchment().save(os.path.join(out, "pergamena.webp"), "WEBP", lossless=True, exact=True, method=6)
+    print("scritte legno.webp e pergamena.webp in", os.path.normpath(out))
 
 
 if __name__ == "__main__":

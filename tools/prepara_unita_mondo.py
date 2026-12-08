@@ -6,8 +6,8 @@ Le immagini approvate si chiamano con il `codice` della sezione di data/unita_mo
 documenti dei prompt, e stanno in una cartella per gruppo (per esempio AI-Playground/media/unita_giapponesi). Per ogni
 unita' che ha l'immagine, con le stesse funzioni di tools/prepara_unita.py (fondo e ombra tolti, figura in basso al
 centro) scrive:
-  assets/rifatti/campmap/review_panel/units/<id>.png   carta 200x200 (4 volte la carta 50x50)
-  assets/rifatti/campmap/info_pics/units/<id>.png      scheda 732x896 (figura sotto nome e dati)
+  assets/rifatti/campmap/review_panel/units/<id>.webp  carta 200x200 (4 volte la carta 50x50)
+  assets/rifatti/campmap/info_pics/units/<id>.webp     scheda 732x896 (figura sotto nome e dati)
 AssetLibrary.unit_card_path e unit_picture usano la versione rifatta al posto del segnaposto del `modello`.
 """
 import configparser
@@ -57,9 +57,9 @@ def main():
         art = pu.cut(os.path.join(folder, name))
         card = pu.card_from(art)
         for sub, img in (("review_panel/units", card), ("info_pics/units", pu.sheet(art))):
-            d = os.path.join(OUT, sub, uid.lower() + ".png")
+            d = os.path.join(OUT, sub, uid.lower() + ".webp")
             os.makedirs(os.path.dirname(d), exist_ok=True)
-            img.save(d, optimize=True)
+            img.save(d, "WEBP", quality=90, method=6)
         done.append((uid, card))
     print("unita' preparate:", len(done))
     if sheet_path and done:

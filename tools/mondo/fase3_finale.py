@@ -1,7 +1,7 @@
 """Fase 3: bitmap finale a piena risoluzione, indici a 16 bit, confinanti e posizioni (castelli, porti, origini).
 
 Uso: python3 fase3_finale.py <regioni_mondo.txt> <EARLY_XL.TXT> <cartella out>
-Scrive in <out>/finale/: regioni.png (indice = R + 256 G), regioni.npy (uint16), mondo.json (regioni, confinanti, posizioni).
+Scrive in <out>/finale/: regioni.webp (WebP senza perdita, indice = R + 256 G), regioni.npy (uint16), mondo.json (regioni, confinanti, posizioni).
 """
 import json
 import os
@@ -142,7 +142,7 @@ def main(defs_path, startpos_path, out):
     rgb = np.zeros((H, W, 3), np.uint8)
     rgb[..., 0] = lab & 255
     rgb[..., 1] = lab >> 8
-    Image.fromarray(rgb).save(os.path.join(fin, 'regioni.png'), optimize=True)
+    Image.fromarray(rgb).save(os.path.join(fin, 'regioni.webp'), 'WEBP', lossless=True, exact=True, method=6)
 
     # confinanti
     id_of = {v: k for k, v in final_index.items()}

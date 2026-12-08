@@ -11,7 +11,7 @@ const SIZE := Vector2(1840, 950)
 const HEAD_H := 77.0
 const SIDE_W := 380.0
 const HALL_IMAGE := "res://assets/ui/corte/sala_consiglio.webp"
-const BIRTH_IMAGE := "res://assets/eventi/nascita/01.png"
+const BIRTH_IMAGE := "res://assets/eventi/nascita/01.webp"
 
 ## Sala del consiglio (tavola, 30/11/2026; da bordo a bordo, senza margine): seggi larghi 132 px con il ritratto 132x180; il piu' vicino al trono ha il centro a
 ## 210 px dal centro della sala, gli altri si allontanano di 172 px e scendono (250, 310, 380 px dall'alto). Il trono e' alto 190.

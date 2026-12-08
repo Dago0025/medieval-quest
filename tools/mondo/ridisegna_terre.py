@@ -11,7 +11,7 @@ Confini naturali: la crescita dai semi (crescita.grow, come la fase 1) usa un co
   lungo i fiumi invece di tagliarli;
 - e' moltiplicato per un rumore frattale a piu' scale, cosi' i tratti di pianura non escono dritti come in un Voronoi.
 
-Scrive in <uscita>: regioni.png, regioni_auror.png, regioni.npy, regioni_auror.npy, mondo.json (posizioni, pixel,
+Scrive in <uscita>: regioni.webp, regioni_auror.webp, regioni.npy, regioni_auror.npy, mondo.json (posizioni, pixel,
 etichette e indici delle regioni TERRA; le altre voci come prima), startpos_mondo.txt (dichiarazioni e attributi delle
 regioni nuove, castelli, origini e porti delle regioni TERRA, confinanti ricalcolati), nomi_terra.cfg (nomi italiani) e
 un'anteprima.
@@ -73,7 +73,7 @@ def write_index(path, lab):
     rgb = np.zeros(lab.shape + (3,), np.uint8)
     rgb[..., 0] = lab & 255
     rgb[..., 1] = lab >> 8
-    Image.fromarray(rgb).save(path, optimize=True)
+    Image.fromarray(rgb).save(path, 'WEBP', lossless=True, exact=True, method=6)   # indice: senza perdita
 
 
 def fractal_noise(h, w, seed=11):
@@ -367,8 +367,8 @@ def main(defs_path, data_dir, geo, out):
         raise SystemExit('troppe regioni di terra')
     old_terra = [d.id for d in terra if d.id in regs]
     old_grow = [d.id for d in grow_defs if d.id in regs]
-    lab_old = read_index(os.path.join(data_dir, 'regioni.png'))
-    auror_old = read_index(os.path.join(data_dir, 'regioni_auror.png'))
+    lab_old = read_index(os.path.join(data_dir, 'regioni.webp'))
+    auror_old = read_index(os.path.join(data_dir, 'regioni_auror.webp'))
     H, W = lab_old.shape
     mask = np.isin(lab_old, np.array([index_of[r] for r in old_grow], np.uint16))
     print('pixel da ridisegnare', int(mask.sum()))
@@ -579,8 +579,8 @@ def main(defs_path, data_dir, geo, out):
     auror = lab.copy()
     diff = auror_old != lab_old          # l'isola di Atlantide e i mari attorno
     auror[diff] = auror_old[diff]
-    write_index(os.path.join(out, 'regioni.png'), lab)
-    write_index(os.path.join(out, 'regioni_auror.png'), auror)
+    write_index(os.path.join(out, 'regioni.webp'), lab)
+    write_index(os.path.join(out, 'regioni_auror.webp'), auror)
     np.save(os.path.join(out, 'regioni.npy'), lab)
     np.save(os.path.join(out, 'regioni_auror.npy'), auror)
     print('bitmap scritte')
@@ -804,7 +804,7 @@ def main(defs_path, data_dir, geo, out):
 
 def preview(lab, out, index_of, terra, s=4):
     i = lab[::s, ::s].astype(np.int32)
-    p = np.asarray(Image.open(os.path.join(sys.argv[2], 'plancia.jpg')).resize((i.shape[1], i.shape[0]))).copy()
+    p = np.asarray(Image.open(os.path.join(sys.argv[2], 'plancia.webp')).resize((i.shape[1], i.shape[0]))).copy()
     e = np.zeros(i.shape, bool)
     e[:, 1:] |= i[:, 1:] != i[:, :-1]
     e[1:, :] |= i[1:, :] != i[:-1, :]

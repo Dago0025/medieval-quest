@@ -11,7 +11,7 @@ const LAYER := 120
 const BACKGROUND := Color("120c07")
 const RING_RADIUS := 30.0
 const BAR_SIZE := Vector2(340, 6)
-const LOGO := "res://assets/ui/logo.png"   ## logo del gioco (lo stesso del menu iniziale)
+const LOGO := "res://assets/ui/logo.webp"   ## logo del gioco (lo stesso del menu iniziale)
 const LOGO_SIZE := 150.0
 
 static var _instance: LoadingScreen = null

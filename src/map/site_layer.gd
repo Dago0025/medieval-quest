@@ -148,7 +148,7 @@ func _highlighted(e: Entry) -> bool:
 
 
 static func texture_path(symbol: String, category: String) -> String:
-	return "res://assets/luoghi/simboli/%s_%s.png" % [symbol, category]
+	return "res://assets/luoghi/simboli/%s_%s.webp" % [symbol, category]
 
 
 func _texture(symbol: String, category: String) -> Texture2D:

@@ -12,7 +12,7 @@ La cartella conversione_icone (AI-Playground/media/conversione_icone) contiene:
 Per ogni edificio: fondo grigio scontornato, base posata nell'ingombro della base originale x4 (272x200, quattro volte
 l'icona 68x50, in basso e al centro di quell'ingombro), simbolo nel riquadro dell'insegna originale x4 (senza ombra dal 15/11, piu'
 piccolo, una sola lancia per il lanciaio). Ogni percorso originale (anche gli alias) riceve la sua copia in
-assets/rifatti/campmap/review_panel/buildings/<cartella>/<nome>.png, che AssetLibrary.texture usa al posto
+assets/rifatti/campmap/review_panel/buildings/<cartella>/<nome>.webp, che AssetLibrary.texture usa al posto
 dell'immagine dell'installazione (ADR-043). Con --fogli scrive i fogli di confronto originale / rifatto.
 """
 import csv
@@ -158,7 +158,7 @@ def original_paths(src):
 def target(original):
     rel = original.replace("\\", "/").lower()
     assert rel.startswith("campmap/review_panel/buildings/")
-    return os.path.join(OUT, rel[len("campmap/review_panel/buildings/"):] + ".png")
+    return os.path.join(OUT, rel[len("campmap/review_panel/buildings/"):] + ".webp")
 
 
 def sheets(src, done, folder):
@@ -231,7 +231,7 @@ def main():
         for original in paths[eid]:
             dest = target(original)
             os.makedirs(os.path.dirname(dest), exist_ok=True)
-            img.save(dest, optimize=True)
+            img.save(dest, "WEBP", quality=90, method=6)
             written += 1
         done[eid] = (paths[eid][0][len("campmap/"):], img)
     print("edifici", len(done), "file scritti", written, "basi", len(bases), "simboli", len(symbols))

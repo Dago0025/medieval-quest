@@ -23,11 +23,11 @@ def main(d, geo):
     mondo = json.load(open(os.path.join(d, 'mondo.json')))
     index_of = {r['id']: r['index'] for r in mondo['regions']}
     changed = set()
-    for name in ('regioni.png', 'regioni_auror.png'):
+    for name in ('regioni.webp', 'regioni_auror.webp'):
         lab = read_index(os.path.join(d, name))
         changed |= ritocchi.apply(lab, index_of, geo)
         write_index(os.path.join(d, name), lab)
-        if name == 'regioni.png':
+        if name == 'regioni.webp':
             base = lab
     S = P.STARTPOS_SCALE
     sp = open(os.path.join(d, 'startpos_mondo.txt'), encoding='latin-1').read().replace('\r\n', '\n').split('\n')

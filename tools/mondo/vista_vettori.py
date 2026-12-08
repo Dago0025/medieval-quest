@@ -1,4 +1,4 @@
-"""Ritagli dei confini vettoriali (confini.bin) sulla plancia: vista_vettori.py <confini.bin> <plancia.jpg> <prefisso> nome:x0,y0,x1,y1 ..."""
+"""Ritagli dei confini vettoriali (confini.bin) sulla plancia: vista_vettori.py <confini.bin> <plancia.webp> <prefisso> nome:x0,y0,x1,y1 ..."""
 import struct, sys
 import numpy as np
 from PIL import Image, ImageDraw

@@ -3,7 +3,7 @@ con rose dei venti e decorazioni tipiche delle mappe tardo medievali»).
 
 Legge le immagini scelte, generate con AI Playground (Pro 3 Image, oggetto isolato su fondo nero; prompt in
 `AI-Playground/media/decorazioni_mappa/PROMPT_DECORAZIONI.md`), toglie il fondo nero e le scrive ritagliate in
-`assets/rifatti/mappa/decorazioni/<nome>.png` (lato lungo al massimo MAX_SIDE).
+`assets/rifatti/mappa/decorazioni/<nome>.webp` (senza perdita) (lato lungo al massimo MAX_SIDE).
 
 Le rose dei venti hanno raggi meta' oro e meta' neri: il nero non si distingue dal fondo, quindi la sagoma si completa per
 simmetria (riflessioni sui due assi e sulle due diagonali, solo entro la punta dei raggi: giglio a nord e croce a est
@@ -153,14 +153,14 @@ def main():
     path = os.path.join(args.sorgenti, src)
     if os.path.exists(path):
         img = ink_rose(path)
-        img.save(os.path.join(dest, name + ".png"), optimize=True)
+        img.save(os.path.join(dest, name + ".webp"), "WEBP", lossless=True, exact=True, method=6)
         print("%-16s %s -> %dx%d (inchiostro)" % (name, src, img.width, img.height))
     for name, (src, rose) in SCELTE.items():
         path = os.path.join(args.sorgenti, src)
         if not os.path.exists(path):
             path = os.path.join(args.sorgenti, "_prove", src)
         img = cut(path, rose)
-        img.save(os.path.join(dest, name + ".png"), optimize=True)
+        img.save(os.path.join(dest, name + ".webp"), "WEBP", lossless=True, exact=True, method=6)
         print("%-16s %s -> %dx%d" % (name, src, img.width, img.height))
 
 

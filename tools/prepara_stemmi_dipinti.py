@@ -5,7 +5,7 @@ Uso:  python tools/prepara_stemmi_dipinti.py <cartella> [--solo FN_A,FN_B] [--fo
 
 Per ogni S_<FAZIONE>.png della cartella (scudo di fronte su fondo grigio chiaro uniforme, Pro 3 Image Turbo, 4 passi,
 896x1152; prompt in specifiche/stemmi_fazioni_nuove.md del progetto): toglie il fondo e l'ombra a terra riempiendo dai
-bordi, tiene lo scudo, lo ritaglia e lo mette in assets/stemmi/<fazione minuscola>.png a 136x160, centrato e appoggiato in
+bordi, tiene lo scudo, lo ritaglia e lo mette in assets/stemmi/<fazione minuscola>.webp a 136x160, centrato e appoggiato in
 basso come gli stemmi dipinti dagli scudi dell'originale (tools/prepara_stemmi.py)."""
 import argparse
 import glob
@@ -70,7 +70,7 @@ def main():
         if only and fid not in only:
             continue
         im = shield(p)
-        im.save(os.path.join(ROOT, 'assets', 'stemmi', fid.lower() + '.png'))
+        im.save(os.path.join(ROOT, 'assets', 'stemmi', fid.lower() + '.webp'), 'WEBP', lossless=True, exact=True, method=6)
         done.append(im)
         print(fid)
     if args.foglio and done:

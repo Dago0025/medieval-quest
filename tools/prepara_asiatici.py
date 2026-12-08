@@ -4,9 +4,9 @@ Uso:  python tools/prepara_asiatici.py <cartella con le immagini CODICE.png> [--
 
 Codici (un file per codice, quelli che mancano si saltano):
   AG_EMISSARY, AG_SPY, AG_ASSASSIN, AG_MONK, AG_PRINCESS   carte degli agenti della cultura Asian (1024x1024 su grigio):
-      assets/rifatti/campmap/review_panel/agents/asian/<id>.png (200x200; nella scheda dell'agente c'e' il ritratto)
+      assets/rifatti/campmap/review_panel/agents/asian/<id>.webp (200x200; nella scheda dell'agente c'e' il ritratto)
   DH_TEMPLE, DH_MONASTERY, DH_PAGODA                       edifici del Dharma (1024x768 su grigio, dipinti sulla base
-      della chiesa, del monastero e della cattedrale): review_panel/buildings/asian/<etichetta>.png (272x200)
+      della chiesa, del monastero e della cattedrale): review_panel/buildings/asian/<etichetta>.webp (272x200)
   JC_KEEP, JC_CASTLE, JC_CITADEL, JC_FORTRESS              castelli giapponesi (stile «japanese» di CastleStyle)
   ZC_KEEP ... ZC_FORTRESS, IC_KEEP ... IC_FORTRESS        castelli aztechi e inca (stili «aztec», «inca», 22/11/2026)
   KC_KEEP ... KC_FORTRESS                                  castelli saheliani del Kanem (stile «kanem», ADR-125)
@@ -17,7 +17,7 @@ Codici (un file per codice, quelli che mancano si saltano):
   <prefisso>_FORT                                          forte di ogni stile; RC_FORT villaggio dei ribelli (ADR-126)
   AK_<AGENTE>, AM_<AGENTE>                                 carte degli agenti del Kanem e dei Mississippiani
   CC_KEEP, CC_CASTLE, CC_CITADEL, CC_FORTRESS              castelli cinesi (stile «chinese»), 1024x768 su grigio:
-      icona review_panel/buildings/<stile>/<grado>.png (272x200) e pedina pieces/buildings/<stile>/<grado>.png (stendardo,
+      icona review_panel/buildings/<stile>/<grado>.webp (272x200) e pedina pieces/buildings/<stile>/<grado>.webp (stendardo,
       aste e ombra del castello dello stesso grado dell'originale, con il castello dipinto al posto delle mura)
 Le pedine degli eserciti, delle flotte e degli agenti si preparano con tools/prepara_pedine.py (voci PD67-PD82).
 """
@@ -48,7 +48,10 @@ TIERS = ["FORT", "KEEP", "CASTLE", "CITADEL", "FORTRESS"]
 def save(img, *parts):
     d = os.path.join(OUT, *parts)
     os.makedirs(os.path.dirname(d), exist_ok=True)
-    img.save(d, optimize=True)
+    if parts[0] == "pieces":   # pedine: colori chiave ricolorati a codice (PieceArt), senza perdita
+        img.save(d, "WEBP", lossless=True, exact=True, method=6)
+    else:
+        img.save(d, "WEBP", quality=90, method=6)
     return img
 
 
@@ -71,19 +74,19 @@ def main():
             p = have("%s_%s" % (prefix, name))
             if p:
                 art = pu.cut(p)
-                done.append(save(pu.card_from(art), "review_panel", "agents", folder, name.lower() + ".png"))
+                done.append(save(pu.card_from(art), "review_panel", "agents", folder, name.lower() + ".webp"))
     for code, label in DHARMA.items():
         p = have(code)
         if p:
-            done.append(save(icon_from(cut_grey(p, BASE_KEEP)), "review_panel", "buildings", "asian", label + ".png"))
+            done.append(save(icon_from(cut_grey(p, BASE_KEEP)), "review_panel", "buildings", "asian", label + ".webp"))
     for prefix, style in STYLES.items():
         for tier in TIERS:
             p = have("%s_%s" % (prefix, tier))
             if not p:
                 continue
-            done.append(save(icon_from(cut_grey(p, BASE_KEEP)), "review_panel", "buildings", style, tier.lower() + ".png"))
+            done.append(save(icon_from(cut_grey(p, BASE_KEEP)), "review_panel", "buildings", style, tier.lower() + ".webp"))
             _, piece = build(tier, p)
-            done.append(save(piece, "pieces", "buildings", style, tier.lower() + ".png"))
+            done.append(save(piece, "pieces", "buildings", style, tier.lower() + ".webp"))
     print("immagini scritte:", len(done))
     if sheet and done:
         w = sum(im.width + 8 for im in done)

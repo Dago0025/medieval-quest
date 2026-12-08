@@ -97,6 +97,7 @@ const PENNANT_SIZE := Vector2(25, 55)                  ## pennacchio del comanda
 const INFO_SHOWCASE := Vector2(330, 300)               ## vetrina dell'immagine
 const INFO_PICTURE := 280.0                            ## lato massimo dell'immagine nella vetrina
 const INFO_GROUND := 34.0                              ## altezza del «terreno» (ombra) dal fondo della vetrina
+const UNIT_SIDE_WIDTH := 380.0                         ## 08/12/2026: lato della card intera dell'unita' nella scheda
 const INFO_RIGHT_WIDTH := 500.0                        ## colonna dei dati
 const INFO_BODY_HEIGHT := 480.0                        ## altezza fissa del corpo della scheda (la colonna dei dati scorre)
 const INFO_LABEL_WIDTH := 110.0                        ## etichette delle righe (Richiede, Epoche...)
@@ -379,6 +380,12 @@ var _province_modal_title: Label
 var _province_modal_icon: TextureRect     ## veste moderna: castello della provincia nell'intestazione
 var _province_modal_kicker: Label
 var _modal_detail_action: Button          ## tessera di cui il riquadro mostra i dettagli: «Metti in coda» la preme
+var _modal_stale := {}                    ## schede della finestra della provincia da ridisegnare quando si aprono (lag, 07/12/2026)
+## Vista dell'arruolamento tenuta tra un rinfresco e l'altro (lag segnalato da Federico il 07/12/2026): con gli Auror le
+## tessere sono oltre 450 e ricrearle a ogni clic fermava il gioco per ~0,35 s. Se provincia, gruppo, categoria e
+## larghezza non cambiano si rifanno solo le tessere cambiate (firma), le pillole e la coda a destra.
+var _recruit_view := {}
+static var _tile_veil: GradientTexture2D  ## velo scuro sotto le scritte delle tessere a carta intera, uno per tutte
 var _modal_detail_queue: Button
 var _province_tabs: TabContainer
 var _modal_build_box: VBoxContainer
@@ -395,6 +402,13 @@ var _confirm_action := Callable()
 var _unit_info_panel: PanelContainer   ## scheda dell'unita' (fase 8b): clic destro su una carta
 var _unit_info_picture: TextureRect
 var _unit_info_showcase: Control
+var _unit_info_side: Control        ## 08/12/2026: card intera dell'unita' da bordo a bordo sul lato sinistro (come i ritratti)
+var _unit_info_side_pic: TextureRect
+var _unit_info_margin: MarginContainer
+var _unit_info_left: VBoxContainer
+var _unit_info_right: VBoxContainer
+var _unit_info_full := false   ## 07/12/2026: in vetrina una card a figura intera (fondo scuro in tinta, niente ombra)
+var _unit_info_tint := [Color("2a2420"), Color("161311")]   ## colori dei bordi della card: in alto, in basso
 var _unit_info_name: Label
 var _unit_info_type: Label
 var _unit_info_leader: Label
@@ -470,6 +484,37 @@ func _ready() -> void:
 		push_warning(why)
 		_toast_show(why + Lang.t(" L'interfaccia usa gli stili di riserva."))
 	LoadingScreen.close()
+	_preload_recruit_cards()
+
+
+## Carte a figura intera dell'arruolamento caricate in sottofondo dopo l'avvio (lag, 07/12/2026): con gli Auror sono
+## oltre 400 e la prima apertura di «Arruola» le decodificava tutte insieme (1-2 s fermi). Una alla volta su un thread
+## di lavoro, per non togliere CPU all'audio; finita, la carta resta nella cache di PieceArt come se fosse stata mostrata.
+func _preload_recruit_cards() -> void:
+	if not AssetLibrary.is_available() or _state == null:
+		return
+	var province: ProvinceState = null
+	for own in _state.provinces:
+		if own.owner == _player_id:
+			province = own
+			break
+	if province == null:
+		return
+	var units := PackedStringArray()
+	for e in _unit_entries(province):
+		units.append(str(e["unit"]))
+	for unit in units:
+		var path := AssetLibrary.FULL_CARD_DIR + unit.to_lower() + ".webp"
+		if not is_inside_tree():
+			return
+		if ResourceLoader.exists(path) and not ResourceLoader.has_cached(path) \
+				and ResourceLoader.load_threaded_request(path) == OK:
+			while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				await get_tree().process_frame
+				if not is_inside_tree():
+					return
+			var _held := ResourceLoader.load_threaded_get(path)   # chiude la richiesta; tiene viva la texture fino alla riga sotto
+		PieceArt.unit_card(_data, _player_id, unit)   # dalla cache del caricatore: istantanea
 
 
 func _exit_tree() -> void:
@@ -6430,7 +6475,7 @@ func _add_built_section(province: ProvinceState) -> void:
 			l.text = name_text
 			content.add_child(l)
 			continue
-		var pic := UiTheme.picture(tex, BUILT_ICON_SIZE)
+		var pic := UiTheme.building_picture(tex, BUILT_ICON_SIZE)
 		pic.tooltip_text = Lang.t("%s\nClic: la scheda dell'edificio") % name_text
 		pic.mouse_filter = Control.MOUSE_FILTER_STOP
 		pic.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -8044,12 +8089,23 @@ func _build_province_modal() -> void:
 	if UiTheme.modern:
 		# tavola «Costruzioni»: icona del castello, regione e titolo a sinistra, schede a destra nella stessa riga
 		head.add_theme_constant_override("separation", 12)
+		# 07/12/2026: icona del castello con gli angoli stondati come le tessere (Federico)
+		var icon_frame := Panel.new()
+		icon_frame.custom_minimum_size = Vector2(92, 68)
+		icon_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var icon_sb := StyleBoxFlat.new()
+		icon_sb.bg_color = Color.WHITE   # solo maschera: il riquadro non si disegna (CLIP_CHILDREN_ONLY)
+		icon_sb.set_corner_radius_all(FULL_TILE_RADIUS)
+		icon_sb.anti_aliasing = true
+		icon_frame.add_theme_stylebox_override("panel", icon_sb)
+		icon_frame.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+		head.add_child(icon_frame)
 		_province_modal_icon = TextureRect.new()
-		_province_modal_icon.custom_minimum_size = Vector2(92, 68)
+		_province_modal_icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		_province_modal_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		_province_modal_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		_province_modal_icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		head.add_child(_province_modal_icon)
+		icon_frame.add_child(_province_modal_icon)
 		var titles := VBoxContainer.new()
 		titles.add_theme_constant_override("separation", 0)
 		titles.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -8110,6 +8166,7 @@ func _build_province_modal() -> void:
 	_modal_build_box = _modal_tab(Lang.t("Costruzione"))
 	_modal_recruit_box = _modal_tab(Lang.t("Arruolamento"))
 	_modal_merc_box = _modal_tab(Lang.t("Mercenari"))
+	_province_tabs.tab_changed.connect(_on_modal_tab_changed)
 
 
 ## Elenco delle code di tutte le province proprie (tasto Q, richiesta di Federico del 2026-11-10): una riga per provincia
@@ -8270,7 +8327,9 @@ func _modal_tab(title: String) -> VBoxContainer:
 func _open_province_modal(tab: int) -> void:
 	if _selected == null or _state.province(_selected.id) == null:
 		return
+	_province_tabs.set_block_signals(true)   # il rinfresco qui sotto riempie gia' la scheda scelta
 	_province_tabs.current_tab = tab
+	_province_tabs.set_block_signals(false)
 	# finestra grande ma sempre dentro lo schermo (sopra la barra in basso)
 	var view := get_viewport().get_visible_rect().size
 	var wanted := MODAL_SIZE_MODERN if UiTheme.modern else MODAL_SIZE
@@ -8291,25 +8350,53 @@ func _refresh_province_modal() -> void:
 		var card := _region_card_data(_selected)
 		_province_modal_kicker.text = str(card.get("sottotitolo", "")).to_upper()
 		_province_modal_icon.texture = card.get("icona")
+		_province_modal_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if AssetLibrary.is_full_building(_province_modal_icon.texture) \
+			else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_refresh_modal_tab_row()
 	# richiesta di Federico (30/11/2026): arruolando o costruendo l'elenco non torna in cima; si riparte dall'inizio solo
 	# cambiando provincia, scheda o gruppo (truppe, flotta, agenti)
 	var scroll_key := "%s|%d|%d" % [province.id, _province_tabs.current_tab, _recruit_group]
 	var scroll_keep: Array = _modal_scroll_values() if scroll_key == _modal_scroll_key and _province_modal.visible else []
 	_modal_scroll_key = scroll_key
-	_clear_children(_modal_build_box)
-	_clear_children(_modal_recruit_box)
-	_clear_children(_modal_merc_box)
-	if UiTheme.modern:
-		_fill_build_tab_modern(province)
-		_fill_recruit_tab_modern(province)
-	else:
-		_fill_build_tab(province)
-		_fill_recruit_tab(province)
-	_fill_merc_tab(province)
+	# lag del 07/12/2026: si ridisegna solo la scheda in vista (prima anche le altre due: un clic in Costruzione rifaceva
+	# le 456 tessere dell'arruolamento degli Auror); le altre si rifanno quando si aprono (_on_modal_tab_changed)
+	_modal_stale = {0: true, 1: true, 2: true}
+	_fill_modal_tab(province, _province_tabs.current_tab)
 	_refresh_queues_panel()
 	if not scroll_keep.is_empty():
 		_restore_modal_scroll(scroll_keep)
+
+
+## Riempie una scheda della finestra della provincia (0 costruzione, 1 arruolamento, 2 mercenari).
+func _fill_modal_tab(province: ProvinceState, tab: int) -> void:
+	_modal_stale.erase(tab)
+	match tab:
+		0:
+			_clear_children(_modal_build_box)
+			if UiTheme.modern:
+				_fill_build_tab_modern(province)
+			else:
+				_fill_build_tab(province)
+		1:
+			if UiTheme.modern:
+				_fill_recruit_tab_modern(province)   # svuota da sola, se non puo' tenere la vista
+			else:
+				_clear_children(_modal_recruit_box)
+				_fill_recruit_tab(province)
+		2:
+			_clear_children(_modal_merc_box)
+			_fill_merc_tab(province)
+
+
+## Cambio di scheda con la finestra aperta: se la scheda e' rimasta indietro si ridisegna adesso.
+func _on_modal_tab_changed(tab: int) -> void:
+	if not _modal_stale.has(tab) or _province_modal == null or not _province_modal.visible or _selected == null:
+		return
+	var province := _state.province(_selected.id)
+	if province == null or province.owner != _player_id:
+		return
+	_modal_scroll_key = "%s|%d|%d" % [province.id, tab, _recruit_group]
+	_fill_modal_tab(province, tab)
 
 
 ## Posizioni di scorrimento delle liste della finestra della provincia, nell'ordine dell'albero.
@@ -8355,6 +8442,158 @@ func _modal_flow(box: VBoxContainer) -> HFlowContainer:
 ## 2026-11-10: i nomi tagliati si leggevano male) e, dopo il primo a capo di `caption`, i dettagli (costo, anni, uomini).
 ## `bold_lead` (richiesta di Federico del 25/11/2026: gli uomini dell'unita' in grassetto) apre la riga dei dettagli in
 ## grassetto, seguito da « · » e dal resto della didascalia.
+## Prova 06/12/2026 (Federico): nella tessera di arruolamento la carta a figura intera fa da fondo a tutto il riquadro,
+## a tutta larghezza e allineata in alto (la testa resta intera); la parte bassa con i piedi va sotto le scritte, che
+## stanno sopra un velo scuro.
+func _full_card_backdrop(tex: Texture2D, enabled: bool) -> Control:
+	var frame := Panel.new()
+	frame.name = "Fondo"
+	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)   # fino al bordo: copre tutta la tessera (18:41)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color("1c1611")
+	sb.set_corner_radius_all(FULL_TILE_RADIUS if UiTheme.modern else 3)
+	sb.anti_aliasing = true
+	frame.add_theme_stylebox_override("panel", sb)
+	frame.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	var pic := TextureRect.new()
+	pic.texture = tex
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_SCALE
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if not enabled:
+		pic.modulate = Color(0.5, 0.5, 0.5)
+	frame.add_child(pic)
+	if _tile_veil == null:   # una sola texture per tutte le tessere (prima una nuova per tessera)
+		var g := Gradient.new()
+		g.set_color(0, Color(0.05, 0.035, 0.02, 0.0))
+		g.set_color(1, Color(0.05, 0.035, 0.02, 0.88))
+		_tile_veil = GradientTexture2D.new()
+		_tile_veil.gradient = g
+		_tile_veil.fill_from = Vector2(0.5, 0.0)
+		_tile_veil.fill_to = Vector2(0.5, 1.0)
+		_tile_veil.width = 4
+		_tile_veil.height = 32
+	var shade := TextureRect.new()
+	shade.name = "Velo"
+	shade.texture = _tile_veil
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.stretch_mode = TextureRect.STRETCH_SCALE
+	shade.anchor_left = 0.0
+	shade.anchor_right = 1.0
+	shade.anchor_top = 0.58
+	shade.anchor_bottom = 1.0
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(shade)
+	var fit := func() -> void:
+		var w := frame.size.x
+		var h := w * float(tex.get_height()) / maxf(1.0, float(tex.get_width()))
+		if h < frame.size.y:   # riquadro piu' slanciato dell'immagine: si riempie in altezza e si centra
+			h = frame.size.y
+			w = h * float(tex.get_width()) / maxf(1.0, float(tex.get_height()))
+		pic.size = Vector2(w, h)
+		pic.position = Vector2((frame.size.x - w) / 2.0, -minf(h * 0.03, h - frame.size.y))
+	frame.resized.connect(fit)
+	return frame
+
+
+const FULL_TILE_RADIUS := 10   ## raggio degli angoli della tessera nella veste moderna (UiTheme, "Tile")
+
+
+## Filo d'oro sopra la carta a tutta tessera, visibile solo col puntatore sopra (il bordo della tessera e' coperto).
+## `always`: edifici a immagine piena (07/12/2026, Federico): filo marrone sottile sempre visibile come le altre tessere.
+func _full_card_rim(b: Button, always: bool = false) -> Panel:
+	var rim := Panel.new()
+	rim.name = "Filo"
+	rim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	rim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb := StyleBoxFlat.new()
+	sb.draw_center = false
+	sb.border_color = UiTheme.GOLD_DEEP
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(FULL_TILE_RADIUS if UiTheme.modern else 3)
+	sb.anti_aliasing = true
+	rim.add_theme_stylebox_override("panel", sb)
+	rim.visible = false
+	if always:
+		var idle := Color(UiTheme.LEATHER, 0.55)
+		sb.border_color = idle
+		sb.set_border_width_all(1)
+		rim.visible = true
+		b.mouse_entered.connect(func() -> void:
+			if not b.disabled:
+				sb.border_color = UiTheme.GOLD_DEEP
+				sb.set_border_width_all(2))
+		b.mouse_exited.connect(func() -> void:
+			sb.border_color = idle
+			sb.set_border_width_all(1))
+		return rim
+	b.mouse_entered.connect(func() -> void: rim.visible = not b.disabled)
+	b.mouse_exited.connect(func() -> void: rim.visible = false)
+	return rim
+
+
+## Immagine piena (card intera di unita' o edificio, 07/12/2026) a riempire tutta una tessera piccola, senza la cornice
+## chiara attorno: fondo ritagliato con gli stessi angoli stondati della tessera e un filo sottile sopra (d'oro col puntatore).
+## `centered`: edifici centrati in altezza; le unita' restano in alto (la testa non si taglia).
+func _full_fill(tile: Button, tex: Texture2D, centered: bool) -> void:
+	var radius := FULL_TILE_RADIUS if UiTheme.modern else 3
+	var frame := Panel.new()
+	frame.name = "Piena"
+	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color("1c1611")
+	sb.set_corner_radius_all(radius)
+	sb.anti_aliasing = true
+	frame.add_theme_stylebox_override("panel", sb)
+	frame.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	var pic := TextureRect.new()
+	pic.texture = tex
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_SCALE
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(pic)
+	var fit := func() -> void:
+		var w := frame.size.x
+		var h := w * float(tex.get_height()) / maxf(1.0, float(tex.get_width()))
+		if h < frame.size.y:
+			h = frame.size.y
+			w = h * float(tex.get_width()) / maxf(1.0, float(tex.get_height()))
+		var y := -(h - frame.size.y) * 0.5 if centered else -minf(h * 0.03, h - frame.size.y)
+		pic.size = Vector2(w, h)
+		pic.position = Vector2((frame.size.x - w) / 2.0, y)
+	frame.resized.connect(fit)
+	tile.add_child(frame)
+	var rim := Panel.new()
+	rim.name = "Filo"
+	rim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	rim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var rb := StyleBoxFlat.new()
+	rb.draw_center = false
+	rb.border_color = Color(UiTheme.LEATHER, 0.55)
+	rb.set_border_width_all(1)
+	rb.set_corner_radius_all(radius)
+	rb.anti_aliasing = true
+	rim.add_theme_stylebox_override("panel", rb)
+	tile.add_child(rim)
+	tile.mouse_entered.connect(func() -> void:
+		rb.border_color = UiTheme.GOLD_DEEP
+		rb.set_border_width_all(2))
+	tile.mouse_exited.connect(func() -> void:
+		rb.border_color = Color(UiTheme.LEATHER, 0.55)
+		rb.set_border_width_all(1))
+
+
+## Scritte bianche con il contorno scuro sopra la carta a figura intera.
+static func _overlay_text(label: Label, enabled: bool) -> void:
+	label.add_theme_color_override("font_color", Color("fbf4e2") if enabled else Color("b9b1a2"))
+	label.add_theme_color_override("font_outline_color", Color(0.07, 0.045, 0.02, 0.95))
+	label.add_theme_constant_override("outline_size", 4)
+
+
 func _modal_tile(tex: Texture2D, size: Vector2, caption: String, tip: String, enabled: bool, bold_lead: String = "") -> Button:
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
@@ -8371,7 +8610,15 @@ func _modal_tile(tex: Texture2D, size: Vector2, caption: String, tip: String, en
 	col.alignment = BoxContainer.ALIGNMENT_BEGIN
 	col.add_theme_constant_override("separation", 1)
 	b.add_child(col)
-	if tex != null:
+	var full := tex != null and AssetLibrary.is_full_card(tex)
+	if full:
+		var backdrop := _full_card_backdrop(tex, enabled)
+		b.add_child(backdrop)
+		b.move_child(backdrop, 0)   # sotto le scritte
+		b.add_child(_full_card_rim(b, AssetLibrary.is_full_building(tex)))
+		col.alignment = BoxContainer.ALIGNMENT_END
+		col.offset_bottom = -7.0
+	elif tex != null:
 		var pic := UiTheme.picture(tex, size)
 		pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		if not enabled:
@@ -8392,6 +8639,8 @@ func _modal_tile(tex: Texture2D, size: Vector2, caption: String, tip: String, en
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if not enabled:
 		label.add_theme_color_override("font_color", UiTheme.INK_FAINT)
+	if full:
+		_overlay_text(label, enabled)
 	col.add_child(label)
 	if details != "":
 		var info := Label.new()
@@ -8402,6 +8651,8 @@ func _modal_tile(tex: Texture2D, size: Vector2, caption: String, tip: String, en
 		info.add_theme_font_size_override("font_size", 11)
 		info.add_theme_color_override("font_color", UiTheme.INK_FAINT)
 		info.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if full:
+			_overlay_text(info, enabled)
 		if bold_lead == "":
 			col.add_child(info)
 		else:
@@ -8416,6 +8667,8 @@ func _modal_tile(tex: Texture2D, size: Vector2, caption: String, tip: String, en
 			if bold != null:
 				lead.add_theme_font_override("font", bold)
 			lead.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			if full:
+				_overlay_text(lead, enabled)
 			row.add_child(lead)
 			info.text = " · " + details
 			info.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -8665,8 +8918,28 @@ func _build_unit_info_panel() -> void:
 	_unit_info_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_ui.add_child(_unit_info_panel)
 	_stack_sheet(_unit_info_panel)
+	var outer := HBoxContainer.new()   # [card intera a tutta altezza | scheda]
+	outer.add_theme_constant_override("separation", 0)
+	_unit_info_panel.add_child(outer)
+	_unit_info_side = Control.new()
+	_unit_info_side.custom_minimum_size = Vector2(UNIT_SIDE_WIDTH, 0)
+	_unit_info_side.clip_contents = true
+	_unit_info_side.visible = false
+	outer.add_child(_unit_info_side)
+	var side_back := ColorRect.new()
+	side_back.color = Color("1d140c")
+	side_back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_unit_info_side.add_child(side_back)
+	_unit_info_side_pic = TextureRect.new()
+	_unit_info_side_pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_unit_info_side_pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_unit_info_side_pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_unit_info_side_pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_unit_info_side_pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_unit_info_side.add_child(_unit_info_side_pic)
 	var margin := _margin()
-	_unit_info_panel.add_child(margin)
+	_unit_info_margin = margin
+	outer.add_child(margin)
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 8)
 	margin.add_child(root)
@@ -8712,6 +8985,7 @@ func _build_unit_info_panel() -> void:
 	left.add_theme_constant_override("separation", 10)
 	left.custom_minimum_size = Vector2(INFO_SHOWCASE.x, 0)
 	body.add_child(left)
+	_unit_info_left = left
 	_unit_info_showcase = Control.new()
 	_unit_info_showcase.custom_minimum_size = INFO_SHOWCASE
 	_unit_info_showcase.clip_contents = true
@@ -8724,6 +8998,11 @@ func _build_unit_info_panel() -> void:
 	_unit_info_picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_unit_info_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_unit_info_showcase.add_child(_unit_info_picture)
+	var feather := Control.new()   # sfuma i bordi laterali della card intera nel fondo in tinta
+	feather.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	feather.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	feather.draw.connect(func() -> void: _draw_info_feather(feather))
+	_unit_info_showcase.add_child(feather)
 	var frame := Control.new()
 	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -8744,6 +9023,7 @@ func _build_unit_info_panel() -> void:
 	right.add_theme_constant_override("separation", 8)
 	right.custom_minimum_size = Vector2(INFO_RIGHT_WIDTH, 0)
 	right_scroll.add_child(right)
+	_unit_info_right = right
 	_unit_info_leader = Label.new()
 	_unit_info_leader.add_theme_color_override("font_color", UiTheme.INK_TITLE)
 	_unit_info_leader.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -8767,11 +9047,10 @@ func _build_unit_info_panel() -> void:
 func _draw_info_showcase() -> void:
 	var c := _unit_info_showcase
 	var s := c.size
-	var steps := 24
-	for i in steps:
-		var t := float(i) / float(steps - 1)
-		var col := Color("f3e8cc").lerp(Color("cbb68a"), t)
-		c.draw_rect(Rect2(0, s.y * float(i) / steps, s.x, s.y / steps + 1.0), col)
+	if _unit_info_full:   # card a figura intera: fondo scuro preso dai bordi dell'immagine, senza ombra per terra
+		_draw_rounded_gradient(c, s, _unit_info_tint[0], _unit_info_tint[1])
+		return
+	_draw_rounded_gradient(c, s, Color("f3e8cc"), Color("cbb68a"))
 	var ground := Vector2(s.x / 2.0, s.y - INFO_GROUND)
 	c.draw_set_transform(ground, 0.0, Vector2(1.0, 0.22))
 	for k in 6:
@@ -8779,13 +9058,46 @@ func _draw_info_showcase() -> void:
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
+## 07/12/2026: fondo a gradiente verticale con gli stessi angoli stondati della cornice (UiTheme.portrait_radius),
+## cosi' gli spigoli del fondo non escono fuori dalla cornice arrotondata.
+func _draw_rounded_gradient(c: Control, s: Vector2, top: Color, bottom: Color) -> void:
+	var r := float(UiTheme.portrait_radius(s)) if UiTheme.modern else 0.0
+	var pts := PackedVector2Array()
+	var centers: Array[Vector2] = [Vector2(s.x - r, r), Vector2(s.x - r, s.y - r), Vector2(r, s.y - r), Vector2(r, r)]
+	if r <= 0.0:
+		c.draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(s.x, 0), s, Vector2(0, s.y)]), PackedColorArray([top, top, bottom, bottom]))
+		return
+	var seg := 8
+	for k in 4:   # angoli in senso orario: alto destra, basso destra, basso sinistra, alto sinistra
+		var a0 := -PI / 2.0 + PI / 2.0 * k
+		for j in seg + 1:
+			var a := a0 + PI / 2.0 * float(j) / float(seg)
+			pts.append(centers[k] + Vector2(cos(a), sin(a)) * r)
+	var cols := PackedColorArray()
+	for p in pts:
+		cols.append(top.lerp(bottom, clampf(p.y / maxf(s.y, 1.0), 0.0, 1.0)))
+	c.draw_polygon(pts, cols)
+
+
 ## Posa l'immagine nella vetrina: centrata, appoggiata a terra, al massimo INFO_PICTURE; le immagini piccole
 ## dell'originale (carte 50x50 degli agenti) non oltre 3 volte, per non sgranarle.
 func _place_info_picture(tex: Texture2D) -> void:
+	_set_unit_info_side(tex if AssetLibrary.is_full_card(tex) and not AssetLibrary.is_full_building(tex) else null)
 	_unit_info_picture.texture = tex
 	_unit_info_picture.material = null
+	_unit_info_full = AssetLibrary.is_full_card(tex)
+	_unit_info_showcase.queue_redraw()
+	for ch in _unit_info_showcase.get_children():
+		(ch as CanvasItem).queue_redraw()
 	if tex == null:
 		_unit_info_picture.size = Vector2.ZERO
+		return
+	if _unit_info_full:   # 07/12/2026: card intera alta quanto la vetrina, centrata, sul fondo in tinta
+		_unit_info_tint = _edge_tint(tex)
+		var hh := INFO_SHOWCASE.y
+		var ww := hh * float(tex.get_width()) / float(tex.get_height())
+		_unit_info_picture.size = Vector2(ww, hh)
+		_unit_info_picture.position = Vector2((INFO_SHOWCASE.x - ww) / 2.0, 0.0)
 		return
 	var w := float(tex.get_width())
 	var h := float(tex.get_height())
@@ -8801,6 +9113,93 @@ func _place_info_picture(tex: Texture2D) -> void:
 			m.shader = shader
 			m.set_shader_parameter("strength", 0.6)
 			_unit_info_picture.material = m
+
+
+## Card intera dell'unita' (Federico, 08/12/2026: «che occupassero tutto un lato del pannello, come i ritratti di re e
+## generali»): immagine da bordo a bordo a sinistra, a tutta altezza; la vetrina sparisce e le tessere dei costi passano in
+## testa alla colonna dei dati. Con null (edifici, carte ritagliate) torna la vetrina di prima.
+func _set_unit_info_side(tex: Texture2D) -> void:
+	var on := tex != null
+	_unit_info_side.visible = on
+	_unit_info_side_pic.texture = tex
+	_unit_info_left.visible = not on
+	var target: Container = _unit_info_right if on else _unit_info_left
+	if _unit_info_costs.get_parent() != target:
+		_unit_info_costs.get_parent().remove_child(_unit_info_costs)
+		target.add_child(_unit_info_costs)
+		target.move_child(_unit_info_costs, 0 if on else target.get_child_count() - 1)
+	for side in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+		_unit_info_margin.add_theme_constant_override(side, 22 if on else (12 if side.ends_with("left") or side.ends_with("right") else 10))
+	if on:
+		var sheet := UiTheme._panel_box(14, 0) as StyleBoxFlat
+		if sheet != null:
+			sheet.set_content_margin_all(0)
+			_unit_info_panel.add_theme_stylebox_override("panel", sheet)
+			_unit_info_panel.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+			if _unit_info_panel.get_node_or_null("Filo") == null:
+				var rim := Panel.new()   # filo d'ottone sopra la card (i figli ritagliati coprirebbero il bordo)
+				rim.name = "Filo"
+				var rim_sb := StyleBoxFlat.new()
+				rim_sb.draw_center = false
+				rim_sb.border_color = UiTheme.PANEL_EDGE
+				rim_sb.set_border_width_all(UiTheme.PANEL_EDGE_WIDTH)
+				rim_sb.set_corner_radius_all(14)
+				rim_sb.anti_aliasing = true
+				rim.add_theme_stylebox_override("panel", rim_sb)
+				rim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				_unit_info_panel.add_child(rim)
+	else:
+		_unit_info_panel.remove_theme_stylebox_override("panel")
+		_unit_info_panel.clip_children = CanvasItem.CLIP_CHILDREN_DISABLED
+		var rim := _unit_info_panel.get_node_or_null("Filo")
+		if rim != null:
+			rim.queue_free()
+			_unit_info_panel.remove_child(rim)
+
+
+## Colori medi dei bordi laterali della card intera (in alto e in basso), per un fondo in tinta; in cache sulla texture.
+func _edge_tint(tex: Texture2D) -> Array:
+	if tex.has_meta("tinta_bordi"):
+		return tex.get_meta("tinta_bordi")
+	var out := [Color("2a2420"), Color("161311")]
+	var img := tex.get_image()
+	if img != null and not img.is_empty():
+		if img.is_compressed():
+			img.decompress()
+		var w := img.get_width()
+		var h := img.get_height()
+		for half in 2:
+			var acc := Color(0, 0, 0, 0)
+			var n := 0
+			for y in range(int(h * 0.5 * half), int(h * 0.5 * (half + 1)), 6):
+				for x in [1, 3, w - 4, w - 2]:
+					acc += img.get_pixel(x, y)
+					n += 1
+			if n > 0:
+				out[half] = Color(acc.r / n, acc.g / n, acc.b / n, 1.0)
+	tex.set_meta("tinta_bordi", out)
+	return out
+
+
+## Sfumatura sui due lati della card intera: dal colore del fondo al trasparente, cosi' i bordi non si vedono.
+func _draw_info_feather(c: Control) -> void:
+	if not _unit_info_full or _unit_info_picture.texture == null:
+		return
+	var r := Rect2(_unit_info_picture.position, _unit_info_picture.size)
+	var band := 22.0
+	var steps := 11
+	for i in steps:
+		var a := 1.0 - float(i) / float(steps)
+		var x0 := r.position.x + band * float(i) / steps
+		var x1 := r.end.x - band * float(i + 1) / steps
+		var top: Color = _unit_info_tint[0]
+		var bot: Color = _unit_info_tint[1]
+		top.a = a
+		bot.a = a
+		var wdt := band / steps + 0.5
+		for x in [x0, x1]:   # quadrilatero col colore che scende dall'alto al basso come il fondo
+			var pts := PackedVector2Array([Vector2(x, r.position.y), Vector2(x + wdt, r.position.y), Vector2(x + wdt, r.end.y), Vector2(x, r.end.y)])
+			c.draw_polygon(pts, PackedColorArray([top, top, bot, bot]))
 
 
 ## Tessera di un dato: valore grande sopra, etichetta piccola sotto; `icon` opzionale accanto al valore.
@@ -8957,7 +9356,9 @@ func _info_unlocks_section(ids: PackedStringArray) -> void:
 		b.custom_minimum_size = INFO_UNLOCK_CARD + Vector2(8, 8)
 		b.tooltip_text = Lang.t("%s\nClic: la scheda dell'unità") % CampaignUiText.unit_name(unit_id)
 		var tex := PieceArt.unit_card(_data, _player_id, unit_id) if AssetLibrary.is_available() else null
-		if tex != null:
+		if tex != null and AssetLibrary.is_full_card(tex):   # 07/12/2026: card intera a tutta tessera
+			_full_fill(b, tex, AssetLibrary.is_full_building(tex))
+		elif tex != null:
 			var pic := UiTheme.picture(tex, INFO_UNLOCK_CARD)
 			pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			pic.offset_left = 4
@@ -9789,7 +10190,7 @@ func _toggle_agents_panel() -> void:
 		var head := HBoxContainer.new()
 		head.add_theme_constant_override("separation", 14)
 		box.add_child(head)
-		var icon_path := "res://assets/ui/veste/simbolo_spy.png"
+		var icon_path := "res://assets/ui/veste/simbolo_spy.webp"
 		if ResourceLoader.exists(icon_path):
 			var icon := UiTheme.picture(load(icon_path), Vector2(52, 49))
 			icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -10144,7 +10545,7 @@ func _economy_go_to(region_id: String) -> void:
 ## schede Riepilogo/Province/Commercio/Tasse e chiusura a destra.
 func _economy_header_modern(head: HBoxContainer) -> void:
 	head.add_theme_constant_override("separation", 14)
-	var icon_path := "res://assets/ui/veste/simbolo_economy.png"
+	var icon_path := "res://assets/ui/veste/simbolo_economy.webp"
 	if ResourceLoader.exists(icon_path):
 		var icon := UiTheme.picture(load(icon_path), Vector2(52, 49))
 		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -10798,19 +11199,77 @@ func _modal_detail_panel(box: VBoxContainer) -> void:
 
 
 func _modal_hover(tile: Button, tex: Texture2D, tip: String) -> void:
+	tile.set_meta("dettaglio", tip)
 	tile.mouse_entered.connect(func() -> void:
 		if _modal_detail_icon == null or not is_instance_valid(_modal_detail_icon):
 			return
+		var shown := str(tile.get_meta("dettaglio", ""))   # aggiornabile da _modal_tile_update
 		_modal_detail_icon.texture = tex
-		_modal_detail_title.text = tip.get_slice("\n", 0)
-		_modal_detail_text.text = tip.substr(tip.find("\n") + 1) if tip.contains("\n") else ""
+		_modal_detail_title.text = shown.get_slice("\n", 0)
+		_modal_detail_text.text = shown.substr(shown.find("\n") + 1) if shown.contains("\n") else ""
 		if UiTheme.modern and _modal_detail_queue != null and is_instance_valid(_modal_detail_queue):
 			_modal_detail_action = tile
 			_modal_detail_queue.disabled = tile.disabled
 			_modal_detail_queue.visible = tile.has_meta("in_coda"))
 
 
+## Aggiorna sul posto una tessera a carta intera (lag, 07/12/2026): testo d'aiuto e abilitazione cambiano spesso
+## (coda piena, tesoro), il resto no. Falso se la tessera non si puo' aggiornare cosi' (va rifatta).
+func _modal_tile_update(tile: Button, tip: String, enabled: bool) -> bool:
+	if not tile.has_node("Fondo"):
+		return tile.tooltip_text == tip and tile.disabled == (not enabled)
+	tile.tooltip_text = tip
+	tile.set_meta("dettaglio", tip)
+	if tile.disabled == (not enabled):
+		return true
+	tile.disabled = not enabled
+	var pic := tile.get_node("Fondo").get_child(0) as CanvasItem
+	if pic != null:
+		pic.modulate = Color.WHITE if enabled else Color(0.5, 0.5, 0.5)
+	for node in tile.find_children("*", "Label", true, false):
+		_overlay_text(node as Label, enabled)
+	return true
+
+
 ## Voce della coda nella colonna di destra: icona, nome, tempo; clic = via dalla coda (se si puo').
+## Miniatura quadrata di una card a figura intera: ritaglio ingrandito sulla parte alta (testa e busto), angoli
+## stondati e bordo sottile, per riconoscere l'unita' nelle liste (richiesta di Federico del 07/12/2026).
+func _full_card_thumb(tex: Texture2D, side: float) -> Control:
+	var w := float(tex.get_width())
+	var h := float(tex.get_height())
+	var crop := w * 0.62
+	var atlas := AtlasTexture.new()
+	atlas.atlas = tex
+	atlas.region = Rect2((w - crop) / 2.0, h * 0.035, crop, crop)
+	var box := PanelContainer.new()
+	box.custom_minimum_size = Vector2(side, side)
+	box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	box.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color("1e1a17")
+	sb.set_corner_radius_all(6)
+	box.add_theme_stylebox_override("panel", sb)
+	var pic := TextureRect.new()
+	pic.texture = atlas
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	pic.custom_minimum_size = Vector2(side, side)
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(pic)
+	var rim := Panel.new()   # bordo sopra l'immagine
+	rim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sr := StyleBoxFlat.new()
+	sr.draw_center = false
+	sr.border_color = Color(UiTheme.LEATHER, 0.7)
+	sr.set_border_width_all(1)
+	sr.set_corner_radius_all(6)
+	rim.add_theme_stylebox_override("panel", sr)
+	box.add_child(rim)
+	return box
+
+
 func _modal_queue_card(tex: Texture2D, title: String, caption: String, tip: String, active: bool, on_press: Callable, current: bool) -> Button:
 	var b := Button.new()
 	b.theme_type_variation = "Tile"
@@ -10828,7 +11287,9 @@ func _modal_queue_card(tex: Texture2D, title: String, caption: String, tip: Stri
 	row.offset_right = -8
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(row)
-	if tex != null:
+	if tex != null and AssetLibrary.is_full_card(tex):   # 07/12/2026: card intera, quadrato ingrandito sulla parte alta
+		row.add_child(_full_card_thumb(tex, 52.0))
+	elif tex != null:
 		var pic := UiTheme.picture(tex, Vector2(70, 52))
 		pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(pic)
@@ -10977,22 +11438,22 @@ func _fill_build_tab_modern(province: ProvinceState) -> void:
 		tile.tooltip_text = Lang.t("%s\nClic: la scheda dell'edificio") % name_text
 		tile.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		tile.clip_contents = true
-		var pic := TextureRect.new()
-		pic.texture = tex
-		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tile.add_child(pic)
-		pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 4)
+		if AssetLibrary.is_full_card(tex):   # 07/12/2026: immagine piena a tutta tessera, senza cornice chiara
+			_full_fill(tile, tex, true)
+		else:
+			var pic := TextureRect.new()
+			pic.texture = tex
+			pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			tile.add_child(pic)
+			pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 4)
 		tile.pressed.connect(_show_building_info.bind(str(key), level))
 		_modal_hover(tile, tex, Lang.t("%s\nGià costruito. Clic: la scheda dell'edificio, da cui si può anche demolire.") % name_text)
 		built.add_child(tile)
 
 
 func _fill_recruit_tab_modern(province: ProvinceState) -> void:
-	var cols := _modal_columns(_modal_recruit_box)
-	var left: VBoxContainer = cols[0]
-	var right: VBoxContainer = cols[1]
 	var groups := CampaignUiQueues.recruit_groups(_unit_entries(province))
 	var counts: Array[int] = []
 	for g in groups:
@@ -11003,28 +11464,59 @@ func _fill_recruit_tab_modern(province: ProvinceState) -> void:
 			if counts[i] > 0:
 				_recruit_group = i
 				break
+	var list: Array = groups[_recruit_group]["voci"]
+	var tcounts := {}
+	if _recruit_group == 0 and not list.is_empty():
+		for item in list:
+			var k := _troop_category_of(str((item as Dictionary)["unit"]))
+			tcounts[k] = int(tcounts.get(k, 0)) + 1
+		if _troop_category != "" and not tcounts.has(_troop_category):
+			_troop_category = ""
+	# vista tenuta (lag, 07/12/2026): stessa provincia, gruppo, categoria e larghezza = si aggiorna sul posto
+	var view_key := "%s|%d|%s|%d" % [province.id, _recruit_group, _troop_category if _recruit_group == 0 else "", int(_province_tabs.custom_minimum_size.x)]
+	var grid_old: Variant = _recruit_view.get("griglia")
+	var keep := str(_recruit_view.get("chiave", "")) == view_key and grid_old != null and is_instance_valid(grid_old) \
+		and _modal_recruit_box.is_ancestor_of(grid_old)
+	var left: VBoxContainer
+	var right: VBoxContainer
+	var head: VBoxContainer
+	var flow: GridContainer
+	if keep:
+		left = _recruit_view["sinistra"]
+		right = _recruit_view["destra"]
+		head = _recruit_view["testa"]
+		flow = grid_old
+		_clear_children(head)
+		_clear_children(right)
+		var old_detail: Variant = _recruit_view.get("dettagli")
+		if old_detail != null and is_instance_valid(old_detail):
+			(old_detail as Node).get_parent().remove_child(old_detail)
+			(old_detail as Node).queue_free()
+	else:
+		_clear_children(_modal_recruit_box)
+		var cols := _modal_columns(_modal_recruit_box)
+		left = cols[0]
+		right = cols[1]
+		head = VBoxContainer.new()
+		head.add_theme_constant_override("separation", 12)
+		left.add_child(head)
+		flow = _modal_grid(left, MODAL_CARD_SIZE_MODERN.x + 16.0)
+		_recruit_view = {"chiave": view_key, "sinistra": left, "destra": right, "testa": head, "griglia": flow, "tessere": {}}
 	# gruppi (truppe, flotta, agenti) come pillole sopra le tessere
 	var chips := HBoxContainer.new()
 	chips.add_theme_constant_override("separation", 6)
-	left.add_child(chips)
+	head.add_child(chips)
 	for i in groups.size():
 		var b := _make_button("%s · %d" % [str(groups[i]["titolo"]), counts[i]])
 		_style_chip(b, i == _recruit_group)
 		b.disabled = counts[i] == 0
 		b.pressed.connect(_on_recruit_group_pressed.bind(i))
 		chips.add_child(b)
-	var list: Array = groups[_recruit_group]["voci"]
 	if _recruit_group == 0 and not list.is_empty():
 		# truppe divise per categoria (tavola): fanteria, tiratori, cavalleria, assedio
-		var tcounts := {}
-		for item in list:
-			var k := _troop_category_of(str((item as Dictionary)["unit"]))
-			tcounts[k] = int(tcounts.get(k, 0)) + 1
-		if _troop_category != "" and not tcounts.has(_troop_category):
-			_troop_category = ""
 		var sub := HBoxContainer.new()
 		sub.add_theme_constant_override("separation", 6)
-		left.add_child(sub)
+		head.add_child(sub)
 		sub.add_child(_category_chip("%s · %d" % [Lang.t("Tutte"), list.size()], _troop_category == "", func() -> void:
 			_troop_category = ""
 			_refresh_province_modal(), true))
@@ -11044,25 +11536,55 @@ func _fill_recruit_tab_modern(province: ProvinceState) -> void:
 	if list.is_empty():
 		var empty := Label.new()
 		empty.text = Lang.t("Niente da arruolare qui.")
-		left.add_child(empty)
-	var flow := _modal_grid(left, MODAL_CARD_SIZE_MODERN.x + 16.0)
+		head.add_child(empty)
+	# tessere: si tengono quelle con la stessa firma, si rifanno le altre, poi si rimettono in ordine
+	var old_tiles: Dictionary = _recruit_view["tessere"]
+	var now_tiles := {}
+	var order: Array[Button] = []
 	for pass_index in range(2):
 		var wanted_ok := pass_index == 0
 		for item in list:
 			var e: Dictionary = item
 			if bool(e["ok"]) != wanted_ok:
 				continue
-			var tex := PieceArt.unit_card(_data, _player_id, str(e["unit"])) if AssetLibrary.is_available() else null
+			var unit := str(e["unit"])
+			var tex := PieceArt.unit_card(_data, _player_id, unit) if AssetLibrary.is_available() else null
 			var caption := Lang.t("%s\n%d f · %d a") % [str(e["name"]), int(e["cost"]), int(e["years"])]
 			var men_text := Lang.t("%d uomini") % int(e["uomini"]) if int(e.get("uomini", 0)) > 0 else ""
 			var tip := str(e["tip"]) + Lang.t("\nClic destro: scheda dell'unità")
-			var tile := _modal_tile(tex, MODAL_CARD_SIZE_MODERN, caption, tip, wanted_ok, men_text)
-			tile.set_meta("in_coda", true)
-			tile.pressed.connect(_on_queue_unit.bind(str(e["unit"])))
-			tile.gui_input.connect(_on_recruit_tile_input.bind(str(e["unit"])))
-			_modal_hover(tile, tex, tip)
-			flow.add_child(tile)
+			var sig := "%s|%s|%d" % [caption, men_text, tex.get_instance_id() if tex != null else 0]
+			var slot := unit
+			while now_tiles.has(slot):
+				slot += "+"
+			var prev: Array = old_tiles.get(slot, [])
+			var tile: Button = null
+			if prev.size() == 2 and str(prev[0]) == sig and is_instance_valid(prev[1]) \
+					and _modal_tile_update(prev[1], tip, wanted_ok):
+				tile = prev[1]
+				old_tiles.erase(slot)
+			else:
+				tile = _modal_tile(tex, MODAL_CARD_SIZE_MODERN, caption, tip, wanted_ok, men_text)
+				tile.set_meta("in_coda", true)
+				tile.pressed.connect(_on_queue_unit.bind(unit))
+				tile.gui_input.connect(_on_recruit_tile_input.bind(unit))
+				_modal_hover(tile, tex, tip)
+			now_tiles[slot] = [sig, tile]
+			order.append(tile)
+	for slot in old_tiles:
+		var gone: Variant = (old_tiles[slot] as Array)[1]
+		if gone != null and is_instance_valid(gone):
+			if (gone as Node).get_parent() != null:
+				(gone as Node).get_parent().remove_child(gone)
+			(gone as Node).queue_free()
+	for i in order.size():
+		var t := order[i]
+		if t.get_parent() != flow:
+			flow.add_child(t)
+		if t.get_index() != i:
+			flow.move_child(t, i)
+	_recruit_view["tessere"] = now_tiles
 	_modal_detail_panel(left)
+	_recruit_view["dettagli"] = left.get_child(left.get_child_count() - 1)
 	_modal_header(right, Lang.t("In arruolamento (%d/%d)") % [province.unit_queue_load(), _rules.max_unit_queue])
 	var total_years := 0
 	var spent := 0
@@ -11629,7 +12151,7 @@ func _refresh_diplomacy_modern() -> void:
 	head_pad.add_theme_constant_override("margin_bottom", 14)
 	head_pad.add_child(head)
 	col.add_child(head_pad)
-	var icon_path := "res://assets/ui/veste/simbolo_alliance.png"
+	var icon_path := "res://assets/ui/veste/simbolo_alliance.webp"
 	if ResourceLoader.exists(icon_path):
 		var icon := UiTheme.picture(load(icon_path), Vector2(52, 49))
 		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -12037,7 +12559,7 @@ func _province_tab_castle(holder: Control, province: ProvinceState) -> void:
 	crow.add_theme_constant_override("separation", 18)
 	cbox.add_child(crow)
 	if level > 0:
-		crow.add_child(UiTheme.picture(_building_icon(c.castle_family, level, province.id), Vector2(220, 162)))
+		crow.add_child(UiTheme.building_picture(_building_icon(c.castle_family, level, province.id), Vector2(220, 172)))
 	var cinfo := VBoxContainer.new()
 	cinfo.add_theme_constant_override("separation", 6)
 	cinfo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -12408,7 +12930,7 @@ func _province_tab_buildings(holder: Control, province: ProvinceState) -> void:
 			item.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 			var label := CampaignUiText.building_label(str(fam), lvl)
 			item.tooltip_text = Lang.t("%s\nClic: la scheda dell'edificio") % label
-			item.add_child(UiTheme.picture(_building_icon(str(fam), lvl, province.id), Vector2(112, 82)))
+			item.add_child(UiTheme.building_picture(_building_icon(str(fam), lvl, province.id), Vector2(112, 100)))
 			var nl := DetailViews.label(label, 13, Color("3d2b1a"))
 			nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -12438,9 +12960,15 @@ func _province_queue_card(province: ProvinceState, j: Dictionary, kind: String, 
 	p.add_child(row)
 	var building := kind == QueueItem.KIND_BUILDING
 	var tex: Texture2D = _building_icon(str(j["chiave"]), int(j["livello"]), province.id) if building else (PieceArt.unit_card(_data, _player_id, str(j["chiave"])) if AssetLibrary.is_available() else null)
-	var pic := UiTheme.picture(tex, Vector2(72, 53) if building else Vector2(40, 53))
-	pic.custom_minimum_size = Vector2(72, 53)
-	row.add_child(pic)
+	if not building and tex != null and AssetLibrary.is_full_card(tex):   # 07/12/2026: quadrato sulla parte alta della card
+		var thumb_box := CenterContainer.new()
+		thumb_box.custom_minimum_size = Vector2(72, 53)
+		thumb_box.add_child(_full_card_thumb(tex, 53.0))
+		row.add_child(thumb_box)
+	else:
+		var pic := UiTheme.picture(tex, Vector2(72, 53) if building else Vector2(40, 53))
+		pic.custom_minimum_size = Vector2(72, 53)
+		row.add_child(pic)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 4)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL

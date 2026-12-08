@@ -149,8 +149,8 @@ def main():
     base = os.path.join(root, "data", "mappa_mondo")
     info = json.load(open(os.path.join(base, "mondo.json"), encoding="utf-8"))
     sea_first = info["sea_first"]
-    water = water_mask(os.path.join(base, "regioni.png"), sea_first)
-    water_au = water_mask(os.path.join(base, "regioni_auror.png"), sea_first)
+    water = water_mask(os.path.join(base, "regioni.webp"), sea_first)
+    water_au = water_mask(os.path.join(base, "regioni_auror.webp"), sea_first)
     both = water & water_au
     clear = ndimage.distance_transform_edt(both) > MARGINE_TERRA
     labels = label_rects(info)
@@ -163,7 +163,7 @@ def main():
     for sec in cfg.sections():
         c = cfg[sec]
         img = c.get("immagine")
-        with Image.open(os.path.join(images_dir, img + ".png")) as im:
+        with Image.open(os.path.join(images_dir, img + ".webp")) as im:
             ratio = im.height / im.width
         x, y = (float(v) for v in c.get("posizione").split(","))
         item = {"voluto": (x, y), "larghezza": c.getfloat("larghezza"), "proporzione": ratio}
@@ -214,7 +214,7 @@ COLORI = [(40, 30, 22), (40, 92, 52), (170, 40, 30)]
 def preview(root, data, path):
     """Plancia ridotta con linee e decorazioni (solo per vedere il risultato)."""
     k = 0.25
-    plancia = Image.open(os.path.join(root, "data", "mappa_mondo", "plancia.jpg")).convert("RGBA")
+    plancia = Image.open(os.path.join(root, "data", "mappa_mondo", "plancia.webp")).convert("RGBA")
     plancia = plancia.resize((round(plancia.width * k), round(plancia.height * k)), Image.LANCZOS)
     layer = Image.new("RGBA", plancia.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
@@ -223,7 +223,7 @@ def preview(root, data, path):
         d.line([(x1 * k, y1 * k), (x2 * k, y2 * k)], fill=c, width=1)
     plancia = Image.alpha_composite(plancia, layer)
     for i in data["decorazioni"]:
-        im = Image.open(os.path.join(root, "assets", "rifatti", "mappa", "decorazioni", i["immagine"] + ".png")).convert("RGBA")
+        im = Image.open(os.path.join(root, "assets", "rifatti", "mappa", "decorazioni", i["immagine"] + ".webp")).convert("RGBA")
         if i["specchia"]:
             im = im.transpose(Image.FLIP_LEFT_RIGHT)
         im = im.resize((max(1, round(i["w"] * k)), max(1, round(i["h"] * k))), Image.LANCZOS)

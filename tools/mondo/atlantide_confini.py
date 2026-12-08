@@ -5,7 +5,7 @@ pixel della bitmap regioni_auror, origine/etichetta/pixel delle voci dell'isola 
 quattro territori esterni in startpos_atlantide.txt (confinanti controllati). In piu' dipinge i fiumi sulla plancia con
 l'isola, con il colore e la trasparenza dei fiumi di dipingi.py.
 
-Uso: python3 atlantide_confini.py <regioni_auror.png> <mondo.json> <startpos_atlantide.txt> <plancia_auror.jpg> <uscita>
+Uso: python3 atlantide_confini.py <regioni_auror.webp> <mondo.json> <startpos_atlantide.txt> <plancia_auror.webp> <uscita>
 """
 import json
 import os
@@ -35,7 +35,7 @@ def write_index(path, lab):
     rgb = np.zeros(lab.shape + (3,), np.uint8)
     rgb[..., 0] = lab & 255
     rgb[..., 1] = lab >> 8
-    Image.fromarray(rgb).save(path, optimize=True)
+    Image.fromarray(rgb).save(path, 'WEBP', lossless=True, exact=True, method=6)   # indice: senza perdita
 
 
 def label_point(m, ox, oy, cx, cy):
@@ -71,7 +71,7 @@ def main(auror_png, mondo_path, startpos_path, plancia_path, out):
     for k, rid in enumerate(ids):
         sub[terr == k] = index[rid]
     lab[ya:yb, xa:xb] = sub
-    write_index(os.path.join(out, 'regioni_auror.png'), lab)
+    write_index(os.path.join(out, 'regioni_auror.webp'), lab)
     np.save(os.path.join(out, 'regioni_auror.npy'), lab)
 
     id_of = {r['index']: r['id'] for r in regions}
@@ -151,11 +151,7 @@ def main(auror_png, mondo_path, startpos_path, plancia_path, out):
     rv = rv * land
     win = win + (RIVER - win) * (np.clip(rv * 1.2, 0, 1) * 0.6)[..., None]
     pl[ya:yb, xa:xb] = np.clip(win, 0, 255).astype(np.uint8)
-    kw = {'qtables': q, 'subsampling': 'keep'} if q else {'quality': 92}
-    try:
-        Image.fromarray(pl).save(os.path.join(out, 'plancia_auror.jpg'), **kw)
-    except Exception:
-        Image.fromarray(pl).save(os.path.join(out, 'plancia_auror.jpg'), quality=92)
+    Image.fromarray(pl).save(os.path.join(out, 'plancia_auror.webp'), 'WEBP', quality=90, method=6)   # ADR-173
     print('isola: confinanti', nb)
     print({k: (v['castle'], v['port'], v['pixels']) for k, v in info.items()})
 

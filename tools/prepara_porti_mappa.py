@@ -7,8 +7,8 @@ Il porto della mappa e' campmap/ships/port.BIF: 8 fotogrammi 180x150, uno per or
 fotogramma = orientamento + 1; PieceArt.port_piece). `riferimenti` scrive in <conversione_icone>/porti/P01..P08.png i
 fotogrammi dell'originale ingranditi su grigio uniforme (1024x768), da caricare in AI Playground (Edit by Prompt 2) con il
 prompt di PROMPT_PORTI.md; i risultati vanno in risultati/P01..P08.png. `monta` li scontorna e li posa nell'ingombro del
-fotogramma originale, al doppio della misura (360x300), in assets/rifatti/campmap/ships/port.png (fotogramma 1) e
-port__f02.png ... port__f08.png (AssetLibrary.remade_path con il fotogramma). Manca un risultato: quel fotogramma resta
+fotogramma originale, al doppio della misura (360x300), in assets/rifatti/campmap/ships/port.webp (fotogramma 1) e
+port__f02.webp ... port__f08.webp (AssetLibrary.remade_path con il fotogramma). Manca un risultato: quel fotogramma resta
 dell'originale.
 """
 import os
@@ -99,8 +99,8 @@ def mount(src, sheet_path=None):
         art = fit(cut_port(path), (box[2] - box[0], box[3] - box[1]))
         out = Image.new("RGBA", (orig.width * SCALE, orig.height * SCALE), (0, 0, 0, 0))
         out.alpha_composite(art, (box[0] + (box[2] - box[0] - art.width) // 2, box[1] + (box[3] - box[1] - art.height) // 2))
-        name = "port.png" if k == 1 else "port__f%02d.png" % k
-        out.save(os.path.join(OUT, name), optimize=True)
+        name = "port.webp" if k == 1 else "port__f%02d.webp" % k
+        out.save(os.path.join(OUT, name), "WEBP", lossless=True, exact=True, method=6)
         print(name, out.size)
         pairs.append((orig.resize(out.size, Image.NEAREST), out))
     if sheet_path and pairs:

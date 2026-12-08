@@ -107,7 +107,9 @@ static func texture(original: String, frame: int = 1) -> Texture2D:
 	var cache_key := "%s#%d" % [key, frame]
 	if _cache.has(cache_key):
 		return _cache[cache_key]
-	var tex: Texture2D = remade(original, frame)
+	var tex: Texture2D = building_full_for(original) if frame <= 1 else null   # edifici a immagine piena (07/12/2026)
+	if tex == null:
+		tex = remade(original, frame)
 	var file := _file_for(key, original, frame) if tex == null else ""
 	if file != "":
 		var img := Image.load_from_file(file)
@@ -119,14 +121,14 @@ static func texture(original: String, frame: int = 1) -> Texture2D:
 	return tex
 
 
-## Immagine dell'originale rifatta (ADR-043): `assets/rifatti/<percorso originale in minuscolo>.png`, preparata da
+## Immagine dell'originale rifatta (ADR-043): `assets/rifatti/<percorso originale in minuscolo>.webp` (WebP dal 08/12/2026, ADR-173), preparata da
 ## tools/prepara_rifatti.py, con le riduzioni intermedie perche' e' piu' grande della misura a schermo. Prende il posto
 ## dell'immagine dell'installazione ovunque la si chieda; null se non c'e'. Per le immagini a piu' fotogrammi il primo e'
-## `<nome>.png`, gli altri `<nome>__fNN.png` (come l'esportazione: il porto ha un fotogramma per orientamento, ADR-061).
+## `<nome>.webp`, gli altri `<nome>__fNN.webp` (come l'esportazione: il porto ha un fotogramma per orientamento, ADR-061).
 const REMADE_DIR := "res://assets/rifatti/"
 static func remade_path(original: String, frame: int = 1) -> String:
 	var suffix := "" if frame <= 1 else "__f%02d" % frame
-	return REMADE_DIR + _key(original).get_basename() + suffix + ".png"
+	return REMADE_DIR + _key(original).get_basename() + suffix + ".webp"
 
 
 static func remade(original: String, frame: int = 1) -> Texture2D:
@@ -143,7 +145,7 @@ static func remade(original: String, frame: int = 1) -> Texture2D:
 	return ImageTexture.create_from_image(img)
 
 
-## Rettangoli di una pedina rifatta (tools/prepara_pedine.py): `<rifatta>.cfg` accanto al PNG, sezione [pedina] con
+## Rettangoli di una pedina rifatta (tools/prepara_pedine.py): `<rifatta>.cfg` accanto al WebP, sezione [pedina] con
 ## stendardo, base e scudo come [x, y, larghezza, altezza] in pixel della rifatta; dizionario vuoto se non c'e'.
 static func remade_layout(original: String) -> Dictionary:
 	var path := remade_path(original).get_basename() + ".cfg"
@@ -218,6 +220,54 @@ static func unit_card_path(unit_id: String, culture: String = "") -> String:
 	var found := unit_card_path(model)
 	_card_depth -= 1
 	return found
+
+
+## Prova del 06/12/2026 (Federico): carta a figura intera con fondo dipinto, nello stile dei ritratti, al posto della figura
+## ritagliata. Se c'e' assets/rifatti/card_intere/units/<id>.webp (2:3) la usano la carta dell'armata e la tessera
+## di arruolamento; altrimenti tutto come prima.
+const FULL_CARD_DIR := "res://assets/rifatti/card_intere/units/"
+
+
+static func unit_full_card(unit_id: String) -> Texture2D:
+	var path := FULL_CARD_DIR + unit_id.to_lower() + ".webp"
+	if unit_id == "" or not ResourceLoader.exists(path):
+		return null
+	var tex := load(path) as Texture2D
+	if tex != null:
+		tex.set_meta("carta_intera", true)
+	return tex
+
+
+## Edifici a immagine piena (Federico, 07/12/2026): quadrati, fondo dipinto avorio, senza ritaglio, come le card intere
+## delle unita'. Per ogni icona rifatta campmap/review_panel/buildings/<cartella>/<nome>.BIF c'e', se preparata da
+## tools/prepara_edifici_pieni.py, assets/rifatti/card_intere/buildings/<cartella>/<nome>.webp (512x512): `texture` la
+## restituisce al posto dell'icona (tessere, schede, barra, castelli per cultura, fortezza degli Auror). La texture e'
+## marcata `carta_intera` (tessere e scheda come le card delle unita') e `edificio_intero` (UiTheme.picture la fa riempire).
+const FULL_BUILDING_DIR := "res://assets/rifatti/card_intere/buildings/"
+const BUILDING_ICON_ROOT := "campmap/review_panel/buildings/"
+
+
+static func building_full_for(original: String) -> Texture2D:
+	var rel := original.replace("\\", "/").to_lower()
+	if not rel.begins_with(BUILDING_ICON_ROOT):
+		return null
+	var path := FULL_BUILDING_DIR + rel.substr(BUILDING_ICON_ROOT.length()).get_basename() + ".webp"
+	if not ResourceLoader.exists(path):
+		return null
+	var tex := load(path) as Texture2D
+	if tex != null:
+		tex.set_meta("carta_intera", true)
+		tex.set_meta("edificio_intero", true)
+	return tex
+
+
+static func is_full_building(tex: Texture2D) -> bool:
+	return tex != null and tex.has_meta("edificio_intero")
+
+
+## Vero se la texture e' una carta a figura intera (va mostrata a tutta carta, non centrata sul fondo chiaro).
+static func is_full_card(tex: Texture2D) -> bool:
+	return tex != null and tex.has_meta("carta_intera")
 
 
 ## Vero se per il percorso originale c'e' un'immagine rifatta in assets/rifatti (ADR-043).

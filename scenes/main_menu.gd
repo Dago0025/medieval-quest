@@ -9,10 +9,10 @@ const DEFAULT_FACTION := "FN_DANISH"
 ## Veste nuova (ADR-030, scelte di Federico dell'11/11): sfondo dipinto a tutto schermo e menu in una colonna a sinistra
 ## con l'emblema degli Auror. Se le immagini mancano resta il menu di prima. Dal 27/11/2026 lo sfondo e' il grande porto
 ## (MQ_SFONDO_C, Pro Image 3, con la seppia leggera di tools/seppia_sfondo.py) al posto del castello nella nebbia.
-const NEW_BACKGROUND := "res://assets/ui/menu/sfondo.jpg"
+const NEW_BACKGROUND := "res://assets/ui/menu/sfondo.webp"
 ## Logo del gioco (29/11/2026, scelta di Federico: scudo blu con la rosa dei venti dorata, corona e spade; AIPG 01407,
-## sfondo nero tolto). Lo stesso disegno e' l'icona (assets/icona.png e .ico).
-const NEW_EMBLEM := "res://assets/ui/logo.png"
+## sfondo nero tolto). Lo stesso disegno e' l'icona (assets/icona.webp e .ico).
+const NEW_EMBLEM := "res://assets/ui/logo.webp"
 const HOME_SKETCH := "Credits/Out/pic_03.tga"   ## schizzo a matita dei titoli di coda: un guerriero senza insegne
 ## ADR-068: tre clic sul logo (emblema o titolo) entro questo tempo attivano o spengono la modalita' Auror.
 const TRIPLE_CLICK_MS := 900
