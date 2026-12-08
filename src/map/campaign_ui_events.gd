@@ -275,9 +275,9 @@ static func _storm_line(state: GameState, e: Dictionary, fallback_text_free: Str
 	var faction_id := SimUtil.norm(CampaignUiText.text_of(e.get("fazione")))
 	if region_id == "" or faction_id == "":
 		return fallback_text_free if fallback_text_free != "" else GameState.EV_STORM
-	var text := Lang.t("Tempesta in %s: la flotta %d di %s perde una pila (%d uomini).") % [
-		CampaignUiText.region_name(state, region_id), CampaignUiText.int_of(e.get("esercito")),
-		CampaignUiText.faction_name(faction_id), CampaignUiText.int_of(e.get("uomini"))]
+	var text := Lang.t("Tempesta in %s: %s %s una nave (%d uomini).") % [
+		CampaignUiText.region_name(state, region_id), CampaignUiText.fsubj(faction_id),
+		CampaignUiText.fverb(faction_id, Lang.t("perde"), Lang.t("perdono")), CampaignUiText.int_of(e.get("uomini"))]
 	return text + original_message(state, GameState.EV_STORM, region_id, e)
 
 

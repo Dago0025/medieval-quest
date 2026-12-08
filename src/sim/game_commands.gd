@@ -307,7 +307,7 @@ static func order_move(state: GameState, faction_id: String, army_id: int, path:
 	if army == null:
 		return failure(Lang.t("Esercito sconosciuto: %d") % army_id)
 	if army.faction != SimUtil.norm(faction_id):
-		return failure(Lang.t("L'esercito %d non appartiene a %s") % [army_id, SimUtil.faction_label(faction_id)])
+		return failure(Lang.t("L'armata non appartiene a %s") % SimUtil.faction_label(faction_id))
 	var faction := state.faction(faction_id)
 	# i ribelli (fazione non attiva dello startpos) ricevono ordini dalla loro IA (AiRebels, «IA competitiva» §4)
 	if faction == null or (not faction.alive and faction.id != GameState.REBEL):
@@ -319,12 +319,12 @@ static func order_move(state: GameState, faction_id: String, army_id: int, path:
 	if sails_anywhere(state, army):
 		return _order_sail(state, faction_id, army, path[path.size() - 1])
 	if army.in_castle and state.is_besieged(army.region):
-		return failure(Lang.t("L'esercito %d e' assediato nel castello di %s e non puo' muoversi") % [army_id, army.region])
+		return failure(Lang.t("L'armata è assediata nel castello di %s e non può muoversi") % WarProcessor.region_label(state, army.region))
 	var clean := PackedStringArray()
 	var chain := PackedStringArray()
 	var previous: CampaignData.Region = state.campaign.region(army.region)
 	if previous == null:
-		return failure(Lang.t("L'esercito %d e' in una regione sconosciuta (%s)") % [army_id, army.region])
+		return failure(Lang.t("L'armata è in una regione sconosciuta (%s)") % army.region)
 	for step in path:
 		var next: CampaignData.Region = state.campaign.region(step)
 		if next == null:
@@ -395,7 +395,7 @@ static func _order_sail(state: GameState, faction_id: String, army: Army, target
 	if not next.is_sea:
 		return failure(Lang.t("Le flotte si muovono solo per mare (%s e' terra)") % next.id)
 	if next.id == army.region:
-		return failure(Lang.t("La flotta %d e' gia' a %s") % [army.id, next.id])
+		return failure(Lang.t("La flotta è già a %s") % next.id)
 	army.path = PackedStringArray([next.id])
 	army.sea_route = PackedStringArray()
 	army.pending_conflict = ""
@@ -416,7 +416,7 @@ static func _order_flight(state: GameState, faction_id: String, army: Army, targ
 	if next.is_sea:
 		return failure(Lang.t("Gli eserciti si muovono solo a terra (%s e' mare)") % next.id)
 	if next.id == army.region:
-		return failure(Lang.t("L'esercito %d e' gia' a %s") % [army.id, next.id])
+		return failure(Lang.t("L'armata è già a %s") % next.id)
 	army.path = PackedStringArray([next.id])
 	army.sea_route = PackedStringArray()
 	army.pending_conflict = ""
@@ -481,7 +481,7 @@ static func order_naval_attack(state: GameState, faction_id: String, army_id: in
 	if army == null:
 		return failure(Lang.t("Esercito sconosciuto: %d") % army_id)
 	if army.faction != SimUtil.norm(faction_id):
-		return failure(Lang.t("L'esercito %d non appartiene a %s") % [army_id, SimUtil.faction_label(faction_id)])
+		return failure(Lang.t("L'armata non appartiene a %s") % SimUtil.faction_label(faction_id))
 	var faction := state.faction(faction_id)
 	if faction == null or not faction.alive:
 		return failure(Lang.t("Fazione sconosciuta o non attiva: %s") % SimUtil.faction_label(faction_id))
@@ -493,7 +493,7 @@ static func order_naval_attack(state: GameState, faction_id: String, army_id: in
 	if not target.is_fleet:
 		return failure(Lang.t("Una flotta puo' attaccare solo un'altra flotta"))
 	if target.faction == army.faction:
-		return failure(Lang.t("La flotta %d e' della stessa fazione") % target_id)
+		return failure(Lang.t("La flotta è della stessa fazione"))
 	var same_zone := target.region == army.region
 	var route := PackedStringArray()
 	if not same_zone:
@@ -533,7 +533,7 @@ static func cancel_move(state: GameState, faction_id: String, army_id: int) -> D
 	if army == null:
 		return failure(Lang.t("Esercito sconosciuto: %d") % army_id)
 	if army.faction != SimUtil.norm(faction_id):
-		return failure(Lang.t("L'esercito %d non appartiene a %s") % [army_id, SimUtil.faction_label(faction_id)])
+		return failure(Lang.t("L'armata non appartiene a %s") % SimUtil.faction_label(faction_id))
 	army.path = PackedStringArray()
 	army.sea_route = PackedStringArray()
 	army.pending_conflict = ""
@@ -877,19 +877,19 @@ static func can_order_assault(state: GameState, faction_id: String, army_id: int
 	if army == null:
 		return failure(Lang.t("Esercito sconosciuto: %d") % army_id)
 	if army.faction != SimUtil.norm(faction_id):
-		return failure(Lang.t("L'esercito %d non appartiene a %s") % [army_id, SimUtil.faction_label(faction_id)])
+		return failure(Lang.t("L'armata non appartiene a %s") % SimUtil.faction_label(faction_id))
 	var faction := state.faction(faction_id)
 	if faction == null or not faction.alive:
 		return failure(Lang.t("Fazione sconosciuta o non attiva: %s") % SimUtil.faction_label(faction_id))
 	if army.is_fleet:
 		return failure(Lang.t("Le flotte non assaltano i castelli"))
 	if army.in_castle:
-		return failure(Lang.t("L'esercito %d e' nel castello") % army_id)
+		return failure(Lang.t("L'armata è nel castello"))
 	var siege := state.siege_in(army.region)
 	if siege == null or siege.faction != army.faction:
-		return failure(Lang.t("L'esercito %d non sta assediando un castello") % army_id)
+		return failure(Lang.t("L'armata non sta assediando un castello"))
 	if not army.path.is_empty():
-		return failure(Lang.t("L'esercito %d ha un ordine di movimento: annullalo per assaltare") % army_id)
+		return failure(Lang.t("L'armata ha un ordine di movimento: annullalo per assaltare"))
 	if army.assault_ordered:
 		var again := failure(Lang.t("L'assalto e' gia' ordinato"))
 		again["gia_ordinato"] = true
@@ -913,9 +913,9 @@ static func cancel_assault(state: GameState, faction_id: String, army_id: int) -
 	if army == null:
 		return failure(Lang.t("Esercito sconosciuto: %d") % army_id)
 	if army.faction != SimUtil.norm(faction_id):
-		return failure(Lang.t("L'esercito %d non appartiene a %s") % [army_id, SimUtil.faction_label(faction_id)])
+		return failure(Lang.t("L'armata non appartiene a %s") % SimUtil.faction_label(faction_id))
 	if not army.assault_ordered:
-		return failure(Lang.t("Nessun assalto ordinato per l'esercito %d") % army_id)
+		return failure(Lang.t("Nessun assalto ordinato per quest'armata"))
 	_set_assault(state, army.region, army.faction, false)
 	return success({"regione": army.region})
 
@@ -938,11 +938,11 @@ static func can_enter_castle(state: GameState, faction_id: String, army_id: int)
 	if army == null:
 		return failure(Lang.t("Esercito sconosciuto: %d") % army_id)
 	if army.faction != SimUtil.norm(faction_id):
-		return failure(Lang.t("L'esercito %d non appartiene a %s") % [army_id, SimUtil.faction_label(faction_id)])
+		return failure(Lang.t("L'armata non appartiene a %s") % SimUtil.faction_label(faction_id))
 	if army.is_fleet:
 		return failure(Lang.t("Le flotte non entrano nei castelli"))
 	if army.in_castle:
-		return failure(Lang.t("L'esercito %d e' gia' nel castello") % army_id)
+		return failure(Lang.t("L'armata è già nel castello"))
 	var province := state.province(army.region)
 	if province == null or province.owner != army.faction:
 		return failure(Lang.t("Ci si barrica solo nel castello di una provincia propria"))
@@ -1170,7 +1170,7 @@ static func order_garrison_move(state: GameState, faction_id: String, army_id: i
 	if army == null:
 		return failure(Lang.t("Esercito sconosciuto: %d") % army_id)
 	if army.faction != SimUtil.norm(faction_id):
-		return failure(Lang.t("L'esercito %d non appartiene a %s") % [army_id, SimUtil.faction_label(faction_id)])
+		return failure(Lang.t("L'armata non appartiene a %s") % SimUtil.faction_label(faction_id))
 	if army.is_fleet:
 		return failure(Lang.t("Le flotte non entrano nei castelli"))
 	var key := SimUtil.norm(region_id)
@@ -1194,11 +1194,11 @@ static func leave_castle(state: GameState, faction_id: String, army_id: int) -> 
 	if army == null:
 		return failure(Lang.t("Esercito sconosciuto: %d") % army_id)
 	if army.faction != SimUtil.norm(faction_id):
-		return failure(Lang.t("L'esercito %d non appartiene a %s") % [army_id, SimUtil.faction_label(faction_id)])
+		return failure(Lang.t("L'armata non appartiene a %s") % SimUtil.faction_label(faction_id))
 	if not army.in_castle:
-		return failure(Lang.t("L'esercito %d non e' nel castello") % army_id)
+		return failure(Lang.t("L'armata non è nel castello"))
 	if state.is_besieged(army.region):
-		return failure(Lang.t("L'esercito %d e' assediato e non puo' uscire dal castello") % army_id)
+		return failure(Lang.t("L'armata è assediata e non può uscire dal castello"))
 	army.in_castle = false
 	return success({"regione": army.region})
 
@@ -1310,7 +1310,7 @@ static func set_commander(state: GameState, faction_id: String, army_id: int, ch
 	if a == null:
 		return failure(Lang.t("Esercito sconosciuto: %d") % army_id)
 	if a.faction != faction.id:
-		return failure(Lang.t("L'esercito %d non appartiene a %s") % [army_id, faction.id])
+		return failure(Lang.t("L'armata non appartiene a %s") % SimUtil.faction_label(faction.id))
 	var c := _own_character(state, faction.id, character_id)
 	if c == null:
 		return failure(Lang.t("Personaggio sconosciuto o non di %s: %d") % [SimUtil.faction_label(faction_id), character_id])
@@ -1318,11 +1318,11 @@ static func set_commander(state: GameState, faction_id: String, army_id: int, ch
 		return failure(Lang.t("%s non puo' comandare (minorenne o principessa)") % c.full_name())
 	var old := state.commander_of(army_id)
 	if old == c:
-		return failure(Lang.t("%s comanda gia' l'esercito %d") % [c.full_name(), army_id])
+		return failure(Lang.t("%s comanda già quest'armata") % c.full_name())
 	if state.character_region(c) != a.region:
 		return failure(Lang.t("%s non si trova in %s") % [c.full_name(), a.region])
 	if old != null and old.role == Character.ROLE_LEADER:
-		return failure(Lang.t("Il capo non si puo' sostituire al comando dell'esercito %d") % army_id)
+		return failure(Lang.t("Il capo non si può sostituire al comando di quest'armata"))
 	var touched: Array = [a, state.army(c.army) if c.army > 0 else null]
 	GeneralUnits.sync_armies(state, touched)
 	var move_problem := commander_move_problem(state, a, c)
@@ -1374,10 +1374,10 @@ static func commander_move_problem(state: GameState, a: Army, c: Character) -> S
 		if back < 0 and other.in_castle != a.in_castle:
 			return Lang.t("%s e' con la sua unità in un altro esercito, dentro o fuori dal castello: uniteli prima") % c.full_name()
 		if back < 0 and a.is_full(state.rules.max_stacks):
-			return Lang.t("L'esercito %d e' pieno: non c'e' posto per l'unità di %s") % [a.id, c.full_name()]
+			return Lang.t("L'armata è piena: non c'è posto per l'unità di %s") % c.full_name()
 		return ""
 	if GeneralUnits.best_free(state, a, c) < 0 and back < 0:
-		return Lang.t("Nell'esercito %d ogni unità ha già il suo generale") % a.id
+		return Lang.t("In quest'armata ogni unità ha già il suo generale")
 	return ""
 
 
@@ -1673,9 +1673,9 @@ static func _crusade_army_problem(state: GameState, faction_id: String, army_id:
 	if army == null:
 		return Lang.t("Esercito sconosciuto: %d") % army_id
 	if army.faction != faction.id:
-		return Lang.t("L'esercito %d non appartiene a %s") % [army_id, SimUtil.faction_label(faction_id)]
+		return Lang.t("L'armata non appartiene a %s") % SimUtil.faction_label(faction_id)
 	if not army.is_crusade():
-		return Lang.t("L'esercito %d non e' un esercito crociato") % army_id
+		return Lang.t("L'armata non è un'armata crociata")
 	return ""
 
 
@@ -1861,7 +1861,7 @@ static func _own_army_problem(state: GameState, faction_id: String, army: Army) 
 	if army.faction != SimUtil.norm(faction_id):
 		return Lang.t("Non e' un esercito di %s") % SimUtil.faction_label(faction_id)
 	if army.stacks.is_empty():
-		return Lang.t("L'esercito %d non ha pile") % army.id
+		return Lang.t("L'armata non ha pile")
 	if army.is_crusade():
 		return Lang.t("Un esercito crociato non si divide ne' si unisce")
 	return ""
@@ -1909,7 +1909,7 @@ static func split_army(state: GameState, faction_id: String, army_id: int, indic
 		return failure(problem)
 	var order := _stack_indices(army, indices)
 	if order.is_empty():
-		return failure(Lang.t("Scegli una o piu' pile valide dell'esercito %d") % army.id)
+		return failure(Lang.t("Scegli una o più pile valide dell'armata"))
 	if order.size() >= army.stacks.size():
 		return failure(Lang.t("Deve restare almeno una pila nell'esercito di partenza"))
 	# castello con gia' il massimo di armate (02/12/2026): la parte separata esce in campo; da un castello assediato non si puo'
@@ -2006,7 +2006,7 @@ static func transfer_stacks(state: GameState, faction_id: String, from_id: int, 
 		return failure(Lang.t("Un esercito e' nel castello e l'altro fuori"))
 	var order := _stack_indices(source, indices)
 	if order.is_empty():
-		return failure(Lang.t("Scegli una o piu' pile valide dell'esercito %d") % source.id)
+		return failure(Lang.t("Scegli una o più pile valide dell'armata"))
 	GeneralUnits.sync_armies(state, [source, target])   # ogni generale ha la sua pila prima di spostarle
 	var incoming: Array[UnitStack] = []
 	for i in order:
@@ -2052,7 +2052,7 @@ static func fill_stack(state: GameState, faction_id: String, army_id: int, from_
 	if problem != "":
 		return failure(problem)
 	if to_index < 0 or to_index >= army.stacks.size():
-		return failure(Lang.t("Scegli una pila valida dell'esercito %d") % army.id)
+		return failure(Lang.t("Scegli una pila valida dell'armata"))
 	var target := army.stacks[to_index]
 	var full := StackMerge.full_men(state, target)
 	var donors: Array[UnitStack] = []
@@ -2133,7 +2133,7 @@ static func order_merge(state: GameState, faction_id: String, army_id: int, targ
 			merged["subito"] = true
 		return merged
 	if target.in_castle and state.is_besieged(target.region):
-		return failure(Lang.t("L'esercito %d e' assediato nel castello: non si puo' raggiungere") % target.id)
+		return failure(Lang.t("L'armata è assediata nel castello: non si può raggiungere"))
 	var moved := order_move(state, faction_id, source.id, PackedStringArray([target.region]))
 	if not bool(moved["ok"]):
 		return moved
@@ -2197,7 +2197,7 @@ static func disband_problem(state: GameState, faction_id: String, army: Army) ->
 	if army.faction != SimUtil.norm(faction_id):
 		return Lang.t("Non e' un esercito di %s") % SimUtil.faction_label(faction_id)
 	if army.stacks.is_empty():
-		return Lang.t("L'esercito %d non ha pile") % army.id
+		return Lang.t("L'armata non ha pile")
 	if army.is_crusade():
 		return Lang.t("Un esercito crociato non si congeda: si scioglie da solo quando lo zelo finisce")
 	return ""
@@ -2217,7 +2217,7 @@ static func disband_stacks(state: GameState, faction_id: String, army_id: int, i
 		return failure(problem)
 	var order := _stack_indices(army, indices)
 	if order.is_empty():
-		return failure(Lang.t("Scegli una o piu' pile valide dell'esercito %d") % army.id)
+		return failure(Lang.t("Scegli una o più pile valide dell'armata"))
 	var bound := _bound_problem(state, army, order)
 	if bound != "":
 		return failure(bound)
@@ -2299,7 +2299,7 @@ static func order_retrain(state: GameState, faction_id: String, army_id: int, in
 		return failure(problem)
 	var order := _stack_indices(army, indices)
 	if order.is_empty():
-		return failure(Lang.t("Scegli una o piu' pile valide dell'esercito %d") % army.id)
+		return failure(Lang.t("Scegli una o più pile valide dell'armata"))
 	order.reverse()   # _stack_indices le da' dalla piu' grande: qui si va in ordine crescente
 	var rt := state.rules.retrain
 	var room := maxi(0, rt.max_per_province - RetrainProcessor.orders_in(state, army.region))
@@ -2385,7 +2385,7 @@ static func restore_army(state: GameState, faction_id: String, army_id: int) -> 
 			return failure(str((excluded[0] as Dictionary)["motivo"]))
 		if int(preview["in_corso"]) > 0:
 			return failure(Lang.t("Le pile che hanno perso uomini sono gia' in riaddestramento"))
-		return failure(Lang.t("L'esercito %d e' gia' al pieno delle forze") % army.id)
+		return failure(Lang.t("L'armata è già al pieno delle forze"))
 	var faction := state.faction(faction_id)
 	var accepted: Array[int] = []
 	var men := 0
@@ -2430,7 +2430,7 @@ static func cancel_retrain(state: GameState, faction_id: String, army_id: int) -
 	if faction == null or not faction.alive:
 		return failure(Lang.t("Fazione sconosciuta o non attiva: %s") % SimUtil.faction_label(faction_id))
 	if RetrainProcessor.orders_of(state, army.id).is_empty():
-		return failure(Lang.t("Nessun riaddestramento da annullare per l'esercito %d") % army.id)
+		return failure(Lang.t("Nessun riaddestramento da annullare per quest'armata"))
 	var cancelled := RetrainProcessor.cancel_army_orders(state, army.id)
 	return success({"pile": int(cancelled["pile"]), "rimborso": int(cancelled["rimborso"])})
 

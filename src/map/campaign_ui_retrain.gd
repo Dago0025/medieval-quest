@@ -159,7 +159,7 @@ static func restored_text(state: GameState, army: Army, r: Dictionary) -> String
 		return CampaignUiText.order_error_text(state, str(r["errore"]))
 	var piles := int(r.get("pile", 0))
 	var text := Lang.t("%s torna al pieno delle forze a fine anno: %d %s, %d uomini, %d denari.") % [
-		CampaignUiText.army_title(army), piles, Lang.t("pila") if piles == 1 else Lang.t("pile"), int(r.get("uomini", 0)), int(r.get("costo", 0))]
+		CampaignUiText.cap(CampaignUiText.force(army, state)), piles, Lang.t("pila") if piles == 1 else Lang.t("pile"), int(r.get("uomini", 0)), int(r.get("costo", 0))]
 	if int(r.get("rimaste", 0)) > 0:
 		text += Lang.t(" Il tesoro non bastava per altre %d.") % int(r["rimaste"])
 	var excluded := CampaignUiText.list_of(r.get("escluse"))
@@ -196,11 +196,11 @@ static func format_event(state: GameState, kind: String, e: Dictionary) -> Strin
 	var army_id := CampaignUiText.int_of(e.get("esercito"))
 	var stacks := CampaignUiText.int_of(e.get("pile"))
 	if kind == GameState.EV_RETRAINED:
-		return Lang.t("Riaddestramento a %s (esercito %d): %d pile tornano all'organico pieno, +%d uomini (%d denari).") % [
-			place, army_id, stacks, CampaignUiText.int_of(e.get("uomini")), CampaignUiText.int_of(e.get("costo"))]
+		return Lang.t("Riaddestramento a %s: %d pile %s tornano all'organico pieno, +%d uomini (%d denari).") % [
+			place, stacks, CampaignUiText.force_id(state, army_id, "di", SimUtil.norm(CampaignUiText.text_of(e.get("fazione")))), CampaignUiText.int_of(e.get("uomini")), CampaignUiText.int_of(e.get("costo"))]
 	var reason := Lang.t(str(CANCEL_REASONS.get(CampaignUiText.text_of(e.get("motivo")), "")))
-	var text := Lang.t("Riaddestramento annullato a %s (esercito %d): %d pile, %d denari rimborsati") % [
-		place, army_id, stacks, CampaignUiText.int_of(e.get("rimborso"))]
+	var text := Lang.t("Riaddestramento annullato a %s (%s): %d pile, %d denari rimborsati") % [
+		place, CampaignUiText.force_id(state, army_id, "", SimUtil.norm(CampaignUiText.text_of(e.get("fazione")))), stacks, CampaignUiText.int_of(e.get("rimborso"))]
 	if reason != "":
 		text += Lang.t(" (%s)") % reason
 	return text + "."

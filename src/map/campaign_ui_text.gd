@@ -448,10 +448,9 @@ static func _format_event_raw(state: GameState, e: Dictionary) -> String:
 			region_name(state, str(e.get("provincia", ""))),
 			building_name(state, str(e.get("edificio", "")), int(e.get("livello", 1)))]
 	if kind == GameState.EV_RECRUITED:
-		return Lang.t("Reclutata a %s l'unità %s (esercito %d).") % [
+		return Lang.t("Reclutata a %s l'unità %s.") % [
 			region_name(state, str(e.get("provincia", ""))),
-			unit_name(str(e.get("unita", ""))),
-			int(e.get("esercito", 0))]
+			unit_name(str(e.get("unita", "")))]
 	if kind == GameState.EV_QUEUE_PAUSED:
 		return Lang.t("Coda ripetuta di %s in pausa: per %s servono %d denari. Riprende quando il tesoro basta.") % [
 			region_name(state, str(e.get("provincia", ""))),
@@ -465,42 +464,42 @@ static func _format_event_raw(state: GameState, e: Dictionary) -> String:
 			region_name(state, str(e.get("provincia", ""))),
 			humanize_ids(state, str(e.get("motivo", ""))).trim_suffix(".")]
 	if kind == GameState.EV_ARMIES_MERGED:
-		return Lang.t("L'esercito %d si unisce all'esercito %d a %s (%d pile).") % [
-			int(e.get("esercito", 0)), int(e.get("bersaglio", 0)),
+		return Lang.t("%s si unisce %s a %s (%d pile).") % [
+			cap(force_id(state, int(e.get("esercito", 0)))), force_id(state, int(e.get("bersaglio", 0)), "a"),
 			region_name(state, str(e.get("regione", ""))), int(e.get("pile", 0))]
 	if kind == GameState.EV_MERGE_FAILED:
-		return Lang.t("L'esercito %d non si unisce all'esercito %d a %s: %s.") % [
-			int(e.get("esercito", 0)), int(e.get("bersaglio", 0)),
+		return Lang.t("%s non si unisce %s a %s: %s.") % [
+			cap(force_id(state, int(e.get("esercito", 0)))), force_id(state, int(e.get("bersaglio", 0)), "a"),
 			region_name(state, str(e.get("regione", ""))), str(e.get("motivo", ""))]
 	if kind == GameState.EV_ARMY_GARRISONED:
 		var outside := int(e.get("fuori", 0))
-		return Lang.t("L'esercito %d arriva a %s e si barrica nel castello (%d pile)%s.") % [
-			int(e.get("esercito", 0)), region_name(state, str(e.get("regione", ""))), int(e.get("dentro", 0)),
+		return Lang.t("%s arriva a %s e si barrica nel castello (%d pile)%s.") % [
+			cap(force_id(state, int(e.get("esercito", 0)))), region_name(state, str(e.get("regione", ""))), int(e.get("dentro", 0)),
 			Lang.t("; %d restano fuori per mancanza di posto") % outside if outside > 0 else ""]
 	if kind == GameState.EV_GARRISON_FAILED:
-		return Lang.t("L'esercito %d non si barrica nel castello di %s: %s.") % [
-			int(e.get("esercito", 0)), region_name(state, str(e.get("regione", ""))),
+		return Lang.t("%s non si barrica nel castello di %s: %s.") % [
+			cap(force_id(state, int(e.get("esercito", 0)))), region_name(state, str(e.get("regione", ""))),
 			humanize_ids(state, str(e.get("motivo", ""))).trim_suffix(".")]
 	if kind == GameState.EV_MOVED:
 		if bool(e.get("via_mare", false)):
-			return Lang.t("Esercito %d: da %s a %s via mare (%s).") % [
-				int(e.get("esercito", 0)),
+			return Lang.t("%s: da %s a %s via mare (%s).") % [
+				title_id(state, int(e.get("esercito", 0)), str(e.get("fazione", ""))),
 				region_name(state, str(e.get("da", ""))),
 				region_name(state, str(e.get("a", ""))),
 				chain_names(state, e.get("catena", []))]
-		return Lang.t("Esercito %d: da %s a %s.") % [
-			int(e.get("esercito", 0)),
+		return Lang.t("%s: da %s a %s.") % [
+			title_id(state, int(e.get("esercito", 0)), str(e.get("fazione", ""))),
 			region_name(state, str(e.get("da", ""))),
 			region_name(state, str(e.get("a", "")))]
 	if kind == GameState.EV_TRANSPORT_BLOCKED:
-		return Lang.t("Trasporto via mare interrotto: l'esercito %d resta a %s (destinazione %s): %s.") % [
-			int(e.get("esercito", 0)),
+		return Lang.t("Trasporto via mare interrotto: %s resta a %s (destinazione %s): %s.") % [
+			force_id(state, int(e.get("esercito", 0))),
 			region_name(state, str(e.get("regione", ""))),
 			region_name(state, str(e.get("verso", ""))),
 			humanize_ids(state, str(e.get("motivo", Lang.t("catena non più valida"))))]
 	if kind == GameState.EV_PENDING_CONFLICT:
-		return Lang.t("Esercito %d fermo a %s: %s è di un'altra fazione, conflitto in sospeso.") % [
-			int(e.get("esercito", 0)),
+		return Lang.t("%s ferma a %s: %s è di un'altra fazione, conflitto in sospeso.") % [
+			cap(force_id(state, int(e.get("esercito", 0)))),
 			region_name(state, str(e.get("da", ""))),
 			region_name(state, str(e.get("verso", "")))]
 	if kind == GameState.EV_NEGATIVE_TREASURY:
@@ -655,16 +654,85 @@ static func admiral_stars_text(stars: int) -> String:
 	return "%d %s" % [stars, Lang.t("stella") if stars == 1 else Lang.t("stelle")]
 
 
-static func army_title(army: Army) -> String:
+## Nome di un'armata o di una flotta senza numero (richiesta di Federico dell'08/12/2026): «Armata dei Bizantini», «Flotta
+## degli Inglesi»; le proprie, se `viewer` e' impostato, col nome del comandante o dell'ammiraglio: «Armata di Harald».
+static func army_title(army: Army, state: GameState = null) -> String:
+	var who := _own_leader(army, state)
+	var noun := Lang.t("Flotta") if army.is_fleet else Lang.t("Armata")
+	if who != "":
+		return Lang.t("%s di %s") % [noun, who]
+	return "%s %s" % [noun, fprep("di", army.faction)]
+
+
+## Fazione del giocatore che guarda (la imposta la mappa): le sue armate prendono il nome del comandante.
+static var viewer := ""
+
+
+static func _own_leader(army: Army, state: GameState) -> String:
+	if army == null or state == null or viewer == "" or army.faction != viewer:
+		return ""
 	if army.is_fleet:
-		return Lang.t("Flotta %d") % army.id
-	return Lang.t("Esercito %d") % army.id
+		return str(army.admiral.get("nome", ""))
+	var c := state.commander_of(army.id)
+	return c.full_name() if c != null else ""
+
+
+## Armata o flotta con l'articolo, dentro la frase: «l'armata dei Bizantini», «la flotta degli Inglesi»; con `prep` la
+## preposizione articolata («dell'armata dei Bizantini», «alla flotta degli Inglesi»). In inglese «the army of the
+## Byzantines». `faction_id` vuoto: solo «l'armata».
+static func force_of(faction_id: String, fleet: bool, prep: String = "", leader: String = "") -> String:
+	var noun := Lang.t("flotta") if fleet else Lang.t("armata")
+	var owner := ""
+	if leader != "":
+		owner = (Lang.t("di %s") % leader)
+	elif faction_id != "":
+		owner = fprep("di", faction_id)
+	var head := ""
+	if Lang.is_english():
+		head = "the " + noun
+		if prep != "":
+			head = "%s %s" % [str(_PREP_EN.get(prep, prep)), head]
+	else:
+		var art := "la" if fleet else "l'"
+		if prep != "":
+			var table: Dictionary = _PREP.get(prep, {})
+			art = str(table[art]) if table.has(art) else "%s %s" % [prep, art]
+		head = art + noun if art.ends_with("'") else "%s %s" % [art, noun]
+	return head if owner == "" else "%s %s" % [head, owner]
+
+
+## Come force_of per un'armata precisa (le proprie col nome del comandante, se `state` c'e').
+static func force(army: Army, state: GameState = null, prep: String = "") -> String:
+	if army == null:
+		return force_of("", false, prep)
+	return force_of(army.faction, army.is_fleet, prep, _own_leader(army, state))
+
+
+## Armata dell'evento dal suo numero (se non esiste piu': «l'armata» e la fazione dell'evento, se c'e').
+static func force_id(state: GameState, army_id: int, prep: String = "", faction_id: String = "") -> String:
+	var a := state.army(army_id) if army_id > 0 and state != null else null
+	if a != null:
+		return force(a, state, prep)
+	return force_of(faction_id, false, prep)
+
+
+## Nome dell'armata dell'evento dal suo numero, senza articolo («Armata di Harald», «Flotta degli Inglesi»).
+static func title_id(state: GameState, army_id: int, faction_id: String = "") -> String:
+	var a := state.army(army_id) if army_id > 0 and state != null else null
+	if a != null:
+		return army_title(a, state)
+	return cap(force_of(faction_id, false).trim_prefix("l'").trim_prefix("the ")) if faction_id != "" else Lang.t("Armata")
+
+
+## Prima lettera maiuscola (inizio di frase).
+static func cap(text: String) -> String:
+	return text.left(1).to_upper() + text.substr(1)
 
 
 ## Descrizione di un esercito o di una flotta: posizione, uomini, unità, percorso.
 static func describe_army(state: GameState, army: Army) -> String:
 	var lines := PackedStringArray()
-	lines.append("%s (%s)" % [army_title(army), faction_name(army.faction)])
+	lines.append(army_title(army, state))
 	if army.loyal_to != "" and army.faction == GameState.REBEL:
 		lines.append(Lang.t("Ribelli lealisti %s: se prendono la provincia la consegnano a loro") % fprep("di", army.loyal_to, "to"))
 	if army.is_fleet:
@@ -1474,7 +1542,7 @@ static func _format_phase3(state: GameState, kind: String, e: Dictionary) -> Str
 		return sally
 	if kind == event_kind("EV_RETREAT"):
 		var army_id := int_of(prop(e, ["esercito"]))
-		var who := Lang.t("Esercito %d") % army_id if army_id > 0 else Lang.t("Una forza %s") % fprep("di", actor_id)
+		var who := cap(force_id(state, army_id, "", actor_id)) if army_id > 0 else Lang.t("Una forza %s") % fprep("di", actor_id)
 		var from_id := text_of(prop(e, ["da", "regione"]))
 		var to_id := text_of(prop(e, ["a", "verso", "destinazione"]))
 		var text := Lang.t("%s si ritira") % who
@@ -1871,7 +1939,7 @@ static func commanded_army_text(state: GameState, c: Character) -> String:
 	if c.army > 0:
 		var a: Army = state.army(c.army)
 		if a != null:
-			return "%s (%s)" % [army_title(a), region_name(state, a.region)]
+			return "%s (%s)" % [army_title(a, state), region_name(state, a.region)]
 	return Lang.t("nessuno")
 
 
@@ -1984,9 +2052,9 @@ static func commander_option_text(state: GameState, c: Character) -> String:
 	if c.army > 0:
 		var lead := state.commander_of(c.army)
 		if lead == c:
-			text += Lang.t(" (guida l'esercito %d)") % c.army
+			text += Lang.t(" (guida un'altra armata)")
 		else:
-			text += Lang.t(" (con la sua unità nell'esercito %d)") % c.army
+			text += Lang.t(" (con la sua unità in %s)") % force_id(state, c.army)
 	return text
 
 
@@ -2615,8 +2683,8 @@ static func _format_phase5a(state: GameState, kind: String, e: Dictionary) -> St
 			return fallback_text
 		var army_id := int_of(e.get("esercito"))
 		if kind == event_kind("EV_BRIBE_REFUSED"):
-			return Lang.t("L'esercito %d %s rifiuta la corruzione %s%s.") % [army_id, fprep("di", other_id), fprep("di", actor_id, "by"), at]
-		var bribe := Lang.t("%s %s l'esercito %d %s per %d denari%s.") % [fsubj(actor_id), fverb(actor_id, Lang.t("corrompe"), Lang.t("corrompono")), army_id, fprep("di", other_id), int_of(e.get("prezzo")), at]
+			return Lang.t("%s rifiuta la corruzione %s%s.") % [cap(force_of(other_id, false)), fprep("di", actor_id, "by"), at]
+		var bribe := Lang.t("%s %s %s per %d denari%s.") % [fsubj(actor_id), fverb(actor_id, Lang.t("corrompe"), Lang.t("corrompono")), force_of(other_id, false), int_of(e.get("prezzo")), at]
 		var province_id := text_of(e.get("provincia", ""))
 		if province_id != "":
 			bribe += Lang.t(" Con la guarnigione passa %s.") % region_name(state, province_id)

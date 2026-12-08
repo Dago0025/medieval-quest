@@ -144,10 +144,10 @@ static func result_text(state: GameState, result: Dictionary, region_id: String)
 static func merge_text(state: GameState, result: Dictionary, target: Army) -> String:
 	var now: Array = result.get("subito", [])
 	var later: Array = result.get("in_arrivo", [])
-	var title := CampaignUiText.army_title(target)
+	var title := CampaignUiText.force(target, state)
 	var parts := PackedStringArray()
 	if not now.is_empty():
-		parts.append(Lang.t("%s %s a %s.") % [_count_text(state, now), Lang.t("si unisce") if now.size() == 1 else Lang.t("si uniscono"), title])
+		parts.append(Lang.t("%s %s %s.") % [_count_text(state, now), Lang.t("si unisce") if now.size() == 1 else Lang.t("si uniscono"), CampaignUiText.force(target, state, "a")])
 	if not later.is_empty():
 		parts.append(Lang.t("%s %s %s e vi si %s all'arrivo, se c'è posto.") % [_count_text(state, later), Lang.t("raggiunge") if later.size() == 1 else Lang.t("raggiungono"), title, Lang.t("unirà") if later.size() == 1 else Lang.t("uniranno")])
 	var failures := _failure_text(state, result.get("falliti", []), Lang.t("Non si unisce") if (result.get("falliti", []) as Array).size() == 1 else Lang.t("Non si uniscono"))
@@ -162,7 +162,7 @@ static func merge_text(state: GameState, result: Dictionary, target: Army) -> St
 static func _count_text(state: GameState, ids: Array) -> String:
 	if ids.size() == 1:
 		var a := state.army(int(ids[0]))
-		return CampaignUiText.army_title(a) if a != null else Lang.t("1 esercito")
+		return CampaignUiText.army_title(a, state) if a != null else Lang.t("1 armata")
 	var fleets := 0
 	for id in ids:
 		var a := state.army(int(id))
@@ -180,7 +180,7 @@ static func _failure_text(state: GameState, failures: Array, lead: String) -> St
 	for i in mini(failures.size(), MAX_NAMED_FAILURES):
 		var f: Dictionary = failures[i]
 		var a := state.army(int(f["id"]))
-		var title := CampaignUiText.army_title(a) if a != null else Lang.t("Esercito %d") % int(f["id"])
+		var title := CampaignUiText.army_title(a, state) if a != null else Lang.t("Armata")
 		items.append("%s (%s)" % [title, CampaignUiText.order_error_text(state, str(f["errore"])).trim_suffix(".")])
 	var extra := failures.size() - MAX_NAMED_FAILURES
 	var tail := Lang.t(" e altri %d") % extra if extra > 0 else ""

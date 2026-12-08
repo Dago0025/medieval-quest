@@ -11,9 +11,9 @@ const TABS := [["riepilogo", "Riepilogo"], ["province", "Province"], ["commercio
 const BAR_IN := Color("a5781f")
 const BAR_OUT := Color("8f2219")
 const BAR_SEA := Color("2f5f94")
-const PAPER := Color("f1e6c8")
-const KICKER := Color("6b5438")
-const LINE := Color(0.55, 0.41, 0.22, 0.22)
+const PAPER := Color("2a1f15")
+const KICKER := Color("bfae88")
+const LINE := Color(0.79, 0.64, 0.36, 0.22)
 ## Colore della pillola della lealta' per stato (CampaignUiText.LOYALTY_*), sempre con la parola scritta.
 const LOYALTY_PILL := {"fedele": Color("2f6b2a"), "tranquilla": Color("2f5f94"), "scontenta": Color("7a5a12"), "rivolta": Color("8f2219")}
 const TOP_PROVINCES := 6
@@ -25,7 +25,7 @@ const TOP_PORTS := 5
 static func card(pad_v: int = 12) -> PanelContainer:
 	var p := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(1.0, 0.98, 0.92, 0.6)
+	sb.bg_color = Color(1.0, 0.925, 0.745, 0.05)
 	sb.border_color = Color(UiTheme.LEATHER, 0.4)
 	sb.set_border_width_all(1)
 	sb.set_corner_radius_all(12)
@@ -74,7 +74,7 @@ static func link(text: String, action: Callable) -> Button:
 	b.focus_mode = Control.FOCUS_NONE
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.add_theme_font_size_override("font_size", 13)
-	b.add_theme_color_override("font_color", Color("7a2a18"))
+	b.add_theme_color_override("font_color", Color("e8826c"))
 	b.add_theme_color_override("font_hover_color", UiTheme.INK_BAD)
 	b.add_theme_color_override("font_pressed_color", UiTheme.INK_BAD)
 	for state in ["normal", "hover", "pressed", "focus"]:
@@ -103,7 +103,7 @@ static func province_link(text: String, region_id: String, on_province: Callable
 static func pill(text: String, color: Color) -> PanelContainer:
 	var p := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = color
+	sb.bg_color = UiTheme.fill_of(color)   # veste Galleria: inchiostri chiari -> fondi pieni
 	sb.set_corner_radius_all(10)
 	sb.anti_aliasing = true
 	sb.content_margin_left = 10
@@ -148,7 +148,7 @@ static func table_row(cells: Array, widths: Array, header: bool = false) -> VBox
 		c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(c)
 	var line := ColorRect.new()
-	line.color = Color(0.55, 0.41, 0.22, 0.45) if header else LINE
+	line.color = Color(0.79, 0.64, 0.36, 0.45) if header else LINE
 	line.custom_minimum_size = Vector2(0, 2 if header else 1)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	wrap.add_child(line)
@@ -386,7 +386,7 @@ static func line_chart(hist: Array) -> Control:
 		var v := float(lo)
 		while v <= float(hi) + 0.5:
 			var y := r2.position.y + r2.size.y * (1.0 - (v - float(lo)) / float(maxi(1, hi - lo)))
-			chart.draw_line(Vector2(r2.position.x, y), Vector2(r2.end.x, y), Color(0.55, 0.41, 0.22, 0.5 if absf(v) < 0.5 else 0.22), 1.0, true)
+			chart.draw_line(Vector2(r2.position.x, y), Vector2(r2.end.x, y), Color(0.79, 0.64, 0.36, 0.5 if absf(v) < 0.5 else 0.22), 1.0, true)
 			chart.draw_string(font, Vector2(0, y + 4), short_number(int(v)), HORIZONTAL_ALIGNMENT_RIGHT, r2.position.x - 6, 11, KICKER)
 			v += step
 		var idx := [0, (values.size() - 1) / 3, 2 * (values.size() - 1) / 3, values.size() - 1]

@@ -132,12 +132,13 @@ func test_tema_moderno(t: TestContext) -> void:
 	var theme := UiTheme.build(false)
 	t.assert_eq(theme.get_type_variation_base("HudButton"), &"Button")
 	t.assert_eq(theme.get_type_variation_base("Wood"), &"PanelContainer")
-	var panel := theme.get_stylebox("panel", "PanelContainer") as StyleBoxFlat
-	t.assert_true(panel != null and panel.corner_radius_top_left >= 10, "carta stondata")
-	t.assert_eq(panel.border_width_left, UiTheme.PANEL_EDGE_WIDTH, "cornice marrone scuro leggera (ADR-164)")
-	t.assert_eq(panel.border_color, UiTheme.PANEL_EDGE, "pannelli distinti anche sovrapposti")
+	# veste Galleria (08/12/2026, ADR-194): pannello scuro a nove parti con il bordo d'oro doppio e le rose dei venti
+	var panel := theme.get_stylebox("panel", "PanelContainer") as GalleriaBox
+	t.assert_true(panel != null and panel.base != null, "pannello Galleria")
+	t.assert_eq(UiTheme.PANEL_RADIUS, 20, "angoli di 20 come nelle tavole")
 	var tab := theme.get_stylebox("tab_selected", "TabContainer") as StyleBoxFlat
-	t.assert_eq(tab.border_width_bottom, 3, "scheda aperta sottolineata")
+	t.assert_eq(tab.border_width_bottom, 2, "scheda aperta sottolineata d'oro (2 px)")
+	t.assert_eq(tab.border_color, UiTheme.FRAME_GOLD)
 	t.assert_true(theme.default_font is FontFile and (theme.default_font as FontFile).multichannel_signed_distance_field, "carattere nitido (MSDF)")
 
 

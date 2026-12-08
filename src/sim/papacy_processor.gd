@@ -586,7 +586,7 @@ static func launch_problem(state: GameState, faction_id: String, kind: String, c
 		return Lang.t("%s e' scomunicata e non puo' bandire una crociata") % SimUtil.faction_label(f.id)
 	for a in state.armies_of(f.id):
 		if a.crusade_kind() == KIND_CRUSADE:
-			return Lang.t("%s ha gia' una crociata attiva (esercito %d)") % [SimUtil.faction_label(f.id), a.id]
+			return Lang.t("%s ha gia' una crociata attiva") % SimUtil.faction_label(f.id)
 	if check_queue and state.units != null:
 		for p in state.provinces_of(f.id):
 			for item in p.unit_queue:
@@ -923,7 +923,7 @@ static func _process_crusade(state: GameState, a: Army) -> void:
 				"bersaglio": "",
 				"proprietario": former_owner,
 				"motivo": problem,
-				"testo": Lang.t("Il bersaglio %s dell'esercito %d non e' piu' valido: %s.") % [WarProcessor.region_label(state, target), a.id, problem],
+				"testo": Lang.t("Il bersaglio %s %s non è più valido: %s.") % [WarProcessor.region_label(state, target), CampaignUiText.force_of(a.faction, false, "di"), problem],
 			})
 			target = ""
 	if str(a.crusade.get("annunciato", "")) != target:
@@ -939,7 +939,7 @@ static func _process_crusade(state: GameState, a: Army) -> void:
 			"esercito": a.id,
 			"bersaglio": target,
 			"proprietario": owner_id,
-			"testo": Lang.t("L'esercito %d di %s ha come bersaglio %s.") % [a.id, SimUtil.faction_label(a.faction), WarProcessor.region_label(state, target)] if target != "" else Lang.t("L'esercito %d di %s non ha piu' un bersaglio.") % [a.id, SimUtil.faction_label(a.faction)],
+			"testo": Lang.t("%s ha come bersaglio %s.") % [CampaignUiText.cap(CampaignUiText.force_of(a.faction, false)), WarProcessor.region_label(state, target)] if target != "" else Lang.t("%s non ha più un bersaglio.") % CampaignUiText.cap(CampaignUiText.force_of(a.faction, false)),
 		})
 	# zelo
 	var zeal := int(a.crusade.get("zelo", pr.initial_zeal)) - pr.zeal_decay_year
@@ -976,7 +976,7 @@ static func _process_crusade(state: GameState, a: Army) -> void:
 			"uomini": men_lost,   # uomini tolti
 			"zelo": zeal,
 			"motivo": why,
-			"testo": Lang.t("L'esercito %d di %s perde %d pile (%s, zelo %d).") % [a.id, SimUtil.faction_label(a.faction), lost, Lang.t(why), zeal],
+			"testo": Lang.t("%s perde %d pile (%s, zelo %d).") % [CampaignUiText.cap(CampaignUiText.force_of(a.faction, false)), lost, Lang.t(why), zeal],
 		})
 	if a.stacks.is_empty():
 		_end_crusade(state, a, "senza_pile", -_failure_influence(state, kind), true)
@@ -1019,7 +1019,7 @@ static func _recruit_by_zeal(state: GameState, a: Army, kind: String) -> void:
 		"pile": count,
 		"uomini": men_added,   # uomini creati
 		"zelo_provincia": p.zeal,
-		"testo": Lang.t("L'esercito %d di %s recluta %d pile a %s (zelo %d).") % [a.id, SimUtil.faction_label(a.faction), count, WarProcessor.region_label(state, p.id), p.zeal],
+		"testo": Lang.t("%s recluta %d pile a %s (zelo %d).") % [CampaignUiText.cap(CampaignUiText.force_of(a.faction, false)), count, WarProcessor.region_label(state, p.id), p.zeal],
 	})
 
 

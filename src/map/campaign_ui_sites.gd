@@ -9,8 +9,8 @@ const CATEGORY_COLORS := {
 	"mitologico": Color(0.50, 0.36, 0.78),
 	"marino": Color(0.20, 0.55, 0.60),
 }
-const GOOD := "#2f6b30"
-const BAD := "#93281e"
+const GOOD := "#a3d48c"   ## veste Galleria: verde chiaro sul fondo scuro (prima #2f6b30)
+const BAD := "#e8826c"    ## rosso chiaro sul fondo scuro (prima #93281e)
 
 ## Effetto -> [testo con %s per il valore, vero se un valore positivo e' un vantaggio, percentuale]
 const EFFECT_TEXTS := {

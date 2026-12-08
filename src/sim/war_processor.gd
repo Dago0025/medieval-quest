@@ -315,7 +315,7 @@ static func _retreat(state: GameState, army: Army, region: CampaignData.Region, 
 		var taken := PrisonerProcessor.take_share(state, army, region.id, result.winner_faction(), PrisonerProcessor.captor_commander(state, result))
 		if taken > 0:
 			result.captures.append({"esercito": army.id, "fazione": army.faction, "uomini": taken, "caso": "ritirata",
-				"testo": Lang.t("%d uomini dell'esercito %d di %s sono fatti prigionieri a %s.") % [taken, army.id, SimUtil.faction_label(army.faction), region_label(state, region.id)]})
+				"testo": Lang.t("%d uomini %s sono fatti prigionieri a %s.") % [taken, CampaignUiText.force_of(army.faction, army.is_fleet, "di"), region_label(state, region.id)]})
 	# 1. difensore nella propria provincia con castello e posto in guarnigione
 	if province != null and province.owner == army.faction and Combat.castle_level(state, region.id) > 0:
 		if Combat.garrison_load(state, region.id) + Combat.garrison_weight(state, army, region.id) <= Combat.garrison_capacity(state, region.id) \
@@ -413,9 +413,9 @@ static func _record_retreat(state: GameState, army: Army, from_id: String, to_id
 	army.arrived_year = 0
 	var text := ""
 	if case_name == "castello":
-		text = Lang.t("L'esercito %d di %s si ritira nel castello di %s.") % [army.id, SimUtil.faction_label(army.faction), region_label(state, from_id)]
+		text = Lang.t("%s si ritira nel castello di %s.") % [CampaignUiText.cap(CampaignUiText.force_of(army.faction, army.is_fleet)), region_label(state, from_id)]
 	else:
-		text = Lang.t("L'esercito %d di %s si ritira da %s a %s.") % [army.id, SimUtil.faction_label(army.faction), region_label(state, from_id), region_label(state, to_id)]
+		text = Lang.t("%s si ritira da %s a %s.") % [CampaignUiText.cap(CampaignUiText.force_of(army.faction, army.is_fleet)), region_label(state, from_id), region_label(state, to_id)]
 	result.retreats.append({"esercito": army.id, "fazione": army.faction, "da": from_id, "a": to_id, "caso": case_name, "testo": text})
 
 
@@ -424,9 +424,9 @@ static func _capture(state: GameState, army: Army, region_id: String, case_name:
 	var men := army.men_total()
 	if not army.is_fleet:
 		PrisonerProcessor.capture_army(state, army, region_id, result.winner_faction(), PrisonerProcessor.captor_commander(state, result))
-	var text := Lang.t("L'esercito %d di %s (%d uomini) e' catturato a %s.") % [army.id, SimUtil.faction_label(army.faction), men, region_label(state, region_id)]
+	var text := Lang.t("%s (%d uomini) è catturata a %s.") % [CampaignUiText.cap(CampaignUiText.force_of(army.faction, false)), men, region_label(state, region_id)]
 	if army.is_fleet:
-		text = Lang.t("La flotta %d di %s (%d navi) e' affondata a %s.") % [army.id, SimUtil.faction_label(army.faction), men, region_label(state, region_id)]
+		text = Lang.t("%s %s una flotta a %s (%d navi affondate).") % [CampaignUiText.fsubj(army.faction), CampaignUiText.fverb(army.faction, Lang.t("perde"), Lang.t("perdono")), region_label(state, region_id), men]
 	result.captures.append({"esercito": army.id, "fazione": army.faction, "uomini": men, "caso": case_name, "testo": text})
 	state.remove_army(army)
 

@@ -16,7 +16,7 @@ const LANDSCAPE_FALLBACK := "res://assets/ui/menu/sfondo.webp"
 const STANDINGS_HEADER := "res://assets/eventi/fine/01.webp"
 ## Colori del grafico della corsa: uno per serie, il giocatore in inchiostro scuro e piu' spesso.
 const SERIES_COLORS := [Color("2f5f94"), Color("8f2219"), Color("7a5a12"), Color("2f6b2a")]
-const PLAYER_SERIES := Color("2a1c10")
+const PLAYER_SERIES := Color("efe3c4")
 
 
 # --- mattoni comuni ----------------------------------------------------------------------------------------------------
@@ -24,11 +24,14 @@ const PLAYER_SERIES := Color("2a1c10")
 ## Pannello senza margini con la cornice marrone sopra (l'immagine della testata arriva fino al bordo).
 static func sheet_panel() -> PanelContainer:
 	var panel := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = UiTheme.PAPER
-	sb.set_corner_radius_all(UiTheme.PANEL_RADIUS)
-	sb.anti_aliasing = true
-	panel.add_theme_stylebox_override("panel", sb)
+	if UiTheme.modern:
+		panel.add_theme_stylebox_override("panel", GalleriaBox.make(0, false))   # veste Galleria; rose e filo in add_rim
+	else:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = UiTheme.PAPER
+		sb.set_corner_radius_all(UiTheme.PANEL_RADIUS)
+		sb.anti_aliasing = true
+		panel.add_theme_stylebox_override("panel", sb)
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	return panel
 
@@ -41,13 +44,7 @@ static func add_rim(panel: Control) -> void:
 		old.queue_free()
 	var rim := Panel.new()
 	rim.name = "Filo"
-	var rs := StyleBoxFlat.new()
-	rs.draw_center = false
-	rs.border_color = UiTheme.PANEL_EDGE
-	rs.set_border_width_all(UiTheme.PANEL_EDGE_WIDTH)
-	rs.set_corner_radius_all(UiTheme.PANEL_RADIUS)
-	rs.anti_aliasing = true
-	rim.add_theme_stylebox_override("panel", rs)
+	rim.add_theme_stylebox_override("panel", GalleriaBox.rim())   # veste Galleria: filo d'oro e rose dei venti
 	rim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(rim)
 
@@ -135,7 +132,7 @@ static func title_label(text: String, size: int, color: Color = UiTheme.INK) -> 
 
 
 ## Sopratitolo maiuscolo spaziato (sulla testata in crema).
-static func kicker(text: String, color: Color = Color("6b5438")) -> Label:
+static func kicker(text: String, color: Color = Color("bfae88")) -> Label:
 	var l := label(text.to_upper(), 13, color)
 	return l
 
@@ -214,14 +211,16 @@ static func kpi(title: String, value: String, note: String, note_color: Color = 
 	return p
 
 
-## Pulsante scuro (principale) o chiaro (secondario) della tavola.
+## Pulsante principale (oro pieno) o secondario (velato, filo d'ottone) della tavola.
 static func button(text: String, action: Callable, primary: bool = true, height: float = 42.0) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(0, height)
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	if not primary:
+	if primary:
+		UiTheme.style_primary(b)   # veste Galleria: il principale e' d'oro pieno (.pb)
+	else:
 		UiTheme.style_secondary(b)
 	if UiTheme.crisp_text_bold() != null:
 		b.add_theme_font_override("font", UiTheme.crisp_text_bold())
@@ -260,10 +259,10 @@ static func link(text: String, action: Callable) -> Button:
 
 
 ## Pillola chiara con icona e testo (confinanti, voci della lealta').
-static func chip(text: String, color: Color = UiTheme.INK, icon: Control = null, border: Color = Color(0.55, 0.41, 0.22, 0.4)) -> PanelContainer:
+static func chip(text: String, color: Color = UiTheme.INK, icon: Control = null, border: Color = Color(0.79, 0.64, 0.36, 0.4)) -> PanelContainer:
 	var p := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(1.0, 0.98, 0.92, 0.7)
+	sb.bg_color = Color(1.0, 0.925, 0.745, 0.08)
 	sb.border_color = border
 	sb.set_border_width_all(1)
 	sb.set_corner_radius_all(15)
@@ -292,7 +291,7 @@ static func flow(sep: int = 6) -> HFlowContainer:
 
 
 ## Barra orizzontale piena per una quota (0-1), colore unico, altezza data.
-static func bar(share: float, color: Color, height: float = 14.0, track: Color = Color(0.55, 0.41, 0.22, 0.18)) -> Control:
+static func bar(share: float, color: Color, height: float = 14.0, track: Color = Color(0.79, 0.64, 0.36, 0.18)) -> Control:
 	var c := Control.new()
 	c.custom_minimum_size = Vector2(40, height)
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -330,7 +329,7 @@ static func split_bar(parts: Array, height: float = 16.0) -> Control:
 				shown.append(part)
 		if total <= 0.0:
 			var empty := StyleBoxFlat.new()
-			empty.bg_color = Color(0.55, 0.41, 0.22, 0.18)
+			empty.bg_color = Color(0.79, 0.64, 0.36, 0.18)
 			empty.set_corner_radius_all(4)
 			c.draw_style_box(empty, Rect2(Vector2.ZERO, c.size))
 			return
@@ -547,7 +546,7 @@ static func loyalty_box(lo: Dictionary) -> PanelContainer:
 			scale.draw_rect(Rect2(w * float(part[0]), y, w * (float(part[1]) - float(part[0])), hgt), part[2])
 		var x := clampf(w * value, 2.0, w - 2.0)
 		scale.draw_rect(Rect2(x - 4.0, 0, 8.0, 24.0), UiTheme.PAPER)
-		scale.draw_rect(Rect2(x - 2.0, 0, 4.0, 24.0), Color("2a1c10")))
+		scale.draw_rect(Rect2(x - 2.0, 0, 4.0, 24.0), Color("efe3c4")))
 	col.add_child(scale)
 	var under := hbox()
 	under.add_child(label(Lang.t("rivolta sotto il %d%%") % int(lo["soglia"]), 13, UiTheme.INK_FAINT))
@@ -692,7 +691,7 @@ static func pips(value: int, maximum: int) -> Control:
 		for i in n:
 			var center := Vector2(7 + i * 13, 7)
 			var pts := PackedVector2Array([center + Vector2(0, -6), center + Vector2(6, 0), center + Vector2(0, 6), center + Vector2(-6, 0)])
-			c.draw_colored_polygon(pts, UiTheme.GOLD_DEEP if i < filled else Color(0.55, 0.41, 0.22, 0.25)))
+			c.draw_colored_polygon(pts, UiTheme.GOLD_DEEP if i < filled else Color(0.79, 0.64, 0.36, 0.25)))
 	return c
 
 
@@ -787,7 +786,7 @@ static func buildings_strip(state: GameState, d: Dictionary, act: Dictionary, ic
 	var wrap := VBoxContainer.new()
 	wrap.add_theme_constant_override("separation", 0)
 	var line := ColorRect.new()
-	line.color = Color(0.55, 0.41, 0.22, 0.35)
+	line.color = Color(0.79, 0.64, 0.36, 0.35)
 	line.custom_minimum_size = Vector2(0, 1)
 	wrap.add_child(line)
 	var pad := MarginContainer.new()
@@ -826,7 +825,7 @@ static func buildings_strip(state: GameState, d: Dictionary, act: Dictionary, ic
 		item.tooltip_text = name
 		var tex: Texture2D = icon_of.call(QueueItem.KIND_BUILDING, fam, lvl)
 		item.add_child(UiTheme.building_picture(tex, Vector2(96, 88)))
-		var nl := label(name, 12, Color("3d2b1a"))
+		var nl := label(name, 12, Color("efe3c4"))
 		nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		nl.custom_minimum_size = Vector2(96, 0)
@@ -853,13 +852,13 @@ static func diplomacy_row(row: Dictionary, selected: bool, on_pick: Callable) ->
 		sb.set_corner_radius_all(10)
 		sb.anti_aliasing = true
 		if selected:
-			sb.bg_color = Color("fff8e6")
+			sb.bg_color = Color("2a1f15")
 			sb.border_color = UiTheme.GOLD_DEEP
 			sb.set_border_width_all(1)
 			sb.border_width_left = 4
 		else:
 			sb.bg_color = Color(1.0, 0.98, 0.92, 0.0 if state_name == "normal" else 0.7)
-			sb.border_color = Color(0.55, 0.41, 0.22, 0.0 if state_name == "normal" else 0.35)
+			sb.border_color = Color(0.79, 0.64, 0.36, 0.0 if state_name == "normal" else 0.35)
 			sb.set_border_width_all(1)
 		b.add_theme_stylebox_override(state_name, sb)
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
@@ -889,7 +888,7 @@ static func diplomacy_row(row: Dictionary, selected: bool, on_pick: Callable) ->
 	right.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row_box.add_child(right)
 	var tone := tone_of(str(row["relazione"]))
-	var pl := pill(str(row["testo"]), TONES[tone], Color("3d2b1a") if tone == "neutrale" else Color.WHITE)
+	var pl := pill(str(row["testo"]), TONES[tone], Color("2a1c10") if tone == "neutrale" else Color.WHITE)
 	pl.size_flags_horizontal = Control.SIZE_SHRINK_END
 	right.add_child(pl)
 	var wars := hbox(0)
@@ -923,7 +922,7 @@ static func group_header(text: String) -> HBoxContainer:
 	var l := EconomyView.kicker(text)
 	h.add_child(l)
 	var line := ColorRect.new()
-	line.color = Color(0.55, 0.41, 0.22, 0.3)
+	line.color = Color(0.79, 0.64, 0.36, 0.3)
 	line.custom_minimum_size = Vector2(0, 1)
 	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -973,7 +972,7 @@ static func faction_detail(state: GameState, d: Dictionary, width: float, act: D
 	var pills := hbox(8)
 	info.add_child(pills)
 	var tone := tone_of(str(d["relazione"]))
-	pills.add_child(pill(str(d["testo_relazione"]), TONES[tone], Color("3d2b1a") if tone == "neutrale" else Color.WHITE, 14))
+	pills.add_child(pill(str(d["testo_relazione"]), TONES[tone], Color("2a1c10") if tone == "neutrale" else Color.WHITE, 14))
 	pills.add_child(glass_pill(str(d["religione"])))
 	pills.add_child(glass_pill(Lang.t("Scomunicati") if bool(d["scomunicata"]) else Lang.t("Non scomunicati")))
 	var note := label(str(d["nota"]), 14, Color("cdbb94"))
@@ -1035,7 +1034,7 @@ static func forces_box(d: Dictionary) -> PanelContainer:
 		var a := label(Lang.t("Voi"), 14, UiTheme.INK, true)
 		a.custom_minimum_size = Vector2(70, 0)
 		row.add_child(a)
-		row.add_child(split_bar([[float(pair[0]), Color("3a2a1a")], [float(pair[1]), Color("8f2219")]], 16.0))
+		row.add_child(split_bar([[float(pair[0]), Color("c9a35c")], [float(pair[1]), Color("8f2219")]], 16.0))   # voi in oro, loro in rosso
 		var b := label(them, 14, UiTheme.INK, true)
 		b.custom_minimum_size = Vector2(110, 0)
 		b.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -1111,7 +1110,7 @@ static func pope_row(state: GameState, act: Dictionary) -> PanelContainer:
 	var info := CampaignUiDetails.papacy_info(state)
 	var p := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.23, 0.16, 0.1, 0.08)
+	sb.bg_color = Color(1.0, 0.925, 0.745, 0.045)
 	sb.set_corner_radius_all(10)
 	sb.content_margin_left = 12
 	sb.content_margin_right = 12
@@ -1288,9 +1287,9 @@ static func medal(rank: int) -> Control:
 		var font := UiTheme.bold_font() if UiTheme.bold_font() != null else c.get_theme_default_font()
 		if colors.has(rank):
 			c.draw_circle(Vector2(14, 14), 14.0, colors[rank], true, -1.0, true)
-			c.draw_string(font, Vector2(0, 19), str(rank), HORIZONTAL_ALIGNMENT_CENTER, 28, 14, Color("2a1c10"))
+			c.draw_string(font, Vector2(0, 19), str(rank), HORIZONTAL_ALIGNMENT_CENTER, 28, 14, Color("2a1c10"))   # numero scuro sulla medaglia d'oro, d'argento o di bronzo
 		else:
-			c.draw_string(font, Vector2(0, 19), str(rank), HORIZONTAL_ALIGNMENT_CENTER, 28, 14, Color("6b5438")))
+			c.draw_string(font, Vector2(0, 19), str(rank), HORIZONTAL_ALIGNMENT_CENTER, 28, 14, Color("bfae88")))
 	return c
 
 
@@ -1306,7 +1305,7 @@ static func share_track(share: float, threshold: float, mine: bool) -> Control:
 		var y := 6.0
 		var hgt := 14.0
 		var bg := StyleBoxFlat.new()
-		bg.bg_color = Color(0.55, 0.41, 0.22, 0.15)
+		bg.bg_color = Color(0.79, 0.64, 0.36, 0.15)
 		bg.set_corner_radius_all(7)
 		bg.anti_aliasing = true
 		c.draw_style_box(bg, Rect2(0, y, c.size.x, hgt))
@@ -1330,7 +1329,7 @@ static func standings_row(state: GameState, row: Dictionary, threshold: float, h
 	var wrap := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
 	var mine := bool(row.get("giocatore", false))
-	sb.bg_color = Color("fff8e6") if mine else Color(0, 0, 0, 0)
+	sb.bg_color = Color(1.0, 0.925, 0.745, 0.08) if mine else Color(0, 0, 0, 0)
 	sb.border_color = UiTheme.GOLD_DEEP
 	sb.set_border_width_all(1 if mine else 0)
 	sb.set_corner_radius_all(10)
@@ -1417,7 +1416,7 @@ static func standings_row(state: GameState, row: Dictionary, threshold: float, h
 	inc.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	r.add_child(inc)
 	var dv := int(row.get("dieci_anni", 0))
-	var dl := label(CampaignUiText.signed(dv) if dv != 0 else "0", 15, UiTheme.INK_GOOD if dv > 0 else (UiTheme.INK_BAD if dv < 0 else Color("6b5438")), true)
+	var dl := label(CampaignUiText.signed(dv) if dv != 0 else "0", 15, UiTheme.INK_GOOD if dv > 0 else (UiTheme.INK_BAD if dv < 0 else Color("bfae88")), true)
 	dl.custom_minimum_size = Vector2(64, 0)
 	dl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	dl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1458,8 +1457,8 @@ static func race_chart(state: GameState, chart: Dictionary) -> Control:
 		var v := 0
 		while v <= hi:
 			var y := plot.position.y + plot.size.y * (1.0 - float(v) / float(hi))
-			c.draw_line(Vector2(plot.position.x, y), Vector2(plot.end.x, y), Color(0.55, 0.41, 0.22, 0.22), 1.0, true)
-			c.draw_string(font, Vector2(0, y + 4), str(v), HORIZONTAL_ALIGNMENT_RIGHT, plot.position.x - 6, 11, Color("5e4a33"))
+			c.draw_line(Vector2(plot.position.x, y), Vector2(plot.end.x, y), Color(0.79, 0.64, 0.36, 0.22), 1.0, true)
+			c.draw_string(font, Vector2(0, y + 4), str(v), HORIZONTAL_ALIGNMENT_RIGHT, plot.position.x - 6, 11, Color("bfae88"))
 			v += step
 		var nyears := years.size()
 		var marks := [0, (nyears - 1) / 3, 2 * (nyears - 1) / 3, nyears - 1]
@@ -1469,7 +1468,7 @@ static func race_chart(state: GameState, chart: Dictionary) -> Control:
 				continue
 			done[i] = true
 			var x := plot.position.x + plot.size.x * float(i) / float(maxi(1, nyears - 1))
-			c.draw_string(font, Vector2(x - 30, plot.end.y + 20), str(int(years[i])), HORIZONTAL_ALIGNMENT_CENTER, 60, 11, Color("5e4a33"))
+			c.draw_string(font, Vector2(x - 30, plot.end.y + 20), str(int(years[i])), HORIZONTAL_ALIGNMENT_CENTER, 60, 11, Color("bfae88"))
 		for si in series.size():
 			var vals: Array = series[si]["valori"]
 			var pts := PackedVector2Array()
@@ -1480,7 +1479,7 @@ static func race_chart(state: GameState, chart: Dictionary) -> Control:
 			if pts.size() >= 2:
 				c.draw_polyline(pts, colors[si], 3.0 if bool(series[si]["giocatore"]) else 2.0, true)
 			if not pts.is_empty():
-				c.draw_circle(pts[pts.size() - 1], 5.0, Color("f1e6c8"), true, -1.0, true)
+				c.draw_circle(pts[pts.size() - 1], 5.0, Color("2a1f15"), true, -1.0, true)
 				c.draw_circle(pts[pts.size() - 1], 3.5, colors[si], true, -1.0, true))
 	col.add_child(c)
 	var legend := flow(14)

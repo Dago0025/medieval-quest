@@ -75,7 +75,7 @@ static func side(state: GameState, pending: PendingBattle, faction_id: String) -
 				cards.append(s.unit_id)
 		units += a.stacks.size()
 		men += a.men_total()
-		rows.append({"esercito": a.id, "numero": roman(i + 1), "comandante": commander.full_name() if commander != null else Lang.t("Esercito %d") % a.id,
+		rows.append({"esercito": a.id, "numero": roman(i + 1), "comandante": commander.full_name() if commander != null else CampaignUiText.army_title(a),
 			"personaggio": commander, "stelle": stars, "unita": a.stacks.size(), "uomini": a.men_total(), "carte": cards,
 			"altre": maxi(0, a.stacks.size() - MAX_CARDS), "comanda": false})
 	if best >= 0:

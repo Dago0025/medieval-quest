@@ -152,7 +152,7 @@ func test_messaggi_dei_comandi(t: TestContext) -> void:
 	var cancelled := GameCommands.cancel_retrain(s, W.A, a.id)
 	t.assert_eq(CampaignUiRetrain.cancelled_text(s, cancelled), "Riaddestramento annullato: 60 denari rimborsati per 1 pile.")
 	var nothing := GameCommands.cancel_retrain(s, W.A, a.id)
-	t.assert_eq(CampaignUiRetrain.cancelled_text(s, nothing), "Nessun riaddestramento da annullare per l'esercito %d" % a.id)
+	t.assert_eq(CampaignUiRetrain.cancelled_text(s, nothing), "Nessun riaddestramento da annullare per quest'armata")
 	# nota dopo un movimento o una divisione che annulla gli ordini
 	var b := _army(s, W.BASSA, [["Spearmen", 40, 0]])
 	GameCommands.order_retrain(s, W.A, b.id, PackedInt32Array([0]))
@@ -169,7 +169,7 @@ func test_testi_dei_due_eventi(t: TestContext) -> void:
 	var place := CampaignUiText.region_name(s, W.BASSA)
 	var done := _ev(GameState.EV_RETRAINED, {"fazione": W.A, "provincia": W.BASSA, "regione": W.BASSA, "esercito": 7, "pile": 2, "uomini": 90, "costo": 90, "unita": ["Spearmen", "Spearmen"]})
 	t.assert_eq(CampaignUiText.format_event(s, done),
-		"Riaddestramento a %s (esercito 7): 2 pile tornano all'organico pieno, +90 uomini (90 denari)." % place)
+		"Riaddestramento a %s: 2 pile dell'armata di Alpha tornano all'organico pieno, +90 uomini (90 denari)." % place)
 	var reasons := {
 		"esercito_perso": "l'esercito non c'è più",
 		"esercito_mosso": "l'esercito si è mosso",
@@ -179,9 +179,9 @@ func test_testi_dei_due_eventi(t: TestContext) -> void:
 	for key in reasons:
 		var cancelled := _ev(GameState.EV_RETRAIN_CANCELLED, {"fazione": W.A, "provincia": W.BASSA, "esercito": 7, "pile": 1, "rimborso": 60, "motivo": key})
 		t.assert_eq(CampaignUiText.format_event(s, cancelled),
-			"Riaddestramento annullato a %s (esercito 7): 1 pile, 60 denari rimborsati (%s)." % [place, reasons[key]], key)
+			"Riaddestramento annullato a %s (l'armata di Alpha): 1 pile, 60 denari rimborsati (%s)." % [place, reasons[key]], key)
 	var no_reason := _ev(GameState.EV_RETRAIN_CANCELLED, {"fazione": W.A, "provincia": W.BASSA, "esercito": 7, "pile": 1, "rimborso": 60})
-	t.assert_eq(CampaignUiText.format_event(s, no_reason), "Riaddestramento annullato a %s (esercito 7): 1 pile, 60 denari rimborsati." % place)
+	t.assert_eq(CampaignUiText.format_event(s, no_reason), "Riaddestramento annullato a %s (l'armata di Alpha): 1 pile, 60 denari rimborsati." % place)
 	# senza luogo si ripiega sul testo della simulazione, poi sul tipo
 	t.assert_eq(CampaignUiText.format_event(s, _ev(GameState.EV_RETRAINED, {"testo": "Testo della simulazione."})), "Testo della simulazione.")
 	t.assert_eq(CampaignUiText.format_event(s, _ev(GameState.EV_RETRAINED, {})), GameState.EV_RETRAINED)

@@ -316,7 +316,7 @@ func test_corruzione_su_un_segnalino_di_esercito(t: TestContext) -> void:
 	t.assert_eq(on_army[2]["tipo"], AgentMissions.BRIBE)
 	t.assert_eq(on_army[2]["bersaglio"], general_army.id)
 	var text := str(on_army[2]["testo"])
-	t.assert_true(text.begins_with("Corrompi l'esercito %d di Beta (60 uomini) · " % general_army.id), text)
+	t.assert_true(text.begins_with("Corrompi l'armata di Beta (60 uomini) · "), text)
 	t.assert_true(text.contains(" denari"), text)
 	t.assert_true(str(on_army[2]["tooltip"]).contains("solo se l'esercito accetta"), str(on_army[2]["tooltip"]))
 	# clic sulla regione: alleanza e corruzione, nell'ordine di mission_options
@@ -651,11 +651,11 @@ func test_testi_degli_eventi_diplomatici(t: TestContext) -> void:
 func test_testi_di_corruzioni_e_assassinii(t: TestContext) -> void:
 	var s := _world()
 	t.assert_eq(CampaignUiText.format_event(s, _ev(GameState.EV_BRIBE, {"fazione": W.A, "con": W.B, "regione": W.MEZZA, "esercito": 5, "prezzo": 4200})),
-		"Alpha corrompe l'esercito 5 di Beta per 4200 denari a Mezza.")
+		"Alpha corrompe l'armata di Beta per 4200 denari a Mezza.")
 	t.assert_eq(CampaignUiText.format_event(s, _ev(GameState.EV_BRIBE, {"fazione": W.A, "con": W.B, "regione": W.MEZZA, "esercito": 5, "prezzo": 4200, "provincia": W.MEZZA})),
-		"Alpha corrompe l'esercito 5 di Beta per 4200 denari a Mezza. Con la guarnigione passa Mezza.")
+		"Alpha corrompe l'armata di Beta per 4200 denari a Mezza. Con la guarnigione passa Mezza.")
 	t.assert_eq(CampaignUiText.format_event(s, _ev(GameState.EV_BRIBE_REFUSED, {"fazione": W.A, "con": W.B, "regione": W.MEZZA, "esercito": 5, "prezzo": 4200})),
-		"L'esercito 5 di Beta rifiuta la corruzione di Alpha a Mezza.")
+		"L'armata di Beta rifiuta la corruzione di Alpha a Mezza.")
 	t.assert_eq(CampaignUiText.format_event(s, _ev(GameState.EV_ASSASSINATION, {"fazione": W.A, "con": W.B, "regione": W.MEZZA, "bersaglio_tipo": "personaggio", "bersaglio": 3, "nome": "Henry"})),
 		"Alpha assassina Henry (Beta) a Mezza.")
 	t.assert_eq(CampaignUiText.format_event(s, _ev(GameState.EV_ASSASSINATION_FAILED, {"fazione": W.A, "con": W.B, "regione": W.MEZZA, "nome": "Henry", "assassino_morto": true})),
@@ -729,7 +729,7 @@ func test_il_resoconto_delle_fasi_precedenti_non_cambia_con_la_5a(t: TestContext
 	s.events.clear()
 	s.events.append({"tipo": GameState.EV_MOVED, "anno": 1000, "fazione": W.A, "esercito": 2, "da": W.ALTA, "a": W.BASSA})
 	var lines := CampaignUiText.year_report(s, W.A, {"ok": true, "avvisi": [], "errori": []})
-	t.assert_eq(lines, PackedStringArray(["Esercito 2: da Alta a Bassa."]))
+	t.assert_eq(lines, PackedStringArray(["Flotta di Alpha: da Alta a Bassa."]))
 
 
 func test_eventi_veri_della_simulazione_hanno_testo_leggibile(t: TestContext) -> void:

@@ -223,7 +223,7 @@ func test_testi_degli_altri_eventi_della_fase_3(t: TestContext) -> void:
 	var f := CampaignUiText
 	t.assert_eq(f.format_event(s, _ev("EV_WAR_DECLARED", {"fazione": "FN_ALPHA", "regione": "ID_MEZZA", "contro": "FN_BETA"})), "Alpha dichiara guerra a Beta.")
 	t.assert_eq(f.format_event(s, _ev("EV_WAR_DECLARED", {"fazione": "FN_ALPHA", "regione": "ID_MEZZA"})), "Alpha dichiara guerra (attacco a Mezza).")
-	t.assert_eq(f.format_event(s, _ev("EV_RETREAT", {"fazione": "FN_BETA", "esercito": 7, "da": "ID_MEZZA", "a": "ID_ALTA"})), "Esercito 7 si ritira da Mezza a Alta.")
+	t.assert_eq(f.format_event(s, _ev("EV_RETREAT", {"fazione": "FN_BETA", "esercito": 7, "da": "ID_MEZZA", "a": "ID_ALTA"})), "L'armata di Beta si ritira da Mezza a Alta.")
 	t.assert_eq(f.format_event(s, _ev("EV_CAPTURED_UNITS", {"fazione": "FN_BETA", "regione": "ID_MEZZA", "uomini": 40})), "40 uomini di Beta catturati a Mezza.")
 	t.assert_eq(f.format_event(s, _ev("EV_SIEGE_STARTED", {"fazione": "FN_ALPHA", "regione": "ID_MEZZA"})), "Alpha inizia l'assedio del castello di Mezza.")
 	t.assert_eq(f.format_event(s, _ev("EV_SIEGE_ENDED", {"fazione": "FN_ALPHA", "regione": "ID_MEZZA", "anni": 3, "motivo": "gli assedianti se ne sono andati"})), "L'assedio di Mezza è terminato dopo 3 anni (gli assedianti se ne sono andati).")
@@ -245,7 +245,7 @@ func test_assalto_e_sortita_con_dettagli_di_battaglia(t: TestContext) -> void:
 func test_eventi_vecchi_e_sconosciuti_restano_uguali(t: TestContext) -> void:
 	var s := _world()
 	t.assert_eq(CampaignUiText.format_event(s, {"tipo": "altro"}), "altro")
-	t.assert_eq(CampaignUiText.format_event(s, {"tipo": GameState.EV_MOVED, "esercito": 2, "da": "ID_ALTA", "a": "ID_BASSA"}), "Esercito 2: da Alta a Bassa.")
+	t.assert_eq(CampaignUiText.format_event(s, {"tipo": GameState.EV_MOVED, "esercito": 2, "da": "ID_ALTA", "a": "ID_BASSA"}), "Flotta di Alpha: da Alta a Bassa.")
 
 
 func test_chi_e_nominato_in_un_evento(t: TestContext) -> void:
@@ -279,7 +279,7 @@ func test_resoconto_con_sezioni_della_fase_3(t: TestContext) -> void:
 		"— Guerre dichiarate —",
 		"  Alpha dichiara guerra a Beta.",
 		"— Altri eventi —",
-		"Esercito 2: da Alta a Bassa.",
+		"Flotta di Alpha: da Alta a Bassa.",
 	])
 	t.assert_eq(lines, expected, "\n".join(lines))
 
@@ -290,7 +290,7 @@ func test_resoconto_senza_intestazioni_se_non_ci_sono_eventi_della_fase_3(t: Tes
 	s.events.append({"tipo": GameState.EV_MOVED, "anno": 1000, "fazione": "FN_ALPHA", "esercito": 2, "da": "ID_ALTA", "a": "ID_BASSA"})
 	s.events.append(_ev("EV_BATTLE", {"fazione": "FN_BETA", "regione": "ID_SOLA", "attaccanti": ["FN_BETA"], "difensori": ["FN_GAMMA"]}))
 	var lines := CampaignUiText.year_report(s, "FN_ALPHA", {"ok": true, "avvisi": [], "errori": []})
-	t.assert_eq(lines, PackedStringArray(["Esercito 2: da Alta a Bassa."]))
+	t.assert_eq(lines, PackedStringArray(["Flotta di Alpha: da Alta a Bassa."]))
 
 
 func test_sezioni_della_fase_3_in_ordine(t: TestContext) -> void:

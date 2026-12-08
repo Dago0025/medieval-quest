@@ -510,13 +510,13 @@ func test_testi_di_crociata_e_jihad_secondo_il_genere(t: TestContext) -> void:
 	t.assert_eq(_text(s, GameState.EV_CRUSADE_LAUNCHED, {"fazione": W.A, "genere": CRUSADE, "provincia": W.NORD1, "esercito": 7, "pile": 4, "zelo": 80, "bersaglio": ""}),
 		"La crociata di Alpha parte da Nord1 con 4 armate (zelo 80), ancora senza bersaglio.")
 	t.assert_eq(_text(s, GameState.EV_CRUSADE_TARGET, {"fazione": W.A, "genere": CRUSADE, "esercito": 7, "bersaglio": W.SUD1, "proprietario": W.B}),
-		"La crociata di Alpha (esercito 7) ha come bersaglio Sud1 (Beta).")
+		"La crociata di Alpha ha come bersaglio Sud1 (Beta).")
 	t.assert_eq(_text(s, GameState.EV_CRUSADE_TARGET, {"fazione": W.B, "genere": JIHAD, "esercito": 8, "bersaglio": W.NORD2, "proprietario": W.A}),
-		"Il jihad di Beta (esercito 8) ha come bersaglio Nord2 (Alpha).")
+		"Il jihad di Beta ha come bersaglio Nord2 (Alpha).")
 	t.assert_eq(_text(s, GameState.EV_CRUSADE_TARGET, {"fazione": W.A, "genere": CRUSADE, "esercito": 7, "bersaglio": "", "proprietario": W.B}),
-		"La crociata di Alpha (esercito 7) non ha più un bersaglio.")
+		"La crociata di Alpha non ha più un bersaglio.")
 	t.assert_eq(_text(s, GameState.EV_CRUSADE_TARGET, {"fazione": W.A, "genere": CRUSADE, "esercito": 7, "bersaglio": "", "motivo": "ID_SUD1 non e' piu' valido"}),
-		"La crociata di Alpha (esercito 7) non ha più un bersaglio: Sud1 non e' piu' valido.")
+		"La crociata di Alpha non ha più un bersaglio: Sud1 non e' piu' valido.")
 	t.assert_eq(_text(s, GameState.EV_CRUSADE_RECRUITED, {"fazione": W.A, "genere": CRUSADE, "esercito": 7, "provincia": W.NORD2, "pile": 2, "zelo_provincia": 70}),
 		"La crociata di Alpha recluta 2 armate a Nord2 (zelo della provincia 70).")
 	t.assert_eq(_text(s, GameState.EV_CRUSADE_DESERTION, {"fazione": W.A, "genere": CRUSADE, "esercito": 7, "pile": 2, "zelo": 25, "motivo": "diserzione"}),
@@ -560,7 +560,7 @@ func test_resoconto_con_papato_e_crociate(t: TestContext) -> void:
 	t.assert_eq(lines, PackedStringArray([
 		"— Papato e crociate —",
 		"  Il Papa ammonisce Alpha: non attacchi Gamma fino al 1002, o sarà scomunicata.",
-		"  La crociata di Delta (esercito 10) ha come bersaglio Nord1 (Alpha).",
+		"  La crociata di Delta ha come bersaglio Nord1 (Alpha).",
 		"  La crociata di Alpha parte da Nord1 con 4 armate (zelo 80).",
 		"  Il Papato riemerge a Roma con 4 armate (riemersione 1).",
 		"— Notizie dalle altre fazioni —",

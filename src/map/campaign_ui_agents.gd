@@ -196,8 +196,8 @@ static func target_name(state: GameState, kind: String, target: Variant) -> Stri
 	if kind == AgentMissions.BRIBE:
 		var army := state.army(CampaignUiText.int_of(target))
 		if army == null:
-			return Lang.t("esercito %s") % str(target)
-		return Lang.t("%s di %s") % [CampaignUiText.army_title(army).to_lower(), CampaignUiText.faction_name(army.faction)]
+			return Lang.t("un'armata")
+		return CampaignUiText.force(army)
 	if kind == AgentMissions.BRIDE:
 		var general := state.character(CampaignUiText.int_of(target))
 		return general.full_name() if general != null else "?"
@@ -545,7 +545,7 @@ static func option_text(state: GameState, opt: Dictionary) -> String:
 	elif kind == AgentMissions.BRIBE:
 		var army := state.army(CampaignUiText.int_of(target))
 		var men := army.men_total() if army != null else 0
-		text = Lang.t("Corrompi l'%s (%d uomini)") % [target_name(state, kind, target), men]
+		text = Lang.t("Corrompi %s (%d uomini)") % [target_name(state, kind, target), men]
 	elif kind == AgentMissions.BRIDE:
 		var general := state.character(CampaignUiText.int_of(target))
 		var place := ""

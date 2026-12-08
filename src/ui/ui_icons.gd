@@ -71,8 +71,8 @@ static func pill_flow(section: String, names: PackedStringArray) -> HFlowContain
 		var label := label_for(section, n)
 		var pill := PanelContainer.new()
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(1.0, 0.98, 0.92, 0.55)
-		sb.border_color = Color(0.55, 0.41, 0.22, 0.35)
+		sb.bg_color = Color(1.0, 0.925, 0.745, 0.05)
+		sb.border_color = Color(0.79, 0.64, 0.36, 0.35)
 		sb.set_border_width_all(1)
 		sb.set_corner_radius_all(18)
 		sb.anti_aliasing = true

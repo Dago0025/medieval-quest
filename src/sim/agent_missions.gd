@@ -229,16 +229,16 @@ static func _validate_bribe(state: GameState, agent: AgentState, target: Variant
 ## eserciti di terra (PROVVISORIA), mai quelli del capo o dell'erede (catalogo).
 static func bribe_problem(state: GameState, faction_id: String, army: Army) -> String:
 	if army.faction == faction_id:
-		return Lang.t("L'esercito %d e' gia' della tua fazione") % army.id
+		return Lang.t("L'armata è già della tua fazione")
 	if army.is_fleet:
 		return Lang.t("Le flotte non si corrompono (PROVVISORIA)")
 	if army.is_crusade():
 		return Lang.t("Un esercito crociato non si corrompe (PROVVISORIA, fase 5c)")
 	if state.relation(faction_id, army.faction) == GameState.REL_ALLIANCE:
-		return Lang.t("L'esercito %d e' di un alleato") % army.id
+		return Lang.t("L'armata è di un alleato")
 	var commander := state.commander_of(army.id)
 	if commander != null and (commander.role == Character.ROLE_LEADER or commander.role == Character.ROLE_HEIR):
-		return Lang.t("L'esercito %d e' comandato dal capo o dall'erede: non si corrompe") % army.id
+		return Lang.t("L'armata è comandata dal capo o dall'erede: non si corrompe")
 	return ""
 
 
@@ -488,7 +488,7 @@ static func options(state: GameState, agent: AgentState) -> Array[Dictionary]:
 		elif kind == BRIBE:
 			for region_id in reach(state, agent):
 				for a in state.armies_in(region_id):
-					_add_option(state, agent, out, kind, a.id, Lang.t("Corrompi l'esercito %d di %s (%d uomini)") % [a.id, SimUtil.faction_label(a.faction), a.men_total()])
+					_add_option(state, agent, out, kind, a.id, Lang.t("Corrompi %s (%d uomini)") % [CampaignUiText.force_of(a.faction, a.is_fleet), a.men_total()])
 		elif kind == BRIDE:
 			for c in state.characters_of(agent.faction):
 				_add_option(state, agent, out, kind, c.id, Lang.t("Sposa %s") % c.full_name())
@@ -498,7 +498,7 @@ static func options(state: GameState, agent: AgentState) -> Array[Dictionary]:
 				if sp != null:
 					_add_option(state, agent, out, kind, {"tipo": TARGET_PROVINCE, "id": sp.id}, Lang.t("Spia la provincia di %s") % WarProcessor.region_label(state, sp.id))
 				for a in state.armies_in(region_id):
-					_add_option(state, agent, out, kind, {"tipo": TARGET_ARMY, "id": a.id}, Lang.t("Spia l'esercito %d di %s") % [a.id, SimUtil.faction_label(a.faction)])
+					_add_option(state, agent, out, kind, {"tipo": TARGET_ARMY, "id": a.id}, Lang.t("Spia %s") % CampaignUiText.force_of(a.faction, a.is_fleet))
 		elif kind == UNREST or kind == SABOTAGE or kind == GATES:
 			var verbs := {UNREST: Lang.t("Fomenta il malcontento a %s"), SABOTAGE: Lang.t("Sabota un edificio a %s"), GATES: Lang.t("Apri le porte del castello di %s")}
 			for region_id in reach(state, agent):

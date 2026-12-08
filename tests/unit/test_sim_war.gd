@@ -536,7 +536,7 @@ func test_flotta_senza_vie_di_fuga_e_affondata(t: TestContext) -> void:
 	var captured := _events_of(s, GameState.EV_CAPTURED_UNITS)
 	t.assert_eq(captured.size(), 1)
 	t.assert_eq(captured[0]["caso"], "nessuna_via")
-	t.assert_true(str(captured[0]["testo"]).contains("affondata"), str(captured[0]["testo"]))
+	t.assert_true(str(captured[0]["testo"]).contains("perde una flotta"), str(captured[0]["testo"]))
 
 
 func test_flotte_di_fazioni_in_pace_convivono(t: TestContext) -> void:

@@ -138,7 +138,7 @@ func test_righe_del_capo(t: TestContext) -> void:
 	t.assert_true(lines[1].ends_with("Influenza 5"), lines[1])
 	t.assert_false(lines[1].contains("Lealtà"), "il capo non mostra la lealtà")
 	var alta := _army_in(s, "FN_ALPHA", "ID_ALTA")
-	t.assert_true(lines.has("  Esercito: Esercito %d (Alta)" % alta.id), "\n".join(lines))
+	t.assert_true(lines.has("  Esercito: %s (Alta)" % CampaignUiText.army_title(alta, s)), "\n".join(lines))
 	t.assert_eq(lines[lines.size() - 1], "  Vizi e virtù: Autocrate")
 
 
@@ -198,7 +198,7 @@ func test_generale_con_titolo_ed_esercito(t: TestContext) -> void:
 	t.assert_true(text.contains("Titolo: Duca di Bassa"), text)
 	t.assert_true(text.contains("Lealtà "), text)
 	t.assert_eq(int(found["esercito"]), governor.army, "il pulsante porta all'esercito comandato")
-	t.assert_true(text.contains("Esercito: Esercito %d (Bassa)" % governor.army), text)
+	t.assert_true(text.contains("Esercito: %s (Bassa)" % CampaignUiText.army_title(s.army(governor.army), s)), text)
 
 
 func test_senza_dinastia_nessun_personaggio(t: TestContext) -> void:
@@ -253,7 +253,7 @@ func test_comandanti_idonei(t: TestContext) -> void:
 	var alta := _army_in(s, "FN_ALPHA", "ID_ALTA")
 	t.assert_true(CampaignUiText.eligible_commanders(s, alta).is_empty(), "l'esercito del capo non si cambia")
 	t.assert_true(CampaignUiText.commander_option_text(s, fresh).begins_with("Nuovo · "), CampaignUiText.commander_option_text(s, fresh))
-	t.assert_true(CampaignUiText.commander_option_text(s, current).contains("(guida l'esercito %d)" % bassa.id))
+	t.assert_true(CampaignUiText.commander_option_text(s, current).contains("(guida un'altra armata)"))
 
 
 # --- governatore ---------------------------------------------------------------------------------
@@ -425,7 +425,7 @@ func test_resoconto_con_corte_e_province(t: TestContext) -> void:
 		"  Lealtà bassa a Bassa: 42.",
 		"  La dinastia di Gamma si estingue senza eredi: 1 provincia diventa ribelle.",
 		"— Altri eventi —",
-		"Esercito 2: da Alta a Bassa.",
+		"Flotta di Alpha: da Alta a Bassa.",
 	])
 	t.assert_eq(lines, expected, "\n".join(lines))
 	var beta_lines := CampaignUiText.year_report(s, "FN_BETA", result)
@@ -443,7 +443,7 @@ func test_resoconto_delle_fasi_precedenti_resta_uguale(t: TestContext) -> void:
 	s.events.append({"tipo": GameState.EV_MOVED, "anno": 1000, "fazione": "FN_ALPHA", "esercito": 2, "da": "ID_ALTA", "a": "ID_BASSA"})
 	s.events.append(_ev(GameState.EV_BIRTH, {"fazione": "FN_BETA", "nome": "Henry", "ruolo": "erede"}))
 	var lines := CampaignUiText.year_report(s, "FN_ALPHA", {"ok": true, "avvisi": [], "errori": []})
-	t.assert_eq(lines, PackedStringArray(["Esercito 2: da Alta a Bassa."]), "gli eventi altrui non creano intestazioni")
+	t.assert_eq(lines, PackedStringArray(["Flotta di Alpha: da Alta a Bassa."]), "gli eventi altrui non creano intestazioni")
 
 
 func test_resoconto_di_anni_veri_non_ha_righe_grezze(t: TestContext) -> void:

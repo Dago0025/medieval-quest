@@ -321,8 +321,8 @@ static func _block_transport(state: GameState, a: Army, reason: String) -> void:
 		"esercito": a.id,
 		"verso": target,
 		"motivo": reason,
-		"testo": Lang.t("Il trasporto via mare dell'esercito %d di %s da %s a %s e' interrotto (%s): l'esercito resta dov'e'.") % [
-			a.id, SimUtil.faction_label(a.faction), WarProcessor.region_label(state, a.region), WarProcessor.region_label(state, target), reason],
+		"testo": Lang.t("Il trasporto via mare %s da %s a %s è interrotto (%s): l'armata resta dov'è.") % [
+			CampaignUiText.force_of(a.faction, false, "di"), WarProcessor.region_label(state, a.region), WarProcessor.region_label(state, target), reason],
 	})
 
 

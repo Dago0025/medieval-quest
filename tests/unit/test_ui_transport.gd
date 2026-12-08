@@ -164,13 +164,13 @@ func test_testo_dell_evento_di_trasporto_interrotto(t: TestContext) -> void:
 	var e := _ev("EV_TRANSPORT_BLOCKED", {"fazione": "FN_ALPHA", "regione": "ID_PORTA", "esercito": 1, "verso": "ID_FARO", "motivo": "flotta ostile in ID_MARE_DUE"})
 	var text := CampaignUiText.format_event(s, e)
 	t.assert_true(text.begins_with("Trasporto via mare interrotto"), text)
-	t.assert_true(text.contains("esercito 1") and text.contains("Porta") and text.contains("Faro"), text)
+	t.assert_true(text.contains("l'armata di Alpha") and text.contains("Porta") and text.contains("Faro"), text)
 	t.assert_true(text.contains("flotta ostile in ID_MARE_DUE"), text)
 	var sea_move := _ev("EV_MOVED", {"esercito": 1, "fazione": "FN_ALPHA", "da": "ID_PORTA", "a": "ID_FARO", "via_mare": true, "catena": ["ID_MARE_UNO", "ID_MARE_DUE"]})
 	var moved_text := CampaignUiText.format_event(s, sea_move)
 	t.assert_true(moved_text.contains("via mare") and moved_text.contains("ID_MARE_UNO > ID_MARE_DUE"), moved_text)
 	var walk := _ev("EV_MOVED", {"esercito": 3, "fazione": "FN_ALPHA", "da": "ID_ENTRO", "a": "ID_PORTA"})
-	t.assert_eq(CampaignUiText.format_event(s, walk), "Esercito 3: da Entro a Porta.", "il movimento normale non cambia")
+	t.assert_eq(CampaignUiText.format_event(s, walk), "Armata di Alpha: da Entro a Porta.", "il movimento normale non cambia")
 
 
 func test_descrizione_dell_esercito_con_trasporto(t: TestContext) -> void:

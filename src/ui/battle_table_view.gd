@@ -386,7 +386,7 @@ func _refresh_left() -> void:
 			if u.army_number == n + 1 and not _placement.has(u.key()):
 				left += 1
 		var who := _state.commander_of(armies[n].id)
-		var name := who.full_name() if who != null else Lang.t("Esercito %d") % armies[n].id
+		var name := who.full_name() if who != null else CampaignUiText.army_title(armies[n])
 		var number := n + 1
 		var tab := _chip("%s · %s\n%s" % [CampaignUiBattle.roman(number), name, Lang.t("%d da schierare") % left], _tab == number, func() -> void:
 			_tab = number
@@ -1126,7 +1126,7 @@ func _right_play(box: VBoxContainer) -> void:
 		var armies := _pending.armies_of(faction)
 		for i in armies.size():
 			var who := _state.commander_of(armies[i].id)
-			var short := (who.forename if who.forename != "" else who.full_name()) if who != null else Lang.t("Esercito %d") % armies[i].id
+			var short := (who.forename if who.forename != "" else who.full_name()) if who != null else Lang.t("Armata")
 			var hold := _army_hold(side, i + 1)
 			var row := _hbox(8)
 			var l := _text("%s · %s" % [CampaignUiBattle.roman(i + 1), short], 13, FAINT)

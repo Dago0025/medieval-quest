@@ -1224,6 +1224,7 @@ func _start_game() -> bool:
 	for problem in _rules.errors:
 		push_warning(problem)
 	_player_id = SimUtil.norm(GameLaunch.faction if GameLaunch.faction != "" else Settings.PLAYER_FACTION)
+	CampaignUiText.viewer = _player_id   # armate proprie col nome del comandante (08/12/2026)
 	# Nomi, re ed eroi famosi dal file indicato dallo startpos (SetNameData), altrimenti quello della XL.
 	var names_file := _data.name_data_basename()
 	if names_file == "":
@@ -1239,6 +1240,7 @@ func _start_game() -> bool:
 		if _state.difficulty == "":
 			_state.difficulty = _difficulty()   # salvataggi di prima: la difficolta' attuale (vantaggi dell'IA dichiarati)
 		_player_id = _saved_player(_state, _player_id)
+		CampaignUiText.viewer = _player_id   # armate proprie col nome del comandante (08/12/2026)
 		_proposal_queue = CampaignUiProposals.queue_ids(_state, _player_id)
 		_prisoner_queue = CampaignUiPrisoners.queue_ids(_state, _player_id)
 		_site_choice_queue = CampaignUiSites.queue_ids(_state, _player_id)
@@ -1873,6 +1875,7 @@ func _confirm_ask(title: String, text: String, ok_text: String, cancel_text: Str
 		_confirm_cancel.pressed.connect(_confirm_close)
 		row.add_child(_confirm_cancel)
 		_confirm_ok = _make_button(Lang.t("Conferma"))
+		UiTheme.style_primary(_confirm_ok)
 		_confirm_ok.pressed.connect(_on_confirm_ok)
 		row.add_child(_confirm_ok)
 	_confirm_title.text = title
@@ -1982,6 +1985,7 @@ func _load_named_now(save_name: String) -> void:
 	if _state.difficulty == "":
 		_state.difficulty = _difficulty()   # salvataggi di prima: la difficolta' attuale (vantaggi dell'IA dichiarati)
 	_player_id = _saved_player(_state, _player_id)
+	CampaignUiText.viewer = _player_id   # armate proprie col nome del comandante (08/12/2026)
 	if not _mark_player():
 		return
 	_events_panel.visible = false
@@ -2295,7 +2299,7 @@ func _refresh_army_panel() -> void:
 	_refresh_castle_button(army, mine)
 	_army_target_button.visible = mine and army.is_crusade()
 	if _army_target_button.visible:
-		_army_target_button.tooltip_text = Lang.t("Elenco dei bersagli validi dell'%s, con proprietario e motivo. Senza bersaglio, il clic destro su una regione lo sceglie.") % CampaignUiText.army_title(army).to_lower()
+		_army_target_button.tooltip_text = Lang.t("Elenco dei bersagli validi %s, con proprietario e motivo. Senza bersaglio, il clic destro su una regione lo sceglie.") % CampaignUiText.force(army, _state, "di")
 	_refresh_split_controls(army, mine)
 	_army_panel.visible = true
 
@@ -2430,7 +2434,7 @@ func _set_commander(character_id: int) -> void:
 	var r := GameCommands.set_commander(_state, _player_id, army.id, character_id)
 	if bool(r["ok"]):
 		var chosen := _state.character(character_id)
-		var text := Lang.t("%s guida ora %s.") % [chosen.full_name() if chosen != null else Lang.t("Il personaggio"), CampaignUiText.army_title(army).to_lower()]
+		var text := Lang.t("%s guida ora quest'armata.") % (chosen.full_name() if chosen != null else Lang.t("Il personaggio"))
 		var previous := _state.character(int(r.get("precedente", 0)))
 		if previous != null:
 			text += Lang.t(" %s lascia il comando.") % previous.full_name()
@@ -2562,7 +2566,7 @@ func _refresh_split_controls(army: Army, mine: bool) -> void:
 	_refresh_dismiss_controls(army)
 	_army_partner_select.clear()
 	for other in GameCommands.merge_partners(_state, _player_id, army.id):
-		_army_partner_select.add_item(Lang.t("%s (%d pile)") % [CampaignUiText.army_title(other), other.stacks.size()])
+		_army_partner_select.add_item(Lang.t("%s (%d pile)") % [CampaignUiText.army_title(other, _state), other.stacks.size()])
 		_army_partner_select.set_item_metadata(_army_partner_select.item_count - 1, other.id)
 	_army_partner_select.disabled = _army_partner_select.item_count == 0
 	if _army_partner_select.item_count == 0:
@@ -2754,7 +2758,7 @@ func _on_commander_chosen(index: int, options: OptionButton) -> void:
 	var r := GameCommands.set_commander(_state, _player_id, army.id, character_id)
 	if bool(r["ok"]):
 		var chosen := _state.character(character_id)
-		var text := Lang.t("%s guida ora %s.") % [chosen.full_name() if chosen != null else Lang.t("Il personaggio"), CampaignUiText.army_title(army).to_lower()]
+		var text := Lang.t("%s guida ora quest'armata.") % (chosen.full_name() if chosen != null else Lang.t("Il personaggio"))
 		var previous := _state.character(int(r.get("precedente", 0)))
 		if previous != null:
 			text += Lang.t(" %s lascia il comando.") % previous.full_name()
@@ -2825,9 +2829,9 @@ func _toggle_castle(army: Army) -> void:
 	var r := _call_command(command, [_state, _player_id, army.id])
 	if bool(r.get("ok", false)):
 		if command == "enter_castle":
-			_toast_show(Lang.t("%s si barrica nel castello.") % CampaignUiText.army_title(army))
+			_toast_show(Lang.t("%s si barrica nel castello.") % CampaignUiText.cap(CampaignUiText.force(army, _state)))
 		else:
-			_toast_show(Lang.t("%s esce dal castello.") % CampaignUiText.army_title(army))
+			_toast_show(Lang.t("%s esce dal castello.") % CampaignUiText.cap(CampaignUiText.force(army, _state)))
 	else:
 		_toast_show(str(r.get("errore", Lang.t("Ordine non possibile."))))
 	_rebuild_markers()
@@ -2849,14 +2853,14 @@ func _on_assault_pressed() -> void:
 		var cancelled := _call_command("cancel_assault", [_state, _player_id, army.id])
 		if bool(cancelled.get("ok", false)):
 			_assault_local.erase(army.id)
-			_toast_show(Lang.t("Assalto annullato: %s resta ad assediare.") % CampaignUiText.army_title(army))
+			_toast_show(Lang.t("Assalto annullato: %s resta ad assediare.") % CampaignUiText.force(army, _state))
 		else:
 			_toast_show(str(cancelled.get("errore", Lang.t("Impossibile annullare l'assalto."))))
 	else:
 		var ordered := _call_command("order_assault", [_state, _player_id, army.id])
 		if bool(ordered.get("ok", false)):
 			_assault_local[army.id] = true
-			_toast_show(Lang.t("%s assalterà il castello a fine anno.") % CampaignUiText.army_title(army))
+			_toast_show(Lang.t("%s assalterà il castello a fine anno.") % CampaignUiText.cap(CampaignUiText.force(army, _state)))
 		else:
 			_toast_show(str(ordered.get("errore", Lang.t("Assalto non possibile."))))
 	_rebuild_markers()
@@ -2957,11 +2961,11 @@ func _drop_army(army: Army, screen: Vector2, foot: Vector2) -> void:
 		var r := _call_command("order_merge", [_state, _player_id, army.id, target.id])
 		if bool(r.get("ok", false)):
 			if bool(r.get("subito", false)):
-				_toast_show(Lang.t("%s si unisce a %s.") % [CampaignUiText.army_title(army), CampaignUiText.army_title(target)])
+				_toast_show(Lang.t("%s si unisce %s.") % [CampaignUiText.cap(CampaignUiText.force(army, _state)), CampaignUiText.force(target, _state, "a")])
 				if _selected_army == army.id:
 					_selected_army = target.id
 			else:
-				_toast_show(Lang.t("%s raggiunge %s a %s e vi si unirà all'arrivo, se c'è posto.") % [CampaignUiText.army_title(army), CampaignUiText.army_title(target), CampaignUiText.region_name(_state, target.region)])
+				_toast_show(Lang.t("%s raggiunge %s a %s e vi si unirà all'arrivo, se c'è posto.") % [CampaignUiText.cap(CampaignUiText.force(army, _state)), CampaignUiText.force(target, _state), CampaignUiText.region_name(_state, target.region)])
 		else:
 			_toast_show(CampaignUiText.order_error_text(_state, str(r.get("errore", Lang.t("Unione non possibile.")))))
 		_rebuild_markers()
@@ -2990,7 +2994,7 @@ func _drop_army(army: Army, screen: Vector2, foot: Vector2) -> void:
 		if army.in_castle:
 			# fuori dal castello, nella stessa regione: la guarnigione esce (se non e' assediata)
 			if _state.is_besieged(army.region):
-				_toast_show(Lang.t("%s è assediato e non può uscire dal castello.") % CampaignUiText.army_title(army))
+				_toast_show(Lang.t("%s è assediata e non può uscire dal castello.") % CampaignUiText.cap(CampaignUiText.force(army, _state)))
 				return
 			_toggle_castle(army)
 		_place_piece("esercito", army.id, foot)
@@ -3016,7 +3020,7 @@ func _drop_on_castle(army: Army, region_id: String) -> void:
 		CampaignUiCastle.VAI_E_BARRICATI:
 			var r := _call_command("order_garrison_move", [_state, _player_id, army.id, region_id])
 			if bool(r.get("ok", false)):
-				_toast_show(Lang.t("%s va a %s e a fine anno si barrica nel castello con le unità che ci stanno.") % [CampaignUiText.army_title(army), where])
+				_toast_show(Lang.t("%s va a %s e a fine anno si barrica nel castello con le unità che ci stanno.") % [CampaignUiText.cap(CampaignUiText.force(army, _state)), where])
 			else:
 				_toast_show(CampaignUiText.order_error_text(_state, str(r.get("errore", Lang.t("Ordine non possibile.")))))
 		CampaignUiCastle.ASSEDIO:
@@ -3026,7 +3030,7 @@ func _drop_on_castle(army: Army, region_id: String) -> void:
 			var ordered := _call_command("order_assault", [_state, _player_id, army.id])
 			if bool(ordered.get("ok", false)):
 				_assault_local[army.id] = true
-				_toast_show(Lang.t("%s assalterà il castello di %s a fine anno.") % [CampaignUiText.army_title(army), where])
+				_toast_show(Lang.t("%s assalterà il castello di %s a fine anno.") % [CampaignUiText.cap(CampaignUiText.force(army, _state)), where])
 			else:
 				_toast_show(str(ordered.get("errore", Lang.t("Assalto non possibile."))))
 		_:
@@ -3041,7 +3045,7 @@ func _garrison_here(army: Army) -> void:
 	var r := _call_command("garrison_castle", [_state, _player_id, army.id])
 	if bool(r.get("ok", false)):
 		var outside := int(r.get("fuori", 0))
-		var text := Lang.t("%s si barrica nel castello") % CampaignUiText.army_title(army)
+		var text := Lang.t("%s si barrica nel castello") % CampaignUiText.cap(CampaignUiText.force(army, _state))
 		if outside > 0:
 			text += Lang.t(" con %d unità: le altre %d restano fuori, non c'è posto.") % [int(r.get("dentro", 0)), outside]
 		else:
@@ -3821,7 +3825,7 @@ func _refresh_review() -> void:
 	if _region_card != null:
 		_region_card.visible = false
 	if army != null:
-		title = CampaignUiText.army_title(army)
+		title = CampaignUiText.army_title(army, _state)
 		var who := CampaignUiText.commander_caption(_state, army)
 		if who != "":
 			title += " · %s" % who
@@ -3839,7 +3843,7 @@ func _refresh_review() -> void:
 		# eserciti altrui senza informazioni di una spia (18/11/2026): solo una stima, niente carte ne' comandante
 		var known := SpyIntel.knows_army(_state, _player_id, army)
 		if not known:
-			title = CampaignUiText.army_title(army)
+			title = CampaignUiText.army_title(army, _state)
 			lines.append(CampaignUiText.army_estimate(army))
 		for i in (army.stacks.size() if known else 0):
 			var st := army.stacks[i]
@@ -3895,7 +3899,7 @@ func _refresh_review() -> void:
 			var card_item := {"immagine": card, "misura": OriginalHud.CASTLE_CARD, "didascalia": str(c["uomini"]),
 				"armi": int(c.get("armi", 0)), "armatura": int(c.get("armatura", 0)),
 				"suggerimento": Lang.t("%s\n%d uomini · valore %d\n%s\nClic: scheda dell'unità") % [CampaignUiText.unit_name(str(c["unita"])), int(c["uomini"]), int(c["valore"]),
-					CampaignUiText.army_title(owner_army) if owner_army != null else ""]}
+					CampaignUiText.army_title(owner_army, _state) if owner_army != null else ""]}
 			_add_commander_badge(card_item, owner_army, int(c["pila"]))
 			items.append(card_item)
 			_review_cards.append(c)
@@ -3984,7 +3988,7 @@ func _commander_info(army: Army) -> Dictionary:
 			# flotta: l'ammiraglio con il suo ritratto (richiesta di Federico del 29/11/2026: «la foto degli ammiragli non si vede»)
 			var adm_tex := PortraitArt.admiral_portrait(_data, army) if AssetLibrary.is_available() else null
 			var adm_name := str(army.admiral.get("nome", ""))   # il nome dato alla flotta (Admirals.new_admiral), lo stesso del titolo
-			return {"ritratto": adm_tex, "nome": adm_name if adm_name != "" else CampaignUiText.army_title(army),
+			return {"ritratto": adm_tex, "nome": adm_name if adm_name != "" else CampaignUiText.army_title(army, _state),
 				"stelle": Admirals.stars(_state, army), "righe": lines, "stato": _army_status(army)}
 		return {}
 	var tex := PortraitArt.portrait(_data, c) if AssetLibrary.is_available() else null
@@ -4330,13 +4334,13 @@ func _show_admiral_sheet_modern(army: Army) -> void:
 	names.add_child(kicker)
 	var title := Label.new()
 	var name := str(army.admiral.get("nome", ""))
-	title.text = name if name != "" else CampaignUiText.army_title(army)
+	title.text = name if name != "" else CampaignUiText.army_title(army, _state)
 	title.theme_type_variation = "Title"
 	title.add_theme_font_size_override("font_size", 40)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	names.add_child(title)
 	var sub := Label.new()
-	sub.text = "%s · %d %s · %s" % [CampaignUiText.army_title(army), army.stack_count(), Lang.t("nave") if army.stack_count() == 1 else Lang.t("navi"),
+	sub.text = "%s · %d %s · %s" % [CampaignUiText.army_title(army, _state), army.stack_count(), Lang.t("nave") if army.stack_count() == 1 else Lang.t("navi"),
 		CampaignUiText.region_name(_state, army.region)]
 	sub.add_theme_font_size_override("font_size", 15)
 	sub.add_theme_color_override("font_color", UiTheme.INK_FAINT)
@@ -4351,7 +4355,7 @@ func _show_admiral_sheet_modern(army: Army) -> void:
 	for pair in [[Lang.t("Battaglie vinte"), int(army.admiral.get("vinte", 0))], [Lang.t("Battaglie perse"), int(army.admiral.get("perse", 0))]]:
 		var tile := PanelContainer.new()
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(1.0, 0.98, 0.92, 0.55)
+		sb.bg_color = Color(1.0, 0.925, 0.745, 0.05)
 		sb.border_color = Color(UiTheme.LEATHER, 0.35)
 		sb.set_border_width_all(1)
 		sb.set_corner_radius_all(10)
@@ -4368,7 +4372,7 @@ func _show_admiral_sheet_modern(army: Army) -> void:
 		var lb := Label.new()
 		lb.text = str(pair[0]).to_upper()
 		lb.add_theme_font_size_override("font_size", 12)
-		lb.add_theme_color_override("font_color", Color("6b5438"))
+		lb.add_theme_color_override("font_color", Color("bfae88"))
 		v.add_child(lb)
 		var val := Label.new()
 		val.text = str(pair[1])
@@ -4540,7 +4544,7 @@ func _toggle_rulers() -> void:
 			_rulers_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			_rulers_note.theme_type_variation = "Caption"
 			_rulers_note.add_theme_font_size_override("font_size", 12)
-			_rulers_note.add_theme_color_override("font_color", Color("6b5438"))
+			_rulers_note.add_theme_color_override("font_color", Color("bfae88"))
 			titles.add_child(_rulers_note)
 			var title := Label.new()
 			title.text = Lang.t("Sala dei regnanti")
@@ -4765,7 +4769,7 @@ func _ruler_card_modern(e: Dictionary, featured: bool) -> Control:
 	card.tooltip_text = Lang.t("%s\n%s\nClic: la scheda con il ritratto") % [str(e["nome"]), str(e["nome_fazione"])]
 	var radius := 14 if featured else 12
 	var back := StyleBoxFlat.new()
-	back.bg_color = Color("1d140c") if featured else Color("f6eedb")   # opaco: con clip_children l'alfa del fondo velerebbe il ritratto
+	back.bg_color = Color("1d140c") if featured else Color("2a1f15")   # opaco: con clip_children l'alfa del fondo velerebbe il ritratto
 	back.set_corner_radius_all(radius)
 	back.anti_aliasing = true
 	if featured:
@@ -4843,13 +4847,13 @@ func _ruler_card_modern(e: Dictionary, featured: bool) -> Control:
 	var facts := Label.new()
 	facts.text = Lang.t("%d anni · %d %s") % [int(e["eta"]), int(e["province"]), Lang.t("provincia") if int(e["province"]) == 1 else Lang.t("province")]
 	facts.add_theme_font_size_override("font_size", 13 if not featured else 14)
-	facts.add_theme_color_override("font_color", Color("cdbb94") if featured else Color("5e4a33"))
+	facts.add_theme_color_override("font_color", Color("cdbb94") if featured else Color("bfae88"))
 	facts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	lines.add_child(facts)
 	var relation := Label.new()
 	relation.text = Lang.t("Voi") if tone == "proprio" else str(e["rapporto"])
 	relation.add_theme_font_size_override("font_size", 13)
-	var fill := {"guerra": Color("8f2219"), "alleato": Color("2f6b2a"), "proprio": Color("e3c06f")}.get(tone, Color(0.55, 0.41, 0.22, 0.22)) as Color
+	var fill := {"guerra": Color("8f2219"), "alleato": Color("2f6b2a"), "proprio": Color("e3c06f")}.get(tone, Color(0.79, 0.64, 0.36, 0.22)) as Color
 	var pill := StyleBoxFlat.new()
 	pill.bg_color = fill
 	pill.set_corner_radius_all(11)
@@ -4868,7 +4872,7 @@ func _ruler_card_modern(e: Dictionary, featured: bool) -> Control:
 	var rim := Panel.new()
 	var rim_sb := StyleBoxFlat.new()
 	rim_sb.draw_center = false
-	rim_sb.border_color = Color("a5781f") if featured else Color(0.55, 0.41, 0.22, 0.4)
+	rim_sb.border_color = Color("a5781f") if featured else Color(0.79, 0.64, 0.36, 0.4)
 	rim_sb.set_border_width_all(1)
 	rim_sb.set_corner_radius_all(radius)
 	rim_sb.anti_aliasing = true
@@ -4877,7 +4881,7 @@ func _ruler_card_modern(e: Dictionary, featured: bool) -> Control:
 	card.add_child(rim)
 	if not featured:
 		card.mouse_entered.connect(func() -> void: rim_sb.border_color = Color("a5781f"))
-		card.mouse_exited.connect(func() -> void: rim_sb.border_color = Color(0.55, 0.41, 0.22, 0.4))
+		card.mouse_exited.connect(func() -> void: rim_sb.border_color = Color(0.79, 0.64, 0.36, 0.4))
 	return card
 
 
@@ -4957,7 +4961,7 @@ func _add_castle_section(province: ProvinceState) -> void:
 func _castle_army_row(army: Army, inside: bool) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	var label := Label.new()
-	label.text = Lang.t("%s · %d unità, %d uomini%s") % [CampaignUiText.army_title(army), army.stack_count(), army.men_total(), "" if inside else Lang.t(" (fuori)")]
+	label.text = Lang.t("%s · %d unità, %d uomini%s") % [CampaignUiText.army_title(army, _state), army.stack_count(), army.men_total(), "" if inside else Lang.t(" (fuori)")]
 	label.clip_text = true
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.tooltip_text = label.text
@@ -5059,19 +5063,19 @@ func _order_army_to(army: Army, region_id: String, confirmed: bool = false, note
 		if bool(r.get("via_mare", false)):
 			var chain_text := CampaignUiText.chain_names(_state, r.get("catena", []))
 			if attack:
-				_toast_show(Lang.t("%s: sbarco ostile a %s via mare (%s); la guerra si dichiara a fine anno.") % [CampaignUiText.army_title(army), name_text, chain_text])
+				_toast_show(Lang.t("%s: sbarco ostile a %s via mare (%s); la guerra si dichiara a fine anno.") % [CampaignUiText.army_title(army, _state), name_text, chain_text])
 			else:
-				_toast_show(Lang.t("%s: trasporto via mare verso %s (%s).") % [CampaignUiText.army_title(army), name_text, chain_text])
+				_toast_show(Lang.t("%s: trasporto via mare verso %s (%s).") % [CampaignUiText.army_title(army, _state), name_text, chain_text])
 		elif path.size() > 1:
 			var reach := Combat.fleet_range(_state, army)
-			_toast_show(Lang.t("%s: rotta verso %s, %d zone di mare (%d all'anno: %s).") % [CampaignUiText.army_title(army), name_text, path.size(), reach,
+			_toast_show(Lang.t("%s: rotta verso %s, %d zone di mare (%d all'anno: %s).") % [CampaignUiText.army_title(army, _state), name_text, path.size(), reach,
 				Lang.t("arriva a fine anno") if path.size() <= reach else Lang.t("%d anni") % ceili(float(path.size()) / float(reach))])
 		elif attack:
-			_toast_show(Lang.t("%s: attacco a %s (la guerra si dichiara a fine anno).") % [CampaignUiText.army_title(army), name_text])
+			_toast_show(Lang.t("%s: attacco a %s (la guerra si dichiara a fine anno).") % [CampaignUiText.army_title(army, _state), name_text])
 		elif lifts_siege:
-			_toast_show(Lang.t("%s: movimento verso %s, l'assedio sarà tolto.") % [CampaignUiText.army_title(army), name_text])
+			_toast_show(Lang.t("%s: movimento verso %s, l'assedio sarà tolto.") % [CampaignUiText.army_title(army, _state), name_text])
 		else:
-			_toast_show(Lang.t("%s: movimento verso %s.") % [CampaignUiText.army_title(army), name_text])
+			_toast_show(Lang.t("%s: movimento verso %s.") % [CampaignUiText.army_title(army, _state), name_text])
 	else:
 		_toast_show(CampaignUiText.order_error_text(_state, str(r["errore"])))
 	if bool(r["ok"]) and note != "":
@@ -5447,7 +5451,7 @@ func _portrait_sheet(panel: PanelContainer, box: VBoxContainer, tex: Texture2D, 
 	if outer != null:
 		for side in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
 			outer.add_theme_constant_override(side, 0)
-	var sheet := UiTheme._panel_box(14, 0) as StyleBoxFlat
+	var sheet: StyleBox = GalleriaBox.make(0, false) if UiTheme.modern else UiTheme._panel_box(14, 0)   # le rose stanno nel filo sopra (Filo)
 	if sheet != null:
 		sheet.set_content_margin_all(0)
 		panel.add_theme_stylebox_override("panel", sheet)
@@ -5455,15 +5459,10 @@ func _portrait_sheet(panel: PanelContainer, box: VBoxContainer, tex: Texture2D, 
 		if panel.get_node_or_null("Filo") == null:
 			var rim := Panel.new()   # filo d'ottone sopra il ritratto (i figli ritagliati coprirebbero il bordo)
 			rim.name = "Filo"
-			var rim_sb := StyleBoxFlat.new()
-			rim_sb.draw_center = false
-			rim_sb.border_color = UiTheme.PANEL_EDGE
-			rim_sb.set_border_width_all(UiTheme.PANEL_EDGE_WIDTH)
-			rim_sb.set_corner_radius_all(14)
-			rim_sb.anti_aliasing = true
-			rim.add_theme_stylebox_override("panel", rim_sb)
+			rim.add_theme_stylebox_override("panel", GalleriaBox.rim())   # veste Galleria: filo d'oro e rose dei venti
 			rim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			panel.add_child(rim)
+	UiTheme.window_backdrop(panel, tex)   # prova: il ritratto sfocato sotto il marrone
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 0)
 	box.add_child(row)
@@ -5616,7 +5615,7 @@ func _show_agent_sheet_modern(agent: AgentState) -> void:
 	side.add_child(sl)
 	var box := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(1.0, 0.98, 0.92, 0.5)
+	sb.bg_color = Color(1.0, 0.925, 0.745, 0.05)
 	sb.border_color = Color(UiTheme.LEATHER, 0.45)
 	sb.set_border_width_all(1)
 	sb.set_corner_radius_all(10)
@@ -5907,7 +5906,7 @@ func _style_tab_button(b: Button, active: bool) -> void:
 func _style_tab_button_modern(b: Button, active: bool) -> void:
 	for state in ["normal", "hover", "pressed", "disabled"]:
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(1.0, 0.98, 0.92, 0.35) if state == "hover" and not active else Color(0, 0, 0, 0)
+		sb.bg_color = Color(1.0, 0.925, 0.745, 0.04) if state == "hover" and not active else Color(0, 0, 0, 0)
 		sb.border_color = UiTheme.GOLD_DEEP if active else (Color(UiTheme.GOLD_DEEP, 0.45) if state == "hover" else Color(UiTheme.LEATHER, 0.25))
 		sb.border_width_bottom = 3 if active or state == "hover" else 1
 		sb.corner_radius_top_left = 6
@@ -6396,7 +6395,7 @@ func _add_goods_rows(region: CampaignData.Region) -> void:
 			var head := Label.new()
 			head.text = ("%s · %d" % [str(entry[0]), names.size()]).to_upper()
 			head.add_theme_font_size_override("font_size", 12)
-			head.add_theme_color_override("font_color", Color("6b5438"))
+			head.add_theme_color_override("font_color", Color("bfae88"))
 			_province_box.add_child(head)
 			var pills := UiIcons.pill_flow(str(entry[1]), names)
 			pills.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -7593,15 +7592,17 @@ func _build_history_panel() -> void:
 	_history_text = Label.new()
 	_history_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_history_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_history_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER   # veste Galleria: testo al centro sotto il titolo
 	_history_text.custom_minimum_size = Vector2(240.0, 0.0)
 	_history_scroll.add_child(_history_text)
 	_history_effect = Label.new()
 	_history_effect.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_history_effect.custom_minimum_size = Vector2(240.0, 0.0)
 	_history_effect.add_theme_color_override("font_color", UiTheme.INK_BLUE)
+	_history_effect.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_history_panel.body.add_child(_history_effect)
 	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_END
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 12)
 	_history_panel.body.add_child(row)
 	_history_skip = _make_button(Lang.t("Salta tutte"))
@@ -7609,6 +7610,7 @@ func _build_history_panel() -> void:
 	row.add_child(_history_skip)
 	_history_button = _make_button(Lang.t("Chiudi"))
 	_history_button.pressed.connect(_on_history_close)
+	UiTheme.style_primary(_history_button)
 	row.add_child(_history_button)
 	_alert_marker = AlertMarker.new()
 	_alert_marker.visible = false
@@ -7995,6 +7997,7 @@ func _build_proposal_panel() -> void:
 	var buttons := HBoxContainer.new()
 	box.add_child(buttons)
 	_proposal_accept = _make_button(Lang.t("Accetta"))
+	UiTheme.style_primary(_proposal_accept)
 	_proposal_accept.pressed.connect(_on_proposal_answer.bind(true))
 	buttons.add_child(_proposal_accept)
 	_proposal_refuse = _make_button(Lang.t("Rifiuta"))
@@ -8114,7 +8117,7 @@ func _build_province_modal() -> void:
 		head.add_child(titles)
 		_province_modal_kicker = Label.new()
 		_province_modal_kicker.add_theme_font_size_override("font_size", 12)
-		_province_modal_kicker.add_theme_color_override("font_color", Color("6b5438"))
+		_province_modal_kicker.add_theme_color_override("font_color", Color("bfae88"))
 		titles.add_child(_province_modal_kicker)
 	_province_modal_title = Label.new()
 	_province_modal_title.theme_type_variation = "Title"
@@ -8342,6 +8345,12 @@ func _open_province_modal(tab: int) -> void:
 	GameAudio.play_sfx("pergamena")
 
 
+## Immagine da sfocare sotto la finestra della provincia: il paesaggio della scheda, altrimenti il castello.
+func _province_backdrop(region_id: String, fallback: Texture2D) -> Texture2D:
+	var land := DetailViews.landscape(CampaignUiDetails.landscape_keys(_state, region_id))
+	return land if land != null else fallback
+
+
 func _refresh_province_modal() -> void:
 	var province := _state.province(_selected.id) if _selected != null else null
 	if province == null or province.owner != _player_id:
@@ -8352,6 +8361,7 @@ func _refresh_province_modal() -> void:
 		var card := _region_card_data(_selected)
 		_province_modal_kicker.text = str(card.get("sottotitolo", "")).to_upper()
 		_province_modal_icon.texture = card.get("icona")
+		UiTheme.window_backdrop(_province_modal, _province_backdrop(_selected.id, card.get("icona")))   # prova: immagine sfocata
 		_province_modal_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if AssetLibrary.is_full_building(_province_modal_icon.texture) \
 			else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_refresh_modal_tab_row()
@@ -8597,7 +8607,7 @@ static func _overlay_text(label: Label, enabled: bool) -> void:
 
 
 func _modal_tile(tex: Texture2D, size: Vector2, caption: String, tip: String, enabled: bool, bold_lead: String = "") -> Button:
-	var b := Button.new()
+	var b: Button = TIP_BUTTON.new() if UiTheme.modern else Button.new()
 	b.focus_mode = Control.FOCUS_NONE
 	b.theme_type_variation = "Tile"
 	b.tooltip_text = tip
@@ -8617,7 +8627,7 @@ func _modal_tile(tex: Texture2D, size: Vector2, caption: String, tip: String, en
 		var backdrop := _full_card_backdrop(tex, enabled)
 		b.add_child(backdrop)
 		b.move_child(backdrop, 0)   # sotto le scritte
-		b.add_child(_full_card_rim(b, AssetLibrary.is_full_building(tex)))
+		b.add_child(_full_card_rim(b, true))   # filo d'oro sempre visibile, come gli edifici, anche su unita' e mercenari (Federico, 08/12/2026)
 		col.alignment = BoxContainer.ALIGNMENT_END
 		col.offset_bottom = -7.0
 	elif tex != null:
@@ -8864,7 +8874,7 @@ func _on_hire_mercenary(index: int) -> void:
 	if bool(r["ok"]):
 		GameAudio.play_sfx("soldi")
 		_rebuild_markers()
-	_after_command(r, Lang.t("Mercenari assoldati: %s, nell'esercito %d.") % [CampaignUiText.unit_name(str(r.get("unita", ""))), int(r.get("esercito", 0))])
+	_after_command(r, Lang.t("Mercenari assoldati: %s, %s.") % [CampaignUiText.unit_name(str(r.get("unita", ""))), CampaignUiText.force_id(_state, int(r.get("esercito", 0)), "in")])
 
 
 ## Clic destro su un edificio da costruire: la sua scheda (anche se spento, per vedere che cosa richiede).
@@ -8928,6 +8938,7 @@ func _build_unit_info_panel() -> void:
 	_unit_info_side.clip_contents = true
 	_unit_info_side.visible = false
 	outer.add_child(_unit_info_side)
+
 	var side_back := ColorRect.new()
 	side_back.color = Color("1d140c")
 	side_back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -9137,10 +9148,10 @@ func _set_unit_info_side(tex: Texture2D) -> void:
 	for i in order.size():
 		_unit_info_right.move_child(order[i], i)
 	_unit_info_desc_head.visible = not on
-	# 08/12/2026 (Federico): descrizione in evidenza come una citazione, filo d'oro a sinistra e corsivo
+	# 08/12/2026 (Federico): descrizione in evidenza come una citazione, filo d'oro a sinistra, carattere diritto
 	if on:
 		var q := StyleBoxFlat.new()
-		q.bg_color = Color(1.0, 0.98, 0.92, 0.45)
+		q.bg_color = Color(1.0, 0.925, 0.745, 0.05)
 		q.border_color = UiTheme.GOLD_DEEP
 		q.border_width_left = 3
 		q.corner_radius_top_right = 8
@@ -9150,9 +9161,7 @@ func _set_unit_info_side(tex: Texture2D) -> void:
 		q.content_margin_top = 10
 		q.content_margin_bottom = 10
 		_unit_info_quote.add_theme_stylebox_override("panel", q)
-		var it := UiTheme.italic_font()
-		if it != null:
-			_unit_info_text.add_theme_font_override("font", it)
+		_unit_info_text.remove_theme_font_override("font")   # niente corsivo: si leggeva male (Federico, 08/12/2026)
 		_unit_info_text.add_theme_font_size_override("font_size", 16)
 		_unit_info_text.add_theme_color_override("font_color", UiTheme.INK_TITLE)
 	else:
@@ -9163,7 +9172,7 @@ func _set_unit_info_side(tex: Texture2D) -> void:
 	for side in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
 		_unit_info_margin.add_theme_constant_override(side, 22 if on else (12 if side.ends_with("left") or side.ends_with("right") else 10))
 	if on:
-		var sheet := UiTheme._panel_box(14, 0) as StyleBoxFlat
+		var sheet: StyleBox = GalleriaBox.make(0, false) if UiTheme.modern else UiTheme._panel_box(14, 0)   # le rose stanno nel filo sopra (Filo)
 		if sheet != null:
 			sheet.set_content_margin_all(0)
 			_unit_info_panel.add_theme_stylebox_override("panel", sheet)
@@ -9171,15 +9180,10 @@ func _set_unit_info_side(tex: Texture2D) -> void:
 			if _unit_info_panel.get_node_or_null("Filo") == null:
 				var rim := Panel.new()   # filo d'ottone sopra la card (i figli ritagliati coprirebbero il bordo)
 				rim.name = "Filo"
-				var rim_sb := StyleBoxFlat.new()
-				rim_sb.draw_center = false
-				rim_sb.border_color = UiTheme.PANEL_EDGE
-				rim_sb.set_border_width_all(UiTheme.PANEL_EDGE_WIDTH)
-				rim_sb.set_corner_radius_all(14)
-				rim_sb.anti_aliasing = true
-				rim.add_theme_stylebox_override("panel", rim_sb)
+				rim.add_theme_stylebox_override("panel", GalleriaBox.rim())   # veste Galleria: filo d'oro e rose dei venti
 				rim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				_unit_info_panel.add_child(rim)
+		UiTheme.window_backdrop(_unit_info_panel, tex)   # prova: la card sfocata sotto il marrone
 	else:
 		_unit_info_panel.remove_theme_stylebox_override("panel")
 		_unit_info_panel.clip_children = CanvasItem.CLIP_CHILDREN_DISABLED
@@ -9357,7 +9361,7 @@ func _info_unit_compact(data: Dictionary) -> void:
 			bar.draw_style_box(back, Rect2(Vector2.ZERO, sz))
 			if ratio > 0.0:
 				var fill := StyleBoxFlat.new()
-				fill.bg_color = UiTheme.INK_GOOD if ratio >= 0.75 else (Color("a87a1c") if ratio >= 0.4 else UiTheme.INK_BAD)
+				fill.bg_color = UiTheme.INK_GOOD if ratio >= 0.75 else (Color("d9a23a") if ratio >= 0.4 else UiTheme.INK_BAD)
 				fill.set_corner_radius_all(int(sz.y / 2.0))
 				fill.anti_aliasing = true
 				bar.draw_style_box(fill, Rect2(Vector2.ZERO, Vector2(maxf(sz.y, sz.x * ratio), sz.y))))
@@ -9457,7 +9461,7 @@ func _info_stack_section(stack: Dictionary) -> void:
 	bar.draw.connect(func() -> void:
 		var s := bar.size
 		bar.draw_rect(Rect2(Vector2.ZERO, s), Color(UiTheme.LEATHER, 0.25))
-		bar.draw_rect(Rect2(Vector2.ZERO, Vector2(s.x * ratio, s.y)), UiTheme.INK_GOOD if ratio >= 0.75 else (Color("a87a1c") if ratio >= 0.4 else UiTheme.INK_BAD))
+		bar.draw_rect(Rect2(Vector2.ZERO, Vector2(s.x * ratio, s.y)), UiTheme.INK_GOOD if ratio >= 0.75 else (Color("d9a23a") if ratio >= 0.4 else UiTheme.INK_BAD))
 		bar.draw_rect(Rect2(Vector2.ZERO, s), Color(UiTheme.LEATHER, 0.8), false, 1.0))
 	line.add_child(bar)
 	_unit_info_sections.add_child(line)
@@ -10982,7 +10986,7 @@ func _show_site_sheet_modern(s: LegendarySites.Site) -> void:
 	if outer != null:
 		for side in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
 			outer.add_theme_constant_override(side, 0)
-	var sheet := UiTheme._panel_box(14, 0) as StyleBoxFlat
+	var sheet: StyleBox = GalleriaBox.make(0, false) if UiTheme.modern else UiTheme._panel_box(14, 0)   # le rose stanno nel filo sopra (Filo)
 	if sheet != null:
 		sheet.set_content_margin_all(0)
 		_site_panel.add_theme_stylebox_override("panel", sheet)
@@ -10990,13 +10994,7 @@ func _show_site_sheet_modern(s: LegendarySites.Site) -> void:
 		if _site_panel.get_node_or_null("Filo") == null:
 			var rim := Panel.new()
 			rim.name = "Filo"
-			var rim_sb := StyleBoxFlat.new()
-			rim_sb.draw_center = false
-			rim_sb.border_color = UiTheme.PANEL_EDGE
-			rim_sb.set_border_width_all(UiTheme.PANEL_EDGE_WIDTH)
-			rim_sb.set_corner_radius_all(14)
-			rim_sb.anti_aliasing = true
-			rim.add_theme_stylebox_override("panel", rim_sb)
+			rim.add_theme_stylebox_override("panel", GalleriaBox.rim())   # veste Galleria: filo d'oro e rose dei venti
 			rim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			_site_panel.add_child(rim)
 	_site_box.add_theme_constant_override("separation", 0)
@@ -11009,6 +11007,7 @@ func _show_site_sheet_modern(s: LegendarySites.Site) -> void:
 	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	header.add_child(back)
 	var pic := CampaignUiSites.picture(s.id)
+	UiTheme.window_backdrop(_site_panel, pic)   # prova: la tavola del luogo sfocata sotto il marrone
 	if pic != null:
 		var img := UiTheme.picture(pic, header.custom_minimum_size)
 		img.name = "Immagine"
@@ -11245,6 +11244,7 @@ func _on_site_choice(index: int) -> void:
 # colonna con l'icona, il tempo che manca e la spesa, e sotto gli edifici gia' costruiti. Stessi comandi di prima: clic
 # su una tessera = in coda, clic su una voce della coda = via dalla coda, clic destro = la scheda.
 
+const TIP_BUTTON := preload("res://src/ui/tip_button.gd")   ## tessere con la scheda al passaggio del puntatore (08/12/2026)
 var _modal_detail_icon: TextureRect
 var _modal_detail_title: Label
 var _modal_detail_text: Label
@@ -11287,10 +11287,17 @@ func _modal_grid(left: VBoxContainer, tile_width: float) -> GridContainer:
 	return grid
 
 
-func _modal_detail_panel(box: VBoxContainer) -> void:
+## Riquadro dei dettagli sotto le tessere. Veste moderna (richiesta di Federico dell'08/12/2026: «non ha senso occupi tutto
+## quello spazio»): nessun riquadro, i dettagli compaiono in una piccola scheda vicino al puntatore (TIP_BUTTON); null.
+func _modal_detail_panel(box: VBoxContainer) -> Control:
+	if UiTheme.modern:
+		_modal_detail_icon = null
+		_modal_detail_queue = null
+		_modal_detail_action = null
+		return null
 	var panel := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(1.0, 0.98, 0.92, 0.7)
+	sb.bg_color = Color(1.0, 0.925, 0.745, 0.08)
 	sb.border_color = UiTheme.GOLD_DEEP
 	sb.set_border_width_all(1)
 	sb.set_corner_radius_all(12)
@@ -11334,7 +11341,7 @@ func _modal_detail_panel(box: VBoxContainer) -> void:
 				_modal_detail_action.pressed.emit())
 		row.add_child(queue)
 		_modal_detail_queue = queue
-
+	return panel
 
 func _modal_hover(tile: Button, tex: Texture2D, tip: String) -> void:
 	tile.set_meta("dettaglio", tip)
@@ -11507,7 +11514,7 @@ func _fill_build_tab_modern(province: ProvinceState) -> void:
 	var hint := Label.new()
 	hint.text = Lang.t("Clic: metti in coda · clic destro: scheda")
 	hint.add_theme_font_size_override("font_size", 14)
-	hint.add_theme_color_override("font_color", Color("5e4a33"))
+	hint.add_theme_color_override("font_color", Color("bfae88"))
 	chips_row.add_child(hint)
 	var entries: Array = []
 	for e in all_entries:
@@ -11569,7 +11576,7 @@ func _fill_build_tab_modern(province: ProvinceState) -> void:
 		var level := province.level_of(str(key))
 		var name_text := CampaignUiText.building_name(_state, str(key), level)
 		var tex := _building_icon(str(key), level, province.id)
-		var tile := Button.new()
+		var tile: Button = TIP_BUTTON.new() if UiTheme.modern else Button.new()
 		tile.theme_type_variation = "Tile"
 		tile.custom_minimum_size = Vector2(78, 60)
 		tile.focus_mode = Control.FOCUS_NONE
@@ -11721,8 +11728,7 @@ func _fill_recruit_tab_modern(province: ProvinceState) -> void:
 		if t.get_index() != i:
 			flow.move_child(t, i)
 	_recruit_view["tessere"] = now_tiles
-	_modal_detail_panel(left)
-	_recruit_view["dettagli"] = left.get_child(left.get_child_count() - 1)
+	_recruit_view["dettagli"] = _modal_detail_panel(left)
 	_modal_header(right, Lang.t("In arruolamento (%d/%d)") % [province.unit_queue_load(), _rules.max_unit_queue])
 	var total_years := 0
 	var spent := 0
@@ -11807,7 +11813,7 @@ func _category_chip(text: String, on: bool, action: Callable, small: bool = fals
 func _style_chip(b: Button, active: bool) -> void:
 	for state in ["normal", "hover", "pressed", "disabled"]:
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = UiTheme.BUTTON_BG if active else (Color(1.0, 0.98, 0.92, 0.55) if state != "hover" else Color(1.0, 0.99, 0.95, 0.95))
+		sb.bg_color = UiTheme.BUTTON_BG if active else (Color(1.0, 0.925, 0.745, 0.05) if state != "hover" else Color(1.0, 0.925, 0.745, 0.12))
 		sb.border_color = UiTheme.PANEL_BORDER if state != "hover" else UiTheme.GOLD_DEEP
 		sb.set_border_width_all(1)
 		sb.set_corner_radius_all(16)
@@ -11937,7 +11943,7 @@ func _show_character_info_modern(c: Character) -> void:
 	if not extra.is_empty():
 		var box := PanelContainer.new()
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(1.0, 0.98, 0.92, 0.5)
+		sb.bg_color = Color(1.0, 0.925, 0.745, 0.05)
 		sb.border_color = Color(UiTheme.LEATHER, 0.45)
 		sb.set_border_width_all(1)
 		sb.set_corner_radius_all(10)
@@ -12026,7 +12032,7 @@ func _trait_chip(text: String) -> Label:
 	l.text = text
 	l.add_theme_font_size_override("font_size", 14)
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("f3e2a6")
+	sb.bg_color = Color(0.79, 0.64, 0.36, 0.18)   # veste Galleria: pillola d'oro velata, testo oro chiaro
 	sb.border_color = UiTheme.GOLD_DEEP
 	sb.set_border_width_all(1)
 	sb.set_corner_radius_all(12)
@@ -12035,7 +12041,7 @@ func _trait_chip(text: String) -> Label:
 	sb.content_margin_top = 2
 	sb.content_margin_bottom = 3
 	l.add_theme_stylebox_override("normal", sb)
-	l.add_theme_color_override("font_color", Color("4a3410"))
+	l.add_theme_color_override("font_color", UiTheme.INK_TITLE)
 	return l
 
 
@@ -12083,11 +12089,14 @@ func _place_detail_panel(panel: Control, size: Vector2) -> void:
 
 
 func _detail_shell(panel: PanelContainer) -> void:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = UiTheme.PAPER
-	sb.set_corner_radius_all(UiTheme.PANEL_RADIUS)
-	sb.anti_aliasing = true
-	panel.add_theme_stylebox_override("panel", sb)
+	if UiTheme.modern:
+		panel.add_theme_stylebox_override("panel", GalleriaBox.make(0, false))   # rose e filo nel «Filo» sopra (add_rim)
+	else:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = UiTheme.PAPER
+		sb.set_corner_radius_all(UiTheme.PANEL_RADIUS)
+		sb.anti_aliasing = true
+		panel.add_theme_stylebox_override("panel", sb)
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
 
@@ -12161,6 +12170,7 @@ func _show_province_sheet() -> void:
 	var level := province.level_of(c.castle_family)
 	var castle_icon: Texture2D = _building_icon(c.castle_family, level, region_id) if level > 0 else null
 	col.add_child(DetailViews.province_header(d, size.x, castle_icon, act))
+	UiTheme.window_backdrop(_province_sheet, DetailViews.landscape(d.get("paesaggi", PackedStringArray())))   # prova: il paesaggio sfocato
 	# schede e comandi
 	var bar := HBoxContainer.new()
 	bar.add_theme_constant_override("separation", 4)
@@ -12192,7 +12202,7 @@ func _show_province_sheet() -> void:
 		var train := DetailViews.button(Lang.t("Arruola"), func() -> void: _open_province_modal(1), false, 36)
 		bar.add_child(train)
 	var line := ColorRect.new()
-	line.color = Color(0.55, 0.41, 0.22, 0.4)
+	line.color = Color(0.79, 0.64, 0.36, 0.4)
 	line.custom_minimum_size = Vector2(0, 1)
 	col.add_child(line)
 	var scroll := ScrollContainer.new()
@@ -12326,7 +12336,7 @@ func _refresh_diplomacy_modern() -> void:
 	close.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(close)
 	var line := ColorRect.new()
-	line.color = Color(0.55, 0.41, 0.22, 0.4)
+	line.color = Color(0.79, 0.64, 0.36, 0.4)
 	line.custom_minimum_size = Vector2(0, 1)
 	col.add_child(line)
 	var body_h := size.y - 82.0
@@ -12417,7 +12427,7 @@ func _refresh_diplomacy_modern() -> void:
 	if shown.is_empty():
 		list.add_child(DetailViews.label(Lang.t("Nessuna fazione in questo gruppo."), 15, UiTheme.INK_FAINT))
 	var sep := ColorRect.new()
-	sep.color = Color(0.55, 0.41, 0.22, 0.35)
+	sep.color = Color(0.79, 0.64, 0.36, 0.35)
 	sep.custom_minimum_size = Vector2(1, body_h)
 	cols.add_child(sep)
 	# scheda della fazione
@@ -12760,12 +12770,15 @@ func _province_tab_castle(holder: Control, province: ProvinceState) -> void:
 		acol.add_child(_province_agent_card(a))
 
 
+const ARMY_STRIP_RADIUS := 6   ## angoli della fila di carte delle unita' nella carta di un esercito (08/12/2026)
+
+
 ## Carta di un esercito: ritratto del comandante, nome, forze, le carte delle unita' e i comandi.
 func _province_army_card(army: Army, inside: bool) -> Control:
 	var p := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(1.0, 0.98, 0.92, 0.55)
-	sb.border_color = Color(0.55, 0.41, 0.22, 0.35)
+	sb.bg_color = Color(1.0, 0.925, 0.745, 0.05)
+	sb.border_color = Color(0.79, 0.64, 0.36, 0.35)
 	sb.set_border_width_all(1)
 	sb.set_corner_radius_all(10)
 	sb.set_content_margin_all(10)
@@ -12785,21 +12798,36 @@ func _province_army_card(army: Army, inside: bool) -> Control:
 	var title := HBoxContainer.new()
 	title.add_theme_constant_override("separation", 8)
 	col.add_child(title)
-	var name := DetailViews.label(CampaignUiText.army_title(army), 16, UiTheme.INK, true)
+	var name := DetailViews.label(CampaignUiText.army_title(army, _state), 16, UiTheme.INK, true)
 	name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.add_child(name)
 	if army.faction != _player_id:
 		title.add_child(UiTheme.shield(army.faction, Vector2(20, 24)))
 	col.add_child(DetailViews.label((Lang.t("1 unità") if army.stack_count() == 1 else Lang.t("%d unità") % army.stack_count()) + " · " + Lang.t("%s uomini") % CampaignUiText.thousands(army.men_total()), 13, UiTheme.INK_FAINT))
-	var cards := HFlowContainer.new()
-	cards.add_theme_constant_override("h_separation", 3)
-	cards.add_theme_constant_override("v_separation", 3)
-	col.add_child(cards)
+	# carte accostate senza spazi, angoli stondati solo a inizio e fine della fila (richiesta di Federico dell'08/12/2026):
+	# la striscia fa da maschera (CLIP_CHILDREN_ONLY) e non si disegna
+	var strip := PanelContainer.new()
+	strip.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	strip.mouse_filter = Control.MOUSE_FILTER_PASS
+	var strip_sb := StyleBoxFlat.new()
+	strip_sb.bg_color = Color.WHITE
+	strip_sb.set_corner_radius_all(ARMY_STRIP_RADIUS)
+	strip_sb.anti_aliasing = true
+	strip.add_theme_stylebox_override("panel", strip_sb)
+	strip.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+	col.add_child(strip)
+	var cards := GridContainer.new()
+	cards.columns = maxi(1, mini(army.stacks.size(), 20))
+	cards.add_theme_constant_override("h_separation", 0)
+	cards.add_theme_constant_override("v_separation", 0)
+	strip.add_child(cards)
 	for i in mini(army.stacks.size(), 20):
 		var s := army.stacks[i]
 		var tex := PieceArt.unit_card(_data, army.faction, s.unit_id) if AssetLibrary.is_available() else null
 		var card := UiTheme.picture(tex, Vector2(30, 40))
+		card.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED   # riempie il riquadro: nessuno spazio tra le carte
+		card.material = null
 		card.tooltip_text = "%s · %d" % [CampaignUiPapacy.queue_label(_state, s.unit_id), s.men]
 		card.mouse_filter = Control.MOUSE_FILTER_PASS
 		cards.add_child(card)
@@ -12831,8 +12859,8 @@ func _province_army_card(army: Army, inside: bool) -> Control:
 func _province_agent_card(a: AgentState) -> Control:
 	var p := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(1.0, 0.98, 0.92, 0.55)
-	sb.border_color = Color(0.55, 0.41, 0.22, 0.35)
+	sb.bg_color = Color(1.0, 0.925, 0.745, 0.05)
+	sb.border_color = Color(0.79, 0.64, 0.36, 0.35)
 	sb.set_border_width_all(1)
 	sb.set_corner_radius_all(10)
 	sb.set_content_margin_all(10)
@@ -12964,20 +12992,7 @@ func _province_tab_government(holder: Control, province: ProvinceState) -> void:
 			var lv := level
 			chip.pressed.connect(func() -> void: _on_tax_selected(lv))
 			chips.add_child(chip)
-	# cariche di corte (sezioni di sempre)
-	if own and dynasty:
-		var ocol := VBoxContainer.new()
-		ocol.add_theme_constant_override("separation", 6)
-		var obox := DetailViews.box(12)
-		obox.add_child(ocol)
-		var saved := _province_box
-		_province_box = ocol
-		_add_offices_section(province)
-		_province_box = saved
-		if ocol.get_child_count() > 0:
-			left.add_child(obox)
-		else:
-			obox.free()
+	# cariche di Stato: non piu' qui (richiesta di Federico dell'08/12/2026): si concedono dalla sala del consiglio della Corte
 	# lealta'
 	var st := CampaignUiText.loyalty_status(_state, province)
 	var d := CampaignUiDetails.province_overview(_state, _player_id, province.id)
@@ -13069,7 +13084,7 @@ func _province_tab_buildings(holder: Control, province: ProvinceState) -> void:
 			var label := CampaignUiText.building_label(str(fam), lvl)
 			item.tooltip_text = Lang.t("%s\nClic: la scheda dell'edificio") % label
 			item.add_child(UiTheme.building_picture(_building_icon(str(fam), lvl, province.id), Vector2(112, 100)))
-			var nl := DetailViews.label(label, 13, Color("3d2b1a"))
+			var nl := DetailViews.label(label, 13, Color("efe3c4"))
 			nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			nl.custom_minimum_size = Vector2(112, 0)
@@ -13086,8 +13101,8 @@ func _province_tab_buildings(holder: Control, province: ProvinceState) -> void:
 func _province_queue_card(province: ProvinceState, j: Dictionary, kind: String, index: int) -> Control:
 	var p := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(1.0, 0.98, 0.92, 0.55)
-	sb.border_color = UiTheme.GOLD_DEEP if int(j["posizione"]) == 1 else Color(0.55, 0.41, 0.22, 0.35)
+	sb.bg_color = Color(1.0, 0.925, 0.745, 0.05)
+	sb.border_color = UiTheme.GOLD_DEEP if int(j["posizione"]) == 1 else Color(0.79, 0.64, 0.36, 0.35)
 	sb.set_border_width_all(1)
 	sb.set_corner_radius_all(10)
 	sb.set_content_margin_all(10)

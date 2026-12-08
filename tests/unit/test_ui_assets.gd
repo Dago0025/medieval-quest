@@ -295,7 +295,8 @@ func test_il_tema_si_costruisce_anche_senza_immagini(t: TestContext) -> void:
 	OriginalHud.veste_nuova = true
 	t.assert_true(theme.default_font != null, "carattere del testo (Alegreya)")
 	t.assert_true(theme.has_stylebox("panel", "PanelContainer"))
-	t.assert_true(theme.get_stylebox("panel", "PanelContainer") is StyleBoxFlat, "senza immagini: pergamena disegnata")
+	var sb := theme.get_stylebox("panel", "PanelContainer")
+	t.assert_true(sb is GalleriaBox or sb is StyleBoxFlat, "senza le immagini dell'originale: pannello Galleria o disegnato")
 	t.assert_eq(theme.get_color("font_color", "Label"), UiTheme.INK)
 	t.assert_eq(theme.get_type_variation_base("Title"), &"Label")
 	t.assert_eq(theme.get_type_variation_base("MapLabel"), &"Label")
@@ -315,32 +316,38 @@ func test_pannelli_rifiniti_con_gli_angoli_stondati_anche_con_le_immagini(t: Tes
 	OriginalHud.veste_nuova = false   # veste originale: vale ADR-023
 	var theme := UiTheme.build(true)
 	OriginalHud.veste_nuova = true
+	# veste Galleria (08/12/2026, ADR-194): pannello scuro a nove parti con le rose dei venti negli angoli
 	for type_name in ["PanelContainer", "Panel"]:
-		var panel := theme.get_stylebox("panel", type_name) as StyleBoxFlat
-		t.assert_true(panel != null, "%s: pannello disegnato, non la pergamena" % type_name)
-		t.assert_eq(panel.bg_color, UiTheme.PAPER)
-		t.assert_true(panel.corner_radius_top_left >= 8 and panel.corner_radius_bottom_right >= 8, "angoli stondati")
-		t.assert_true(panel.border_width_left >= 1, "bordo")
-		t.assert_eq(panel.shadow_size, 0 if UiTheme.modern else panel.shadow_size, "veste moderna: niente ombre portate (29/11/2026)")
-	t.assert_true(theme.get_stylebox("panel", "TopBar") is StyleBoxFlat, "anche la barra in alto")
+		var panel := theme.get_stylebox("panel", type_name) as GalleriaBox
+		t.assert_true(panel != null, "%s: pannello Galleria" % type_name)
+		t.assert_true(panel.base != null, "fondo a nove parti (pannello_galleria.webp)")
+		t.assert_true(panel.corners and panel.corner != null, "rose dei venti negli angoli")
+		t.assert_true(panel.get_content_margin(SIDE_LEFT) >= 22.0, "margine che lascia spazio alle rose")
+	var top := theme.get_stylebox("panel", "TopBar") as GalleriaBox
+	t.assert_true(top != null and not top.corners, "la barra in alto e' Galleria ma senza rose")
 	t.assert_false(UiTheme.divider() is TextureRect, "separatore a linea, non il fregio")
 	_teardown()
 
 
-## Veste moderna (ADR-161): pulsanti di noce con filo d'ottone e testo color oro chiaro (prima rosso scuro e bianco).
-func test_pulsanti_di_noce_con_testo_chiaro(t: TestContext) -> void:
+## Veste Galleria (08/12/2026, ADR-194): il pulsante comune e' velato con il filo d'ottone e il testo oro chiaro (.sb delle
+## tavole), il principale della finestra e' d'oro pieno con il testo scuro (.pb, variante "Primary").
+func test_pulsanti_della_galleria(t: TestContext) -> void:
 	var theme := UiTheme.build(false)
 	for type_name in ["Button", "OptionButton"]:
 		var normal := theme.get_stylebox("normal", type_name) as StyleBoxFlat
-		t.assert_eq(normal.bg_color, UiTheme.BUTTON_BG, type_name)
-		t.assert_eq(theme.get_color("font_color", type_name), UiTheme.BUTTON_TEXT, type_name)
-		t.assert_eq(theme.get_color("font_hover_color", type_name), UiTheme.BUTTON_TEXT, type_name)
-		t.assert_eq(theme.get_color("font_pressed_color", type_name), UiTheme.BUTTON_TEXT, type_name)
-	# contrasto WCAG del testo sul fondo: almeno 4,5:1 (AA), qui oltre 7:1; spento almeno 4,5:1
-	for bg in [UiTheme.BUTTON_BG, UiTheme.BUTTON_BG_HOVER, UiTheme.BUTTON_BG_PRESSED]:
-		t.assert_true(_contrast(UiTheme.BUTTON_TEXT, bg) >= 7.0, "contrasto %.1f" % _contrast(UiTheme.BUTTON_TEXT, bg))
-	t.assert_true(_contrast(UiTheme.BUTTON_TEXT_DISABLED, UiTheme.BUTTON_BG_DISABLED) >= 4.5, "spento %.1f" % _contrast(UiTheme.BUTTON_TEXT_DISABLED, UiTheme.BUTTON_BG_DISABLED))
-	# le tessere con immagine e le intestazioni richiudibili restano d'inchiostro
+		t.assert_true(normal.bg_color.a < 0.2, "%s: fondo velato" % type_name)
+		t.assert_eq(normal.border_color, UiTheme.BUTTON_BORDER, type_name)
+		t.assert_eq(theme.get_color("font_color", type_name), UiTheme.GOLD, type_name)
+		t.assert_eq(theme.get_color("font_hover_color", type_name), UiTheme.GOLD, type_name)
+	# contrasto WCAG del testo oro chiaro sul pannello scuro e del testo scuro sull'oro pieno: oltre 7:1
+	t.assert_true(_contrast(UiTheme.GOLD, UiTheme.PAPER) >= 7.0, "oro sul pannello %.1f" % _contrast(UiTheme.GOLD, UiTheme.PAPER))
+	t.assert_eq(theme.get_type_variation_base("Primary"), &"Button")
+	var ink := theme.get_color("font_color", "Primary")
+	t.assert_true(_contrast(ink, Color("e3c06f")) >= 7.0 and _contrast(ink, Color("b08a3e")) >= 4.5, "testo scuro sull'oro")
+	# gli inchiostri chiari si leggono sul fondo scuro dei pannelli (AA 4,5:1)
+	for c in [UiTheme.INK, UiTheme.INK_FAINT, UiTheme.INK_TITLE, UiTheme.INK_BAD, UiTheme.INK_GOOD, UiTheme.INK_BLUE]:
+		t.assert_true(_contrast(c, UiTheme.PAPER) >= 4.5, "inchiostro %s: %.1f" % [c.to_html(false), _contrast(c, UiTheme.PAPER)])
+	# le tessere con immagine e le intestazioni richiudibili usano gli inchiostri del tema
 	t.assert_eq(theme.get_type_variation_base("Tile"), &"Button")
 	t.assert_eq(theme.get_color("font_color", "Tile"), UiTheme.INK)
 	t.assert_eq(theme.get_color("font_pressed_color", "Section"), UiTheme.INK_BAD)

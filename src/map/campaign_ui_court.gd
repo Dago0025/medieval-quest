@@ -97,7 +97,7 @@ static func whereabouts(state: GameState, c: Character, role: bool = false) -> S
 	if c.army > 0:
 		var a := state.army(c.army)
 		if a != null:
-			return Lang.t("%s · %s · %d unità") % [CampaignUiText.army_title(a), CampaignUiText.region_name(state, a.region), a.stacks.size()]
+			return Lang.t("%s · %s · %d unità") % [CampaignUiText.army_title(a, state), CampaignUiText.region_name(state, a.region), a.stacks.size()]
 	var where := CampaignUiText.region_name(state, state.character_region(c))
 	if not role:
 		return where

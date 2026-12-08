@@ -69,7 +69,7 @@ static func apply(state: GameState, player_id: String, army_id: int, indices: Pa
 		TRASFERISCI:
 			var r := GameCommands.transfer_stacks(state, player_id, army_id, target_id, picked)
 			out["ok"] = bool(r["ok"])
-			out["testo"] = (Lang.t("%d %s %s all'esercito %d.") % [count, what, _verb(count, Lang.t("passa"), Lang.t("passano")), target_id]) if out["ok"] else str(r.get("errore", ""))
+			out["testo"] = (Lang.t("%d %s %s %s.") % [count, what, _verb(count, Lang.t("passa"), Lang.t("passano")), CampaignUiText.force_id(state, target_id, "a")]) if out["ok"] else str(r.get("errore", ""))
 		DIVIDI_QUI:
 			var r := GameCommands.split_army(state, player_id, army_id, picked)
 			if not bool(r["ok"]):
@@ -84,7 +84,7 @@ static func apply(state: GameState, player_id: String, army_id: int, indices: Pa
 					note = Lang.t(", fuori dal castello")
 			if spot != Vector2.INF and not fresh.in_castle:
 				GameCommands.set_piece_spot(state, player_id, "esercito", fresh.id, spot)
-			out["testo"] = Lang.t("%d %s %s l'esercito %d%s.") % [count, what, _verb(count, Lang.t("forma"), Lang.t("formano")), fresh.id, note]
+			out["testo"] = Lang.t("%d %s %s una nuova armata%s.") % [count, what, _verb(count, Lang.t("forma"), Lang.t("formano")), note]
 		DIVIDI_E_MUOVI, DIVIDI_E_UNISCI:
 			var r := GameCommands.split_army(state, player_id, army_id, picked)
 			if not bool(r["ok"]):
@@ -105,11 +105,11 @@ static func apply(state: GameState, player_id: String, army_id: int, indices: Pa
 			out["esercito"] = fresh.id
 			var where := CampaignUiText.region_name(state, state.army(target_id).region if action == DIVIDI_E_UNISCI else region_id)
 			if action == DIVIDI_E_UNISCI:
-				out["testo"] = Lang.t("%d %s %s per %s e %s all'esercito %d all'arrivo.") % [count, what, _verb(count, Lang.t("parte"), Lang.t("partono")), where, _verb(count, Lang.t("si unirà"), Lang.t("si uniranno")), target_id]
+				out["testo"] = Lang.t("%d %s %s per %s e %s %s all'arrivo.") % [count, what, _verb(count, Lang.t("parte"), Lang.t("partono")), where, _verb(count, Lang.t("si unirà"), Lang.t("si uniranno")), CampaignUiText.force_id(state, target_id, "a")]
 			elif bool(order.get("attacco", false)):
-				out["testo"] = Lang.t("%d %s %s %s (esercito %d).") % [count, what, _verb(count, Lang.t("attacca"), Lang.t("attaccano")), where, fresh.id]
+				out["testo"] = Lang.t("%d %s %s %s.") % [count, what, _verb(count, Lang.t("attacca"), Lang.t("attaccano")), where]
 			else:
-				out["testo"] = Lang.t("%d %s %s per %s (esercito %d).") % [count, what, _verb(count, Lang.t("parte"), Lang.t("partono")), where, fresh.id]
+				out["testo"] = Lang.t("%d %s %s per %s.") % [count, what, _verb(count, Lang.t("parte"), Lang.t("partono")), where]
 	return out
 
 

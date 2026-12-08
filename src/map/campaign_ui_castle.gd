@@ -32,7 +32,7 @@ static func drop_plan(state: GameState, player_id: String, army: Army, region_id
 	if own:
 		if army.region == province.id:
 			if army.in_castle:
-				return _plan(NIENTE, Lang.t("%s è già nel castello di %s.") % [CampaignUiText.army_title(army), where])
+				return _plan(NIENTE, Lang.t("%s è già nel castello di %s.") % [CampaignUiText.cap(CampaignUiText.force(army, state)), where])
 			return _plan(BARRICATA, "")
 		return _plan(VAI_E_BARRICATI, "")
 	if army.region != province.id:
@@ -112,7 +112,7 @@ static func review_entries(state: GameState, info: Dictionary) -> Array[Dictiona
 		if army_id != current:
 			current = army_id
 			var army := state.army(army_id)
-			var label := CampaignUiText.army_title(army) if army != null else Lang.t("Esercito %d") % army_id
+			var label := CampaignUiText.army_title(army, state) if army != null else Lang.t("Armata")
 			var tip := label
 			if army != null:
 				var commander := state.commander_of(army.id)

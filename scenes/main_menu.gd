@@ -429,6 +429,7 @@ func _build_new_page() -> Control:
 	buttons.add_child(back)
 	var start := Button.new()
 	start.text = Lang.t("Inizia la campagna")
+	UiTheme.style_primary(start)   # veste Galleria: il principale e' d'oro pieno
 	start.add_theme_font_size_override("font_size", 20)
 	start.pressed.connect(_on_start)
 	buttons.add_child(start)

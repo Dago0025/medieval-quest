@@ -6,9 +6,9 @@ extends RefCounted
 ## Funzioni pure sullo stato (ADR-003): il riquadro lo disegna scenes/campaign_map.gd. Con `rich` vero i testi sono in BBCode,
 ## con i colori del rapporto (richiesta di Federico, 2026-11-13): rosso i nemici, blu i neutrali, verde gli alleati.
 
-const COLOR_ENEMY := "b3261e"     ## rosso: nemici (guerra, ribelli)
-const COLOR_NEUTRAL := "1f5fbf"   ## blu: neutrali (pace, tregua)
-const COLOR_ALLY := "2e7d32"      ## verde: alleati
+const COLOR_ENEMY := "e8826c"     ## rosso chiaro: nemici (guerra, ribelli); veste Galleria, fondo scuro
+const COLOR_NEUTRAL := "9cc0ec"   ## blu chiaro: neutrali (pace, tregua)
+const COLOR_ALLY := "a3d48c"      ## verde chiaro: alleati
 
 
 ## Tipo di rapporto per il colore: "nemico" (guerra, ribelli), "neutrale" (pace, tregua), "alleato", "" per la propria fazione.
@@ -65,7 +65,7 @@ static func army_text(state: GameState, player_id: String, army: Army, rich: boo
 	var lines := PackedStringArray()
 	var kind := Lang.t("Flotta") if army.is_fleet else Lang.t("Esercito")
 	if army.faction == SimUtil.norm(player_id):
-		var title := CampaignUiText.army_title(army)
+		var title := CampaignUiText.army_title(army, state)
 		var leader := state.commander_of(army.id)
 		if leader != null:
 			title += " · %s" % leader.full_name()

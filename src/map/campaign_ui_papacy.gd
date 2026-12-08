@@ -517,7 +517,7 @@ static func _format_crusade_event(state: GameState, kind: String, e: Dictionary,
 		if actor_id == "":
 			return fallback_text
 		var target_id := CampaignUiText.text_of(e.get("bersaglio", ""))
-		var army_text_part := Lang.t(" (esercito %d)") % army_id if army_id > 0 else ""
+		var army_text_part := ""
 		if target_id == "":
 			var cleared := Lang.t("%s %s%s non ha più un bersaglio") % [noun, actor, army_text_part]
 			var problem := CampaignUiText.humanize_ids(state, CampaignUiText.text_of(e.get("motivo", "")))

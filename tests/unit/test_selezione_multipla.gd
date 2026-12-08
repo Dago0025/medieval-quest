@@ -104,7 +104,7 @@ func test_attacco_di_gruppo_da_province_diverse(t: TestContext) -> void:
 	t.assert_true(from_alta.path.is_empty(), "chi non arriva resta fermo")
 	var text := CampaignUiGroup.result_text(s, r, W.MEZZA)
 	t.assert_true(text.contains("attacco"), text)
-	t.assert_true(text.contains("Esercito %d" % from_alta.id), "nomina chi non parte: " + text)
+	t.assert_true(text.contains(CampaignUiText.army_title(from_alta, s)), "nomina chi non parte: " + text)
 
 
 func test_chi_e_gia_nella_regione_resta(t: TestContext) -> void:
@@ -139,7 +139,7 @@ func test_unione_di_gruppo_su_un_esercito(t: TestContext) -> void:
 	t.assert_true(s.army(near.id) == null)
 	t.assert_eq(target.stacks.size(), before + 1)
 	t.assert_eq(far.merge_target, target.id)
-	t.assert_true(CampaignUiGroup.merge_text(s, r, target).contains("Esercito %d" % target.id))
+	t.assert_true(CampaignUiGroup.merge_text(s, r, target).contains(CampaignUiText.force(target, s, "a")))
 
 
 func test_unione_senza_posto_per_tutti(t: TestContext) -> void:

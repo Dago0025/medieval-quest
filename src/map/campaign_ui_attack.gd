@@ -96,12 +96,12 @@ static func naval_order_text(state: GameState, army: Army, target: Army, result:
 	var where := CampaignUiText.region_name(state, str(result.get("bersaglio", target.region)))
 	var text := ""
 	if bool(result.get("stessa_zona", false)):
-		text = Lang.t("%s attaccherà a fine anno %s, qui in %s.") % [CampaignUiText.army_title(army), whom, where]
+		text = Lang.t("%s attaccherà a fine anno %s, qui in %s.") % [CampaignUiText.cap(CampaignUiText.force(army, state)), whom, where]
 	elif int(result.get("anni", 1)) <= 1:
 		text = Lang.t("%s: attacco alla flotta %s (%s); se si sposta entro il raggio delle navi, la insegue.") % [
-			CampaignUiText.army_title(army), CampaignUiText.fprep("di", target.faction), where]
+			CampaignUiText.army_title(army, state), CampaignUiText.fprep("di", target.faction), where]
 	else:
-		text = Lang.t("%s insegue %s (%s): la raggiunge in circa %d anni, se resta a portata.") % [CampaignUiText.army_title(army), whom, where, int(result["anni"])]
+		text = Lang.t("%s insegue %s (%s): la raggiunge in circa %d anni, se resta a portata.") % [CampaignUiText.cap(CampaignUiText.force(army, state)), whom, where, int(result["anni"])]
 	if bool(result.get("guerra_nuova", false)):
 		text += Lang.t(" La guerra si dichiara a fine anno.")
 	return text
@@ -114,4 +114,4 @@ static func target_line(state: GameState, army: Army) -> String:
 	var target := state.army(army.attack_target)
 	if target == null:
 		return ""
-	return Lang.t("All'attacco della flotta %d %s") % [target.id, CampaignUiText.fprep("di", target.faction)]
+	return Lang.t("All'attacco %s") % CampaignUiText.force_of(target.faction, true, "di")

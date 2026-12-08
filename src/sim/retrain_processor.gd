@@ -86,12 +86,12 @@ static func army_problem(state: GameState, faction_id: String, army: Army) -> St
 	if army.is_crusade():
 		return Lang.t("Un esercito crociato non si riaddestra")
 	if army.stacks.is_empty():
-		return Lang.t("L'esercito %d non ha pile") % army.id
+		return Lang.t("L'armata non ha pile")
 	if not army.path.is_empty():
-		return Lang.t("L'esercito %d e' in marcia: il riaddestramento richiede che stia fermo") % army.id
+		return Lang.t("L'armata è in marcia: il riaddestramento richiede che stia ferma")
 	var province := state.province(army.region)
 	if province == null or province.owner != faction.id:
-		return Lang.t("L'esercito %d non e' in una provincia di %s") % [army.id, faction.id]
+		return Lang.t("L'armata non è in una provincia di %s") % SimUtil.faction_label(faction.id)
 	if state.is_besieged(province.id):
 		return Lang.t("La provincia %s e' assediata") % province.id
 	return ""
@@ -250,8 +250,8 @@ static func _process_army(state: GameState, army_id: int, group: Array) -> void:
 			"unita": done_units,
 			"uomini": done_men,
 			"costo": done_cost,
-			"testo": Lang.t("%d pile dell'esercito %d di %s tornano all'organico pieno a %s (%d uomini, %d denari).") % [
-				done_stacks, army_id, SimUtil.faction_label(faction_id), place, done_men, done_cost],
+			"testo": Lang.t("%d pile %s tornano all'organico pieno a %s (%d uomini, %d denari).") % [
+				done_stacks, CampaignUiText.force_of(faction_id, false, "di"), place, done_men, done_cost],
 		})
 	if refunded_stacks > 0:
 		state.add_event(GameState.EV_RETRAIN_CANCELLED, {
@@ -263,8 +263,8 @@ static func _process_army(state: GameState, army_id: int, group: Array) -> void:
 			"unita": refunded_units,
 			"rimborso": refunded_cost,
 			"motivo": reason,
-			"testo": Lang.t("Riaddestramento annullato a %s (esercito %d di %s): %d denari rimborsati.") % [
-				place, army_id, SimUtil.faction_label(faction_id), refunded_cost],
+			"testo": Lang.t("Riaddestramento annullato a %s (%s): %d denari rimborsati.") % [
+				place, CampaignUiText.force_of(faction_id, false), refunded_cost],
 		})
 
 

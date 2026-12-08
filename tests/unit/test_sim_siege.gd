@@ -357,7 +357,7 @@ func test_muoversi_toglie_l_ordine_d_assalto_e_la_guarnigione_non_esce(t: TestCo
 	t.assert_false(s.army(3).assault_ordered, "il movimento toglie l'ordine d'assalto")
 	var blocked := GameCommands.order_move(s, "FN_BETA", 4, PackedStringArray(["ID_BASSA"]))
 	t.assert_false(bool(blocked["ok"]), "la guarnigione assediata non esce")
-	t.assert_true(str(blocked["errore"]).contains("assediato"), str(blocked["errore"]))
+	t.assert_true(str(blocked["errore"]).contains("assediata"), str(blocked["errore"]))
 
 
 func test_assedio_tolto_se_gli_assedianti_partono(t: TestContext) -> void:

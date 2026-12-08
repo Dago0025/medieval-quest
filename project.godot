@@ -12,7 +12,7 @@ config_version=5
 
 config/name="MTW Remake"
 config/description="Remake della campagna di Medieval: Total War con la XL 3.0 e la mod Auror, dal 1000 al 1700."
-config/version="2026.12.08.1"
+config/version="2026.12.08.2"
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.7")
 run/max_fps=60

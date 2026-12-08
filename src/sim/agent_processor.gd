@@ -338,7 +338,7 @@ static func _resolve_bribe(state: GameState, a: AgentState, army: Army) -> void:
 	var previous := army.faction
 	var data := _agent_data(a, army.region, {"esercito": army.id, "con": previous, "prezzo": price, "probabilita": p})
 	if not accepted:
-		data["testo"] = Lang.t("L'esercito %d di %s rifiuta la corruzione di %s (%s).") % [army.id, SimUtil.faction_label(previous), SimUtil.faction_label(a.faction), WarProcessor.region_label(state, army.region)]
+		data["testo"] = Lang.t("%s rifiuta la corruzione %s (%s).") % [CampaignUiText.cap(CampaignUiText.force_of(previous, army.is_fleet)), CampaignUiText.fprep("di", a.faction, "by"), WarProcessor.region_label(state, army.region)]
 		state.add_event(GameState.EV_BRIBE_REFUSED, data)
 		return
 	var faction := state.faction(a.faction)
@@ -347,7 +347,7 @@ static func _resolve_bribe(state: GameState, a: AgentState, army: Army) -> void:
 		return
 	faction.spend(price, FactionState.SPEND_BRIBES)
 	var province_id := transfer_army(state, army, a.faction)
-	data["testo"] = Lang.t("%s corrompe l'esercito %d di %s per %d denari (%s).") % [SimUtil.faction_label(a.faction), army.id, SimUtil.faction_label(previous), price, WarProcessor.region_label(state, army.region)]
+	data["testo"] = Lang.t("%s %s %s per %d denari (%s).") % [CampaignUiText.fsubj(a.faction), CampaignUiText.fverb(a.faction, Lang.t("corrompe"), Lang.t("corrompono")), CampaignUiText.force_of(previous, army.is_fleet), price, WarProcessor.region_label(state, army.region)]
 	if province_id != "":
 		data["provincia"] = province_id
 		data["testo"] = String(data["testo"]) + Lang.t(" Con la guarnigione passa la provincia.")
@@ -381,7 +381,7 @@ static func _resolve_spy(state: GameState, a: AgentState, kind: String, target: 
 		SpyIntel.record(state, a.faction, key, until)
 		state.add_event(GameState.EV_SPY_REPORT, _agent_data(a, region_id, {
 			"bersaglio_tipo": str(td.get("tipo", "")), "bersaglio": td.get("id"), "fino_al": until, "probabilita": p,
-			"testo": (Lang.t("Una spia di %s riferisce tutto sull'esercito %d a %s (informazioni valide fino al %d).") % [SimUtil.faction_label(a.faction), int(td.get("id", 0)), place, until]) if is_army
+			"testo": (Lang.t("Una spia %s riferisce tutto su %s a %s (informazioni valide fino al %d).") % [CampaignUiText.fprep("di", a.faction), CampaignUiText.force_id(state, int(td.get("id", 0))), place, until]) if is_army
 				else (Lang.t("Una spia di %s riferisce tutto sulla provincia di %s (informazioni valide fino al %d).") % [SimUtil.faction_label(a.faction), place, until]),
 		}))
 	elif kind == AgentMissions.UNREST:

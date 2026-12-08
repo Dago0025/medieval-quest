@@ -24,11 +24,11 @@ const SEAT_TOP_STEP := 65.0
 const THRONE_TOP := 190.0
 const THRONE_PIC := Vector2(200, 286)
 
-const INK := Color("2a1c10")
-const INK_SOFT := Color("5e4a33")
-const KICK := Color("6b5438")
-const BLUE := Color("1f4f86")
-const GOLD := Color("a5781f")
+const INK := Color("efe3c4")
+const INK_SOFT := Color("bfae88")
+const KICK := Color("bfae88")
+const BLUE := Color("9cc0ec")
+const GOLD := Color("c9a35c")
 const GOLD_LIGHT := Color("e3c06f")
 const BRASS := Color("a9843f")
 const CREAM := Color("f0dca8")
@@ -37,8 +37,8 @@ const WOOD := Color("3a2a1a")
 const RUBY := Color("8c1830")
 const RUBY_HOVER := Color("b0243f")
 const RUBY_EDGE := Color("e0b866")
-const LINE := Color(0.55, 0.41, 0.22, 0.4)
-const LINE_SOFT := Color(0.55, 0.41, 0.22, 0.22)
+const LINE := Color(0.79, 0.64, 0.36, 0.4)
+const LINE_SOFT := Color(0.79, 0.64, 0.36, 0.22)
 const AMBER_BG := Color("f6e3b4")
 const AMBER_EDGE := Color("b07a1f")
 const AMBER_INK := Color("5a3a08")
@@ -127,7 +127,7 @@ static func tab_button(text: String, count: int, on: bool, action: Callable) -> 
 	var styles := []
 	for hover in [false, true]:
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(1, 0.98, 0.92, 0.35) if hover and not on else Color(0, 0, 0, 0)
+		sb.bg_color = Color(1.0, 0.925, 0.745, 0.04) if hover and not on else Color(0, 0, 0, 0)
 		sb.border_color = GOLD if on else (Color(GOLD, 0.45) if hover else Color(0, 0, 0, 0))
 		sb.border_width_bottom = 3
 		sb.corner_radius_top_left = 6
@@ -146,7 +146,7 @@ static func tab_button(text: String, count: int, on: bool, action: Callable) -> 
 	row.add_child(l)
 	var badge := PanelContainer.new()
 	var bs := StyleBoxFlat.new()
-	bs.bg_color = WOOD if on else Color(0.55, 0.41, 0.22, 0.18)
+	bs.bg_color = WOOD if on else Color(0.79, 0.64, 0.36, 0.18)
 	bs.set_corner_radius_all(10)
 	bs.content_margin_left = 6
 	bs.content_margin_right = 6
@@ -156,7 +156,7 @@ static func tab_button(text: String, count: int, on: bool, action: Callable) -> 
 	badge.custom_minimum_size = Vector2(22, 20)
 	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var bl := label(str(count), 12, CREAM if on else Color("4a3410"))
+	var bl := label(str(count), 12, CREAM if on else Color("e0b866"))
 	bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	badge.add_child(bl)
 	row.add_child(badge)
@@ -273,8 +273,8 @@ static func throne(state: GameState, king: Character, at: Vector2, act: Dictiona
 	var rank := CampaignUiText.leader_rank(state, king.faction)
 	var kick := hbox(5)
 	kick.alignment = BoxContainer.ALIGNMENT_CENTER
-	kick.add_child(icon("corona", Vector2(13, 13), Color("7a5a20")))
-	var kl := label(rank.to_upper(), 12, Color("7a5a20"))
+	kick.add_child(icon("corona", Vector2(13, 13), Color("d9b354")))
+	var kl := label(rank.to_upper(), 12, Color("d9b354"))
 	kick.add_child(kl)
 	col.add_child(kick)
 	var name := title(king.full_name(), 28)
@@ -374,7 +374,7 @@ static func seat(state: GameState, d: Dictionary, selected: bool, act: Dictionar
 	if holder != null:
 		who = label(holder.full_name(), 13, INK, true)
 	elif where != "":
-		who = label(Lang.t("Nessun titolare"), 13, Color("7a2a18"), true)
+		who = label(Lang.t("Nessun titolare"), 13, Color("e8826c"), true)
 	else:
 		who = label(Lang.t("Da costruire: %s") % str(d["serve"]), 12, INK_SOFT)
 	who.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -438,7 +438,7 @@ static func council_legend(width: float) -> Control:
 static func seat_panel(state: GameState, faction_id: String, d: Dictionary, size: Vector2, act: Dictionary) -> Control:
 	var p := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(1, 0.98, 0.92, 0.3)
+	sb.bg_color = Color(1.0, 0.925, 0.745, 0.04)
 	sb.border_color = LINE
 	sb.border_width_left = 1
 	sb.content_margin_left = 20
@@ -514,7 +514,7 @@ static func seat_panel(state: GameState, faction_id: String, d: Dictionary, size
 
 
 static func holder_card(state: GameState, c: Character, act: Dictionary) -> Control:
-	var card := card_box(10, Color(1, 0.98, 0.92, 0.65))
+	var card := card_box(10, Color(1.0, 0.925, 0.745, 0.08))
 	var row := hbox(12)
 	card.add_child(row)
 	row.add_child(UiTheme.portrait(portrait_of(state, c), Vector2(64, 94)))
@@ -622,7 +622,7 @@ static func dynasty_page(state: GameState, family: Dictionary, body_h: float, ac
 	list.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	if heirs.size() > 1:
 		var thread := ColorRect.new()
-		thread.color = Color(0.55, 0.41, 0.22, 0.45)
+		thread.color = Color(0.79, 0.64, 0.36, 0.45)
 		thread.position = Vector2(25, 20)
 		thread.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		line_box.add_child(thread)
@@ -700,8 +700,8 @@ static func heir_row(state: GameState, h: Dictionary, act: Dictionary) -> Contro
 	var minor := bool(h["minorenne"])
 	var p := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(1, 0.98, 0.92, 0.62)
-	sb.border_color = GOLD if first else Color(0.55, 0.41, 0.22, 0.45)
+	sb.bg_color = Color(1.0, 0.925, 0.745, 0.08)
+	sb.border_color = GOLD if first else Color(0.79, 0.64, 0.36, 0.45)
 	sb.set_border_width_all(2 if first else 1)
 	sb.set_corner_radius_all(12)
 	sb.anti_aliasing = true
@@ -740,10 +740,10 @@ static func heir_row(state: GameState, h: Dictionary, act: Dictionary) -> Contro
 		meta += " · " + (Lang.t("potrà comandare fra 1 anno") if left == 1 else Lang.t("potrà comandare fra %d anni") % left)
 	col.add_child(label(meta, 14, INK_SOFT))
 	var place := hbox(6)
-	var pin := icon("segnaposto", Vector2(14, 14), Color("3d2b1a"))
+	var pin := icon("segnaposto", Vector2(14, 14), Color("efe3c4"))
 	pin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	place.add_child(pin)
-	place.add_child(label(prince_place(state, c, minor), 13, Color("3d2b1a")))
+	place.add_child(label(prince_place(state, c, minor), 13, Color("efe3c4")))
 	col.add_child(place)
 	if first:
 		col.add_child(dark_pill(Lang.t("Erede"), true))
@@ -785,7 +785,7 @@ static func prince_place(state: GameState, c: Character, minor: bool) -> String:
 static func princesses_aside(state: GameState, family: Dictionary, size: Vector2, act: Dictionary) -> Control:
 	var p := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(1, 0.98, 0.92, 0.3)
+	sb.bg_color = Color(1.0, 0.925, 0.745, 0.04)
 	sb.border_color = LINE
 	sb.border_width_left = 1
 	sb.content_margin_left = 20
@@ -871,7 +871,7 @@ static func princess_card(state: GameState, g: Dictionary, act: Dictionary) -> C
 	var c: Character = g["personaggio"]
 	var minor := bool(g["minorenne"])
 	var agent_id := int(g["agente"])
-	var card := card_box(10, Color(1, 0.98, 0.92, 0.62))
+	var card := card_box(10, Color(1.0, 0.925, 0.745, 0.08))
 	var row := hbox(12)
 	card.add_child(row)
 	row.add_child(UiTheme.portrait(portrait_of(state, c), Vector2(78, 112)))
@@ -971,7 +971,7 @@ static func generals_page(state: GameState, roster: Dictionary, filter: String, 
 		foot.add_child(amber_pill(Lang.t("1 senza incarico") if free.size() == 1 else Lang.t("%d senza incarico") % free.size()))
 		var first: Character = free[0]
 		var msg := Lang.t("%s aspetta a %s: affidagli un'armata o un governo.") % [first.full_name(), CampaignUiText.region_name(state, state.character_region(first))]
-		var ml := label(msg, 14, Color("3d2b1a"))
+		var ml := label(msg, 14, Color("efe3c4"))
 		ml.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		foot.add_child(ml)
 	foot.add_child(spacer())
@@ -1192,7 +1192,7 @@ static func card_box(pad: int, bg: Color) -> PanelContainer:
 	var p := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = bg
-	sb.border_color = Color(0.55, 0.41, 0.22, 0.4)
+	sb.border_color = Color(0.79, 0.64, 0.36, 0.4)
 	sb.set_border_width_all(1)
 	sb.set_corner_radius_all(12)
 	sb.anti_aliasing = true
@@ -1205,7 +1205,7 @@ static func card_box(pad: int, bg: Color) -> PanelContainer:
 static func plate_box(pad_v: int, pad_h: int) -> PanelContainer:
 	var p := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("ecdcb2")
+	sb.bg_color = Color(0.07, 0.047, 0.024, 0.88)   # veste Galleria: targa scura col filo d'ottone
 	sb.border_color = BRASS
 	sb.set_border_width_all(1)
 	sb.set_corner_radius_all(8)
@@ -1237,7 +1237,7 @@ static func mini_button(text: String, action: Callable, primary: bool) -> Button
 		if primary:
 			sb.bg_color = WOOD if state == "normal" else (Color("4f3a23") if state == "hover" else Color("261a10"))
 		else:
-			sb.bg_color = Color(1, 0.98, 0.92, 0.6 if state == "normal" else 0.85)
+			sb.bg_color = Color(1.0, 0.925, 0.745, 0.06 if state == "normal" else 0.14)
 		if state == "disabled":
 			sb.bg_color = Color(sb.bg_color, 0.45)
 		sb.border_color = GOLD_LIGHT if state == "hover" and primary else BRASS
@@ -1330,7 +1330,7 @@ static func number_disc(n: int, on: bool) -> Control:
 	c.custom_minimum_size = Vector2(38, 38)
 	c.draw.connect(func() -> void:
 		c.draw_circle(Vector2(19, 19), 19.0, BRASS)
-		c.draw_circle(Vector2(19, 19), 18.0, WOOD if on else Color("efe2c2")))
+		c.draw_circle(Vector2(19, 19), 18.0, WOOD if on else Color("2a1f15")))
 	var l := title(str(n), 20, CREAM if on else WOOD)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -1368,14 +1368,14 @@ static func pips(value: int, maximum: int, s: float) -> Control:
 		for i in n:
 			var center := Vector2(step / 2.0 + i * step, (s + 2.0) / 2.0)
 			var pts := PackedVector2Array([center + Vector2(0, -h), center + Vector2(h, 0), center + Vector2(0, h), center + Vector2(-h, 0)])
-			c.draw_colored_polygon(pts, GOLD if i < value else Color(0.55, 0.41, 0.22, 0.25)))
+			c.draw_colored_polygon(pts, GOLD if i < value else Color(0.79, 0.64, 0.36, 0.25)))
 	return c
 
 
 static func chip(text: String, kind: String) -> PanelContainer:
 	var p := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(1, 0.98, 0.92, 0.7)
+	sb.bg_color = Color(1.0, 0.925, 0.745, 0.08)
 	sb.border_color = BRASS
 	sb.set_border_width_all(1)
 	sb.set_corner_radius_all(12)
@@ -1387,10 +1387,10 @@ static func chip(text: String, kind: String) -> PanelContainer:
 	p.add_theme_stylebox_override("panel", sb)
 	var row := hbox(6)
 	p.add_child(row)
-	var ic := icon(kind, Vector2(14, 14), Color("3d2b1a"))
+	var ic := icon(kind, Vector2(14, 14), Color("efe3c4"))
 	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(ic)
-	var l := label(text, 13, Color("3d2b1a"))
+	var l := label(text, 13, Color("efe3c4"))
 	row.add_child(l)
 	return p
 
@@ -1415,7 +1415,7 @@ static func _pill(text: String, bg: Color, edge: Color, ink: Color, bold: bool =
 
 
 static func gold_pill(text: String) -> PanelContainer:
-	return _pill(text, Color("f3e2a6"), GOLD, Color("4a3410"))
+	return _pill(text, Color(0.79, 0.64, 0.36, 0.18), GOLD, Color("e8cd8a"))   # veste Galleria: oro velato
 
 
 static func amber_pill(text: String) -> PanelContainer:
@@ -1423,7 +1423,7 @@ static func amber_pill(text: String) -> PanelContainer:
 
 
 static func soft_pill(text: String) -> PanelContainer:
-	return _pill(text, Color(0.55, 0.41, 0.22, 0.15), Color(0.55, 0.41, 0.22, 0.4), Color("4a3410"))
+	return _pill(text, Color(0.79, 0.64, 0.36, 0.15), Color(0.79, 0.64, 0.36, 0.4), Color("e0b866"))
 
 
 static func dark_pill(text: String, crown: bool) -> PanelContainer:

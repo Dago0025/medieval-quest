@@ -112,7 +112,7 @@ func show_for(d: Dictionary) -> void:
 		var pill := Label.new()
 		pill.text = str(risk.get("testo", ""))
 		var ps := StyleBoxFlat.new()
-		ps.bg_color = risk.get("colore", UiTheme.INK_GOOD)
+		ps.bg_color = UiTheme.fill_of(risk.get("colore", UiTheme.INK_GOOD))
 		ps.set_corner_radius_all(10)
 		ps.content_margin_left = 10
 		ps.content_margin_right = 10
@@ -136,7 +136,7 @@ func show_for(d: Dictionary) -> void:
 	for job in d.get("in_corso", []):
 		var line := PanelContainer.new()
 		var ls := StyleBoxFlat.new()
-		ls.bg_color = Color(1.0, 0.98, 0.92, 0.55)
+		ls.bg_color = Color(1.0, 0.925, 0.745, 0.05)
 		ls.border_color = Color(UiTheme.LEATHER, 0.35)
 		ls.set_border_width_all(1)
 		ls.set_corner_radius_all(8)
@@ -218,7 +218,7 @@ func _draw_pointer() -> void:
 func _stat(label: String, value: String, tip: String) -> Control:
 	var p := PanelContainer.new()
 	var s := StyleBoxFlat.new()
-	s.bg_color = Color(1.0, 0.98, 0.92, 0.55)
+	s.bg_color = Color(1.0, 0.925, 0.745, 0.05)
 	s.border_color = Color(UiTheme.LEATHER, 0.35)
 	s.set_border_width_all(1)
 	s.set_corner_radius_all(8)
@@ -255,18 +255,8 @@ func _action(text: String, tip: String, primary: bool) -> Button:
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.custom_minimum_size = Vector2(0, 40)
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	if not primary:
-		for state in ["normal", "hover", "pressed"]:
-			var sb := StyleBoxFlat.new()
-			sb.bg_color = Color(1.0, 0.98, 0.92, 0.65) if state != "hover" else Color(1.0, 0.99, 0.95, 0.95)
-			sb.border_color = UiTheme.PANEL_BORDER if state != "hover" else UiTheme.GOLD_DEEP
-			sb.set_border_width_all(1)
-			sb.set_corner_radius_all(10)
-			sb.content_margin_left = 10
-			sb.content_margin_right = 10
-			b.add_theme_stylebox_override(state, sb)
-		for color_name in ["font_color", "font_hover_color", "font_pressed_color"]:
-			b.add_theme_color_override(color_name, UiTheme.INK)
+	if primary:
+		UiTheme.style_primary(b)   # veste Galleria: Costruisci in oro pieno, Arruola col pulsante comune
 	return b
 
 

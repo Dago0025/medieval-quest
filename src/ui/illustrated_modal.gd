@@ -22,8 +22,12 @@ var _shade: TextureRect
 var _category: Label
 var _title: Label
 var _width := 760.0
-var _header: Panel                      ## veste moderna: l'immagine in testa, il testo sotto su carta piena
-const HEADER_RATIO := 0.36
+var _header: Panel                      ## veste Galleria: l'immagine incorniciata in testa, il testo sotto
+var _ribbon: PanelContainer             ## veste Galleria: nastro d'oro del titolo
+var _sheet: GalleriaBox                 ## veste Galleria: pannello (gli si mette sotto l'immagine sfocata)
+const HEADER_RATIO := 0.46              ## altezza dell'immagine rispetto alla sua larghezza (tavola: 1000x520)
+const SIDE := 40                        ## margine del testo sotto l'immagine (l'immagine invece arriva al bordo)
+const RIBBON_BITE := 30                 ## quanto il nastro del titolo morde l'immagine
 
 
 func _init() -> void:
@@ -95,28 +99,20 @@ func _init() -> void:
 ## Veste moderna (ADR-162, tavola «Esito della battaglia» approvata): in testa l'immagine con una sfumatura scura e, sopra,
 ## categoria e titolo in chiaro; sotto, su carta piena, il resto (`body`). Senza immagine la testata resta di cuoio scuro.
 func _build_modern() -> void:
-	var sheet := StyleBoxFlat.new()
-	sheet.bg_color = UiTheme.PAPER
-	sheet.border_color = UiTheme.PANEL_EDGE
-	sheet.set_border_width_all(UiTheme.PANEL_EDGE_WIDTH)
-	sheet.set_corner_radius_all(14)
-	sheet.shadow_color = Color(0, 0, 0, 0.45)
-	sheet.shadow_size = 0   # niente ombre portate (richiesta di Federico, 29/11/2026: «troppe ombreggiature»)
-	sheet.shadow_offset = Vector2(0, 6)
-	sheet.anti_aliasing = true
-	sheet.set_content_margin_all(frame_box().get_content_margin(SIDE_LEFT))   # l'immagine aderisce alla cornice
-	add_theme_stylebox_override("panel", sheet)
+	# veste Galleria (tavola «4 · Avviso illustrato», ADR-194): pannello scuro con le rose dei venti, l'immagine in testa
+	# a filo con il bordo (Federico, 08/12/2026: niente margini attorno alle immagini), il titolo su un nastro d'oro che
+	# morde il bordo basso dell'immagine, testo al centro
+	_sheet = GalleriaBox.make(0, false)
+	add_theme_stylebox_override("panel", _sheet)
+	clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW   # l'immagine segue gli angoli stondati del pannello
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 0)
 	add_child(root)
 	_header = Panel.new()
-	var top := StyleBoxFlat.new()
-	top.bg_color = Color("2a1d12")
-	top.corner_radius_top_left = 13
-	top.corner_radius_top_right = 13
-	top.anti_aliasing = true
-	_header.add_theme_stylebox_override("panel", top)
-	_header.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	var back := StyleBoxFlat.new()
+	back.bg_color = Color("120d08")
+	_header.add_theme_stylebox_override("panel", back)
+	_header.clip_contents = true
 	_header.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_header)
 	_picture = TextureRect.new()
@@ -127,8 +123,8 @@ func _build_modern() -> void:
 	_picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_header.add_child(_picture)
 	var g := Gradient.new()
-	g.offsets = PackedFloat32Array([0.0, 0.4, 1.0])
-	g.colors = PackedColorArray([Color(0.08, 0.05, 0.02, 0.15), Color(0.08, 0.05, 0.02, 0.0), Color(0.08, 0.05, 0.02, 0.88)])
+	g.offsets = PackedFloat32Array([0.0, 0.7, 1.0])
+	g.colors = PackedColorArray([Color(0.07, 0.05, 0.03, 0.0), Color(0.07, 0.05, 0.03, 0.0), Color(0.07, 0.05, 0.03, 0.55)])
 	var gt := GradientTexture2D.new()
 	gt.gradient = g
 	gt.fill_from = Vector2(0, 0)
@@ -140,37 +136,52 @@ func _build_modern() -> void:
 	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_header.add_child(_shade)
-	var words := VBoxContainer.new()
-	words.add_theme_constant_override("separation", 2)
-	words.alignment = BoxContainer.ALIGNMENT_END
-	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	words.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	words.offset_left = 26
-	words.offset_right = -26
-	words.offset_bottom = -18
-	_header.add_child(words)
-	_category = Label.new()
-	_category.add_theme_font_size_override("font_size", 14)
-	_category.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
-	_category.add_theme_constant_override("outline_size", 3)
-	words.add_child(_category)
+	# nastro d'oro del titolo, 30 px sopra il bordo basso dell'immagine
+	var ribbon_row := MarginContainer.new()
+	ribbon_row.add_theme_constant_override("margin_top", -RIBBON_BITE)
+	ribbon_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(ribbon_row)
+	var center := CenterContainer.new()
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ribbon_row.add_child(center)
+	_ribbon = PanelContainer.new()
+	var gold := UiTheme._gold_box(Color("e3c06f"), Color("b08a3e"))
+	gold.content_margin_left = 40
+	gold.content_margin_right = 40
+	gold.content_margin_top = 6
+	gold.content_margin_bottom = 8
+	_ribbon.add_theme_stylebox_override("panel", gold)
+	_ribbon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	center.add_child(_ribbon)
 	_title = Label.new()
 	_title.theme_type_variation = "Title"
 	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_title.add_theme_font_size_override("font_size", 38)
-	_title.add_theme_color_override("font_color", TITLE_COLOR)
-	_title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
-	_title.add_theme_constant_override("shadow_offset_y", 2)
-	words.add_child(_title)
+	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title.add_theme_font_size_override("font_size", 30)
+	_title.add_theme_color_override("font_color", Color("1d140b"))
+	_ribbon.add_child(_title)
+	_category = Label.new()
+	_category.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_category.add_theme_font_size_override("font_size", 13)
+	var cat_pad := MarginContainer.new()
+	cat_pad.add_theme_constant_override("margin_top", 8)
+	cat_pad.add_child(_category)
+	root.add_child(cat_pad)
 	var pad := MarginContainer.new()
-	pad.add_theme_constant_override("margin_left", 26)
-	pad.add_theme_constant_override("margin_right", 26)
-	pad.add_theme_constant_override("margin_top", 18)
-	pad.add_theme_constant_override("margin_bottom", 20)
+	pad.add_theme_constant_override("margin_left", SIDE)
+	pad.add_theme_constant_override("margin_right", SIDE)
+	pad.add_theme_constant_override("margin_top", 12)
+	pad.add_theme_constant_override("margin_bottom", 26)
 	root.add_child(pad)
 	body = VBoxContainer.new()
-	body.add_theme_constant_override("separation", 10)
+	body.add_theme_constant_override("separation", 12)
 	pad.add_child(body)
+	# filo d'oro e rose dei venti sopra l'immagine (i figli ritagliati coprirebbero il bordo del pannello)
+	var rim := Panel.new()
+	rim.name = "Filo"
+	rim.add_theme_stylebox_override("panel", GalleriaBox.rim())
+	rim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(rim)
 	set_width(_width)
 
 
@@ -179,7 +190,8 @@ func set_width(width: float) -> void:
 	_width = width
 	if _header != null:
 		_header.custom_minimum_size = Vector2(width, roundf(width * HEADER_RATIO))
-		body.custom_minimum_size.x = width - 52.0
+		body.custom_minimum_size.x = width - 2.0 * SIDE
+		_fit_title()
 		reset_size()
 		return
 	_stage.custom_minimum_size = Vector2(width, roundf(width * RATIO))
@@ -210,6 +222,8 @@ func set_header_height(height: float) -> void:
 func set_picture(tex: Texture2D) -> void:
 	_picture.texture = tex
 	_picture.visible = tex != null
+	if _sheet != null:
+		UiTheme.window_backdrop(self, tex)   # prova: fondo con l'immagine sfocata sotto il marrone
 
 
 func has_picture() -> bool:
@@ -231,6 +245,21 @@ func set_category(text: String, outcome: String = "") -> void:
 func set_title(text: String) -> void:
 	_title.text = text
 	_title.visible = text != ""
+	if _ribbon != null:
+		_ribbon.visible = text != ""
+		_fit_title()
+
+
+## Larghezza del titolo sul nastro d'oro: quella della riga intera, al massimo tre quarti dell'immagine (i titoli lunghi
+## vanno a capo). Un'etichetta che va a capo, dentro un contenitore che centra, altrimenti si stringerebbe a una lettera.
+func _fit_title() -> void:
+	if _ribbon == null:
+		return
+	var font := _title.get_theme_font("font")
+	if font == null:
+		font = ThemeDB.fallback_font
+	var w := font.get_string_size(_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
+	_title.custom_minimum_size.x = ceilf(minf(w + 4.0, _width * 0.7))
 
 
 func category_text() -> String:

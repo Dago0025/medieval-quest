@@ -172,5 +172,9 @@ func test_la_tavola_aderisce_alla_cornice(t: TestContext) -> void:
 	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 		t.assert_true(box.get_content_margin(side) <= IllustratedModal.FRAME_INSET, "margine %d" % box.get_content_margin(side))
 	var modal := IllustratedModal.new()
-	t.assert_eq(modal.get_theme_stylebox("panel").get_content_margin(SIDE_LEFT), box.get_content_margin(SIDE_LEFT))
+	if UiTheme.modern:
+		# veste Galleria: l'immagine arriva al bordo del pannello (Federico, 08/12/2026: niente margini attorno)
+		t.assert_eq(modal.get_theme_stylebox("panel").get_content_margin(SIDE_LEFT), 0.0)
+	else:
+		t.assert_eq(modal.get_theme_stylebox("panel").get_content_margin(SIDE_LEFT), box.get_content_margin(SIDE_LEFT))
 	modal.free()

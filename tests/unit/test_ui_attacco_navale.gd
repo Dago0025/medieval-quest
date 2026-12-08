@@ -67,7 +67,7 @@ func test_messaggi_dell_ordine(t: TestContext) -> void:
 	var r := GameCommands.order_naval_attack(s, "FN_ALPHA", 2, near.id)
 	var here := CampaignUiAttack.naval_order_text(s, s.army(2), near, r)
 	t.assert_true(here.contains("qui in") and here.contains("La guerra si dichiara a fine anno."), here)
-	t.assert_true(CampaignUiAttack.target_line(s, s.army(2)).contains("flotta %d" % near.id), "riga della scheda")
+	t.assert_true(CampaignUiAttack.target_line(s, s.army(2)).contains(CampaignUiText.force_of(near.faction, true, "di")), "riga della scheda")
 	var far := _fleet(s, "FN_GAMMA", "ID_MARE_SUD")
 	s.declare_war("FN_ALPHA", "FN_GAMMA")
 	r = GameCommands.order_naval_attack(s, "FN_ALPHA", 2, far.id)

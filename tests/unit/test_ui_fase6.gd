@@ -272,7 +272,7 @@ func test_testi_dei_disastri_con_il_messaggio_originale(t: TestContext) -> void:
 	t.assert_eq(_text(s, GameState.EV_QUAKE, {"fazione": W.A, "regione": W.NORD1, "provincia": W.NORD1, "proprietario": W.A, "edificio": "", "livello": 0}, false),
 		"Terremoto a Nord1 (Alpha): nessun edificio colpito.")
 	t.assert_eq(_text(s, GameState.EV_STORM, {"fazione": W.A, "regione": W.NORD1, "esercito": 7, "uomini": 60, "pile": 1}),
-		"Tempesta in Nord1: la flotta 7 di Alpha perde una pila (60 uomini). «Prova di tempesta in Nord1.»")
+		"Tempesta in Nord1: Alpha perde una nave (60 uomini). «Prova di tempesta in Nord1.»")
 
 
 func test_testi_della_peste(t: TestContext) -> void:

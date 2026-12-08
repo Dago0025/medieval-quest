@@ -2919,3 +2919,82 @@ nella provincia governata	in the governed province
 %s lealtà della popolazione %s	%s popular loyalty %s
 Caratteristiche	Characteristics
 Caratteristiche in mare	Characteristics at sea
+Elenco dei bersagli validi %s, con proprietario e motivo. Senza bersaglio, il clic destro su una regione lo sceglie.	Valid targets %s, with owner and reason. Without a target, right-clicking a province picks it.
+%s guida ora quest'armata.	%s now leads this army.
+%s si unisce %s.	%s heads %s to merge.
+%s è assediata e non può uscire dal castello.	%s is besieged and cannot leave the castle.
+Mercenari assoldati: %s, %s.	Mercenaries hired: %s, %s.
+un'armata	an army
+All'attacco %s	Attacking %s
+Armata	Army
+Tempesta in %s: %s %s una nave (%d uomini).	Storm in %s: %s %s a ship (%d men).
+%s %s %s.	%s %s %s.
+Riaddestramento a %s: %d pile %s tornano all'organico pieno, +%d uomini (%d denari).	Retraining at %s: %d stacks %s back to full strength, +%d men (%d denari).
+Riaddestramento annullato a %s (%s): %d pile, %d denari rimborsati	Retraining cancelled at %s (%s): %d stacks, %d denari refunded
+%d %s %s %s.	%d %s %s %s.
+%d %s %s una nuova armata%s.	%d %s %s a new army%s.
+%d %s %s per %s e %s %s all'arrivo.	%d %s %s for %s and %s %s on arrival.
+%d %s %s per %s.	%d %s %s for %s.
+Reclutata a %s l'unità %s.	Recruited at %s: %s.
+%s si unisce %s a %s (%d pile).	%s heads %s at %s and merges (%d stacks).
+%s non si unisce %s a %s: %s.	%s cannot merge on its way %s at %s: %s.
+%s arriva a %s e si barrica nel castello (%d pile)%s.	%s reaches %s and shuts itself in the castle (%d stacks)%s.
+%s non si barrica nel castello di %s: %s.	%s does not shut itself in the castle of %s: %s.
+%s: da %s a %s via mare (%s).	%s: from %s to %s by sea (%s).
+%s: da %s a %s.	%s: from %s to %s.
+Trasporto via mare interrotto: %s resta a %s (destinazione %s): %s.	Sea transport interrupted: %s stays at %s (destination %s): %s.
+%s ferma a %s: %s è di un'altra fazione, conflitto in sospeso.	%s halted at %s: %s belongs to another faction, conflict pending.
+flotta	fleet
+di %s	of %s
+ (guida un'altra armata)	 (leads another army)
+ (con la sua unità in %s)	 (with his unit in %s)
+%s rifiuta la corruzione %s%s.	%s refuses the bribe %s%s.
+%s %s %s per %d denari%s.	%s %s %s for %d denari%s.
+L'armata è già della tua fazione	The army already belongs to your faction
+L'armata è di un alleato	The army belongs to an ally
+L'armata è comandata dal capo o dall'erede: non si corrompe	The army is led by the ruler or the heir: it cannot be bribed
+Corrompi %s (%d uomini)	Bribe %s (%d men)
+Spia %s	Spy on %s
+%s rifiuta la corruzione %s (%s).	%s refuses the bribe %s (%s).
+%s %s %s per %d denari (%s).	%s %s %s for %d denari (%s).
+Una spia %s riferisce tutto su %s a %s (informazioni valide fino al %d).	A spy %s reports everything on %s at %s (information valid until %d).
+L'armata non appartiene a %s	The army does not belong to %s
+L'armata è assediata nel castello di %s e non può muoversi	The army is besieged in the castle of %s and cannot move
+L'armata è in una regione sconosciuta (%s)	The army is in an unknown province (%s)
+La flotta è già a %s	The fleet is already at %s
+L'armata è già a %s	The army is already at %s
+La flotta è della stessa fazione	The fleet belongs to the same faction
+L'armata è nel castello	The army is in the castle
+L'armata non sta assediando un castello	The army is not besieging a castle
+L'armata ha un ordine di movimento: annullalo per assaltare	The army has a move order: cancel it to assault
+Nessun assalto ordinato per quest'armata	No assault ordered for this army
+L'armata è già nel castello	The army is already in the castle
+L'armata non è nel castello	The army is not in the castle
+L'armata è assediata e non può uscire dal castello	The army is besieged and cannot leave the castle
+%s comanda già quest'armata	%s already leads this army
+Il capo non si può sostituire al comando di quest'armata	The ruler cannot be replaced at the head of this army
+L'armata è piena: non c'è posto per l'unità di %s	The army is full: there is no room for the unit of %s
+In quest'armata ogni unità ha già il suo generale	In this army every unit already has its general
+L'armata non è un'armata crociata	The army is not a crusading army
+L'armata non ha pile	The army has no stacks
+Scegli una o più pile valide dell'armata	Choose one or more valid stacks of the army
+Scegli una pila valida dell'armata	Choose a valid stack of the army
+L'armata è assediata nel castello: non si può raggiungere	The army is besieged in the castle: it cannot be reached
+L'armata è già al pieno delle forze	The army is already at full strength
+Nessun riaddestramento da annullare per quest'armata	No retraining to cancel for this army
+%s ha gia' una crociata attiva	%s already has an active crusade
+Il bersaglio %s %s non è più valido: %s.	The target %s %s is no longer valid: %s.
+%s ha come bersaglio %s.	%s is targeting %s.
+%s non ha più un bersaglio.	%s no longer has a target.
+%s perde %d pile (%s, zelo %d).	%s loses %d stacks (%s, zeal %d).
+%s recluta %d pile a %s (zelo %d).	%s recruits %d stacks at %s (zeal %d).
+L'armata è in marcia: il riaddestramento richiede che stia ferma	The army is marching: retraining requires it to stand still
+L'armata non è in una provincia di %s	The army is not in a province of %s
+%d pile %s tornano all'organico pieno a %s (%d uomini, %d denari).	%d stacks %s return to full strength at %s (%d men, %d denari).
+Riaddestramento annullato a %s (%s): %d denari rimborsati.	Retraining cancelled at %s (%s): %d denari refunded.
+Il trasporto via mare %s da %s a %s è interrotto (%s): l'armata resta dov'è.	The sea transport %s from %s to %s is interrupted (%s): the army stays where it is.
+%d uomini %s sono fatti prigionieri a %s.	%d men %s are taken prisoner at %s.
+%s si ritira nel castello di %s.	%s withdraws into the castle of %s.
+%s si ritira da %s a %s.	%s retreats from %s to %s.
+%s (%d uomini) è catturata a %s.	%s (%d men) is captured at %s.
+%s %s una flotta a %s (%d navi affondate).	%s %s a fleet at %s (%d ships sunk).

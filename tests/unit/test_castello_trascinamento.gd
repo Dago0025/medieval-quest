@@ -395,13 +395,13 @@ func test_le_armate_nel_castello_sono_un_gruppo_ciascuna(t: TestContext) -> void
 	var entries := CampaignUiCastle.review_entries(s, info)
 	var cards: Array = info["carte"]
 	t.assert_eq(entries.size(), cards.size() + 2, "una intestazione per armata, poi le sue carte")
-	t.assert_eq(str(entries[0]["intestazione"]), "Esercito 3")
+	t.assert_eq(str(entries[0]["intestazione"]), CampaignUiText.army_title(s.army(3), s))
 	t.assert_eq(int(entries[0]["esercito"]), 3)
 	t.assert_false(entries[1].has("intestazione"))
 	t.assert_eq(int(entries[1]["esercito"]), 3)
 	t.assert_eq(int(entries[1]["pila"]), 0)
 	var second := s.army(3).stacks.size() + 1
-	t.assert_eq(str(entries[second]["intestazione"]), "Esercito %d" % extra.id)
+	t.assert_eq(str(entries[second]["intestazione"]), CampaignUiText.army_title(extra, s))
 	t.assert_eq(int(entries[second + 1]["esercito"]), extra.id)
 	var headers := 0
 	for e in entries:

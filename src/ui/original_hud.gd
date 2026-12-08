@@ -120,12 +120,15 @@ const MOD_NEWS_MAX := 5                   ## carte delle «Novità del turno» m
 const MOD_NEWS_THUMB := Vector2(40, 29)   ## miniatura dell'evento nella carta
 const MOD_NEWS_GAP := 5.0                 ## spazio tra il gruppo e le novità
 const MOD_MINI_W := 220.0                ## larghezza della minimappa dentro il gruppo
+const MOD_MINI_ROSE := 60.0             ## lato della rosa dei venti nell'angolo del pannello della minimappa (veste Galleria, 08/12/2026)
+const MOD_MINI_RADIUS := 5               ## angoli della minimappa, in sintonia con il legno del gruppo (raggio 7, 08/12/2026)
 const MOD_STRIP := Vector2(684, 174)     ## striscia della selezione in basso al centro: larghezza e altezza massima
 const MOD_UNIT_CARD := Vector2(52, 68)   ## carta di un'unita' nella striscia, chiara (ADR-165: 94x122 a 1080 righe)
 const MOD_CARD_OVERLAP := 7.0            ## le carte di una fila si sovrappongono un poco: 10 per fila, 2 file
 const MOD_STRIP_BODY_MAX := 142.0        ## altezza massima delle carte (due file), oltre si scorre
 const MOD_ACTIONS_W := 74.0              ## colonna dei comandi a destra della striscia
 const MOD_ACTIONS_ROWS := 6               ## comandi per colonna: oltre si apre un'altra colonna (04/12/2026, uscivano dalla finestra)
+const END_ROSE := 30.0                   ## rosa dei venti nell'angolo in basso a destra di «Fine anno» (08/12/2026)
 const MOD_END := Vector2(131, 31)        ## pulsante di fine anno in basso a destra (236x56 a 1080 righe, come la tavola)
 const MOD_MARGIN := 9.0                  ## distanza dai bordi della finestra
 const MOD_ICON := Vector2(24, 24)        ## pulsanti quadrati del gruppo (44x44 a 1080 righe)
@@ -1335,15 +1338,67 @@ func _build_modern() -> void:
 	_cluster_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	_cluster_panel.custom_minimum_size = Vector2(MOD_CLUSTER_W, 0)
 	_cluster.add_child(_cluster_panel)
+	# veste Galleria (richiesta di Federico dell'08/12/2026): la rosa dei venti delle finestre nell'angolo in alto a sinistra
+	# del pannello che contiene la minimappa, sopra il legno
+	var rose_tex := painted_texture("angolo_rosa")
+	if rose_tex != null:
+		# ombra morbida sotto la rosa (Federico, 08/12/2026: sul legno e sulla mappa chiara si perdeva)
+		var shade := TextureRect.new()
+		shade.name = "OmbraRosa"
+		shade.texture = soft_shadow(rose_tex)
+		shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		shade.stretch_mode = TextureRect.STRETCH_SCALE
+		shade.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		shade.modulate = Color(0, 0, 0, 0.375)   # attenuata del 50% (Federico, 08/12/2026)
+		shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		shade.position = Vector2(0, 1.5)
+		shade.size = Vector2(MOD_MINI_ROSE, MOD_MINI_ROSE)
+		_cluster.add_child(shade)
+		var rose := TextureRect.new()
+		rose.name = "Rosa"
+		rose.texture = rose_tex
+		rose.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		rose.stretch_mode = TextureRect.STRETCH_SCALE
+		rose.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		rose.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rose.position = Vector2(-1, -1)
+		rose.size = Vector2(MOD_MINI_ROSE, MOD_MINI_ROSE)
+		_cluster.add_child(rose)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 5)
 	_cluster_panel.add_child(col)
 	_build_minimap()
 	remove_child(_minimap)
-	_mini_slot = Control.new()
+	# angoli stondati come il riquadro di legno che la contiene (richiesta di Federico dell'08/12/2026): la casella fa da
+	# maschera (CLIP_CHILDREN_ONLY, non si disegna) e un filo d'ottone stondato ridisegna il bordo sopra la mappa
+	var slot := Panel.new()
+	var mask := StyleBoxFlat.new()
+	mask.bg_color = Color.WHITE
+	mask.set_corner_radius_all(MOD_MINI_RADIUS)
+	mask.anti_aliasing = true
+	slot.add_theme_stylebox_override("panel", mask)
+	slot.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+	_mini_slot = slot
 	_mini_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(_mini_slot)
-	_mini_slot.add_child(_minimap)   # niente + e - sulla minimappa (Federico, 02/12/2026): lo zoom e' la rotella
+	_mini_slot.add_child(_minimap)
+	for ch in _minimap.get_children():   # il filo squadrato della cornice lascia il posto a quello stondato
+		if ch is Panel:
+			var plain := StyleBoxFlat.new()
+			plain.bg_color = Color("3a2718")
+			(ch as Panel).add_theme_stylebox_override("panel", plain)
+			break
+	var mini_rim := Panel.new()
+	mini_rim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var rim_sb := StyleBoxFlat.new()
+	rim_sb.draw_center = false
+	rim_sb.border_color = BRASS_DARK
+	rim_sb.set_border_width_all(1)
+	rim_sb.set_corner_radius_all(MOD_MINI_RADIUS)
+	rim_sb.anti_aliasing = true
+	mini_rim.add_theme_stylebox_override("panel", rim_sb)
+	_mini_slot.add_child(mini_rim)
+	mini_rim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)   # niente + e - sulla minimappa (Federico, 02/12/2026): lo zoom e' la rotella
 	_fit_minimap_slot()
 	# tesoro e anno, con lo stemma della fazione (clic: opzioni della mappa)
 	var status := HBoxContainer.new()
@@ -1588,7 +1643,7 @@ func _build_modern() -> void:
 	_end_button.pressed.connect(func() -> void: end_year_pressed.emit())
 	_end_root.add_child(_end_button)
 	_end_button.add_child(_end_plate(_end_button))
-	var end_row := VBoxContainer.new()   # titolo al centro, «Invio» piccolo sotto (richiesta di Federico del 29/11/2026)
+	var end_row := VBoxContainer.new()   # titolo al centro
 	end_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	end_row.add_theme_constant_override("separation", -1)
 	end_row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -1599,14 +1654,11 @@ func _build_modern() -> void:
 	_end_label.theme_type_variation = "Title"
 	_end_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_end_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_end_label.add_theme_font_size_override("font_size", 13)
+	_end_label.add_theme_font_size_override("font_size", 15)
 	_end_label.add_theme_color_override("font_color", Color("fff3d6"))
 	_end_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	end_row.add_child(_end_label)
-	var enter := key_cap(Lang.t("Invio"))
-	enter.add_theme_font_size_override("font_size", 5)
-	enter.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	end_row.add_child(enter)
+	# niente piu' «Invio» sotto il titolo (Federico, 08/12/2026): il tasto resta nel suggerimento
 
 
 ## Minimappa dentro il gruppo: larga MOD_MINI_W, con le proporzioni della mappa (Europa o mondo).
@@ -1931,7 +1983,7 @@ static func square_box(hover: bool) -> StyleBoxFlat:
 	return sb
 
 
-## «Fine anno» della tavola: rosso in sfumatura, filo d'oro, titolo e tasto «Invio».
+## «Fine anno» della tavola: rosso in sfumatura, doppio filo d'oro, titolo e rosa dei venti in basso a destra.
 func _end_plate(button: Control) -> Control:
 	var plate := Panel.new()
 	plate.name = "Targa"
@@ -1984,6 +2036,40 @@ func _end_plate(button: Control) -> Control:
 	rim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	rim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.add_child(rim)
+	# veste Galleria (Federico, 08/12/2026): seconda riga d'oro dentro il bordo e la rosa dei venti nell'angolo in basso a destra
+	var inner := Panel.new()
+	inner.name = "Riga"
+	var inner_sb := StyleBoxFlat.new()
+	inner_sb.draw_center = false
+	inner_sb.border_color = Color(0.88, 0.72, 0.4, 0.55)
+	inner_sb.set_border_width_all(1)
+	inner_sb.set_corner_radius_all(4)
+	inner_sb.anti_aliasing = true
+	inner.add_theme_stylebox_override("panel", inner_sb)
+	inner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	inner.offset_left = 2.5
+	inner.offset_top = 2.5
+	inner.offset_right = -2.5
+	inner.offset_bottom = -2.5
+	inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.add_child(inner)
+	var rose_tex := painted_texture("angolo_rosa")
+	if rose_tex != null:
+		var rose := TextureRect.new()
+		rose.name = "Rosa"
+		rose.texture = rose_tex
+		rose.flip_h = true
+		rose.flip_v = true
+		rose.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		rose.stretch_mode = TextureRect.STRETCH_SCALE
+		rose.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		rose.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rose.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		rose.offset_left = -END_ROSE
+		rose.offset_top = -END_ROSE
+		rose.offset_right = 0.5
+		rose.offset_bottom = 0.5
+		plate.add_child(rose)
 	button.mouse_entered.connect(func() -> void: shade.modulate = Color(1.15, 1.1, 1.05))
 	button.mouse_exited.connect(func() -> void: shade.modulate = Color.WHITE)
 	return plate
@@ -2687,6 +2773,25 @@ func _flat_panel(size: Vector2) -> Panel:
 
 
 ## Texture della veste nuova, se c'e' ed e' importata; altrimenti null.
+## Ombra morbida di un'immagine con trasparenza: la sola alfa, sfocata (rimpicciolita e riallargata) e rinforzata, da
+## colorare di nero con `modulate`. Per i fregi sottili d'oro che sul legno chiaro o sulla mappa si perderebbero.
+static func soft_shadow(tex: Texture2D, size: int = 64, boost: float = 2.6) -> Texture2D:
+	var img := tex.get_image()
+	if img == null or img.is_empty():
+		return null
+	img = img.duplicate() as Image
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	img.resize(size / 3, size / 3, Image.INTERPOLATE_LANCZOS)
+	img.resize(size, size, Image.INTERPOLATE_CUBIC)
+	for y in size:
+		for x in size:
+			var a := clampf(img.get_pixel(x, y).a * boost, 0.0, 1.0)
+			img.set_pixel(x, y, Color(1, 1, 1, a))
+	return ImageTexture.create_from_image(img)
+
+
 static func skin_texture(name: String) -> Texture2D:
 	var path := SKIN_DIR + name + ".webp"
 	if not ResourceLoader.exists(path):
