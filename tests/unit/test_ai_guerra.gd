@@ -609,3 +609,76 @@ func test_con_eserciti_liberi_non_si_stacca_nulla(t: TestContext) -> void:
 	var plan := W.plan_for(s, W.A, "CATHOLIC_EXPANSIONIST")
 	t.assert_false(AiWar.spare(plan, W.A2).is_empty())
 	t.assert_true(AiWar.detachable(plan, W.A2).is_empty())
+
+
+# --- mosse visibili: rinforzi, abbandono, contrattacco (09/12/2026, Federico: «le IA sono troppo facili da colpire») ---------
+
+
+func test_attacco_in_arrivo_rinforzi_dalla_provincia_confinante(t: TestContext) -> void:
+	var s := W.world()
+	W.clear_armies(s)
+	var guard := W.put(s, W.B, W.B1, 100)
+	var neighbour := W.put(s, W.B, W.B2, 200)
+	var attacker := W.put(s, W.A, W.A3, 250)
+	attacker.path = PackedStringArray([W.B1])   # l'ordine del giocatore, dato prima che l'IA pianifichi
+	var plan := W.plan_for(s, W.B, "CATHOLIC_DEFENSIVE")
+	t.assert_true(float(plan.threat[W.B1]["arrivo"]) > 0.0, "anche senza guerra, chi entra in B1 e' un attacco in arrivo")
+	t.assert_true(plan.aggressors.has(W.A))
+	var ctx := W.run_faction(s, W.B)
+	t.assert_eq(ctx.rejected, 0, str(ctx.rejections))
+	t.assert_eq(_last(neighbour.path), W.B1, "B2 manda il suo esercito in B1 prima della battaglia")
+	t.assert_true(guard.path.is_empty(), "chi difende B1 resta")
+
+
+func test_un_nemico_in_marcia_altrove_non_trattiene_eserciti(t: TestContext) -> void:
+	var s := W.world()
+	W.clear_armies(s)
+	s.declare_war(W.A, W.B)
+	var marching := W.put(s, W.A, W.A3, 300)
+	marching.path = PackedStringArray([W.R1])   # va contro i ribelli: non minaccia B1 e lascia A3 sguarnita
+	_stack(s, W.B, W.B1, 120)
+	var plan := W.plan_for(s, W.B, "CATHOLIC_EXPANSIONIST")
+	t.assert_eq(float(plan.threat[W.B1]["nemica"]), 0.0, "chi parte per altrove non minaccia B1")
+	t.assert_eq(float(AiForce.defenders(plan.ctx, W.A3, W.B)["campo"]), 0.0, "chi parte non difende A3")
+	var ctx := W.run_faction(s, W.B)
+	t.assert_eq(ctx.rejected, 0, str(ctx.rejections))
+	t.assert_true(_heads_to(s, W.B, W.A3), "B si lancia sulla provincia rimasta sguarnita")
+
+
+func test_provincia_indifendibile_abbandonata_e_contrattacco(t: TestContext) -> void:
+	var s := W.world()
+	W.clear_armies(s)
+	s.province(W.B1).set_level("CASTLE", 0)
+	var lone := W.put(s, W.B, W.B1, 100)
+	var attacker := W.put(s, W.A, W.A3, 500)
+	attacker.path = PackedStringArray([W.B1])
+	W.put(s, W.A, W.A1, 100)
+	var plan := W.plan_for(s, W.B, "CATHOLIC_DEFENSIVE")
+	AiWar.plan(plan)
+	t.assert_eq(plan.ctx.rejected, 0, str(plan.ctx.rejections))
+	t.assert_true(plan.abandoned.has(W.B1), "cento contro cinquecento, senza castello e senza rinforzi: B1 non si tiene")
+	t.assert_eq(_last(lone.path), W.A3, "invece di farsi distruggere contrattacca A3, rimasta vuota")
+
+
+func test_con_un_castello_non_abbandona_ma_si_barrica(t: TestContext) -> void:
+	var s := W.world()
+	W.clear_armies(s)
+	var lone := W.put(s, W.B, W.B1, 100)
+	var attacker := W.put(s, W.A, W.A3, 500)
+	attacker.path = PackedStringArray([W.B1])
+	var plan := W.plan_for(s, W.B, "CATHOLIC_DEFENSIVE")
+	AiWar.plan(plan)
+	t.assert_false(plan.abandoned.has(W.B1))
+	t.assert_true(lone.in_castle, "con il castello ci si chiude dentro")
+
+
+func test_i_rinforzi_ordinati_contano_tra_i_difensori(t: TestContext) -> void:
+	var s := W.world()
+	W.clear_armies(s)
+	W.put(s, W.B, W.B1, 50)
+	var coming := W.put(s, W.B, W.B2, 300)
+	var ctx := W.context(s)
+	var before := float(AiForce.defenders(ctx, W.B1, W.A)["campo"])
+	coming.path = PackedStringArray([W.B1])
+	var after := float(AiForce.defenders(ctx, W.B1, W.A)["campo"])
+	t.assert_true(after > before * 3.0, "l'esercito in arrivo da B2 difende B1 (%s -> %s)" % [before, after])

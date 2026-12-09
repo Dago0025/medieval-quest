@@ -118,6 +118,9 @@ static var moderna := true
 const MOD_CLUSTER_W := 232.0             ## larghezza del gruppo in alto a sinistra (unita' della barra, scalate)
 const MOD_NEWS_MAX := 5                   ## carte delle «Novità del turno» mostrate sotto il gruppo (le altre: «+N»)
 const MOD_NEWS_THUMB := Vector2(40, 29)   ## miniatura dell'evento nella carta
+const MOD_NEWS_ROSE := 44.0               ## rosa dei venti in basso a sinistra dell'ultima carta delle novita' (09/12/2026)
+const NEWS_VEIL := 0.8                    ## marrone sopra l'immagine sfocata delle carte delle novita' (prova del 09/12/2026)
+const NEWS_VEIL_HOVER := 0.86
 const MOD_NEWS_GAP := 5.0                 ## spazio tra il gruppo e le novità
 const MOD_MINI_W := 220.0                ## larghezza della minimappa dentro il gruppo
 const MOD_MINI_ROSE := 60.0             ## lato della rosa dei venti nell'angolo del pannello della minimappa (veste Galleria, 08/12/2026)
@@ -1742,8 +1745,13 @@ func set_news(items: Array) -> void:
 		clear.add_theme_stylebox_override(st, StyleBoxEmpty.new())
 	clear.pressed.connect(func() -> void: news_cleared.emit())
 	head.add_child(clear)
-	for i in mini(MOD_NEWS_MAX, items.size()):
-		_news.add_child(_news_card(items[i], i))
+	var shown := mini(MOD_NEWS_MAX, items.size())
+	for i in shown:
+		var it: Dictionary = items[i]
+		if i == shown - 1:
+			it = it.duplicate()
+			it["ultima"] = true   # la rosa dei venti chiude la colonna in basso a sinistra
+		_news.add_child(_news_card(it, i))
 	if items.size() > MOD_NEWS_MAX:
 		var more := Label.new()
 		more.text = Lang.t("+%d altre: chiudi quelle lette per vederle") % (items.size() - MOD_NEWS_MAX)
@@ -1774,8 +1782,9 @@ func _news_box(hover: bool) -> StyleBoxFlat:
 func _news_card(item: Dictionary, index: int) -> PanelContainer:
 	var card := PanelContainer.new()
 	card.name = "Novita%d" % index
-	var normal := _news_box(false)
-	var over := _news_box(true)
+	var tex: Texture2D = item.get("immagine", null)
+	var normal := _news_style(false, tex, bool(item.get("intera", false)))
+	var over := _news_style(true, tex, bool(item.get("intera", false)))
 	card.add_theme_stylebox_override("panel", normal)
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
 	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -1802,7 +1811,6 @@ func _news_card(item: Dictionary, index: int) -> PanelContainer:
 	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(frame)
-	var tex: Texture2D = item.get("immagine", null)
 	if tex != null:
 		var thumb := TextureRect.new()
 		thumb.texture = tex
@@ -1863,7 +1871,60 @@ func _news_card(item: Dictionary, index: int) -> PanelContainer:
 		x.add_theme_stylebox_override(st, e)
 	x.pressed.connect(func() -> void: news_dismissed.emit(index))
 	row.add_child(x)
+	if bool(item.get("ultima", false)):
+		_news_rose(card)
 	return card
+
+
+## Prova del 09/12/2026 (Federico): la carta della novita' con il fondo sfocato della sua immagine sotto il marrone, come
+## le finestre. Gli stemmi (immagine «intera») restano sul fondo pieno: sfocati sarebbero solo una macchia.
+func _news_style(hover: bool, tex: Texture2D, whole: bool) -> StyleBox:
+	var flat := _news_box(hover)
+	if tex == null or whole or not UiTheme.window_blur:
+		return flat
+	flat.bg_color.a = NEWS_VEIL_HOVER if hover else NEWS_VEIL
+	var g := GalleriaBox.new()
+	g.corners = false
+	g.base = flat
+	g.backdrop = UiTheme.blurred(tex)
+	g.backdrop_zoom = 1.6
+	g.backdrop_radius = 6.0
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		g.set_content_margin(side, flat.get_content_margin(side))
+	return g
+
+
+## Rosa dei venti nell'angolo in basso a sinistra dell'ultima carta delle novita' (Federico, 09/12/2026), con l'ombra
+## morbida come quella della minimappa. Un Control vuoto prende il rettangolo del contenuto della carta; la rosa esce di
+## quanto sono i margini, fino all'angolo esterno.
+func _news_rose(card: PanelContainer) -> void:
+	var rose_tex := painted_texture("angolo_rosa")
+	if rose_tex == null:
+		return
+	var holder := Control.new()
+	holder.name = "Rosa"
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(holder)
+	var box := card.get_theme_stylebox("panel")
+	var ml := box.get_content_margin(SIDE_LEFT) if box != null else 0.0
+	var mb := box.get_content_margin(SIDE_BOTTOM) if box != null else 0.0
+	var shade_tex := soft_shadow(rose_tex)
+	for k in 2:
+		var r := TextureRect.new()
+		r.texture = shade_tex if k == 0 else rose_tex
+		r.flip_v = true
+		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		r.stretch_mode = TextureRect.STRETCH_SCALE
+		r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if k == 0:
+			r.modulate = Color(0, 0, 0, 0.375)
+		r.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+		r.offset_left = -ml - 0.5
+		r.offset_right = -ml - 0.5 + MOD_NEWS_ROSE
+		r.offset_top = mb + 0.5 - MOD_NEWS_ROSE + (0.75 if k == 0 else 0.0)
+		r.offset_bottom = mb + 0.5 + (0.75 if k == 0 else 0.0)
+		holder.add_child(r)
 
 
 ## Rettangoli dello schermo occupati dai blocchi fissi e dalla striscia (per tenerci fuori la scheda della regione).

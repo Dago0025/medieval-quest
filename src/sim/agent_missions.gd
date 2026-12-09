@@ -226,7 +226,7 @@ static func _validate_bribe(state: GameState, agent: AgentState, target: Variant
 
 
 ## Motivo per cui `army` non si puo' corrompere per `faction_id` ("" se si puo'): non propri, non alleati, solo
-## eserciti di terra (PROVVISORIA), mai quelli del capo o dell'erede (catalogo).
+## eserciti di terra (PROVVISORIA), mai quelli del capo o dell'erede (catalogo), mai quelli con unita' d'elite degli Auror.
 static func bribe_problem(state: GameState, faction_id: String, army: Army) -> String:
 	if army.faction == faction_id:
 		return Lang.t("L'armata è già della tua fazione")
@@ -239,7 +239,21 @@ static func bribe_problem(state: GameState, faction_id: String, army: Army) -> S
 	var commander := state.commander_of(army.id)
 	if commander != null and (commander.role == Character.ROLE_LEADER or commander.role == Character.ROLE_HEIR):
 		return Lang.t("L'armata è comandata dal capo o dall'erede: non si corrompe")
+	if has_elite(state, army):
+		return Lang.t("Le unità d'élite degli Auror non si corrompono")
 	return ""
+
+
+## Vero se l'armata ha almeno una pila di unita' d'elite degli Auror (`UnitType.elite`). 09/12/2026, regola di Federico
+## dopo che gli Inca avevano comprato un'armata d'elite degli Auror: quelle armate non si corrompono.
+static func has_elite(state: GameState, army: Army) -> bool:
+	if state.units == null:
+		return false
+	for s in army.stacks:
+		var u := state.units.get_unit(s.unit_id)
+		if u != null and u.elite:
+			return true
+	return false
 
 
 static func _validate_bride(state: GameState, agent: AgentState, target: Variant) -> Dictionary:

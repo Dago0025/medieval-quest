@@ -116,3 +116,9 @@ con tutte le fazioni e stampa ogni 50 anni province, guerre, conquiste, tesori, 
 tregue, nozze, corruzioni, assassinii, crociate e jihad (in vigore e cumulati). Fuori dalla 7b: ricerca del giocatore da parte dell'IA.
 
 - 2026-11-09: guarnigione volontaria in `AiWar._barricade` (dopo i rinforzi di `_defence`), soglia `[guerra] soglia_barricata` in `data/regole/ia.cfg`.
+- 2026-12-09: l'IA legge le mosse gia' ordinate (il giocatore ordina prima di `plan_year`). `AiThreat`: un esercito ostile in marcia
+  minaccia solo la provincia in cui entra (chiave "arrivo", anche da un neutrale: entrare e' un attacco; chi lo fa finisce in
+  `plan.aggressors`). `AiForce.defenders`: chi parte non difende, i rinforzi ordinati verso la regione si'. `AiWar._defence`: contro un
+  attacco in arrivo partono i rinforzi dalle province confinanti (un passo) se bastano almeno per una battaglia alla pari; altrimenti,
+  senza castello, la provincia e' abbandonata (`plan.abandoned`) e i suoi eserciti possono contrattaccare un territorio rimasto
+  sguarnito. `AiPolicy.attackable`: gli aggressori si possono sempre contrattaccare (niente soglia di bersagli ne' avvertimento papale).

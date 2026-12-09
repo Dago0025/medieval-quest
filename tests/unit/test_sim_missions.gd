@@ -417,6 +417,17 @@ func test_prezzo_della_corruzione(t: TestContext) -> void:
 	t.assert_eq(AgentMissions.bribe_price(s, unled), roundi(float(s.units.get_unit("Spearmen").cost) * s.rules.agents.bribe_price_k), "senza comandante: lealta' e comando 0")
 
 
+func test_le_armate_con_unita_d_elite_degli_auror_non_si_corrompono(t: TestContext) -> void:
+	var s := W.world()
+	var e := W.agent_of(s, W.A, AgentState.EMISSARY)
+	var army := W.general_army(s, W.B, W.MEZZA, 60)
+	t.assert_true(bool(AgentMissions.validate(s, e, AgentMissions.BRIBE, army.id)["ok"]), "senza unita' d'elite si puo'")
+	s.units.get_unit(army.stacks[0].unit_id).elite = true
+	_refused(t, s, e, AgentMissions.BRIBE, army.id, "élite")
+	t.assert_false(bool(GameCommands.bribe_price(s, army.id)["corruttibile"]))
+	s.units.get_unit(army.stacks[0].unit_id).elite = false
+
+
 func test_probabilita_della_corruzione(t: TestContext) -> void:
 	var s := W.world()
 	var ar := s.rules.agents

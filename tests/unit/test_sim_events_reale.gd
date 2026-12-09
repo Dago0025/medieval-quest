@@ -100,6 +100,22 @@ func test_la_cavalleria_dell_orda_esiste(t: TestContext) -> void:
 	if unit != null:
 		print("   Orda d'Oro: ingresso %s, unita' %s (%s, %d uomini)" % [region.id, unit.id, unit.type_name, unit.men])
 		t.assert_eq(unit.type_name, UnitType.CAVALRY, "cavalleria")
+	# 09/12/2026: tre armate complete, ognuna in una regione d'ingresso diversa, con le migliori cavallerie dell'Orda
+	var units := EventProcessor.horde_units(s, s.rules.events, region)
+	var names := PackedStringArray()
+	for u in units:
+		names.append(u.id)
+		t.assert_eq(u.type_name, UnitType.CAVALRY, "cavalleria: %s" % u.id)
+	EventProcessor._horde(s, s.rules.events)
+	var regions := {}
+	var men := 0
+	for a in s.armies_of(s.rules.events.horde_faction):
+		regions[a.region] = true
+		men += a.men_total()
+		t.assert_eq(a.stacks.size(), s.rules.max_stacks, "armata completa")
+	t.assert_eq(s.armies_of(s.rules.events.horde_faction).size(), 3, "tre armate")
+	t.assert_eq(regions.size(), 3, "tre regioni d'ingresso")
+	print("   Orda d'Oro all'arrivo: %d armate in %s, %d uomini, unita' %s" % [s.armies_of(s.rules.events.horde_faction).size(), ", ".join(PackedStringArray(regions.keys())), men, ", ".join(names)])
 
 
 # --- testi propri del remake (data/testi, dal 18/11/2026) ---------------------------------------------------------

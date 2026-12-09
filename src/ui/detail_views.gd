@@ -753,8 +753,7 @@ static func agents_box(state: GameState, ids: Array, act: Dictionary) -> PanelCo
 		shown += 1
 		var row := hbox(10)
 		col.add_child(row)
-		var tex := PortraitArt.agent_portrait(state.campaign, a) if AssetLibrary.is_available() else null
-		row.add_child(UiTheme.portrait(tex, Vector2(40, 56)))
+		row.add_child(UiTheme.portrait(PortraitArt.agent_image(state, a), Vector2(40, 56)))   # anche le principesse
 		var info := vbox(0)
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(info)

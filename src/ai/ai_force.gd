@@ -19,11 +19,24 @@ static func defenders(ctx: AiContext, region_id: String, attacker: String, foes:
 		var a: Army = item
 		if a.faction == attacker or (state.is_allied(attacker, a.faction) and not foes.has(a.faction)):
 			continue
+		if AiContext.leaving(a):
+			continue   # 09/12/2026: un esercito che parte quest'anno non difende la regione (contrattacco sul territorio sguarnito)
 		if a.in_castle:
 			castle += ctx.force(a)
 		else:
 			field += ctx.force(a)
 		men += a.men_total()
+		count += 1
+	# 09/12/2026: i rinforzi gia' ordinati verso la regione (del proprietario o dei suoi alleati) arrivano prima della battaglia
+	var owner_id := ctx.owner_of(region_id)
+	for item in ctx.arriving_at(region_id):
+		var b: Army = item
+		if b.faction == attacker or (state.is_allied(attacker, b.faction) and not foes.has(b.faction)):
+			continue
+		if b.faction != owner_id and not state.is_allied(owner_id, b.faction):
+			continue
+		field += ctx.force(b)
+		men += b.men_total()
 		count += 1
 	var mult := c.castle_multiplier(Combat.castle_level(state, region_id))
 	return {"campo": field, "castello": castle, "totale": field * (1.0 + c.defender_bonus) + castle * mult, "uomini": men, "eserciti": count}

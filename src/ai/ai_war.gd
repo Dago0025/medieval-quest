@@ -14,8 +14,8 @@ static func plan(plan_data: AiPlan) -> void:
 	_sieges(plan_data)
 	_defence(plan_data)
 	AiCampaign.plan(plan_data)   # «IA competitiva» §3.2: campagne di piu' anni (raccolta e attacco) prima degli attacchi d'occasione
-	if plan_data.target_level > 0:
-		_attack(plan_data)
+	if plan_data.target_level > 0 or not plan_data.aggressors.is_empty():
+		_attack(plan_data)   # 09/12/2026: anche le fazioni pacifiche contrattaccano chi le sta invadendo
 
 
 static func concentrate(plan_data: AiPlan) -> void:
@@ -69,8 +69,8 @@ static func _sieges(plan: AiPlan) -> void:
 static func spare(plan: AiPlan, region_id: String) -> Array[Army]:
 	var out: Array[Army] = []
 	var t: Dictionary = plan.threat.get(region_id, {})
-	var keep_force := float(t.get("nemica", 0.0)) * plan.num("margine_difesa")
-	var keep_men := plan.rules.capital_min_men if bool(t.get("capitale", false)) else 0
+	var keep_force := 0.0 if plan.abandoned.has(region_id) else float(t.get("nemica", 0.0)) * plan.num("margine_difesa")
+	var keep_men := plan.rules.capital_min_men if bool(t.get("capitale", false)) and not plan.abandoned.has(region_id) else 0
 	var stay_force := 0.0
 	var stay_men := 0
 	var movable: Array[Dictionary] = []
@@ -105,8 +105,8 @@ static func detachable(plan: AiPlan, region_id: String) -> Dictionary:
 	if not spare(plan, region_id).is_empty():
 		return {}
 	var t: Dictionary = plan.threat.get(region_id, {})
-	var keep_force := float(t.get("nemica", 0.0)) * plan.num("margine_difesa")
-	var keep_men := plan.rules.capital_min_men if bool(t.get("capitale", false)) else 0
+	var keep_force := 0.0 if plan.abandoned.has(region_id) else float(t.get("nemica", 0.0)) * plan.num("margine_difesa")
+	var keep_men := plan.rules.capital_min_men if bool(t.get("capitale", false)) and not plan.abandoned.has(region_id) else 0
 	var stay_force := 0.0
 	var stay_men := 0
 	var best: Army = null
@@ -216,10 +216,18 @@ static func _path_toward(parent: Dictionary, from_id: String, start: String) -> 
 ## liberi delle province proprie entro `raggio_rinforzi` passi (prima le piu' urgenti). Se in una provincia propria stanno eserciti
 ## nemici (assedio o campo), i rinforzi partono solo se, insieme alla forza propria in campo, battono i nemici con il rapporto
 ## `soglia_soccorso`: non si manda nessuno al macello.
+##
+## Attacco in arrivo (09/12/2026, Federico: «se le attacchi su un fronte non rinforzano con le truppe della regione
+## confinante»): se un esercito nemico entra quest'anno in una provincia propria ("arrivo" di `AiThreat`), partono i rinforzi
+## dalle province confinanti (un passo: arrivano prima della battaglia) fino a battere l'attaccante con `soglia_soccorso`,
+## tenuto conto del bonus del difensore. Partono solo se bastano almeno per una battaglia alla pari; altrimenti, senza castello
+## in cui chiudersi, la provincia e' abbandonata (`plan.abandoned`): i suoi eserciti diventano liberi e `_attack` puo' lanciarli
+## su un territorio nemico rimasto sguarnito (l'attaccante ha lasciato la sua provincia) invece di farli distruggere.
 static func _defence(plan: AiPlan) -> void:
 	var state := plan.state
 	var margin := plan.num("margine_difesa")
 	var bonus := 1.0 + state.rules.combat.defender_bonus
+	var relief := plan.rules.relief_ratio * float(plan.ctx.diff.get("soglia", 1.0))
 	var needs: Array[Dictionary] = []
 	for i in plan.provinces.size():
 		var p := plan.provinces[i]
@@ -229,18 +237,33 @@ static func _defence(plan: AiPlan) -> void:
 			continue
 		var incoming := float(plan.incoming.get(p.id, 0.0))
 		var here := float(t.get("qui", 0.0))
+		var arriving := float(t.get("arrivo", 0.0))
 		var own_field := _own_field_force(plan, p.id)
 		var deficit := 0.0
+		var minimum := -1.0
 		if here > 0.0:
-			deficit = here * bonus * plan.rules.relief_ratio * float(plan.ctx.diff.get("soglia", 1.0)) - (own_field + incoming)
+			deficit = (here + arriving) * bonus * relief - (own_field + incoming)
+		elif arriving > 0.0:
+			deficit = arriving * relief / bonus - (own_field + incoming)
+			minimum = arriving / bonus - (own_field + incoming)
 		else:
 			deficit = enemy * margin - (float(t.get("propria", 0.0)) + incoming)
 		if deficit <= 0.0:
 			continue
-		needs.append({"id": p.id, "deficit": deficit, "score": enemy / (float(t.get("propria", 0.0)) + incoming + 1.0), "k": i, "occupata": here > 0.0})
+		needs.append({"id": p.id, "deficit": deficit, "score": enemy / (float(t.get("propria", 0.0)) + incoming + 1.0), "k": i,
+			"occupata": here > 0.0, "arrivo": here <= 0.0 and arriving > 0.0, "minimo": minimum})
 	needs.sort_custom(AiEconomy.before)
 	for need in needs:
-		_reinforce(plan, str(need["id"]), float(need["deficit"]), bool(need["occupata"]))
+		var target := str(need["id"])
+		if not bool(need["arrivo"]):
+			_reinforce(plan, target, float(need["deficit"]), bool(need["occupata"]))
+			continue
+		var minimum2 := float(need["minimo"])
+		var sent := _reinforce(plan, target, float(need["deficit"]), minimum2 > 0.0, maxf(minimum2, 0.0), 1)
+		if not sent and minimum2 > 0.0 and Combat.castle_level(state, target) <= 0:
+			plan.abandoned[target] = true
+			if plan.ctx.keep_log:
+				plan.ctx.log.append("%d %s abbandono %s" % [state.year, plan.id, target])
 	_barricade(plan)
 
 
@@ -287,10 +310,11 @@ static func _own_field_force(plan: AiPlan, region_id: String) -> float:
 	return total
 
 
-## Manda alla provincia `target` gli eserciti liberi piu' vicini finche' la lacuna `deficit` e' colmata. Con `all_or_nothing`
-## (provincia occupata dal nemico) non parte nessuno se i rinforzi disponibili non bastano.
-static func _reinforce(plan: AiPlan, target: String, deficit: float, all_or_nothing: bool) -> void:
-	var search := _own_bfs(plan, target, plan.rules.reinforce_radius)
+## Manda alla provincia `target` gli eserciti liberi piu' vicini (entro `radius` passi, -1 = `raggio_rinforzi`) finche' la
+## lacuna `deficit` e' colmata. Con `all_or_nothing` non parte nessuno se i rinforzi disponibili non arrivano a `minimum`
+## (-1 = tutto il `deficit`). Vero se e' partito almeno un esercito.
+static func _reinforce(plan: AiPlan, target: String, deficit: float, all_or_nothing: bool, minimum: float = -1.0, radius: int = -1) -> bool:
+	var search := _own_bfs(plan, target, plan.rules.reinforce_radius if radius < 0 else radius)
 	var parent: Dictionary = search["padre"]
 	var picks: Array[Dictionary] = []
 	var available := 0.0
@@ -302,13 +326,17 @@ static func _reinforce(plan: AiPlan, target: String, deficit: float, all_or_noth
 				break
 		if available >= deficit:
 			break
-	if picks.is_empty() or (all_or_nothing and available < deficit):
-		return
+	var needed := deficit if minimum < 0.0 else minimum
+	if picks.is_empty() or (all_or_nothing and available < needed):
+		return false
+	var moved := false
 	for pick in picks:
 		var a: Army = pick["a"]
 		var path := _path_toward(parent, str(pick["from"]), target)
 		if plan.record(GameCommands.order_move(plan.state, plan.id, a.id, path), "rinforzo %d -> %s" % [a.id, target]):
 			plan.commit(a, target)
+			moved = true
+	return moved
 
 
 # --- attacco ------------------------------------------------------------------------------------------------------

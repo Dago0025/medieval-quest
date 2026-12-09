@@ -602,6 +602,76 @@ static func horde_unit(state: GameState, rules: EventRules, region: CampaignData
 	return ProvinceProcessor.rebel_unit(state, region)
 
 
+## Cavallerie dell'Orda in ordine di preferenza (come `horde_unit`: prima quelle che nominano la fazione, poi le piu'
+## costose), al massimo `count`; senza cavalleria adatta la fanteria dei ribelli. L'Orda le alterna nelle sue armate.
+static func horde_units(state: GameState, rules: EventRules, region: CampaignData.Region, count: int = 3) -> Array[UnitType]:
+	var out: Array[UnitType] = []
+	if state.units == null:
+		return out
+	var cf := state.campaign.faction(rules.horde_faction)
+	var culture_key := GameCommands.culture_key(cf.culture) if cf != null else ""
+	var order_building := state.rules.papacy.order_building
+	for faction_must_match in [true, false]:
+		var pool: Array[UnitType] = []
+		for u in state.units.military():
+			if u.type_name != UnitType.CAVALRY or u.men <= 0 or u.mount_type == "CAMEL":
+				continue
+			if faction_must_match and not u.allows_faction(rules.horde_faction):
+				continue
+			if culture_key != "" and not u.allows_culture(culture_key):
+				continue
+			if not u.available_in_period(state.era) or _needs_building(u, order_building):
+				continue
+			pool.append(u)
+		if pool.is_empty():
+			continue
+		pool.sort_custom(func(a: UnitType, b: UnitType) -> bool:
+			var na := a.factions.has(rules.horde_faction)
+			var nb := b.factions.has(rules.horde_faction)
+			if na != nb:
+				return na
+			return a.cost > b.cost if a.cost != b.cost else a.id < b.id)
+		for u in pool:
+			if out.size() >= count:
+				break
+			out.append(u)
+		return out
+	var fallback := ProvinceProcessor.rebel_unit(state, region)
+	if fallback != null:
+		out.append(fallback)
+	return out
+
+
+## Regioni d'ingresso delle armate dell'Orda: quelle dei ribelli, poi le altre dalla guarnigione piu' debole, tutte diverse,
+## al massimo `count` (09/12/2026: l'Orda attacca piu' province alla comparsa).
+static func horde_entries(state: GameState, rules: EventRules, count: int) -> Array[CampaignData.Region]:
+	var rebels: Array[CampaignData.Region] = []
+	var others: Array[Dictionary] = []
+	for i in rules.horde_entry.size():
+		var region := state.campaign.region(rules.horde_entry[i])
+		var p := state.province(rules.horde_entry[i])
+		if region == null or region.is_sea or p == null:
+			continue
+		if p.owner == GameState.REBEL:
+			rebels.append(region)
+			continue
+		var men := 0
+		for a in state.armies_in(region.id):
+			if a.faction == p.owner and not a.is_fleet:
+				men += a.men_total()
+		others.append({"r": region, "men": men, "i": i})
+	others.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a["men"]) < int(b["men"]) if int(a["men"]) != int(b["men"]) else int(a["i"]) < int(b["i"]))
+	var out: Array[CampaignData.Region] = []
+	for r in rebels:
+		if out.size() < count:
+			out.append(r)
+	for o in others:
+		if out.size() < count:
+			out.append(o["r"])
+	return out
+
+
 static func _needs_building(u: UnitType, building: String) -> bool:
 	for group in u.requires:
 		if group.has(building):
@@ -630,49 +700,70 @@ static func horde_entry(state: GameState, rules: EventRules) -> CampaignData.Reg
 	return weakest
 
 
+## Comparsa dell'Orda (09/12/2026, richiesta di Federico: «almeno 3 armate complete che attaccano 2 o 3 province»): le
+## `horde_stacks` pile si dividono in `horde_armies` armate (al massimo `max_stacks` pile l'una), una per regione d'ingresso
+## diversa (`horde_entries`; se le regioni sono meno, le armate in piu' entrano nella prima). Ogni armata alterna le migliori
+## cavallerie dell'Orda (la prima due volte su tre). Guerra dichiarata a ogni proprietario invaso.
 static func _horde_arrives(state: GameState, rules: EventRules, f: FactionState) -> void:
-	var region := horde_entry(state, rules)
-	if region == null:
+	var armies_wanted := maxi(1, rules.horde_armies)
+	var regions := horde_entries(state, rules, armies_wanted)
+	if regions.is_empty():
 		return
-	var unit := horde_unit(state, rules, region)
-	if unit == null:
+	var units := horde_units(state, rules, regions[0])
+	if units.is_empty():
 		return
-	var p := state.province(region.id)
 	f.alive = true
 	f.treasury = maxi(f.treasury, rules.horde_treasury)
+	var per_army := maxi(1, state.rules.max_stacks)
 	var ids: Array = []
+	var entered: Array = []
 	var men := 0
 	var left := rules.horde_stacks
+	var made := 0
+	var pattern := [0, 0, 1, 0, 0, 2]
 	while left > 0:
-		var count := mini(left, maxi(1, state.rules.max_stacks))
+		var count := mini(left, per_army)
+		var region: CampaignData.Region = regions[made] if made < regions.size() else regions[0]
 		var army := state.create_army(f.id, region.id, false)
 		for i in count:
-			army.stacks.append(state.new_stack(f.id, unit.id, unit.men))
+			var u: UnitType = units[mini(int(pattern[i % pattern.size()]), units.size() - 1)]
+			army.stacks.append(state.new_stack(f.id, u.id, u.men))
 		army.arrived_year = state.year + 1
 		men += army.men_total()
 		ids.append(army.id)
+		if not entered.has(region.id):
+			entered.append(region.id)
 		left -= count
-	state.horde = {"stato": "attiva", "arrivo": state.year, "ingresso": region.id, "senza_conquiste": 0, "conquiste": 0}
-	if p.owner != GameState.REBEL and p.owner != f.id:
-		DiplomacyProcessor.break_for_attack(state, f.id, p.owner, region.id)
+		made += 1
+	state.horde = {"stato": "attiva", "arrivo": state.year, "ingresso": regions[0].id, "senza_conquiste": 0, "conquiste": 0}
+	for k in entered.size():
+		var region_id: String = entered[k]
+		var p := state.province(region_id)
+		if p == null or p.owner == GameState.REBEL or p.owner == f.id:
+			continue
+		DiplomacyProcessor.break_for_attack(state, f.id, p.owner, region_id)
 		if state.declare_war(f.id, p.owner):
 			state.add_event(GameState.EV_WAR_DECLARED, {
 				"fazione": f.id,
 				"contro": p.owner,
-				"regione": region.id,
-				"esercito": int(ids[0]),
-				"testo": Lang.t("%s dichiara guerra a %s (invasione di %s).") % [SimUtil.faction_label(f.id), SimUtil.faction_label(p.owner), WarProcessor.region_label(state, region.id)],
+				"regione": region_id,
+				"esercito": int(ids[mini(k, ids.size() - 1)]),
+				"testo": Lang.t("%s dichiara guerra a %s (invasione di %s).") % [SimUtil.faction_label(f.id), SimUtil.faction_label(p.owner), WarProcessor.region_label(state, region_id)],
 			})
-			DiplomacyProcessor.resolve_conflicting_alliances(state, f.id, p.owner, region.id)
+			DiplomacyProcessor.resolve_conflicting_alliances(state, f.id, p.owner, region_id)
+	var names := PackedStringArray()
+	for region_id in entered:
+		names.append(WarProcessor.region_label(state, region_id))
 	state.add_event(GameState.EV_HORDE_ARRIVES, {
 		"fazione": f.id,
-		"regione": region.id,
-		"provincia": region.id,
+		"regione": regions[0].id,
+		"provincia": regions[0].id,
+		"ingressi": entered,
 		"eserciti": ids,
 		"pile": rules.horde_stacks,
-		"unita": unit.id,
+		"unita": units[0].id,
 		"uomini": men,
-		"testo": Lang.t("L'Orda d'Oro arriva a %s con %d pile (%d uomini).") % [WarProcessor.region_label(state, region.id), rules.horde_stacks, men],
+		"testo": Lang.t("L'Orda d'Oro arriva con %d armate (%d uomini) e invade %s.") % [ids.size(), men, ", ".join(names)],
 	})
 
 

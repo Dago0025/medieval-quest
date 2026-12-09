@@ -5,6 +5,12 @@ extends RefCounted
 ## muovono; per i profili espansionisti anche di
 ## tutte le non alleate e senza tregua), se confina con una provincia attaccabile ("fronte"), se e' assediata, se e' la capitale.
 ## Si calcola una volta per fazione e anno da `AiFaction.plan`.
+##
+## 09/12/2026 (Federico: «le IA sono troppo facili da colpire»): l'IA pianifica dopo gli ordini del giocatore e legge le mosse
+## visibili. Un esercito ostile con un ordine non minaccia le province vicine a dove si trova, ma solo quella in cui entra
+## quest'anno: se e' una provincia propria la sua forza va in "nemica" e in "arrivo" (attacco in arrivo), con peso pieno anche
+## da un neutrale, perche' entrare in una provincia e' un attacco. Cosi' le province vicine non trattengono eserciti contro un
+## nemico che sta andando altrove e possono mandarli in rinforzo (`AiWar._defence`).
 
 
 ## PROVVISORIA: peso di un esercito neutrale nella minaccia (non e' in guerra: puo' attaccare, ma e' meno probabile).
@@ -41,6 +47,8 @@ static func build(plan: AiPlan) -> void:
 				var a: Army = entry
 				if a.faction == plan.id or not _is_hostile(plan, a.faction, vigilant, hostile_cache):
 					continue
+				if AiContext.leaving(a):
+					continue   # in marcia: conta solo dove entra (sotto)
 				# PROVVISORIA: i neutrali (contano solo per i profili espansionisti) pesano un quarto di un nemico in guerra
 				var weight := 1.0 if plan.state.at_war(plan.id, a.faction) else NEUTRAL_WEIGHT
 				if rid != p.id and a.faction == GameState.REBEL:
@@ -56,7 +64,28 @@ static func build(plan: AiPlan) -> void:
 			"fronte": front,
 			"assedio": siege != null and siege.faction != plan.id,
 			"capitale": p.id == capital,
+			"arrivo": 0.0,
 		}
+	_arrivals(plan)
+
+
+## Attacchi in arrivo quest'anno: eserciti di terra non alleati il cui prossimo passo e' una provincia propria.
+static func _arrivals(plan: AiPlan) -> void:
+	var state := plan.state
+	var arrivals := plan.ctx.arrivals_map()
+	for p in plan.provinces:
+		var t: Dictionary = plan.threat[p.id]
+		for item in arrivals.get(p.id, []):
+			var a: Army = item
+			if a.faction == plan.id or state.is_allied(plan.id, a.faction):
+				continue
+			if a.is_crusade() and not state.at_war(plan.id, a.faction):
+				continue   # i crociati attraversano in pace i territori di chi non e' il loro bersaglio
+			var f := plan.ctx.force(a)
+			if a.faction != GameState.REBEL:
+				plan.aggressors[a.faction] = true
+			t["nemica"] = float(t["nemica"]) + f
+			t["arrivo"] = float(t["arrivo"]) + f
 
 
 static func _is_hostile(plan: AiPlan, other: String, vigilant: bool, cache: Dictionary) -> bool:

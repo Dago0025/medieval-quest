@@ -81,10 +81,17 @@ static func attackable(plan: AiPlan, owner_id: String) -> String:
 			plan.betray[owner_id] = true
 		if rel != GameState.REL_TRUCE:
 			kind = KIND_COALITION
+	# 09/12/2026: chi entra quest'anno in una provincia propria e' un aggressore (`AiThreat`): si puo' contrattaccare anche senza
+	# guerra dichiarata e con qualunque livello di bersagli (la guerra la dichiara lui entrando)
+	var counter := plan.aggressors.has(owner_id) and plan.state.relation(plan.id, owner_id) != GameState.REL_ALLIANCE
+	if counter and (kind == "" or kind == KIND_NEUTRAL):
+		kind = KIND_WAR
 	if kind == "":
 		return ""
-	if plan.courting.has(owner_id):
+	if plan.courting.has(owner_id) and not counter:
 		return ""
+	if counter:
+		return kind
 	var needed := 1
 	if kind == KIND_COALITION:
 		needed = 1

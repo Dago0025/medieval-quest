@@ -798,14 +798,17 @@ func test_l_orda_arriva_nel_1230_con_la_cavalleria(t: TestContext) -> void:
 	t.assert_true(horde.treasury >= 3000)
 	t.assert_eq(str(found[0]["fazione"]), E.HORDE)
 	t.assert_eq(str(found[0]["provincia"]), "ID_RIBELLE")
-	t.assert_eq(int(found[0]["pile"]), 8)
+	t.assert_eq(int(found[0]["pile"]), 60, "tre armate complete (09/12/2026)")
 	t.assert_eq(str(found[0]["unita"]), "Chevaliers", "la cavalleria migliore non degli ordini militari")
 	var armies := s.armies_of(E.HORDE)
-	t.assert_eq(armies.size(), 1)
-	t.assert_eq(armies[0].region, "ID_RIBELLE")
-	t.assert_eq(armies[0].stacks.size(), 8)
-	t.assert_eq(armies[0].men_total(), int(found[0]["uomini"]), "gli uomini creati sono dichiarati")
-	t.assert_eq(armies[0].men_total(), 8 * 40)
+	t.assert_eq(armies.size(), 3, "tre armate")
+	var men := 0
+	for a in armies:
+		t.assert_eq(a.region, "ID_RIBELLE", "una sola regione d'ingresso: entrano tutte li'")
+		t.assert_eq(a.stacks.size(), s.rules.max_stacks, "armata completa")
+		men += a.men_total()
+	t.assert_eq(men, int(found[0]["uomini"]), "gli uomini creati sono dichiarati")
+	t.assert_eq((found[0]["eserciti"] as Array).size(), 3)
 	t.assert_eq(str(s.horde["stato"]), "attiva")
 	t.assert_eq(int(s.horde["arrivo"]), 1230)
 	t.assert_eq(str(s.horde["ingresso"]), "ID_RIBELLE")
@@ -845,6 +848,28 @@ func test_ingresso_dell_orda_la_regione_piu_debole(t: TestContext) -> void:
 	t.assert_eq(EventProcessor.horde_entry(s, s.rules.events).id, "ID_RIBELLE", "i ribelli hanno la precedenza")
 	s.rules.events.horde_entry = PackedStringArray(["ID_NON_ESISTE"])
 	t.assert_true(EventProcessor.horde_entry(s, s.rules.events) == null)
+
+
+func test_l_orda_invade_piu_province_alla_comparsa(t: TestContext) -> void:
+	var s := E.world()
+	s.year = 1230
+	s.rules.events.horde_entry = PackedStringArray(["ID_DELTA1", "ID_RIBELLE", "ID_EST", "ID_NORD1"])
+	W.land_army(s, "FN_ALPHA", "ID_NORD1").stacks[0].men = 500
+	var entries := EventProcessor.horde_entries(s, s.rules.events, 3)
+	t.assert_eq(entries.size(), 3)
+	t.assert_eq(entries[0].id, "ID_RIBELLE", "prima i ribelli")
+	t.assert_false(entries.any(func(r: CampaignData.Region) -> bool: return r.id == "ID_NORD1"), "la guarnigione piu' forte resta fuori")
+	EventProcessor._horde(s, s.rules.events)
+	var regions := {}
+	for a in s.armies_of(E.HORDE):
+		regions[a.region] = true
+		t.assert_eq(a.stacks.size(), s.rules.max_stacks)
+	t.assert_eq(regions.size(), 3, "tre armate in tre province diverse")
+	t.assert_true(s.at_war(E.HORDE, "FN_DELTA") and s.at_war(E.HORDE, "FN_GAMMA"), "guerra a ogni proprietario invaso")
+	var found := E.events_of(s, GameState.EV_HORDE_ARRIVES)
+	t.assert_eq(found.size(), 1)
+	t.assert_eq((found[0]["ingressi"] as Array).size(), 3)
+	t.assert_eq(EventProcessor.horde_units(s, s.rules.events, entries[0])[0].id, "Chevaliers")
 
 
 func test_arrivo_in_una_provincia_di_un_altra_fazione_e_guerra(t: TestContext) -> void:

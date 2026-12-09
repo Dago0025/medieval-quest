@@ -7943,6 +7943,8 @@ func _show_next_prisoners() -> bool:
 			continue
 		_prisoner_current = prisoner_id
 		_prisoner_title.text = str(w["titolo"])
+		(_prisoner_panel as IllustratedModal).set_title(_prisoner_title.text if UiTheme.modern else "")   # titolo sul nastro d'oro
+		_prisoner_title.visible = not UiTheme.modern
 		_prisoner_text.text = str(w["testo"])
 		_prisoner_choices.clear()
 		var choices: Array = w["scelte"]
@@ -8018,6 +8020,8 @@ func _show_next_proposal() -> bool:
 			continue
 		_proposal_current = proposal_id
 		_proposal_title.text = Lang.t("%s (ancora %d)") % [str(found["titolo"]), _proposal_queue.size()] if not _proposal_queue.is_empty() else str(found["titolo"])
+		(_proposal_panel as IllustratedModal).set_title(_proposal_title.text if UiTheme.modern else "")   # titolo sul nastro d'oro
+		_proposal_title.visible = not UiTheme.modern
 		_proposal_text.text = str(found["testo"])
 		_proposal_accept.text = str(found["accetta"])
 		_proposal_refuse.text = str(found["rifiuta"])
@@ -10278,7 +10282,7 @@ func _refresh_agents_tab() -> void:
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation", 10)
 		var agent := _state.agent(int(row["id"]))
-		var tex := PortraitArt.agent_portrait(_data, agent) if agent != null and AssetLibrary.is_available() else null
+		var tex := PortraitArt.agent_image(_state, agent)   # anche le principesse (09/12/2026)
 		if tex != null:
 			line.add_child(UiTheme.portrait(tex, Vector2(34, 50)))
 		var text := Label.new()
@@ -11188,6 +11192,9 @@ func _open_site_choice(choice_id: int) -> bool:
 		return false
 	_site_choice_current = choice_id
 	_site_choice_title.text = str(w["titolo"])
+	# veste Galleria: il titolo dell'evento sta sul nastro d'oro sotto l'immagine (Federico, 09/12/2026: restava vuoto)
+	(_site_choice_panel as IllustratedModal).set_title(str(w["titolo"]) if UiTheme.modern else "")
+	_site_choice_title.visible = not UiTheme.modern
 	_site_choice_text.text = str(w["testo"])
 	_clear_children(_site_choice_list)
 	var options: Array = w["opzioni"]
@@ -12055,6 +12062,7 @@ func _trait_chip(text: String) -> Label:
 const DETAIL_PROVINCE_SIZE := Vector2(1520, 980)
 const DETAIL_DIPLOMACY_SIZE := Vector2(1600, 960)
 const DETAIL_STANDINGS_SIZE := Vector2(1560, 960)
+const PROVINCE_CMD_MARGIN := 10   ## aria sopra e sotto Costruisci e Arruola nella scheda della provincia (09/12/2026)
 const DETAIL_PROVINCE_TABS := [[0, "Panoramica"], [1, "Castello e agenti"], [2, "Governo"], [3, "Edifici"]]
 
 var _province_sheet: PanelContainer
@@ -12197,10 +12205,18 @@ func _show_province_sheet() -> void:
 		bar.add_child(b)
 	bar.add_child(DetailViews.spacer())
 	if own:
+		# un po' d'aria sopra e sotto Costruisci e Arruola (Federico, 09/12/2026: toccavano la testata e la riga)
+		var cmd_pad := MarginContainer.new()
+		cmd_pad.add_theme_constant_override("margin_top", PROVINCE_CMD_MARGIN)
+		cmd_pad.add_theme_constant_override("margin_bottom", PROVINCE_CMD_MARGIN)
+		var cmds := HBoxContainer.new()
+		cmds.add_theme_constant_override("separation", 6)
+		cmd_pad.add_child(cmds)
+		bar.add_child(cmd_pad)
 		var build := DetailViews.button(Lang.t("Costruisci"), func() -> void: _open_province_modal(0), true, 36)
-		bar.add_child(build)
+		cmds.add_child(build)
 		var train := DetailViews.button(Lang.t("Arruola"), func() -> void: _open_province_modal(1), false, 36)
-		bar.add_child(train)
+		cmds.add_child(train)
 	var line := ColorRect.new()
 	line.color = Color(0.79, 0.64, 0.36, 0.4)
 	line.custom_minimum_size = Vector2(0, 1)
@@ -12208,7 +12224,7 @@ func _show_province_sheet() -> void:
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.custom_minimum_size = Vector2(size.x, size.y - 250.0 - 50.0)
+	scroll.custom_minimum_size = Vector2(size.x, size.y - 250.0 - 50.0 - 2.0 * PROVINCE_CMD_MARGIN)
 	col.add_child(scroll)
 	if _province_tab == CampaignUiText.TAB_PROVINCE:
 		var icon_of := func(kind: String, key: String, lvl: int) -> Texture2D:
@@ -12220,7 +12236,7 @@ func _show_province_sheet() -> void:
 		scroll.add_child(body)
 		var strip := DetailViews.buildings_strip(_state, d, act, icon_of)
 		col.add_child(strip)
-		scroll.custom_minimum_size.y = size.y - 300.0 - 152.0
+		scroll.custom_minimum_size.y = size.y - 300.0 - 152.0 - 2.0 * PROVINCE_CMD_MARGIN
 	else:
 		var pad := MarginContainer.new()
 		for side in ["margin_left", "margin_right"]:
@@ -12868,8 +12884,7 @@ func _province_agent_card(a: AgentState) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	p.add_child(row)
-	var tex := PortraitArt.agent_portrait(_data, a) if AssetLibrary.is_available() else null
-	row.add_child(UiTheme.portrait(tex, Vector2(72, 100)))
+	row.add_child(UiTheme.portrait(PortraitArt.agent_image(_state, a), Vector2(72, 100)))
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 2)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL

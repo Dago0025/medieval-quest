@@ -294,6 +294,14 @@ static func _horde_arrives_line(state: GameState, e: Dictionary, fallback_text_f
 	var region_id := CampaignUiText.text_of(CampaignUiText.prop(e, ["provincia", "regione"]))
 	if region_id == "":
 		return fallback_text_free if fallback_text_free != "" else GameState.EV_HORDE_ARRIVES
+	var entered := CampaignUiText.list_of(e.get("ingressi"))
+	var armies := CampaignUiText.list_of(e.get("eserciti")).size()
+	if entered.size() > 0 and armies > 1:
+		# dal 09/12/2026 l'Orda arriva con piu' armate e invade piu' province
+		var names := PackedStringArray()
+		for rid in entered:
+			names.append(CampaignUiText.region_name(state, str(rid)))
+		return Lang.t("L'Orda d'Oro arriva con %d armate (%d uomini) e invade %s.") % [armies, CampaignUiText.int_of(e.get("uomini")), ", ".join(names)]
 	return Lang.t("L'Orda d'Oro arriva a %s con %d pile (%d uomini).") % [
 		CampaignUiText.region_name(state, region_id), CampaignUiText.int_of(e.get("pile")), CampaignUiText.int_of(e.get("uomini"))]
 

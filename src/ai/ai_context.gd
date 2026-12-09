@@ -185,6 +185,38 @@ func armies_at(region_id: String) -> Array:
 	return armies_by_region.get(region_id, [])
 
 
+## Eserciti di terra delle regioni confinanti il cui prossimo passo e' `region_id`: ordini gia' dati quest'anno (dal giocatore,
+## che ordina prima dell'IA, e dalle fazioni gia' pianificate). 09/12/2026, «IA che legge le mosse»: rinforzi e contrattacchi.
+## Solo i confinanti (veloce: si chiama per ogni bersaglio); gli sbarchi da lontano li vede `arrivals_map`.
+func arriving_at(region_id: String) -> Array:
+	var out: Array = []
+	for n in land_neighbours.get(region_id, PackedStringArray()):
+		for item in armies_at(n):
+			var a: Army = item
+			if not a.stacks.is_empty() and not a.path.is_empty() and a.path[0] == region_id:
+				out.append(a)
+	return out
+
+
+## Tutti gli eserciti di terra in marcia, per regione del prossimo passo (sbarchi compresi): regione -> Array di Army.
+func arrivals_map() -> Dictionary:
+	var out := {}
+	for list in land_by_faction.values():
+		for item in list:
+			var a: Army = item
+			if a.stacks.is_empty() or a.path.is_empty() or a.path[0] == a.region:
+				continue
+			if not out.has(a.path[0]):
+				out[a.path[0]] = []
+			(out[a.path[0]] as Array).append(a)
+	return out
+
+
+## Vero se l'esercito lascia la sua regione quest'anno (ha un ordine il cui primo passo e' altrove).
+static func leaving(a: Army) -> bool:
+	return not a.path.is_empty() and a.path[0] != a.region
+
+
 func fleets_at(zone_id: String) -> Array:
 	return fleets_by_zone.get(zone_id, [])
 

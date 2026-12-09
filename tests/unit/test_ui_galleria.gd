@@ -80,3 +80,31 @@ func test_rosa_nella_minimappa(t: TestContext) -> void:
 func test_righe_d_oro_sopra_le_immagini(t: TestContext) -> void:
 	var rim := GalleriaBox.rim()
 	t.assert_true(rim.inner != null and not rim.inner.draw_center, "seconda riga d'oro sopra ritratti e unita'")
+
+
+func test_nastro_nascosto_finche_non_c_e_un_titolo(t: TestContext) -> void:
+	if not UiTheme.modern:
+		return
+	var modal := IllustratedModal.new()
+	t.assert_false(modal._ribbon.visible, "senza titolo niente nastro d'oro vuoto (eventi dei luoghi, 09/12/2026)")
+	modal.set_title("Le anime dei dannati")
+	t.assert_true(modal._ribbon.visible)
+	modal.free()
+
+
+func test_novita_con_fondo_sfocato_e_rosa(t: TestContext) -> void:
+	var hud := OriginalHud.new()
+	var img := Image.create(32, 18, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0.4, 0.5, 0.6))
+	var tex := ImageTexture.create_from_image(img)
+	var card := hud._news_card({"immagine": tex, "categoria": "Disastro", "titolo": "Tempesta", "ultima": true}, 0)
+	var box := card.get_theme_stylebox("panel")
+	if UiTheme.window_blur:
+		t.assert_true(box is GalleriaBox and (box as GalleriaBox).backdrop != null, "carta con l'immagine sfocata sotto")
+	t.assert_true(card.get_node_or_null("Rosa") != null, "rosa dei venti sull'ultima carta")
+	var shield := hud._news_card({"immagine": tex, "intera": true, "titolo": "Anno concluso"}, 1)
+	t.assert_true(shield.get_theme_stylebox("panel") is StyleBoxFlat, "gli stemmi restano sul fondo pieno")
+	t.assert_true(shield.get_node_or_null("Rosa") == null)
+	card.free()
+	shield.free()
+	hud.free()

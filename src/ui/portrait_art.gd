@@ -278,6 +278,25 @@ static func agent_portrait(campaign: CampaignData, agent: AgentState) -> Texture
 	return series_texture(p) if p != "" else null
 
 
+## Immagine di un agente per carte e schede: il ritratto del personaggio (principesse), altrimenti quello del ruolo,
+## altrimenti l'immagine dell'unita'. Le principesse non hanno un ritratto di ruolo: con il solo agent_portrait la loro
+## carta restava nera nel dettaglio della regione (Federico, 09/12/2026).
+static func agent_image(state: GameState, agent: AgentState) -> Texture2D:
+	if agent == null or not AssetLibrary.is_available():
+		return null
+	var tex: Texture2D = null
+	var c := state.character(agent.character_id) if agent.character_id > 0 else null
+	if c != null:
+		tex = portrait(state.campaign, c)
+	if tex == null:
+		tex = agent_portrait(state.campaign, agent)
+	if tex == null:
+		tex = AssetLibrary.unit_picture(agent.unit_id)
+	if tex == null:
+		tex = AssetLibrary.unit_card(agent.unit_id)
+	return tex
+
+
 static func admiral_portrait(campaign: CampaignData, army: Army) -> Texture2D:
 	var p := admiral_portrait_path(campaign, army)
 	return series_texture(p) if p != "" else null

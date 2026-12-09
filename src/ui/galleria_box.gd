@@ -26,6 +26,7 @@ var corners := true
 ## sotto il marrone del pannello reso un po' trasparente. Null = pannello pieno.
 var backdrop: Texture2D = null
 var backdrop_zoom := 2.6                ## quanto si ingrandisce l'immagine (2,6 = se ne vede il 38% centrale)
+var backdrop_radius := 19.0             ## raggio degli angoli del fondo sfocato (pannelli 19; carte delle novita' meno)
 const BACKDROP_VEIL := 0.75             ## opacita' del marrone sopra l'immagine sfocata
 
 
@@ -123,7 +124,7 @@ func _draw(to_canvas_item: RID, rect: Rect2) -> void:
 ## ingrandita di `backdrop_zoom`.
 func _draw_backdrop(to_canvas_item: RID, rect: Rect2) -> void:
 	var r := rect.grow(-1.0)
-	var radius := minf(19.0, minf(r.size.x, r.size.y) * 0.5)
+	var radius := minf(backdrop_radius, minf(r.size.x, r.size.y) * 0.5)
 	var pts := PackedVector2Array()
 	var centers := [Vector2(r.end.x - radius, r.position.y + radius), Vector2(r.end.x - radius, r.end.y - radius),
 		Vector2(r.position.x + radius, r.end.y - radius), Vector2(r.position.x + radius, r.position.y + radius)]

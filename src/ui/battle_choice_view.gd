@@ -11,8 +11,13 @@ signal chosen(mode: String)
 signal policy_changed(policy: String)
 signal auto_rest_requested()
 
-const PLAYER_COLOR := Color("2a4f9a")
-const ENEMY_COLOR := Color("2f6b3a")
+## Testi dei due schieramenti (nomi delle fazioni e dei comandanti): con la veste Galleria il blu e il verde scuri non si
+## leggevano sul fondo bruno (Federico, 09/12/2026): voi in oro chiaro, loro in rosso chiaro.
+const PLAYER_COLOR := Color("ecd08e")
+const ENEMY_COLOR := Color("ec9a82")
+## Barra delle probabilita': voi in oro, loro in rosso, come il rapporto di forze della diplomazia.
+const PLAYER_BAR := Color("c9a35c")
+const ENEMY_BAR := Color("8f2219")
 const COMPACT_FROM := 4                 ## armate per parte da cui le righe diventano compatte
 const MIN_LIST := 150.0                 ## altezza minima dell'elenco scorrevole di una parte
 const SCROLL_BAR := 14.0                ## spazio lasciato alla barra di scorrimento
@@ -201,10 +206,10 @@ func _center(probability: float) -> Control:
 	_odds_bar.value = roundf(probability * 100.0)
 	_odds_bar.custom_minimum_size = Vector2(150, 14)
 	var fill := StyleBoxFlat.new()
-	fill.bg_color = PLAYER_COLOR
+	fill.bg_color = PLAYER_BAR
 	fill.set_corner_radius_all(6)
 	var back := StyleBoxFlat.new()
-	back.bg_color = ENEMY_COLOR
+	back.bg_color = ENEMY_BAR
 	back.border_color = UiTheme.PANEL_EDGE
 	back.set_border_width_all(1)
 	back.set_corner_radius_all(7)

@@ -23,13 +23,13 @@ const SHARPEN_MAX_SOURCE := 160
 ## Veste Galleria (scelta di Federico dell'08/12/2026, tavole «Medieval Quest — Galleria»; ADR-194): i pannelli sono scuri
 ## con le righe d'oro e la rosa dei venti negli angoli, quindi gli «inchiostri» sono chiari. I nomi restano quelli della
 ## carta (INK, PAPER, LEATHER...) perche' li usa tutta l'interfaccia: cambia il colore, non il ruolo.
-## Contrasto sul fondo #1d150e: INK 13,4:1, INK_FAINT 7,6:1, INK_TITLE 10,2:1, INK_BAD 5,6:1, INK_GOOD 9,6:1, INK_BLUE 8,9:1.
+## Contrasto sul fondo #1d150e: INK 13,4:1, INK_FAINT 7,6:1, INK_TITLE 10,2:1, INK_BAD 5,6:1, INK_GOOD 9,6:1, INK_BLUE (ambra) 9,9:1.
 const INK := Color("efe3c4")
 const INK_FAINT := Color("bfae88")
 const INK_TITLE := Color("e8cd8a")
 const INK_BAD := Color("e8826c")
 const INK_GOOD := Color("a3d48c")
-const INK_BLUE := Color("9cc0ec")
+const INK_BLUE := Color("f0b870")   ## «blu» solo di nome: ambra chiara, il blu non si leggeva sul fondo bruno (09/12/2026)
 ## Fondi: pannello, riquadri un po' piu' chiari, incavi piu' scuri; il «cuoio» dei fili e dei separatori e' l'oro.
 const PAPER := Color("1d150e")
 const PAPER_LIGHT := Color("2a1f15")

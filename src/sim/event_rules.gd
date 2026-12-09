@@ -56,7 +56,8 @@ var black_death_max_years := 12      ## PROVVISORIA: durata massima del contagio
 var horde_faction := "FN_GOLDEN_HORDE"
 var horde_year := 1230               ## catalogo (MTW Eras, Media)
 var horde_entry := PackedStringArray(["ID_KHAZAR", "ID_VOLGA_BULGARIA", "ID_LESSER_KHAZAR"])   ## PROVVISORIA: ingresso a est
-var horde_stacks := 8                ## PROVVISORIA: pile di cavalleria all'arrivo
+var horde_stacks := 60               ## pile all'arrivo (09/12/2026, Federico: 8 erano ridicole; almeno 3 armate complete)
+var horde_armies := 3                ## armate in cui si divide l'Orda: ognuna entra in una regione d'ingresso diversa
 var horde_years := 15                ## PROVVISORIA: anni senza conquiste dopo i quali l'Orda si scioglie
 var horde_treasury := 3000           ## PROVVISORIA: tesoro alla comparsa
 
@@ -129,6 +130,7 @@ static func load_file(path: String = DEFAULT_PATH, history_path: String = DEFAUL
 		r.horde_year = _int(cfg, "orda", "anno_orda", r.horde_year)
 		r.horde_entry = _texts(cfg, "orda", "regioni_ingresso", r.horde_entry)
 		r.horde_stacks = _int(cfg, "orda", "pile_orda", r.horde_stacks)
+		r.horde_armies = _int(cfg, "orda", "armate_orda", r.horde_armies)
 		r.horde_years = _int(cfg, "orda", "anni_orda", r.horde_years)
 		r.horde_treasury = _int(cfg, "orda", "tesoro_orda", r.horde_treasury)
 		r._check_consistency()
@@ -237,6 +239,7 @@ func to_dict() -> Dictionary:
 		"horde_year": horde_year,
 		"horde_entry": Array(horde_entry),
 		"horde_stacks": horde_stacks,
+		"horde_armies": horde_armies,
 		"horde_years": horde_years,
 		"horde_treasury": horde_treasury,
 	}

@@ -160,6 +160,7 @@ func _build_modern() -> void:
 	_title.add_theme_font_size_override("font_size", 30)
 	_title.add_theme_color_override("font_color", Color("1d140b"))
 	_ribbon.add_child(_title)
+	_ribbon.visible = false   # senza titolo niente nastro vuoto: compare con set_title
 	_category = Label.new()
 	_category.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_category.add_theme_font_size_override("font_size", 13)

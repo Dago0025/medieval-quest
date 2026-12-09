@@ -14,10 +14,15 @@ var params: Dictionary = {}
 var rng: RandomNumberGenerator
 ## Province della fazione, in ordine di dichiarazione.
 var provinces: Array[ProvinceState] = []
-## Provincia -> {"propria", "nemica", "fronte", "assedio", "capitale"} (vedi `AiThreat.build`).
+## Provincia -> {"propria", "nemica", "qui", "fronte", "assedio", "capitale", "arrivo"} (vedi `AiThreat.build`).
 var threat: Dictionary = {}
 ## Provincia -> forza dei propri eserciti con un ordine che li porta li' (rinforzi gia' in marcia o decisi quest'anno).
 var incoming: Dictionary = {}
+## Province che non si possono tenere contro un attacco in arrivo (senza castello, rinforzi insufficienti): i loro eserciti sono
+## liberi per contrattaccare altrove invece di farsi distruggere (09/12/2026, `AiWar._defence`).
+var abandoned: Dictionary = {}
+## Fazioni con eserciti che entrano quest'anno in una provincia propria (id -> true): si possono contrattaccare (`AiPolicy`).
+var aggressors: Dictionary = {}
 ## Reddito lordo stimato, mantenimento attuale (con le reclute in coda), riserva di tesoro.
 var income := 0
 var upkeep := 0

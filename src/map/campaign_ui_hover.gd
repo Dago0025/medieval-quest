@@ -7,7 +7,7 @@ extends RefCounted
 ## con i colori del rapporto (richiesta di Federico, 2026-11-13): rosso i nemici, blu i neutrali, verde gli alleati.
 
 const COLOR_ENEMY := "e8826c"     ## rosso chiaro: nemici (guerra, ribelli); veste Galleria, fondo scuro
-const COLOR_NEUTRAL := "9cc0ec"   ## blu chiaro: neutrali (pace, tregua)
+const COLOR_NEUTRAL := "f0b870"   ## ambra chiara: neutrali (pace, tregua); il blu non si leggeva (09/12/2026)
 const COLOR_ALLY := "a3d48c"      ## verde chiaro: alleati
 
 

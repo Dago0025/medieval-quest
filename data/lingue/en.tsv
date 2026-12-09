@@ -1132,6 +1132,7 @@ L'Inquisizione %s manda sul rogo %s%s%s.	The Inquisition %s sends %s to the stak
 L'Inquisizione di %s manda sul rogo %s di %s (%s).	The Inquisition of %s sends %s of %s to the stake (%s).
 L'Orda d'Oro	The Golden Horde
 L'Orda d'Oro %s: %d province passano ai ribelli	The Golden Horde %s: %d provinces pass to the rebels
+L'Orda d'Oro arriva con %d armate (%d uomini) e invade %s.	The Golden Horde arrives with %d armies (%d men) and invades %s.
 L'Orda d'Oro arriva a %s con %d pile (%d uomini).	The Golden Horde arrives in %s with %d units (%d men).
 L'Orda d'Oro scompare (%s): %d province passano ai ribelli.	The Golden Horde vanishes (%s): %d provinces pass to the rebels.
 L'agente %d (%s) di %s %s da %s a %s.	Agent %d (%s) of %s %s from %s to %s.
@@ -1907,6 +1908,7 @@ Un agente %s non puo' svolgere la missione %s	An agent of type %s cannot carry o
 Un assedio è terminato	A siege has ended
 Un emissario o una principessa possono proporre alleanza o nozze.	An emissary or a princess can propose an alliance or a marriage.
 Un esercito crociato non si congeda: si scioglie da solo quando lo zelo finisce	A crusading army cannot be disbanded: it disbands by itself when zeal runs out
+Le unità d'élite degli Auror non si corrompono	Auror elite units cannot be bribed
 Un esercito crociato non si corrompe (PROVVISORIA, fase 5c)	A crusading army cannot be bribed (PROVISIONAL, phase 5c)
 Un esercito crociato non si divide ne' si unisce	A crusading army can be neither split nor merged
 Un esercito crociato non si divide.	A crusader army cannot be split.
