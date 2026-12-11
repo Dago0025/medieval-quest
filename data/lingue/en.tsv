@@ -3000,3 +3000,59 @@ Il trasporto via mare %s da %s a %s è interrotto (%s): l'armata resta dov'è.	T
 %s si ritira da %s a %s.	%s retreats from %s to %s.
 %s (%d uomini) è catturata a %s.	%s (%d men) is captured at %s.
 %s %s una flotta a %s (%d navi affondate).	%s %s a fleet at %s (%d ships sunk).
+Una vostra flotta tradisce a %s	One of your fleets turns traitor at %s
+Una vostra armata tradisce a %s	One of your armies turns traitor at %s
+Passa %s con il comandante.	Goes over %s with its commander.
+Ora combatte contro di voi.	It now fights against you.
+Ora naviga contro di voi.	It now sails against you.
+Con la guarnigione perdete %s.	With the garrison you lose %s.
+Flotta comprata a %s	Fleet bought at %s
+Armata comprata a %s	Army bought at %s
+Con la guarnigione la provincia passa a voi.	With the garrison, the province is yours.
+Le truppe e il loro comandante ora combattono per voi.	The troops and their commander now fight for you.
+Tradimento	Treason
+Guerra civile alle porte in %s: %d generali sleali con %d armate (%d uomini) e %d province sono pronti alla rivolta.	Civil war looms in %s: %d disloyal generals with %d armies (%d men) and %d provinces are ready to revolt.
+La rivolta si spegne da sola: i generali sleali non ci sono più.	The revolt fizzles out: the disloyal generals are gone.
+Guerra civile in %s: %s guida la rivolta e prende il trono; %s e i suoi fedeli passano ai ribelli con %d eserciti e %d province.	Civil war in %s: %s leads the revolt and takes the throne; %s and his loyalists join the rebels with %d armies and %d provinces.
+%s sale al trono di %s dopo la guerra civile contro %s.	%s takes the throne of %s after the civil war against %s.
+La rivolta non avrebbe nessuna provincia: potete solo restare con il re	The revolt would hold no province: you can only stay with the king
+il re	the king
+i generali sleali	the disloyal generals
+I generali sleali si sollevano contro %s: %s.	The disloyal generals rise against %s: %s.
+Con la rivolta: %d armate su %d (%d uomini su %d) e %d province su %d.	With the revolt: %d armies of %d (%d men of %d) and %d provinces of %d.
+Province della rivolta: %s.	Provinces of the revolt: %s.
+Scegliete da che parte stare: la parte che lasciate diventa ribelle.	Choose your side: the side you leave becomes rebel.
+Restate fedeli a %s	Stay loyal to %s
+Perdete i generali sleali con le loro %d armate e %d province.	You lose the disloyal generals with their %d armies and %d provinces.
+Guidate la rivolta con %s	Lead the revolt with %s
+%s diventa re; %s, la famiglia reale e i generali fedeli passano ai ribelli con %d armate e %d province.	%s becomes king; %s, the royal family and the loyal generals join the rebels with %d armies and %d provinces.
+la rivolta non avrebbe nessuna provincia	the revolt would hold no province
+Guerra civile alle porte	Civil war looms
+La rivolta vince: %s sale al trono	The revolt wins: %s takes the throne
+Scegliete prima da che parte stare nella guerra civile.	First choose your side in the civil war.
+agricoltura	farming
+commercio	trade
+miniere	mining
+rendita	income
+difesa dei castelli	castle defence
+lealtà delle province	province loyalty
+Eventi storici	Historical events
+province %s	provinces %s
+%s %s per un anno	%s %s for one year
+%s %s per %d anni	%s %s for %d years
+le traversate oceaniche non sono ancora possibili	ocean crossings are not possible yet
+servono navi d'altura (raggio %d) per l'oceano	ocean-going ships (range %d) are needed for the ocean
+La flotta non può entrare in %s: %s	The fleet cannot enter %s: %s
+Malcontento in %s: %d generali sono poco fedeli e comandano il %d%% delle truppe. Se nulla cambia, tra %d anni potrebbe scoppiare la guerra civile.	Unrest in %s: %d generals are of doubtful loyalty and command %d%% of the troops. If nothing changes, civil war could break out in %d years.
+Malcontento in %s: %d generali sono poco fedeli e comandano il %d%% delle truppe. La guerra civile puo' scoppiare in qualsiasi momento.	Unrest in %s: %d generals are of doubtful loyalty and command %d%% of the troops. Civil war could break out at any moment.
+In %s il malcontento dei generali si placa: per ora la guerra civile e' scongiurata.	In %s the generals' unrest subsides: civil war is averted for now.
+%d uomini a %s	%d men in %s
+governa %s	governs %s
+Nel regno cresce il malcontento: molti generali sono poco fedeli e comandano il %d%% delle truppe.	Unrest is growing in the realm: many generals are of doubtful loyalty and command %d%% of the troops.
+Tra %d anni potrebbe scoppiare la guerra civile.	Civil war could break out in %d years.
+Dal prossimo anno potrebbe scoppiare la guerra civile.	Civil war could break out from next year.
+Togliete il comando ai più pericolosi, fateli assassinare o rafforzate l'influenza del re.	Strip the most dangerous of their command, have them assassinated or strengthen the king's influence.
+Malcontento dei generali	The generals' unrest
+Il malcontento non si placa	The unrest does not subside
+Riepilogo	Summary
+Tasse	Taxes

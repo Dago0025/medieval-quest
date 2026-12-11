@@ -6,7 +6,7 @@ extends RefCounted
 ## delle operazioni, parametri di data/regole/scontri.cfg):
 ##   pila 100 uomini (carica 5, mischia 0, difesa -1, armatura 1)      -> 100 x (1 + 0,05 x 4 + 0,05 x 1) = 125
 ##   con valore 2 (+0,14 x 2) = 153; con morale 4 (+0,02 x 4) = 133
-##   nave con attacco 5: 1 x (1 + 0,15 x 5) = 1,75; capo Auror (9 stelle): x (1 + 0,05 x 9) = x 1,45
+##   nave con attacco 5, difesa 5, velocita' 3: 1 x (1 + 0,15 x 5 + 0,10 x 5 + 0,05 x 3) = 2,4; capo Auror (9 stelle): x (1 + 0,05 x 9) = x 1,45
 ##   probabilita' Fa^2 / (Fa^2 + Fd^2): 2:1 -> 0,8
 ##   perdite pari forza: perdente 0,6, vincitore 0,3; 4:1 -> 0,78 e 0,0975; 1:4 -> 0,42 e 0,84
 ##   2000 contro 1000 x 1,15, vince l'attaccante: 392 e 681 uomini persi; vince il difensore: 1038 e 451
@@ -80,9 +80,24 @@ func test_fattore_minimo_della_pila(t: TestContext) -> void:
 
 func test_forza_delle_navi(t: TestContext) -> void:
 	var s := _world()
-	_near(t, Combat.stack_strength(s, UnitStack.new("Galley", 1, 0)), 1.75, "una galea, attacco navale 5")
-	_near(t, Combat.stack_strength(s, UnitStack.new("Galley", 4, 0)), 7.0, "quattro galee")
-	_near(t, Combat.stack_strength(s, UnitStack.new("Galley", 4, 3)), 7.0, "il valore non conta per le navi")
+	# 1 + 0,15 x attacco 5 + 0,10 x difesa 5 + 0,05 x velocita' 3 (difesa e velocita' dal 10/12/2026)
+	_near(t, Combat.stack_strength(s, UnitStack.new("Galley", 1, 0)), 2.4, "una galea: attacco 5, difesa 5, velocita' 3")
+	_near(t, Combat.stack_strength(s, UnitStack.new("Galley", 4, 0)), 9.6, "quattro galee")
+	_near(t, Combat.stack_strength(s, UnitStack.new("Galley", 4, 3)), 9.6, "il valore non conta per le navi")
+
+
+## Richiesta di Federico del 10/12/2026: la velocita' (e la difesa) delle navi contano negli scontri navali.
+func test_velocita_e_difesa_delle_navi_contano(t: TestContext) -> void:
+	var s := _world()
+	var galley := s.units.get_unit("Galley")
+	var base := Combat.stack_strength(s, UnitStack.new("Galley", 1, 0))
+	galley.ship_speed += 4
+	_near(t, Combat.stack_strength(s, UnitStack.new("Galley", 1, 0)) - base, 0.2, "4 punti di velocita' = +0,2 per nave")
+	galley.ship_defence += 5
+	_near(t, Combat.stack_strength(s, UnitStack.new("Galley", 1, 0)) - base, 0.7, "piu' 5 di difesa = +0,5")
+	var c := CombatRules.new()
+	_near(t, c.naval_defence_weight, 0.10, "peso della difesa navale")
+	_near(t, c.naval_speed_weight, 0.05, "peso della velocita'")
 
 
 func test_forza_dell_esercito_e_stelle_dei_auror(t: TestContext) -> void:

@@ -396,16 +396,17 @@ static func _add_effects(into: Dictionary, extra: Dictionary) -> void:
 
 ## Somma di un effetto continuo dei luoghi di terra della regione per il suo proprietario (0 = nessuno).
 static func region_value(state: GameState, region_id: String, key: String) -> float:
+	# effetti durevoli degli eventi storici (10/12/2026): stesse chiavi in percentuale, sommati qui per economia e difesa
+	var total := EventModifiers.region_value(state, region_id, key) if EventModifiers.PERCENT_KEYS.has(key) else 0.0
 	if state == null or state.rules == null or state.rules.sites.is_empty():
-		return 0.0
+		return total
 	var list := state.rules.sites.in_region(region_id)
 	if list.is_empty():
-		return 0.0
+		return total
 	var p := state.province(region_id)
 	if p == null or p.owner == GameState.REBEL:
-		return 0.0
+		return total
 	var religion := ReligionProcessor.faction_religion(state, p.owner)
-	var total := 0.0
 	for item in list:
 		var s: Site = item
 		if s.is_sea() or not is_active(state, s):

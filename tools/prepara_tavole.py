@@ -28,6 +28,8 @@ import re
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
+from togli_cornice import cornice
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "assets", "rifatti", "campmap")
 SIZE = (640, 480)          # fine partita (4:3, col nastro del titolo)
@@ -79,6 +81,9 @@ def trim_border(im):
 def fit(path, size=SIZE):
     """Senza il bordo disegnato, ritaglio centrale alla proporzione di `size` e riduzione a quella misura."""
     im = trim_border(Image.open(path).convert("RGB"))
+    box = cornice(im)   # 11/12/2026: cornici col filo staccato dal bordo che trim_border non vede (tools/togli_cornice.py)
+    if box:
+        im = im.crop(box)
     w, h = im.size
     target = size[0] / size[1]
     if w / h > target:

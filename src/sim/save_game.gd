@@ -127,6 +127,10 @@ static func to_dict(state: GameState) -> Dictionary:
 		out["prigionieri"] = _plain(state.prisoners.duplicate(true))   # ADR-073: senza la voce = nessun prigioniero
 	if state.next_prisoner_id > 1:
 		out["prossimo_prigioniero"] = state.next_prisoner_id
+	if not state.civil_war_choices.is_empty():
+		out["guerre_civili_in_attesa"] = _plain(state.civil_war_choices.duplicate(true))   # 10/12/2026: senza la voce = nessuna
+	if state.next_civil_choice_id > 1:
+		out["prossima_guerra_civile"] = state.next_civil_choice_id
 	# finestre di dettaglio (29/11/2026): senza le voci = storici vuoti
 	if not state.relation_log.is_empty():
 		out["storico_rapporti"] = _plain(state.relation_log.duplicate(true))
@@ -215,6 +219,21 @@ static func from_dict(data: Dictionary, campaign: CampaignData, units: UnitProdL
 	state.next_prisoner_id = maxi(1, int(d.get("prossimo_prigioniero", 1)))
 	for existing in state.prisoners:
 		state.next_prisoner_id = maxi(state.next_prisoner_id, int(existing["id"]) + 1)
+	# guerre civili del giocatore in attesa della scelta del lato (10/12/2026; assenti nei salvataggi di prima)
+	var civil_list: Variant = d.get("guerre_civili_in_attesa", [])
+	if typeof(civil_list) == TYPE_ARRAY:
+		for item in civil_list:
+			if typeof(item) != TYPE_DICTIONARY:
+				continue
+			var cd: Dictionary = item
+			var ids: Array = []
+			for g in cd.get("generali", []):
+				ids.append(int(g))
+			state.civil_war_choices.append({"id": int(cd.get("id", 0)), "fazione": str(cd.get("fazione", "")), "generali": ids,
+				"promotore": int(cd.get("promotore", 0)), "motivo": str(cd.get("motivo", "")), "anno": int(cd.get("anno", 0))})
+	state.next_civil_choice_id = maxi(1, int(d.get("prossima_guerra_civile", 1)))
+	for existing in state.civil_war_choices:
+		state.next_civil_choice_id = maxi(state.next_civil_choice_id, int(existing["id"]) + 1)
 	state.rng.seed = state.seed_value
 	state.rng.state = int(str(d.get("rng_stato", "0")))
 	state.next_army_id = int(d.get("prossimo_esercito", 1))

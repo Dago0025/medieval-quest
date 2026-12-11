@@ -163,6 +163,12 @@ var _site_choice_text: Label
 var _site_choice_list: VBoxContainer
 var _site_choice_queue: Array[int] = []
 var _site_choice_current := 0
+## Guerra civile del giocatore: scelta del lato (10/12/2026, come nell'originale)
+var _civil_panel: PanelContainer
+var _civil_text: Label
+var _civil_list: VBoxContainer
+var _civil_queue: Array[int] = []
+var _civil_current := 0
 var _character_panel: PanelContainer  ## scheda di un personaggio con il ritratto (clic destro sulla carta del comandante)
 var _character_box: VBoxContainer
 var _rulers_panel: PanelContainer     ## sala dei regnanti: i capi in carica di tutte le fazioni
@@ -1244,6 +1250,7 @@ func _start_game() -> bool:
 		_proposal_queue = CampaignUiProposals.queue_ids(_state, _player_id)
 		_prisoner_queue = CampaignUiPrisoners.queue_ids(_state, _player_id)
 		_site_choice_queue = CampaignUiSites.queue_ids(_state, _player_id)
+		_civil_queue = CampaignUiCivilWar.queue_ids(_state, _player_id)
 		return _mark_player()
 	var seed_number := GameLaunch.seed_value if GameLaunch.seed_value != 0 else Settings.NEW_GAME_SEED
 	_state = GameSetup.new_game(_data, _units, _buildings, _rules, seed_number, _heroes)
@@ -1652,8 +1659,16 @@ func _on_end_year() -> void:
 		if not _prisoner_panel.visible:
 			_prisoner_queue = CampaignUiPrisoners.queue_ids(_state, _player_id)
 			_site_choice_queue = CampaignUiSites.queue_ids(_state, _player_id)
+			_civil_queue = CampaignUiCivilWar.queue_ids(_state, _player_id)
 			_show_next_prisoners()
 		_toast_show(Lang.t("Decidi prima la sorte dei prigionieri."))
+		return
+	if not CampaignUiCivilWar.queue_ids(_state, _player_id).is_empty():
+		# 10/12/2026: la guerra civile non si salta, prima si sceglie il lato
+		if not _civil_panel.visible:
+			_civil_queue = CampaignUiCivilWar.queue_ids(_state, _player_id)
+			_show_next_civil_war()
+		_toast_show(Lang.t("Scegliete prima da che parte stare nella guerra civile."))
 		return
 	var played_year := _state.year
 	_hide_mission_menu()
@@ -1709,6 +1724,7 @@ func _after_end_year(result: Dictionary, played_year: int) -> void:
 	_proposal_queue = CampaignUiProposals.queue_ids(_state, _player_id)
 	_prisoner_queue = CampaignUiPrisoners.queue_ids(_state, _player_id)
 	_site_choice_queue = CampaignUiSites.queue_ids(_state, _player_id)
+	_civil_queue = CampaignUiCivilWar.queue_ids(_state, _player_id)
 	_end_pending = CampaignUiVictory.has_end_screen(_state)
 	if OriginalHud.moderna:
 		_last_report = _report_pending.duplicate(true)
@@ -2006,6 +2022,7 @@ func _load_named_now(save_name: String) -> void:
 	_prisoner_current = 0
 	_prisoner_queue = CampaignUiPrisoners.queue_ids(_state, _player_id)
 	_site_choice_queue = CampaignUiSites.queue_ids(_state, _player_id)
+	_civil_queue = CampaignUiCivilWar.queue_ids(_state, _player_id)
 	_end_panel.visible = false
 	_end_pending = false
 	_hide_mission_menu()
@@ -6787,6 +6804,7 @@ func _build_ui() -> void:
 	_build_prisoner_panel()
 	_build_battle_panel()
 	_build_site_choice_panel()
+	_build_civil_panel()
 	_build_end_panel()
 	_build_unit_info_panel()
 	_build_province_modal()
@@ -7623,11 +7641,14 @@ func _show_next_popup() -> void:
 	if not _history_queue.is_empty():
 		var window: Dictionary = _history_queue.pop_front()
 		_show_illustrated(window)
-		GameAudio.play_sfx("evento_islamico" if _is_islamic_player() else "evento_cristiano")
+		# 10/12/2026 (Federico: lo squillo di tromba era troppo ricorrente): ogni tipo di avviso ha il suo suono ([avvisi] di
+		# data/ui/audio.cfg), la fanfara resta per vittorie, conquiste e incoronazioni e per gli avvisi senza voce
+		var islamic := _is_islamic_player()
+		GameAudio.play_sfx(GameAudio.alert_key(CampaignUiAlerts.sound_theme(window), "evento_islamico" if islamic else "evento_cristiano", islamic))
 		return
 	_end_alerts()
 	# una finestra alla volta: ognuna, chiudendosi, richiama questa funzione per la successiva
-	if _show_next_prisoners() or _show_next_site_choice() or _show_next_proposal():
+	if _show_next_civil_war() or _show_next_prisoners() or _show_next_site_choice() or _show_next_proposal():
 		return
 	if not _report_pending.is_empty():
 		var r := _report_pending
@@ -11242,6 +11263,90 @@ func _on_site_choice(index: int) -> void:
 	_toast_show("\n".join(lines) if not lines.is_empty() else Lang.t("Non succede nulla."))
 	_site_choice_current = 0
 	_site_choice_panel.visible = false
+	_refresh_all()
+	_show_next_popup()
+
+
+# --- guerra civile del giocatore (10/12/2026, come nell'originale) ------------------------------------------------------
+# Finestra illustrata come quella dei luoghi, senza «Decidi dopo»: restare con il re o guidare la rivolta.
+
+func _build_civil_panel() -> void:
+	var modal := IllustratedModal.new()
+	modal.set_width(680.0)
+	_civil_panel = modal
+	_civil_panel.visible = false
+	_civil_panel.z_index = 6
+	_civil_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_civil_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_civil_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_ui.add_child(_civil_panel)
+	_stack_sheet(_civil_panel)
+	var box := modal.body
+	_civil_text = Label.new()
+	_civil_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_civil_text.custom_minimum_size = Vector2(560.0, 0.0)
+	box.add_child(_civil_text)
+	_civil_list = VBoxContainer.new()
+	_civil_list.add_theme_constant_override("separation", 6)
+	box.add_child(_civil_list)
+
+
+func _show_next_civil_war() -> bool:
+	while not _civil_queue.is_empty():
+		var cid: int = _civil_queue.pop_front()
+		if _open_civil_war(cid):
+			return true
+	if _civil_panel != null:
+		_civil_panel.visible = false
+	return false
+
+
+func _open_civil_war(choice_id: int) -> bool:
+	var w := CampaignUiCivilWar.window(_state, _player_id, choice_id)
+	if w.is_empty():
+		return false
+	_civil_current = choice_id
+	var modal := _civil_panel as IllustratedModal
+	modal.set_title(str(w["titolo"]))
+	modal.set_category(str(w["categoria"]))
+	modal.set_picture(EventArt.theme_texture("rivolta", str(choice_id)))
+	_civil_text.text = str(w["testo"])
+	_clear_children(_civil_list)
+	for o in (w["opzioni"] as Array):
+		var row := VBoxContainer.new()
+		row.add_theme_constant_override("separation", 1)
+		_civil_list.add_child(row)
+		var b := _make_button(str(o["testo"]))
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var problem := str(o["problema"])
+		b.disabled = problem != ""
+		b.tooltip_text = problem if problem != "" else str(o["nota"])
+		b.pressed.connect(_on_civil_war.bind(bool(o["guida"])))
+		row.add_child(b)
+		var note := Label.new()
+		note.text = ("%s (%s)" % [str(o["nota"]), problem]) if problem != "" else str(o["nota"])
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		note.custom_minimum_size = Vector2(560.0, 0.0)
+		note.add_theme_font_size_override("font_size", 13)
+		note.add_theme_color_override("font_color", UiTheme.INK_FAINT)
+		row.add_child(note)
+	var region := str(w.get("regione", ""))
+	if region != "":
+		_focus_region_if_known(region)
+	_civil_panel.visible = true
+	return true
+
+
+func _on_civil_war(lead: bool) -> void:
+	if _civil_current == 0:
+		return
+	var result := GameCommands.choose_civil_war_side(_state, _player_id, _civil_current, lead)
+	if not bool(result["ok"]):
+		_toast_show(str(result["errore"]))
+		return
+	_toast_show(str(result["testo"]))
+	_civil_current = 0
+	_civil_panel.visible = false
 	_refresh_all()
 	_show_next_popup()
 

@@ -22,6 +22,9 @@ var valour_weight := 0.14
 var morale_weight := 0.02
 ## e: peso dell'attacco navale.
 var naval_weight := 0.15
+## Peso della difesa navale e della velocita' delle navi (richiesta di Federico del 10/12/2026, PROVVISORI).
+var naval_defence_weight := 0.10
+var naval_speed_weight := 0.05
 ## Fattore minimo di una pila.
 var min_factor := 0.1
 
@@ -103,6 +106,11 @@ var ransom_royal := 1500             ## PROVVISORIA: per un erede o un principe
 var ransom_leader := 3000            ## PROVVISORIA: per il re
 var ai_execute_dread := 8            ## PROVVISORIA: un capo dell'IA con almeno questo terrore giustizia invece di chiedere il riscatto
 var compass_event := "BUSSOLA"   ## chiave dell'evento storico (in maiuscolo come gli altri testi delle regole)
+## Traversate oceaniche (richiesta di Federico del 10/12/2026: «le navi per traversate oceaniche non dovrebbero averle troppo
+## presto»): le flotte entrano negli `oceans` solo dopo l'evento storico `ocean_event` e con navi di raggio almeno `ocean_range`
+## (tutte le navi della flotta); "" = sempre. Le Fregate del Drago (navigano ovunque) sono esenti.
+var ocean_event := "GIL_EANES"
+var ocean_range := 2
 
 ## Solo per i test: 0 casuale, 1 vince l'attaccante, -1 vince il difensore.
 var forced_outcome := 0
@@ -126,6 +134,8 @@ static func load_file(path: String = DEFAULT_PATH, auror_path: String = AUROR_PA
 	rules.valour_weight = _float(cfg, "forza", "valore", rules.valour_weight)
 	rules.morale_weight = _float(cfg, "forza", "morale", rules.morale_weight)
 	rules.naval_weight = _float(cfg, "forza", "navale", rules.naval_weight)
+	rules.naval_defence_weight = _float(cfg, "forza", "navale_difesa", rules.naval_defence_weight)
+	rules.naval_speed_weight = _float(cfg, "forza", "navale_velocita", rules.naval_speed_weight)
 	rules.min_factor = _float(cfg, "forza", "fattore_minimo", rules.min_factor)
 	rules.star_weight = _float(cfg, "comando", "peso_stella", rules.star_weight)
 	rules.defender_bonus = _float(cfg, "campo", "bonus_difensore", rules.defender_bonus)
@@ -152,6 +162,8 @@ static func load_file(path: String = DEFAULT_PATH, auror_path: String = AUROR_PA
 	if typeof(limit_value) == TYPE_BOOL:
 		rules.coast_limit = limit_value
 	rules.compass_event = _text(cfg, "flotte", "evento_bussola", rules.compass_event)
+	rules.ocean_event = _text(cfg, "flotte", "evento_oceani", rules.ocean_event)
+	rules.ocean_range = _int(cfg, "flotte", "raggio_oceani", rules.ocean_range)
 	var nb: Variant = cfg.get_value("flotte", "blocco_neutrali", rules.neutral_blockade)
 	if typeof(nb) == TYPE_BOOL:
 		rules.neutral_blockade = nb
@@ -233,6 +245,8 @@ func to_dict() -> Dictionary:
 		"valour_weight": valour_weight,
 		"morale_weight": morale_weight,
 		"naval_weight": naval_weight,
+		"naval_defence_weight": naval_defence_weight,
+		"naval_speed_weight": naval_speed_weight,
 		"min_factor": min_factor,
 		"star_weight": star_weight,
 		"fixed_command": fixed_command.duplicate(),
@@ -259,6 +273,8 @@ func to_dict() -> Dictionary:
 		"fleet_min_range": fleet_min_range,
 		"compass_bonus": compass_bonus,
 		"compass_event": compass_event,
+		"ocean_event": ocean_event,
+		"ocean_range": ocean_range,
 		"neutral_blockade": neutral_blockade,
 		"blockade_needs_more_ships": blockade_needs_more_ships,
 		"agents_free_sea": agents_free_sea,

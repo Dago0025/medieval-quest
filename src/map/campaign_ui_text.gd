@@ -880,7 +880,7 @@ static func phase3_sections() -> Array[Dictionary]:
 static func phase4_sections() -> Array[Dictionary]:
 	var defs := [
 		[Lang.t("Corte"), ["EV_BIRTH", "EV_COMING_OF_AGE", "EV_DEATH", "EV_SUCCESSION", "EV_HERO_APPEARS", "EV_VNV_GAINED", "EV_TITLE_CHANGED", "EV_OFFICE_CHANGED", "EV_STAR_CHANGED", "EV_ROYAL_GUARD"]],
-		[Lang.t("Province"), ["EV_LOYALTY_LOW", "EV_REBELLION", "EV_REBELLION_SPREAD", "EV_LOYALISTS_RETURN", "EV_FACTION_REEMERGED", "EV_CIVIL_WAR", "EV_FACTION_EXTINCT"]],
+		[Lang.t("Province"), ["EV_LOYALTY_LOW", "EV_REBELLION", "EV_REBELLION_SPREAD", "EV_LOYALISTS_RETURN", "EV_FACTION_REEMERGED", "EV_CIVIL_WAR_OMEN", "EV_CIVIL_WAR_OMEN_END", "EV_CIVIL_WAR_THREAT", "EV_CIVIL_WAR", "EV_FACTION_EXTINCT"]],
 	]
 	return _sections_from(defs)
 
@@ -1652,6 +1652,7 @@ const TERM_LABELS := {
 	"occupazione": "Occupazione",
 	"fazione": "Tratti della fazione",
 	"vizi_virtu": "Vizi e virtù di governatore e capo",
+	"eventi": "Eventi storici",
 }
 
 
@@ -2176,7 +2177,7 @@ static func loyalty_terms_of(raw: Variant) -> Array[Dictionary]:
 ## Dettaglio dell'ultimo calcolo della lealta' (`ProvinceState.last_loyalty`, chiavi italiane).
 const LOYALTY_DETAIL_KEYS := ["last_loyalty", "ultima_lealta"]
 ## Termini del dettaglio, nell'ordine in cui si mostrano; tutti tranne «base» solo se diversi da zero.
-const LOYALTY_DETAIL_TERMS := ["base", "tassa", "guarnigione", "edifici", "ribellione_regionale", "religione", "distanza", "terrore", "acume", "spie", "inquisitori", "inquisitore", "scomunica", "occupazione", "fazione", "luogo", "vizi_virtu"]
+const LOYALTY_DETAIL_TERMS := ["base", "tassa", "guarnigione", "edifici", "ribellione_regionale", "religione", "distanza", "terrore", "acume", "spie", "inquisitori", "inquisitore", "scomunica", "occupazione", "fazione", "luogo", "vizi_virtu", "eventi"]
 
 
 ## Coppie [termine, valore] del dettaglio della lealta': solo i termini noti (non «somma», «uomini», «passi»), con

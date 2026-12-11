@@ -203,7 +203,7 @@ func test_finestre_degli_eventi_storici(t: TestContext) -> void:
 	t.assert_eq(windows.size(), 3, "una finestra per evento storico, nell'ordine del registro")
 	t.assert_eq(windows[0]["titolo"], "Titolo uno")
 	t.assert_eq(windows[0]["testo"], "Testo uno.")
-	t.assert_eq(windows[0]["effetto"], "zelo +10: Nord1, Nord2 (effetto provvisorio)")
+	t.assert_eq(windows[0]["effetto"], "zelo +10: Nord1, Nord2")
 	t.assert_true(bool(windows[0]["originale"]))
 	t.assert_true(bool(windows[0]["provvisoria"]))
 	t.assert_eq(windows[0]["anno"], 1000)

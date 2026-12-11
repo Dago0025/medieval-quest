@@ -26,6 +26,7 @@ static func plan(ctx: AiContext, faction_id: String) -> String:
 	AiDiplomacy.plan_betrayal(data)
 	AiJourneys.continue_orders(data)
 	AiDiplomacy.plan(data)
+	AiOverseas.plan(data)   # 10/12/2026: ponte di navi e corpo di spedizione prima che la guerra impegni flotte ed eserciti
 	AiWar.plan(data)
 	AiNavy.plan(data)
 	AiTrade.plan(data)

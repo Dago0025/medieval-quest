@@ -17,6 +17,10 @@ func _world(seed_value: int = 7) -> GameState:
 	var buildings := BuildingProdLoader.load_file(BUILDINGS)
 	var rules := Rules.new()
 	rules.province.calm()
+	rules.province.civil_force_share = 2.0                         # innesco per forza: provato a parte
+	rules.province.civil_influence_factors = PackedFloat64Array([1.0])   # influenza del capo: provata a parte
+	rules.province.civil_cooldown = 0
+	rules.province.civil_min_force = 0.0
 	var s := GameSetup.new_game(campaign, units, buildings, rules, seed_value, HeroesLoader.load_file(HEROES))
 	rules.dynasty.birth_chance = 0.0
 	for c in s.characters:
@@ -196,6 +200,7 @@ func test_il_valore_fisso_della_fedelta_impedisce_la_guerra_civile(t: TestContex
 func test_la_guerra_civile_passa_eserciti_e_province_ai_ribelli(t: TestContext) -> void:
 	var s := _world()
 	s.rules.province.civil_chance = 1.0
+	s.rules.province.civil_warning_years = 0   # senza preavviso (11/12/2026)
 	var loyal := _add_general(s, "ID_ALTA", 8, 1)
 	var g := _governor(s)
 	var f := _fleet_commander(s)
@@ -269,6 +274,7 @@ func test_la_guerra_civile_passa_eserciti_e_province_ai_ribelli(t: TestContext) 
 func test_guerra_civile_per_promotore_porta_via_solo_gli_sleali(t: TestContext) -> void:
 	var s := _world()
 	s.rules.province.civil_chance = 1.0
+	s.rules.province.civil_warning_years = 0   # senza preavviso (11/12/2026)
 	var g := _governor(s)
 	var f := _fleet_commander(s)
 	g.loyalty = 0
@@ -296,6 +302,7 @@ func test_guerra_civile_per_promotore_porta_via_solo_gli_sleali(t: TestContext) 
 func test_senza_eserciti_ne_province_la_guerra_civile_non_cambierebbe_nulla(t: TestContext) -> void:
 	var s := _world()
 	s.rules.province.civil_chance = 1.0
+	s.rules.province.civil_warning_years = 0   # senza preavviso (11/12/2026)
 	var a := _add_general(s, "ID_ALTA", 0, 1, false)
 	var b := _add_general(s, "ID_ALTA", 0, 1, false)
 	var rng_before := s.rng.state
@@ -326,11 +333,13 @@ func test_probabilita_zero_o_nessun_innesco_nessun_sorteggio(t: TestContext) -> 
 	t.assert_eq(s.rng.state, rng_before)
 	# probabilita' bassa: il sorteggio c'e' e puo' non riuscire
 	s.rules.province.civil_chance = 0.0001
+	s.rules.province.civil_warning_years = 0   # senza preavviso (11/12/2026)
 	ProvinceProcessor.process_year(s)
 	t.assert_true(s.rng.state != rng_before, "con l'innesco si sorteggia")
 	# nessun innesco: nessun sorteggio
 	var calm := _world()
 	calm.rules.province.civil_chance = 1.0
+	calm.rules.province.civil_warning_years = 0   # senza preavviso (11/12/2026)
 	var calm_rng := calm.rng.state
 	ProvinceProcessor.process_year(calm)
 	t.assert_eq(calm.rng.state, calm_rng)
@@ -342,6 +351,7 @@ func test_la_guerra_civile_e_deterministica(t: TestContext) -> void:
 		var s := _world(19)
 		s.rules.province = ProvinceRules.new()
 		s.rules.province.civil_chance = 0.5
+		s.rules.province.civil_warning_years = 0   # senza preavviso (11/12/2026)
 		for p in s.provinces_of("FN_ALPHA"):
 			p.tax_level = 4
 		_governor(s).loyalty = 1
@@ -476,6 +486,7 @@ func test_tasse_alte_a_lungo_portano_alla_guerra_civile(t: TestContext) -> void:
 	# catena completa: tasse massime -> pressione sui generali senza titolo -> lealta' <= 3 -> guerra civile
 	var s := _world(3)
 	s.rules.province.civil_chance = 1.0
+	s.rules.province.civil_warning_years = 0   # senza preavviso (11/12/2026)
 	for p in s.provinces_of("FN_ALPHA"):
 		p.tax_level = 4
 	var f := _fleet_commander(s)
@@ -491,3 +502,294 @@ func test_tasse_alte_a_lungo_portano_alla_guerra_civile(t: TestContext) -> void:
 	t.assert_true(year_of_war >= 4 and year_of_war <= 8, "F ed extra scendono da 4 a 3 in 4 anni, G resta leale: guerra civile all'anno %d" % year_of_war)
 	t.assert_false(f.alive)
 	t.assert_false(extra.alive)
+
+
+# --- 10/12/2026: forza degli sleali, influenza del capo, pausa fra le guerre, scelta del lato del giocatore ---
+
+
+## G sleale ma solo (sotto il minimo di sleali): con il suo esercito pesa abbastanza da innescare la guerra.
+func test_innesco_per_forza_degli_sleali(t: TestContext) -> void:
+	var s := _world()
+	s.rules.province.civil_min = 2
+	var g := _governor(s)
+	g.loyalty = 0
+	var total := 0
+	for a in s.armies_of("FN_ALPHA"):
+		total += a.men_total()
+	var share := float(_bassa_army(s).men_total()) / float(total)
+	var info := ProvinceProcessor.civil_war_trigger(s, "FN_ALPHA", s.year + 1)
+	t.assert_eq(info["motivo"], "", "forza disattivata")
+	t.assert_true(absf(float(info["forza"]) - share) < 0.0001, "quota degli uomini degli sleali")
+	s.rules.province.civil_force_share = share
+	t.assert_eq(ProvinceProcessor.civil_war_trigger(s, "FN_ALPHA", s.year + 1)["motivo"], "forza_sleali")
+	s.rules.province.civil_force_share = share + 0.01
+	t.assert_eq(ProvinceProcessor.civil_war_trigger(s, "FN_ALPHA", s.year + 1)["motivo"], "")
+
+
+func test_l_influenza_del_capo_pesa_molto(t: TestContext) -> void:
+	var pr := ProvinceRules.new()
+	t.assert_true(pr.civil_influence_factor(0) > pr.civil_influence_factor(5), "re senza carisma: piu' rischio")
+	t.assert_eq(pr.civil_influence_factor(10), 0.0, "re carismatico: nessuna guerra civile")
+	t.assert_eq(pr.civil_influence_factor(99), 0.0)
+	t.assert_eq(pr.civil_influence_factor(-3), pr.civil_influence_factor(0))
+	# con fattore 0 si sorteggia ma la guerra non scoppia mai
+	var s := _world()
+	s.rules.province.civil_chance = 1.0
+	s.rules.province.civil_warning_years = 0   # senza preavviso (11/12/2026)
+	s.rules.province.civil_influence_factors = PackedFloat64Array([0.0])
+	_governor(s).loyalty = 0
+	_fleet_commander(s).loyalty = 0
+	var rng_before := s.rng.state
+	ProvinceProcessor.process_year(s)
+	t.assert_true(s.rng.state != rng_before)
+	t.assert_eq(_events_of(s, GameState.EV_CIVIL_WAR).size(), 0)
+
+
+func test_fra_due_guerre_civili_passano_anni(t: TestContext) -> void:
+	var s := _world()
+	s.rules.province.civil_chance = 1.0
+	s.rules.province.civil_warning_years = 0   # senza preavviso (11/12/2026)
+	s.rules.province.civil_cooldown = 40
+	_governor(s).loyalty = 0
+	_fleet_commander(s).loyalty = 0
+	var f := s.faction("FN_ALPHA")
+	f.last_civil_war = s.year - 10
+	var rng_before := s.rng.state
+	ProvinceProcessor.process_year(s)
+	t.assert_eq(_events_of(s, GameState.EV_CIVIL_WAR).size(), 0, "troppo presto")
+	t.assert_eq(s.rng.state, rng_before, "nessun sorteggio")
+	f.last_civil_war = s.year + 1 - 40
+	ProvinceProcessor.process_year(s)
+	t.assert_eq(_events_of(s, GameState.EV_CIVIL_WAR).size(), 1)
+	t.assert_eq(f.last_civil_war, s.year + 1, "segna l'anno")
+	t.assert_eq(FactionState.from_dict(f.to_dict()).last_civil_war, s.year + 1)
+
+
+func _player_threat(s: GameState) -> Dictionary:
+	s.faction("FN_ALPHA").is_player = true
+	s.rules.province.civil_chance = 1.0
+	s.rules.province.civil_warning_years = 0   # senza preavviso (11/12/2026)
+	_governor(s).loyalty = 0
+	_fleet_commander(s).loyalty = 0
+	s.events.clear()
+	ProvinceProcessor.process_year(s)
+	return s.civil_war_choices[0] if s.civil_war_choices.size() == 1 else {}
+
+
+func test_il_giocatore_sceglie_il_lato(t: TestContext) -> void:
+	var s := _world()
+	var bassa_army := _bassa_army(s)
+	var c := _player_threat(s)
+	t.assert_false(c.is_empty(), "una scelta in attesa")
+	if c.is_empty():
+		return
+	t.assert_eq(_events_of(s, GameState.EV_CIVIL_WAR).size(), 0, "niente divisione prima della scelta")
+	var threats := _events_of(s, GameState.EV_CIVIL_WAR_THREAT)
+	t.assert_eq(threats.size(), 1)
+	t.assert_eq(threats[0]["scelta"], c["id"])
+	t.assert_true((threats[0]["eserciti"] as Array).has(bassa_army.id))
+	t.assert_eq(threats[0]["province"], ["ID_BASSA"])
+	t.assert_eq(bassa_army.faction, "FN_ALPHA")
+	# nessuna seconda scelta mentre la prima aspetta
+	ProvinceProcessor.process_year(s)
+	t.assert_eq(s.civil_war_choices.size(), 1)
+	# il salvataggio la conserva
+	var back: Dictionary = SaveGame.to_dict(s)
+	t.assert_eq((back["guerre_civili_in_attesa"] as Array).size(), 1)
+	# fazione sbagliata o scelta inesistente
+	t.assert_false(GameCommands.choose_civil_war_side(s, "FN_BETA", int(c["id"]), false)["ok"])
+	t.assert_false(GameCommands.choose_civil_war_side(s, "FN_ALPHA", 999, false)["ok"])
+	# con il re: come per l'IA
+	var res := GameCommands.choose_civil_war_side(s, "FN_ALPHA", int(c["id"]), false)
+	t.assert_true(res["ok"])
+	t.assert_true(str(res["testo"]).contains("Guerra civile"))
+	t.assert_true(s.civil_war_choices.is_empty())
+	t.assert_eq(bassa_army.faction, GameState.REBEL)
+	t.assert_eq(s.province("ID_BASSA").owner, GameState.REBEL)
+	t.assert_true(s.leader_of("FN_ALPHA") != null)
+
+
+func test_il_giocatore_guida_la_rivolta(t: TestContext) -> void:
+	var s := _world()
+	var bassa_army := _bassa_army(s)
+	var fleet := _fleet(s)
+	var g := _governor(s)
+	var old_leader := s.leader_of("FN_ALPHA")
+	var capital := old_leader.region
+	var loyal := _add_general(s, "ID_ALTA", 8, 1)
+	var loyal_army := s.army(loyal.army)
+	var c := _player_threat(s)
+	if c.is_empty():
+		t.assert_true(false, "scelta attesa")
+		return
+	var men_before := _men_total(s)
+	var res := GameCommands.choose_civil_war_side(s, "FN_ALPHA", int(c["id"]), true)
+	t.assert_true(res["ok"], str(res.get("errore", "")))
+	var chief := s.leader_of("FN_ALPHA")
+	t.assert_true(chief != null and chief != old_leader, "un capo nuovo")
+	t.assert_true(chief == g or chief == _fleet_commander(s) or chief.id == int(c["generali"][1]), "uno dei capi della rivolta")
+	t.assert_false(old_leader.alive, "il vecchio re esce di scena")
+	t.assert_eq(old_leader.death_cause, "guerra_civile")
+	t.assert_false(loyal.alive, "i generali fedeli al re lo seguono")
+	t.assert_eq(loyal_army.faction, GameState.REBEL)
+	t.assert_eq(bassa_army.faction, "FN_ALPHA", "l'esercito della rivolta resta della fazione")
+	t.assert_eq(fleet.faction, "FN_ALPHA")
+	t.assert_eq(s.province("ID_BASSA").owner, "FN_ALPHA")
+	t.assert_eq(s.province(capital).owner, GameState.REBEL, "la vecchia capitale resta al re")
+	t.assert_true(s.faction("FN_ALPHA").alive)
+	t.assert_eq(_men_total(s), men_before, "nessun uomo si perde")
+	for item in c["generali"]:
+		var r := s.character(int(item))
+		if r.alive and r != chief:
+			t.assert_true(r.loyalty >= s.rules.province.loyalty_after_revolt, "i ribelli tornano fedeli")
+	var wars := _events_of(s, GameState.EV_CIVIL_WAR)
+	t.assert_eq(wars.size(), 1)
+	t.assert_eq(wars[0]["lato"], "rivolta")
+	t.assert_eq(_events_of(s, GameState.EV_SUCCESSION).size(), 1)
+	# l'anno dopo lo stato e' coerente
+	var end := TurnProcessor.end_year(s)
+	t.assert_eq((end["errori"] as Array).size(), 0)
+	t.assert_true(s.leader_of("FN_ALPHA") != null and s.leader_of("FN_ALPHA").alive)
+
+
+func test_scelta_senza_risposta_vale_con_il_re(t: TestContext) -> void:
+	var s := _world()
+	var bassa_army := _bassa_army(s)
+	var c := _player_threat(s)
+	if c.is_empty():
+		t.assert_true(false, "scelta attesa")
+		return
+	s.year += 1
+	s.events.clear()
+	ProvinceProcessor.process_year(s)
+	t.assert_true(s.civil_war_choices.is_empty() or int(s.civil_war_choices[0]["id"]) != int(c["id"]))
+	t.assert_eq(bassa_army.faction, GameState.REBEL)
+	t.assert_true(s.leader_of("FN_ALPHA") != null)
+
+
+func test_senza_province_la_rivolta_non_si_puo_guidare(t: TestContext) -> void:
+	var s := _world()
+	s.faction("FN_ALPHA").is_player = true
+	s.rules.province.civil_chance = 1.0
+	s.rules.province.civil_warning_years = 0   # senza preavviso (11/12/2026)
+	s.rules.province.civil_min = 2
+	var a := _add_general(s, "ID_ALTA", 0, 1)   # nella provincia del capo: non porta province
+	var b := _add_general(s, "ID_ALTA", 0, 1)
+	ProvinceProcessor.process_year(s)
+	if s.civil_war_choices.size() != 1:
+		t.assert_true(false, "scelta attesa")
+		return
+	var c := s.civil_war_choices[0]
+	t.assert_false(ProvinceProcessor.can_lead_revolt(s, c))
+	t.assert_false(GameCommands.choose_civil_war_side(s, "FN_ALPHA", int(c["id"]), true)["ok"])
+	t.assert_true(GameCommands.choose_civil_war_side(s, "FN_ALPHA", int(c["id"]), false)["ok"])
+	t.assert_false(a.alive or b.alive)
+
+
+func test_finestra_della_scelta_del_lato(t: TestContext) -> void:
+	var s := _world()
+	var c := _player_threat(s)
+	if c.is_empty():
+		t.assert_true(false, "scelta attesa")
+		return
+	t.assert_eq(CampaignUiCivilWar.queue_ids(s, "FN_ALPHA"), [int(c["id"])])
+	t.assert_eq(CampaignUiCivilWar.queue_ids(s, "FN_BETA"), [])
+	t.assert_true(CampaignUiCivilWar.window(s, "FN_BETA", int(c["id"])).is_empty(), "solo per il giocatore")
+	var w := CampaignUiCivilWar.window(s, "FN_ALPHA", int(c["id"]))
+	var options: Array = w["opzioni"]
+	t.assert_eq(options.size(), 2)
+	t.assert_false(bool(options[0]["guida"]))
+	t.assert_true(bool(options[1]["guida"]))
+	t.assert_eq(str(options[1]["problema"]), "", "con BASSA la rivolta si puo' guidare")
+	t.assert_true(str(w["testo"]).contains("Bassa") or str(w["testo"]).contains("BASSA"), "elenca le province della rivolta")
+
+
+func test_le_rivolte_minori_non_diventano_guerra_civile(t: TestContext) -> void:
+	var s := _world()
+	s.rules.province.civil_chance = 1.0
+	s.rules.province.civil_warning_years = 0   # senza preavviso (11/12/2026)
+	_governor(s).loyalty = 0
+	_fleet_commander(s).loyalty = 0
+	var info := ProvinceProcessor.civil_war_trigger(s, "FN_ALPHA", s.year + 1)
+	s.rules.province.civil_min_force = float(info["forza"]) + 0.01
+	var rng_before := s.rng.state
+	ProvinceProcessor.process_year(s)
+	t.assert_eq(_events_of(s, GameState.EV_CIVIL_WAR).size(), 0, "troppo poche truppe con gli sleali")
+	t.assert_eq(s.rng.state, rng_before, "nessun sorteggio")
+	s.rules.province.civil_min_force = float(info["forza"])
+	ProvinceProcessor.process_year(s)
+	t.assert_eq(_events_of(s, GameState.EV_CIVIL_WAR).size(), 1)
+
+
+# --- malcontento: preavviso della guerra civile (11/12/2026) -----------------------------------------------------------
+
+
+func _year(s: GameState) -> void:
+	ProvinceProcessor.process_year(s)
+	s.year += 1
+
+
+func test_malcontento_tre_anni_prima_della_guerra_civile(t: TestContext) -> void:
+	var s := _world()
+	s.rules.province.civil_chance = 1.0
+	s.rules.province.civil_warning_years = 3
+	_add_general(s, "ID_ALTA", 8, 1)
+	_governor(s).loyalty = 0
+	_fleet_commander(s).loyalty = 0
+	s.events.clear()
+	for expected in [3, 2, 1]:
+		_year(s)
+		var omens := _events_of(s, GameState.EV_CIVIL_WAR_OMEN)
+		t.assert_eq(_events_of(s, GameState.EV_CIVIL_WAR).size(), 0, "nessuna guerra civile durante il preavviso")
+		t.assert_eq(omens.size(), 4 - expected, "un avviso all'anno")
+		if omens.is_empty():
+			return
+		var last: Dictionary = omens[omens.size() - 1]
+		t.assert_eq(int(last["anni"]), expected)
+		t.assert_eq(bool(last["primo"]), expected == 3)
+		t.assert_eq((last["generali"] as Array).size(), 2)
+		t.assert_true(str(last["testo"]).contains("guerra civile"), "testo leggibile")
+	_year(s)
+	t.assert_eq(_events_of(s, GameState.EV_CIVIL_WAR).size(), 1, "finito il preavviso scoppia")
+	t.assert_eq(s.faction("FN_ALPHA").civil_unrest, -1)
+
+
+func test_il_malcontento_si_placa(t: TestContext) -> void:
+	var s := _world()
+	s.rules.province.civil_chance = 1.0
+	s.rules.province.civil_warning_years = 3
+	_add_general(s, "ID_ALTA", 8, 1)
+	var g := _governor(s)
+	var f := _fleet_commander(s)
+	g.loyalty = 0
+	f.loyalty = 0
+	_year(s)
+	t.assert_eq(s.faction("FN_ALPHA").civil_unrest, s.year, "il malcontento comincia")
+	f.alive = false   # un generale sleale tolto di mezzo: niente piu' quota
+	s.events.clear()
+	_year(s)
+	t.assert_eq(_events_of(s, GameState.EV_CIVIL_WAR_OMEN_END).size(), 1)
+	t.assert_eq(s.faction("FN_ALPHA").civil_unrest, -1)
+	var d := s.faction("FN_ALPHA").to_dict()
+	t.assert_false(d.has("malcontento"))
+
+
+func test_malcontento_salvato(t: TestContext) -> void:
+	var f := FactionState.new()
+	f.id = "FN_ALPHA"
+	f.civil_unrest = 1210
+	t.assert_eq(FactionState.from_dict(f.to_dict()).civil_unrest, 1210)
+
+
+func test_assassini_contro_i_propri_generali_sleali(t: TestContext) -> void:
+	var s := _world()
+	var g := _governor(s)
+	var region := s.character_region(g)
+	var assassin := s.create_agent("FN_ALPHA", region, "Assassin", "ASSASSIN", 0)
+	var target := {"tipo": AgentMissions.TARGET_CHARACTER, "id": g.id}
+	t.assert_false(bool(AgentMissions.validate(s, assassin, AgentMissions.ASSASSINATE, target)["ok"]), "generale fedele: no")
+	g.loyalty = 0
+	t.assert_true(bool(AgentMissions.validate(s, assassin, AgentMissions.ASSASSINATE, target)["ok"]), "generale sleale: si'")
+	var leader := s.leader_of("FN_ALPHA")
+	leader.loyalty = 0
+	t.assert_false(AgentMissions.is_disloyal_own(s, leader), "mai il capo")

@@ -7,7 +7,7 @@ extends RefCounted
 ##   forza pila (terra)  = uomini x (1 + a x (carica + mischia + difesa + armi) + b x (armatura + livello armatura)
 ##                                     + c x valore + d x morale)            (minimo: fattore_minimo)
 ##   (armi e livello armatura: potenziamenti della pila dagli edifici, TroopUpgrades, da 0 a 4)
-##   forza pila (nave)   = uomini x (1 + e x attacco navale)
+##   forza pila (nave)   = uomini x (1 + e x attacco navale + e' x difesa navale + e'' x velocita')   (10/12/2026)
 ##   forza esercito      = somma delle pile x (1 + f x stelle del capo)
 ##   forza del difensore = forza x (1 + g) in campo, x moltiplicatore del castello negli assalti
 ##   attaccante vince con probabilita' Fa^2 / (Fa^2 + Fd^2), un numero di state.rng
@@ -46,6 +46,8 @@ static func stack_strength(state: GameState, stack: UnitStack) -> float:
 	var factor := 1.0
 	if unit.is_ship():
 		factor += c.naval_weight * float(unit.ship_attack)
+		factor += c.naval_defence_weight * float(unit.ship_defence)   # 10/12/2026: anche difesa e velocita' contano
+		factor += c.naval_speed_weight * float(unit.ship_speed)
 	else:
 		factor += c.attack_weight * float(unit.charge_bonus + unit.melee_bonus + unit.defence_bonus)
 		factor += c.armour_weight * float(unit.armour_level + stack.armour)   # armatura del tipo + livello dagli edifici
@@ -191,9 +193,38 @@ static func fleet_depth(state: GameState, army: Army) -> int:
 
 ## Vero se la flotta puo' entrare nella zona di mare (limite dalla costa, `limite_costa` di scontri.cfg).
 static func can_enter(state: GameState, army: Army, zone_id: String) -> bool:
-	if not state.rules.combat.coast_limit or army == null or not army.is_fleet:
+	if army == null or not army.is_fleet:
+		return true
+	if ocean_problem(state, army, zone_id) != "":
+		return false
+	if not state.rules.combat.coast_limit:
 		return true
 	return sea_depth(state.campaign, zone_id) <= fleet_depth(state, army)
+
+
+## Perche' la flotta non puo' entrare nell'oceano `zone_id` ("" se puo' o non e' un oceano): prima dell'evento delle traversate
+## oceaniche (`[flotte] evento_oceani`, Gil Eanes doppia Capo Bojador) nessuna flotta, dopo solo con navi di raggio almeno
+## `raggio_oceani` (richiesta di Federico del 10/12/2026). Le Fregate del Drago navigano ovunque.
+static func ocean_problem(state: GameState, army: Army, zone_id: String) -> String:
+	var c := state.rules.combat
+	if army == null or not army.is_fleet or not c.oceans.has(SimUtil.norm(zone_id)) or GameCommands.sails_anywhere(state, army):
+		return ""
+	if not ocean_open(state):
+		return Lang.t("le traversate oceaniche non sono ancora possibili")
+	if fleet_depth(state, army) < c.ocean_range:
+		return Lang.t("servono navi d'altura (raggio %d) per l'oceano") % c.ocean_range
+	return ""
+
+
+## Vero se l'evento storico che apre gli oceani e' gia' accaduto (o se la regola non ne chiede uno).
+static func ocean_open(state: GameState) -> bool:
+	var key := state.rules.combat.ocean_event.to_upper()
+	if key == "":
+		return true
+	for e in state.rules.events.history:
+		if e.key.to_upper() == key:
+			return state.historical_done.has(e.index)
+	return true   # tabella senza l'evento (mondi di prova): nessun limite
 
 
 ## Vero se l'evento storico della bussola e' gia' accaduto.

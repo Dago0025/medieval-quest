@@ -41,6 +41,9 @@ var courting := {}
 ## Rivale della fazione quest'anno (`AiStrategy.rival`, calcolato alla prima richiesta).
 var rival := ""
 var rival_ready := false
+## Pausa d'espansione (10/12/2026, fazioni dei continenti nuovi): conquista recente entro `anni_tra_conquiste_mondo` anni,
+## niente attacchi a ribelli e neutrali (`AiPolicy.attackable`); la guerra e i contrattacchi restano.
+var expansion_pause := false
 ## Agenti gia' impegnati da un modulo quest'anno (id -> true).
 var agents_used := {}
 ## Agenti della fazione (`AiAgents.own_agents`, calcolati alla prima richiesta).
@@ -68,6 +71,19 @@ static func create(context: AiContext, faction_id: String, profile_name: String)
 	p.threshold = p.num("soglia") * float(context.diff.get("soglia", 1.0))
 	p.aggression = clampf(p.num("aggressione") * float(context.diff.get("aggressivita", 1.0)), 0.0, 1.0)
 	p.target_level = context.rules.target_level(profile_name)
+	# oltremare (10/12/2026): le fazioni scelte tengono flotte e sbarcano; quelle dei continenti nuovi sono frenate
+	if AiOverseas.tier(context.rules, faction_id, p.state.year) > 0 and not bool(p.params.get("navale", false)) and AiOverseas.world_map(p.state):
+		p.params = p.params.duplicate()
+		p.params["navale"] = true
+	if AiOverseas.is_new_world(faction_id):
+		p.threshold *= float(context.rules.overseas.get("fattore_soglia_mondo", 1.0))
+		p.aggression = clampf(p.aggression * float(context.rules.overseas.get("fattore_aggressione_mondo", 1.0)), 0.0, 1.0)
+		var pause := int(context.rules.overseas.get("anni_tra_conquiste_mondo", 0))
+		if pause > 0:
+			var last := -100000
+			for prov in p.provinces:
+				last = maxi(last, int(prov.counters.get(ProvinceProcessor.OWNER_YEAR_KEY, -100000)))
+			p.expansion_pause = p.state.year - last < pause
 	if p.state.campaign != null:
 		p.land_share = DiplomacyProcessor.land_share(p.state, faction_id)
 	return p

@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dtakj4kjehf2a"
+path="res://.godot/imported/Avviso Terremoto.wav-6687481e242d3b3b0f1e409070562318.sample"
+
+[deps]
+
+source_file="res://assets/audio/suoni/Avviso Terremoto.wav"
+dest_files=["res://.godot/imported/Avviso Terremoto.wav-6687481e242d3b3b0f1e409070562318.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

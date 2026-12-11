@@ -75,7 +75,22 @@ var disloyal_loyalty := 3            ## lealta' massima di un generale sleale (m
 var civil_share := 0.5               ## PROVVISORIA: quota di generali sleali che basta a innescare la guerra civile
 var civil_min := 2                   ## PROVVISORIA: numero minimo di generali sleali per la quota
 var promoter_command := 5            ## PROVVISORIA: comando minimo del promotore (forte e sleale)
-var civil_chance := 0.25             ## PROVVISORIA: probabilita' annua quando c'e' l'innesco
+var civil_chance := 0.01             ## PROVVISORIA: probabilita' annua quando c'e' l'innesco (prima del peso dell'influenza)
+## Richiesta di Federico del 10/12/2026 (come nell'originale): la guerra civile scatta anche quando i generali sleali
+## comandano almeno questa quota degli uomini degli eserciti della fazione (PROVVISORIA).
+var civil_force_share := 0.4
+## Lealta' minima dei generali che hanno seguito il giocatore nella rivolta (PROVVISORIA, 10/12/2026).
+var loyalty_after_revolt := 6
+## Anni minimi fra due guerre civili della stessa fazione (PROVVISORIA, 10/12/2026: «non deve essere troppo frequente»).
+var civil_cooldown := 50
+## Quota minima degli uomini della fazione con gli sleali perche' la guerra civile scoppi (PROVVISORIA, 10/12/2026).
+var civil_min_force := 0.25
+## Anni di malcontento dei generali prima che la guerra civile possa scoppiare (11/12/2026, richiesta di Federico: «avvisare
+## con 3 anni di anticipo», per dare il tempo di liquidare qualche generale infedele; PROVVISORIA, 0 = subito).
+var civil_warning_years := 3
+## Peso dell'influenza del capo sulla probabilita' (indice = influenza 0-10; PROVVISORIO, «forte»: re senza carisma molto
+## piu' a rischio, re carismatico quasi al sicuro).
+var civil_influence_factors := PackedFloat64Array([2.0, 1.8, 1.5, 1.2, 1.0, 0.8, 0.5, 0.3, 0.15, 0.05, 0.0])
 
 # --- lealta' dei generali ---
 var general_step := 4                ## PROVVISORIA: punti di pressione per ogni punto di lealta'
@@ -85,6 +100,8 @@ var general_defeat := 1              ## PROVVISORIA: pressione (negativa) per og
 var general_influence := 1           ## PROVVISORIA: pressione annua per influenza del capo alta o bassa
 var influence_high := 7              ## PROVVISORIA: influenza del capo da cui la lealta' sale
 var influence_low := 3               ## PROVVISORIA: influenza del capo sotto cui la lealta' scende
+var influence_very_high := 9         ## PROVVISORIA (10/12/2026): da qui la pressione dell'influenza conta doppio
+var influence_very_low := 1          ## PROVVISORIA (10/12/2026): fin qui la pressione dell'influenza conta doppio
 
 ## Errori di lettura del file (chiave con tipo sbagliato e simili).
 var errors := PackedStringArray()
@@ -141,6 +158,17 @@ static func load_file(path: String = DEFAULT_PATH) -> ProvinceRules:
 	r.civil_min = _int(cfg, "guerra_civile", "sleali_min", r.civil_min)
 	r.promoter_command = _int(cfg, "guerra_civile", "comando_promotore", r.promoter_command)
 	r.civil_chance = _float(cfg, "guerra_civile", "p_guerra_civile", r.civil_chance)
+	r.civil_force_share = _float(cfg, "guerra_civile", "forza_sleali", r.civil_force_share)
+	r.loyalty_after_revolt = _int(cfg, "guerra_civile", "lealta_dopo_rivolta", r.loyalty_after_revolt)
+	r.civil_cooldown = _int(cfg, "guerra_civile", "anni_tra_guerre", r.civil_cooldown)
+	r.civil_min_force = _float(cfg, "guerra_civile", "forza_minima", r.civil_min_force)
+	r.civil_warning_years = _int(cfg, "guerra_civile", "anni_preavviso", r.civil_warning_years)
+	var factors: Variant = cfg.get_value("guerra_civile", "fattori_influenza", null)
+	if typeof(factors) == TYPE_ARRAY and not (factors as Array).is_empty():
+		var out := PackedFloat64Array()
+		for v in factors:
+			out.append(float(v))
+		r.civil_influence_factors = out
 	r.general_step = _int(cfg, "lealta_generali", "pressione_per_punto", r.general_step)
 	r.general_title = _int(cfg, "lealta_generali", "titolo", r.general_title)
 	r.general_tax = _int(cfg, "lealta_generali", "tassa_alta", r.general_tax)
@@ -148,8 +176,17 @@ static func load_file(path: String = DEFAULT_PATH) -> ProvinceRules:
 	r.general_influence = _int(cfg, "lealta_generali", "influenza", r.general_influence)
 	r.influence_high = _int(cfg, "lealta_generali", "influenza_alta", r.influence_high)
 	r.influence_low = _int(cfg, "lealta_generali", "influenza_bassa", r.influence_low)
+	r.influence_very_high = _int(cfg, "lealta_generali", "influenza_molto_alta", r.influence_very_high)
+	r.influence_very_low = _int(cfg, "lealta_generali", "influenza_molto_bassa", r.influence_very_low)
 	r._check_consistency()
 	return r
+
+
+## Peso dell'influenza del capo (0-10) sulla probabilita' della guerra civile.
+func civil_influence_factor(influence: int) -> float:
+	if civil_influence_factors.is_empty():
+		return 1.0
+	return civil_influence_factors[clampi(influence, 0, civil_influence_factors.size() - 1)]
 
 
 ## Termine della tassa per il livello `level` (0-4), limitato ai livelli della tabella.
@@ -244,6 +281,12 @@ func to_dict() -> Dictionary:
 		"civil_min": civil_min,
 		"promoter_command": promoter_command,
 		"civil_chance": civil_chance,
+		"civil_force_share": civil_force_share,
+		"loyalty_after_revolt": loyalty_after_revolt,
+		"civil_cooldown": civil_cooldown,
+		"civil_min_force": civil_min_force,
+		"civil_warning_years": civil_warning_years,
+		"civil_influence_factors": Array(civil_influence_factors),
 		"general_step": general_step,
 		"general_title": general_title,
 		"general_tax": general_tax,
@@ -251,6 +294,8 @@ func to_dict() -> Dictionary:
 		"general_influence": general_influence,
 		"influence_high": influence_high,
 		"influence_low": influence_low,
+		"influence_very_high": influence_very_high,
+		"influence_very_low": influence_very_low,
 	}
 
 

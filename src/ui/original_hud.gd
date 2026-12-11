@@ -131,6 +131,7 @@ const MOD_CARD_OVERLAP := 7.0            ## le carte di una fila si sovrappongon
 const MOD_STRIP_BODY_MAX := 142.0        ## altezza massima delle carte (due file), oltre si scorre
 const MOD_ACTIONS_W := 74.0              ## colonna dei comandi a destra della striscia
 const MOD_ACTIONS_ROWS := 6               ## comandi per colonna: oltre si apre un'altra colonna (04/12/2026, uscivano dalla finestra)
+const MOD_STRIP_ROSE := 44.0             ## rosa dei venti nell'angolo in basso a destra della striscia (10/12/2026)
 const END_ROSE := 30.0                   ## rosa dei venti nell'angolo in basso a destra di «Fine anno» (08/12/2026)
 const MOD_END := Vector2(131, 31)        ## pulsante di fine anno in basso a destra (236x56 a 1080 righe, come la tavola)
 const MOD_MARGIN := 9.0                  ## distanza dai bordi della finestra
@@ -832,6 +833,7 @@ func _build_review_modern(parent: Control) -> Control:
 	sb.content_margin_right = 7
 	sb.content_margin_top = 5
 	sb.content_margin_bottom = 6
+	sb.border_color = UiTheme.PANEL_EDGE   # filo d'oro pieno su tutto il perimetro (Federico, 10/12/2026)
 	center.add_theme_stylebox_override("panel", sb)
 	center.mouse_filter = Control.MOUSE_FILTER_STOP
 	center.custom_minimum_size = Vector2(MOD_STRIP.x, 0)
@@ -840,6 +842,7 @@ func _build_review_modern(parent: Control) -> Control:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 4)
 	center.add_child(box)
+	_strip_frame(center, sb)
 	# intestazione
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 5)
@@ -1924,6 +1927,63 @@ func _news_rose(card: PanelContainer) -> void:
 		r.offset_right = -ml - 0.5 + MOD_NEWS_ROSE
 		r.offset_top = mb + 0.5 - MOD_NEWS_ROSE + (0.75 if k == 0 else 0.0)
 		r.offset_bottom = mb + 0.5 + (0.75 if k == 0 else 0.0)
+		holder.add_child(r)
+
+
+## Cornice della striscia in basso (richiesta di Federico del 10/12/2026: «un angolo decorato anche alla barra in basso,
+## nell'angolo in basso a destra, con la linea continua dorata per tutto il perimetro»): sopra le carte e i comandi, cosi' nulla
+## la interrompe, il filo d'oro esterno pieno, la seconda riga velata 3 px dentro (come i pannelli Galleria) e la rosa dei venti
+## del logo nell'angolo in basso a destra, con l'ombra morbida della minimappa. Un Control vuoto prende il rettangolo del
+## contenuto del pannello; cornice e rosa escono di quanto sono i margini, fino al bordo esterno.
+func _strip_frame(panel: PanelContainer, sb: StyleBoxFlat) -> void:
+	var holder := Control.new()
+	holder.name = "Cornice"
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(holder)
+	var ml := sb.content_margin_left
+	var mr := sb.content_margin_right
+	var mt := sb.content_margin_top
+	var mb := sb.content_margin_bottom
+	for k in 2:
+		var line := Panel.new()
+		line.name = "Filo" if k == 0 else "Riga"
+		var ls := StyleBoxFlat.new()
+		ls.draw_center = false
+		ls.border_color = UiTheme.PANEL_EDGE if k == 0 else Color(0.79, 0.64, 0.36, 0.55)
+		ls.set_border_width_all(1)
+		ls.set_corner_radius_all(7 if k == 0 else 4)
+		ls.anti_aliasing = true
+		line.add_theme_stylebox_override("panel", ls)
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		line.set_anchors_preset(Control.PRESET_FULL_RECT)
+		var inset := 0.0 if k == 0 else 3.0
+		line.offset_left = -ml + inset
+		line.offset_top = -mt + inset
+		line.offset_right = mr - inset
+		line.offset_bottom = mb - inset
+		holder.add_child(line)
+	var rose_tex := painted_texture("angolo_rosa")
+	if rose_tex == null:
+		return
+	var shade_tex := soft_shadow(rose_tex)
+	for k in 2:
+		var r := TextureRect.new()
+		r.name = "OmbraRosa" if k == 0 else "Rosa"
+		r.texture = shade_tex if k == 0 else rose_tex
+		r.flip_h = true
+		r.flip_v = true
+		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		r.stretch_mode = TextureRect.STRETCH_SCALE
+		r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if k == 0:
+			r.modulate = Color(0, 0, 0, 0.375)
+		r.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		var drop := 0.75 if k == 0 else 0.0
+		r.offset_left = mr + 0.5 - MOD_STRIP_ROSE
+		r.offset_right = mr + 0.5
+		r.offset_top = mb + 0.5 - MOD_STRIP_ROSE + drop
+		r.offset_bottom = mb + 0.5 + drop
 		holder.add_child(r)
 
 

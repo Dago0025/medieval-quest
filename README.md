@@ -12,13 +12,13 @@ Presentazione, ritratti, luoghi leggendari, schermate e istruzioni di installazi
 
 ## Schermate
 
-![La mappa d'Europa nel 1029 con province, confini delle fazioni, eserciti, flotte e castelli](docs/schermate/mappa_europa.jpg)
+![La mappa d'Europa nel 1000 con province, confini delle fazioni, eserciti, flotte e castelli](docs/schermate/mappa_europa.jpg)
 
 | | |
 |:---:|:---:|
-| ![El Dorado, uno dei luoghi leggendari](docs/schermate/luogo_el_dorado.jpg) | ![Morozane I, capo dei Giapponesi](docs/schermate/capo_giapponese.jpg) |
+| ![El Dorado, uno dei luoghi leggendari](docs/schermate/luogo_el_dorado.jpg) | ![Michinaga I, capo dei Giapponesi](docs/schermate/capo_giapponese.jpg) |
 | Luoghi leggendari: El Dorado, con i suoi bonus e un evento | Re e generali con ritratto, stelle e attributi |
-| ![Abdullah I, capo degli Almohadi, e la sua armata](docs/schermate/capo_almohade.jpg) | ![Una principessa veneziana](docs/schermate/principessa.jpg) |
+| ![Yusuf I, capo degli Almohadi](docs/schermate/capo_almohade.jpg) | ![Una principessa veneziana](docs/schermate/principessa.jpg) |
 | Il capo degli Almohadi e le unità della sua armata | Agenti: una principessa pronta a combinare un matrimonio |
 
 ## Scaricare e installare
@@ -63,13 +63,13 @@ Overview, portraits, legendary places, screenshots and installation steps on the
 
 ### Screenshots
 
-![The map of Europe in 1029 with provinces, faction borders, armies, fleets and castles](docs/schermate/mappa_europa.jpg)
+![The map of Europe in 1000 with provinces, faction borders, armies, fleets and castles](docs/schermate/mappa_europa.jpg)
 
 | | |
 |:---:|:---:|
-| ![El Dorado, one of the legendary places](docs/schermate/luogo_el_dorado.jpg) | ![Morozane I, leader of the Japanese](docs/schermate/capo_giapponese.jpg) |
+| ![El Dorado, one of the legendary places](docs/schermate/luogo_el_dorado.jpg) | ![Michinaga I, leader of the Japanese](docs/schermate/capo_giapponese.jpg) |
 | Legendary places: El Dorado, with its bonuses and an event | Kings and generals with portrait, stars and attributes |
-| ![Abdullah I, leader of the Almohads, and his army](docs/schermate/capo_almohade.jpg) | ![A Venetian princess](docs/schermate/principessa.jpg) |
+| ![Yusuf I, leader of the Almohads](docs/schermate/capo_almohade.jpg) | ![A Venetian princess](docs/schermate/principessa.jpg) |
 | The leader of the Almohads and the units of his army | Agents: a princess ready to arrange a marriage |
 
 ### Download and install

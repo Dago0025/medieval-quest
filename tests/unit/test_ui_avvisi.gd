@@ -178,3 +178,56 @@ func test_la_tavola_aderisce_alla_cornice(t: TestContext) -> void:
 	else:
 		t.assert_eq(modal.get_theme_stylebox("panel").get_content_margin(SIDE_LEFT), box.get_content_margin(SIDE_LEFT))
 	modal.free()
+
+
+func test_armata_corrotta_apre_una_finestra_sul_luogo(t: TestContext) -> void:
+	# richiesta di Federico del 09/12/2026: un'armata propria comprata da un'altra fazione deve essere evidente
+	var s := _world()
+	var mine: Army = null
+	for a in s.armies:
+		if a.faction == "FN_ALPHA" and not a.is_fleet:
+			mine = a
+			break
+	t.assert_true(mine != null, "un'armata di FN_ALPHA nel mondo di prova")
+	var region := mine.region
+	mine.faction = "FN_BETA"
+	s.add_event(GameState.EV_PROVINCE_CAPTURED, {"fazione": "FN_BETA", "regione": region, "precedente": "FN_ALPHA",
+		"modo": ConquestDamage.MEANS_BRIBE, "distrutti": [], "danneggiati": [], "testo": "x"})
+	s.add_event(GameState.EV_BRIBE, {"fazione": "FN_BETA", "regione": region, "esercito": mine.id, "con": "FN_ALPHA",
+		"prezzo": 500, "provincia": region, "testo": "x"})
+	var w := CampaignUiAlerts.windows(s, "FN_ALPHA")
+	t.assert_eq(w.size(), 1, "una finestra sola: la provincia passata con la guarnigione sta in quella della corruzione")
+	t.assert_eq(str(w[0]["tema"]), "tradimento")
+	t.assert_eq(str(w[0]["esito"]), CampaignUiAlerts.ESITO_BAD)
+	t.assert_eq(str(w[0]["luogo"]), region, "la mappa va sul luogo del tradimento")
+	t.assert_true(str(w[0]["effetto"]).contains(CampaignUiText.region_name(s, region)), "l'effetto dice che la provincia e' persa")
+	var theirs := CampaignUiAlerts.windows(s, "FN_BETA")
+	t.assert_eq(theirs.size(), 1, "chi corrompe riceve la finestra opposta")
+	t.assert_eq(str(theirs[0]["esito"]), CampaignUiAlerts.ESITO_GOOD)
+	t.assert_eq(CampaignUiAlerts.windows(s, "FN_GAMMA").size(), 0, "le corruzioni altrui restano nel resoconto")
+
+
+## Malcontento dei generali (11/12/2026): finestra il primo anno e l'ultimo del preavviso, con i generali uno per uno.
+func test_malcontento_dei_generali(t: TestContext) -> void:
+	var s := _world()
+	var g: Character = null
+	for c in s.characters:
+		if c.faction == "FN_ALPHA" and c.alive and c.role != Character.ROLE_LEADER:
+			g = c
+			break
+	var ids: Array = [g.id] if g != null else []
+	for years in [3, 2, 1, 0]:
+		s.add_event(GameState.EV_CIVIL_WAR_OMEN, {"fazione": "FN_ALPHA", "regione": "ID_ALTA", "generali": ids, "anni": years,
+			"primo": years == 3, "forza": 0.4, "testo": "x"})
+	s.add_event(GameState.EV_CIVIL_WAR_OMEN, {"fazione": "FN_BETA", "regione": "ID_ALTA", "generali": [], "anni": 3, "primo": true, "testo": "x"})
+	var w := CampaignUiAlerts.windows(s, "FN_ALPHA")
+	t.assert_eq(w.size(), 2, "primo e ultimo anno; il malcontento altrui no")
+	if w.size() != 2:
+		return
+	t.assert_eq(str(w[0]["titolo"]), "Malcontento dei generali")
+	t.assert_true(str(w[0]["effetto"]).contains("3 anni"))
+	t.assert_true(str(w[0]["testo"]).contains("40%"))
+	if g != null:
+		t.assert_true(str(w[0]["testo"]).contains(g.full_name()), "i generali per nome")
+	t.assert_eq(str(w[1]["titolo"]), "Il malcontento non si placa")
+	t.assert_eq(str(w[0]["tema"]), "tradimento")

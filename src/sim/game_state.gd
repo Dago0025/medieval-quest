@@ -75,6 +75,15 @@ const EV_REBEL_LEVY := "leva_ribelli"
 const EV_REBELLION_SPREAD := "rivolta_propagata"
 const EV_FACTION_REEMERGED := "fazione_riemersa"
 const EV_CIVIL_WAR := "guerra_civile"
+## Guerra civile del giocatore in attesa della sua scelta (10/12/2026): "scelta" (id), "generali", "eserciti", "province",
+## "uomini" (del lato ribelle), "promotore".
+const EV_CIVIL_WAR_THREAT := "guerra_civile_alle_porte"
+## Malcontento dei generali (11/12/2026, richiesta di Federico): le condizioni della guerra civile ci sono, ma scoppia solo
+## dopo `anni_preavviso` anni. "generali" (id degli sleali), "motivo", "anni" (anni che restano prima che possa scoppiare),
+## "primo" (vero l'anno in cui comincia), "forza" (quota degli uomini con gli sleali).
+const EV_CIVIL_WAR_OMEN := "malcontento_generali"
+## Il malcontento si placa (le condizioni non ci sono piu').
+const EV_CIVIL_WAR_OMEN_END := "malcontento_placato"
 const EV_LOYALISTS_RETURN := "lealisti_consegnano"
 
 ## Eventi della fase 5a (spec. fase 5 §5a). Hanno "tipo", "anno", "fazione", "regione" ("" se non c'e') e "testo"
@@ -264,6 +273,10 @@ var next_prisoner_id := 1
 ## mappa per fazione (id -> PackedStringArray). Salvati.
 var sites_state := {}
 var site_choices: Array[Dictionary] = []
+## Guerre civili della fazione del giocatore in attesa della sua scelta del lato (10/12/2026, come nell'originale):
+## {"id", "fazione", "generali" (id dei generali sleali), "promotore" (id o 0), "motivo", "anno"}.
+var civil_war_choices: Array[Dictionary] = []
+var next_civil_choice_id := 1
 var next_site_choice_id := 1
 var sites_discovered := {}
 ## Fase 5c: avvertimenti papali in corso. Chiave "CHI>CONTRO" (la fazione ammonita e quella che non deve attaccare)
@@ -283,6 +296,9 @@ var crusade_roster := {}
 ## nell'anno estratto.
 var historical_done := {}
 var historical_years := {}
+## Effetti durevoli degli eventi storici (10/12/2026, `EventModifiers`): {"indice", "chiave", "valore", "fino_a", "fazione",
+## "regioni"}, salvati con gli eventi.
+var event_modifiers: Array = []
 ## Fase 6a: Peste Nera. {} = mai cominciata; altrimenti "anno" (di inizio), "colpite" (regione -> anni di contagio che restano),
 ## "guarite" (regioni gia' passate: non si ripetono), "anni" (anni trascorsi dall'inizio), "finita" (bool).
 var black_death := {}

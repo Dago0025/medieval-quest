@@ -10,6 +10,8 @@ import sys
 
 from PIL import Image
 
+from togli_cornice import cornice
+
 W, H = 1280, 720
 IMPORT = """[remap]
 
@@ -36,6 +38,9 @@ def main():
             continue
         site = name[2:-4].lower()
         im = Image.open(os.path.join(src, name)).convert("RGB")
+        box = cornice(im, ripiego=True)   # 11/12/2026: senza la cornice di pergamena dipinta (tools/togli_cornice.py)
+        if box:
+            im = im.crop(box)
         w, h = im.size
         if w / h > W / H:
             nw = round(h * W / H)

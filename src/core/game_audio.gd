@@ -89,6 +89,21 @@ static func play_sfx(key: String) -> void:
 		player.play.call_deferred()   # il lettore entra nell'albero al prossimo frame
 
 
+## Voce di [suoni] per il tema di un avviso illustrato (sezione [avvisi] di data/ui/audio.cfg: tema -> voce; per un giocatore
+## islamico prima [avvisi_islamici], senza campane), `fallback` se il tema non c'e' (10/12/2026: suoni diversi per battaglie,
+## disastri, armate in marcia... invece della sola fanfara).
+static func alert_key(theme: String, fallback: String, islamic := false) -> String:
+	var table := _table()
+	if theme == "" or table == null:
+		return fallback
+	for section in (["avvisi_islamici", "avvisi"] if islamic else ["avvisi"]):
+		if table.has_section_key(section, theme):
+			var key := str(table.get_value(section, theme, ""))
+			if key != "" and table.has_section_key("suoni", key):
+				return key
+	return fallback
+
+
 ## Riapplica i volumi delle impostazioni (dopo averle salvate).
 static func apply_volumes() -> void:
 	if _music != null:

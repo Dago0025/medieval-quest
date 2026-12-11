@@ -169,6 +169,13 @@ var campaign := {"attiva": true, "raggio_raccolta": 5, "durata_max": 10, "fattor
 ## IA dei ribelli (`AiRebels`): razzie e barricata. Chiavi come in ia.cfg.
 var rebel_ai := {"razzie": true, "quota_razzie": 0.03, "prob_razzia": 0.3, "rapporto_razzia": 1.4, "quota_pronti": 0.8, "quota_presidio": 0.5,
 		"anni_tregua_iniziale": 25, "bonus_lealisti": 2.0, "soglia_barricata": 1.5}
+# --- [oltremare] (10/12/2026, richiesta di Federico, PROVVISORIA) ---
+## Espansione oltremare degli europei (`AiOverseas`) e frenata delle fazioni dei continenti nuovi (`AiPlan.create`).
+var overseas := {"attiva": true, "fazioni": "FN_PORTUGAL FN_SPANISH FN_GENOANS FN_ENGLISH", "anno_inizio": 1050,
+		"fazioni_secondarie": "FN_ITALIAN FN_FRENCH FN_ARAGONESE FN_SICILIAN FN_NORWEGIAN FN_DANISH FN_IRISH",
+		"anno_inizio_secondarie": 1200, "distanza_minima": 2, "rotta_max": 9, "navi_per_anno": 3, "quota_tesoro_navi": 0.5,
+		"fattore_soglia": 0.9, "raggio_raccolta": 4, "anni_bersaglio": 25, "peso_ribelli": 1.5, "continenti_bersaglio": "africa americhe asia oceania", "navi_per_zona": 2, "porti_minimi": 2, "cantiere_minimo": 2, "quota_tesoro_minima": 0.2, "quota_tesoro_spedizione": 0.3, "quota_mantenimento_spedizione": 0.25,
+		"fattore_soglia_mondo": 1.35, "fattore_aggressione_mondo": 0.7, "anni_tra_conquiste_mondo": 5}
 ## Profilo -> {chiave: valore}, vedi PROFILE_KEYS.
 var profiles := {
 		"CATHOLIC_EXPANSIONIST_CRUSADER": {"bersagli": "neutrali", "soglia": 1.4, "aggressione": 0.6, "quota_truppe": 0.45, "tetto_mantenimento": 0.65, "margine_difesa": 1.3, "quota_costruzioni": 0.5, "tassa_max": 3, "navale": false},
@@ -337,6 +344,7 @@ static func load_file(path: String = DEFAULT_PATH) -> AiRules:
 		r.difficulty_table[name] = row
 	_read_table(cfg, "ribelli_ia", r.rebel_ai)
 	_read_table(cfg, "campagne", r.campaign)
+	_read_table(cfg, "oltremare", r.overseas)
 	for section in cfg.get_sections():
 		if not section.begins_with("profilo_"):
 			continue
@@ -428,6 +436,7 @@ func to_dict() -> Dictionary:
 		"trade_peace_weight": trade_peace_weight, "trade_building_priority": trade_building_priority,
 		"difficulty_table": difficulty_table.duplicate(true), "profiles": profiles.duplicate(true),
 		"rebel_ai": rebel_ai.duplicate(true), "campaign": campaign.duplicate(true),
+		"overseas": overseas.duplicate(true),
 	}
 
 

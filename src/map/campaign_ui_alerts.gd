@@ -19,7 +19,7 @@ const THEMES := [
 	"battaglia_vittoria", "battaglia_sconfitta", "battaglia_navale_vittoria", "battaglia_navale_sconfitta",
 	"assalto_vittoria", "assalto_sconfitta", "sortita", "assedio", "conquista", "provincia_persa", "guerra", "alleanza",
 	"alleanza_rotta", "tregua", "matrimonio", "nascita", "morte", "incoronazione", "assassinio", "rivolta", "scomunica",
-	"scomunica_revocata", "fazione_distrutta", "fazione_riemersa", "commercio", "inondazione", "carestia", "terremoto", "tempesta", "peste", "peste_nera", "orda",
+	"scomunica_revocata", "fazione_distrutta", "fazione_riemersa", "tradimento", "commercio", "inondazione", "carestia", "terremoto", "tempesta", "peste", "peste_nera", "orda",
 ]
 
 ## Ruoli della famiglia la cui morte merita una finestra (i generali restano nel resoconto).
@@ -49,6 +49,8 @@ static func windows(state: GameState, player: String, year: int = -1) -> Array[D
 			var previous := SimUtil.norm(CampaignUiText.text_of(e.get("precedente")))
 			if conqueror != key and previous != key:
 				continue
+			if CampaignUiText.text_of(e.get("modo")) == ConquestDamage.MEANS_BRIBE:
+				continue   # guarnigione corrotta: la provincia sta nella finestra della corruzione (EV_BRIBE, subito dopo)
 			if battle_at.has(region):
 				var merged: Dictionary = out[int(battle_at[region])]
 				merged["effetto"] = "%s %s" % [str(merged["effetto"]), Lang.t("La provincia passa a voi.") if conqueror == key else Lang.t("La provincia è perduta.")]
@@ -69,6 +71,22 @@ static func windows(state: GameState, player: String, year: int = -1) -> Array[D
 
 
 ## Vero se la finestra porta la mappa su un luogo.
+## Tema sonoro di una finestra illustrata (10/12/2026, `GameAudio.alert_key`): luogo leggendario, tema dell'avviso, crociata o
+## jihad delle notizie, evento storico; "" se non si sa (suona la fanfara).
+static func sound_theme(w: Dictionary) -> String:
+	if str(w.get("luogo_leggendario", "")) != "":
+		return "luogo_leggendario"
+	var theme := str(w.get("tema", ""))
+	if theme != "":
+		return theme
+	var key := str(w.get("chiave", ""))
+	if key == "crociata" or key == "jihad":
+		return key
+	if int(w.get("indice", -1)) >= 0:
+		return "evento_storico"
+	return ""
+
+
 static func has_place(w: Dictionary) -> bool:
 	return str(w.get("luogo", "")) != ""
 
@@ -202,13 +220,19 @@ static func _other(state: GameState, kind: String, e: Dictionary, key: String) -
 				return {}
 			return _w(Lang.t("Corte"), Lang.t("Morte di %s") % CampaignUiText.text_of(e.get("nome")), text, "", "morte", "", ESITO_BAD)
 		GameState.EV_SUCCESSION:
-			if actor != key:
-				return {}
+			if actor != key or bool(e.get("guerra_civile", false)):
+				return {}   # dopo la rivolta guidata dal giocatore basta la finestra della guerra civile
 			return _w(Lang.t("Corte"), Lang.t("Un nuovo sovrano: %s") % CampaignUiText.text_of(e.get("nome")), text, "", "incoronazione", "", ESITO_NONE)
 		GameState.EV_ASSASSINATION:
 			if not mentions:
 				return {}
 			return _w(Lang.t("Intrighi"), Lang.t("Assassinio"), text, "", "assassinio", region, ESITO_GOOD if actor == key else ESITO_BAD)
+		GameState.EV_BRIBE:
+			return _bribe(state, e, key, actor, region, text)
+		GameState.EV_CIVIL_WAR_THREAT:
+			return {}   # la scelta del lato ha la sua finestra con i pulsanti (CampaignUiCivilWar)
+		GameState.EV_CIVIL_WAR_OMEN:
+			return _unrest(state, e, key, actor, region)
 		GameState.EV_REBELLION, GameState.EV_HERETIC_REVOLT, GameState.EV_CIVIL_WAR:
 			if not _owned_or_ours(state, region, actor, key):
 				return {}
@@ -217,6 +241,9 @@ static func _other(state: GameState, kind: String, e: Dictionary, key: String) -
 				title = Lang.t("Rivolta degli eretici a %s") % CampaignUiText.region_name(state, region)
 			elif kind == GameState.EV_CIVIL_WAR:
 				title = Lang.t("Guerra civile")
+				if str(e.get("lato", "")) == "rivolta" and actor == key:
+					return _w(Lang.t("Guerra civile"), Lang.t("La rivolta vince: %s sale al trono") % CampaignUiText.character_label(state, e.get("promotore")),
+						text, "", "rivolta", region, ESITO_GOOD)
 			return _w(Lang.t("Province"), title, text, "", "rivolta", region, ESITO_BAD)
 		GameState.EV_EXCOMMUNICATION:
 			if actor != key:
@@ -261,6 +288,58 @@ static func _other(state: GameState, kind: String, e: Dictionary, key: String) -
 		GameState.EV_HORDE_ARRIVES:
 			return _w(Lang.t("Notizia"), Lang.t("L'Orda d'Oro"), text, "", "orda", region, ESITO_BAD)
 	return {}
+
+
+## Corruzione (richiesta di Federico del 09/12/2026): un'armata o una flotta del giocatore comprata da un'altra fazione apre
+## una finestra rossa con la mappa sul luogo, perche' da quel momento e' una forza straniera accanto alle sue (nemica se le due
+## fazioni sono in guerra); con la guarnigione di un castello passa anche la provincia. Le corruzioni riuscite dei suoi emissari
+## aprono la finestra opposta. Le altre corruzioni restano nel resoconto.
+static func _bribe(state: GameState, e: Dictionary, key: String, actor: String, region: String, text: String) -> Dictionary:
+	var victim := SimUtil.norm(CampaignUiText.text_of(e.get("con")))
+	if victim != key and actor != key:
+		return {}
+	var army := state.army(CampaignUiText.int_of(e.get("esercito")))
+	var fleet := army != null and army.is_fleet
+	var province := CampaignUiText.text_of(e.get("provincia", ""))
+	var place := CampaignUiText.region_name(state, region)
+	if victim == key:
+		var title := (Lang.t("Una vostra flotta tradisce a %s") if fleet else Lang.t("Una vostra armata tradisce a %s")) % place
+		var effect := Lang.t("Passa %s con il comandante.") % CampaignUiText.fprep("a", actor, "to")
+		if state.at_war(key, actor):
+			effect += " " + (Lang.t("Ora combatte contro di voi.") if not fleet else Lang.t("Ora naviga contro di voi."))
+		if province != "":
+			effect += " " + Lang.t("Con la guarnigione perdete %s.") % CampaignUiText.region_name(state, province)
+		return _w(Lang.t("Tradimento"), title, text, effect, "tradimento", region, ESITO_BAD)
+	var gain := (Lang.t("Flotta comprata a %s") if fleet else Lang.t("Armata comprata a %s")) % place
+	var bonus := Lang.t("Con la guarnigione la provincia passa a voi.") if province != "" else Lang.t("Le truppe e il loro comandante ora combattono per voi.")
+	return _w(Lang.t("Intrighi"), gain, text, bonus, "tradimento", region, ESITO_GOOD)
+
+
+## Malcontento dei generali (11/12/2026, richiesta di Federico): la guerra civile si annuncia `anni_preavviso` anni prima,
+## con i generali poco fedeli uno per uno, perche' il giocatore possa togliere loro il comando o farli assassinare. Finestra
+## il primo anno e l'ultimo prima che possa scoppiare; negli altri anni solo il resoconto.
+static func _unrest(state: GameState, e: Dictionary, key: String, actor: String, region: String) -> Dictionary:
+	var years := CampaignUiText.int_of(e.get("anni"), 0)
+	if actor != key or (not bool(e.get("primo", false)) and years != 1):
+		return {}
+	var lines: Array[String] = []
+	for id in CampaignUiText.list_of(e.get("generali")):
+		var c := state.character(int(id))
+		if c == null or not c.alive:
+			continue
+		var line := "• %s, %s %d" % [c.full_name(), Lang.t("lealtà"), c.effective(Character.ATTR_LOYALTY, state.rules, state.campaign)]
+		var a := state.army(c.army) if c.army > 0 else null
+		if a != null and a.faction == c.faction:
+			line += " · " + Lang.t("%d uomini a %s") % [a.men_total(), CampaignUiText.region_name(state, a.region)]
+		if c.title != "":
+			line += " · " + Lang.t("governa %s") % CampaignUiText.region_name(state, c.title)
+		lines.append(line)
+	var head := Lang.t("Nel regno cresce il malcontento: molti generali sono poco fedeli e comandano il %d%% delle truppe.") % roundi(float(e.get("forza", 0.0)) * 100.0)
+	var text := head + ("\n" + "\n".join(lines) if not lines.is_empty() else "")
+	var when := Lang.t("Tra %d anni potrebbe scoppiare la guerra civile.") % years if years > 1 else Lang.t("Dal prossimo anno potrebbe scoppiare la guerra civile.")
+	var effect := when + " " + Lang.t("Togliete il comando ai più pericolosi, fateli assassinare o rafforzate l'influenza del re.")
+	var title := Lang.t("Malcontento dei generali") if bool(e.get("primo", false)) else Lang.t("Il malcontento non si placa")
+	return _w(Lang.t("Guerra civile"), title, text, effect, "tradimento", region, ESITO_BAD)
 
 
 static func _w(category: String, title: String, text: String, effect: String, theme: String, place: String, outcome: String) -> Dictionary:

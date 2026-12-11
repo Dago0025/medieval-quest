@@ -300,7 +300,11 @@ static func _validate_assassination(state: GameState, agent: AgentState, target:
 	else:
 		return _fail(Lang.t("Tipo di bersaglio sconosciuto: %s") % target_kind)
 	if other_faction == agent.faction:
-		return _fail(Lang.t("Il bersaglio e' della tua fazione"))
+		# 11/12/2026 (Federico: «liquidare qualche generale infedele»): della propria fazione solo i generali e i principi
+		# sleali (lealta' <= `lealta_sleale`), mai il capo o l'erede
+		var own := state.character(target_id) if target_kind == TARGET_CHARACTER else null
+		if own == null or not is_disloyal_own(state, own):
+			return _fail(Lang.t("Il bersaglio e' della tua fazione"))
 	if state.relation(agent.faction, other_faction) == GameState.REL_ALLIANCE:
 		return _fail(Lang.t("Il bersaglio e' di un alleato"))
 	if not reach(state, agent).has(region_id):
@@ -311,6 +315,13 @@ static func _validate_assassination(state: GameState, agent: AgentState, target:
 ## Processo (fase 5b): bersaglio {"tipo": "personaggio", "id"} (capo, principe o generale vivo di una fazione cattolica) o
 ## {"tipo": "agente", "id"} (agente cattolico, non l'inquisitore stesso), nella regione dell'inquisitore o in una confinante.
 ## Anche della propria fazione e anche il capo (catalogo); nessun vincolo di guerra o alleanza.
+## Generale o principe della propria fazione che si puo' far assassinare (11/12/2026): sleale, non capo ne' erede.
+static func is_disloyal_own(state: GameState, c: Character) -> bool:
+	if c == null or not c.alive or (c.role != Character.ROLE_GENERAL and c.role != Character.ROLE_PRINCE):
+		return false
+	return c.effective(Character.ATTR_LOYALTY, state.rules, state.campaign) <= state.rules.province.disloyal_loyalty
+
+
 static func _validate_trial(state: GameState, agent: AgentState, target: Variant) -> Dictionary:
 	if typeof(target) != TYPE_DICTIONARY:
 		return _fail(Lang.t("Il bersaglio del processo e' {\"tipo\": \"personaggio\" o \"agente\", \"id\": n}"))

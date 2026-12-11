@@ -140,9 +140,31 @@ static func effect_line(state: GameState, e: Dictionary) -> String:
 		text = Lang.t("pietà del capo %s: %s") % [CampaignUiText.signed(value), faction_list(factions)]
 	elif effect == EventRules.EFFECT_TREASURY:
 		text = Lang.t("tesoro %s denari: %s") % [CampaignUiText.signed(value), faction_list(factions)]
-	if effect != EventRules.EFFECT_NONE and effect != "" and bool(e.get("provvisoria", false)):
-		text += Lang.t(" (effetto provvisorio)")
+	var lasting := lasting_line(state, e)
+	if lasting != "":
+		text = lasting if effect == EventRules.EFFECT_NONE or effect == "" else "%s; %s" % [text, lasting]
 	return text
+
+
+## Effetti durevoli dell'evento (EventModifiers, 10/12/2026): «commercio +20% per 15 anni (Inghilterra, Galles)»; "" se nessuno.
+static func lasting_line(state: GameState, e: Dictionary) -> String:
+	var parts := PackedStringArray()
+	var raw: Variant = e.get("durevoli", [])
+	if typeof(raw) != TYPE_ARRAY:
+		return ""
+	var items: Array = raw
+	for item in items:
+		if typeof(item) != TYPE_DICTIONARY:
+			continue
+		var l: Dictionary = item
+		var where := ""
+		var faction := str(l.get("fazione", ""))
+		if faction != "":
+			where = Lang.t("province %s") % CampaignUiText.fprep("di", faction, "of")
+		else:
+			where = region_list(state, CampaignUiText.list_of(l.get("regioni")), 3)
+		parts.append("%s (%s)" % [EventModifiers.describe(str(l.get("chiave", "")), CampaignUiText.int_of(l.get("valore")), CampaignUiText.int_of(l.get("anni"))), where])
+	return "; ".join(parts)
 
 
 ## "A, B, C e altre 4" per un elenco di regioni (id).

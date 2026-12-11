@@ -461,6 +461,7 @@ func test_cento_anni_con_attacchi_casuali(t: TestContext) -> void:
 func _run_stress(years: int, t: TestContext) -> Dictionary:
 	var s := _new_game(31337)
 	s.rules.province.civil_chance = 1.0
+	s.rules.province.civil_warning_years = 0   # senza preavviso (11/12/2026)
 	var stressed: Array[String] = []
 	for f in s.factions:
 		if stressed.size() >= 6:

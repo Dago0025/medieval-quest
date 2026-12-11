@@ -51,6 +51,7 @@ Tutto l'audio del gioco viene da librerie gratuite, con licenza [CC0 1.0](https:
 - **Vittoria e sconfitta**: *Victory Theme* e *Defeat Theme* di **RandomMind** su [OpenGameArt](https://opengameart.org/users/randommind), CC0.
 - **Effetti brevi** (clic, pedine, pergamene, monete, costruzione, salvataggio): suoni dei pacchetti *RPG Audio*, *Impact Sounds* e *Casino Audio* di **Kenney** ([kenney.nl](https://kenney.nl)).
 - **Fanfare e segnali** da [Freesound](https://freesound.org): *Trumpet Fanfare* (bevibeldesign), *FanFare.wav* (DylanTheFish), *Trumpet call* (Jorgemaca), *Success Fanfare Trumpets* (FunWithSound), *TollBell* (daytripper), *Battle_horn_1* (kirmm), *war horn* (adharca).
+- **Suoni degli avvisi** (10/12/2026) da [Freesound](https://freesound.org), tutti CC0: *March on Gravel Road*, *Wagon and Soldiers Marching*, *Large Group of Horses*, *Men Rallying*, *Cannon shot*, *Bombardment with distant explosions*, *Earth Quake*, *Mixed Group Yelling and Screaming* (craigsmith), *Sword sounds compilation* (SamsterBirdies), *Light Rain and Thunder* (florianreichelt), *Thunderstorm* (regosss), *Church Bells - Bow Bells* (jlm5040), *13 drum cadences* (kiddpark), *Distant War Horn* (DeVern), *Old Church Bell* (dsp9000); coro e cimitero dai brani CC0 di OpenGameArt già usati per la musica. Tagli e livelli in `_ia_locale/audio_free/prepara_avvisi.py`.
 
 Tagli, volumi e conversioni con gli script in `tools/audio`.
 

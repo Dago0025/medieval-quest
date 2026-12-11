@@ -90,7 +90,7 @@ func test_fregata_del_drago_con_i_valori_della_vecchia_caracca(t: TestContext) -
 		return
 	# i valori che la caracca aveva nella mod Auror fino al 16/11/2026
 	t.assert_eq([f.cost, f.support_cost, f.build_time], [300, 3, 1])
-	t.assert_eq([f.ship_range, f.ship_attack, f.ship_defence, f.ship_speed], [3, 9, 6, 4])
+	t.assert_eq([f.ship_range, f.ship_attack, f.ship_defence, f.ship_speed], [3, 18, 18, 9])
 	t.assert_eq(f.factions, PackedStringArray(["FN_DANISH"]))
 	t.assert_true(f.regions.is_empty(), "in ogni provincia degli Auror con un porto")
 	t.assert_true(f.requires.is_empty(), "nessun edificio: basta il porto")

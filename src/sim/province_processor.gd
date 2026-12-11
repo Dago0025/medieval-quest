@@ -120,7 +120,8 @@ static func loyalty_terms(state: GameState, p: ProvinceState, distances: Diction
 	var traits := 0 if is_rebel else state.rules.traits.loyalty_bonus(p.owner)   # ADR-089: tratti della fazione
 	var sites := 0 if is_rebel else LegendarySites.region_int(state, p.id, "lealta") + LegendarySiteProcessor.temp_loyalty(state, p.id)   # luoghi leggendari
 	var vnv := 0 if is_rebel else VnvYearly.province_value(state, p, "felicita")   # ADR-189: vizi e virtu' di governatore e capo
-	var total := pr.base + tax + garrison + buildings + regional + religion + distance + terror + acumen + spies + inquisitors + excommunication + occupation + traits + sites + vnv
+	var events := 0 if is_rebel else EventModifiers.region_int(state, p.id, "lealta")   # effetti durevoli degli eventi storici
+	var total := pr.base + tax + garrison + buildings + regional + religion + distance + terror + acumen + spies + inquisitors + excommunication + occupation + traits + sites + vnv + events
 	return {
 		"base": pr.base,
 		"tassa": tax,
@@ -138,6 +139,7 @@ static func loyalty_terms(state: GameState, p: ProvinceState, distances: Diction
 		"fazione": traits,
 		"luogo": sites,
 		"vizi_virtu": vnv,
+		"eventi": events,
 		"somma": total,
 		"obiettivo": clampi(total, 0, pr.max_loyalty),
 		"uomini": men,
@@ -702,6 +704,11 @@ static func _general_loyalty(state: GameState) -> void:
 				pressure += pr.general_influence
 			elif influence <= pr.influence_low:
 				pressure -= pr.general_influence
+			# 10/12/2026 (Federico: l'influenza del re pesa «forte»): agli estremi conta doppio
+			if influence >= pr.influence_very_high:
+				pressure += pr.general_influence
+			elif influence <= pr.influence_very_low:
+				pressure -= pr.general_influence
 		while pressure >= pr.general_step:
 			pressure -= pr.general_step
 			if c.loyalty < d.max_attribute:
@@ -764,6 +771,17 @@ static func civil_war_trigger(state: GameState, faction_id: String, at_year: int
 	if disloyal.is_empty():
 		return out
 	out["sleali"] = disloyal
+	# quota degli uomini degli eserciti della fazione comandata dai generali sleali (10/12/2026)
+	var total_men := 0
+	for a in state.armies_of(faction_id):
+		total_men += a.men_total()
+	var disloyal_men := 0
+	for item in disloyal:
+		var dg: Character = item
+		var da := state.army(dg.army) if dg.army > 0 else null
+		if da != null and da.faction == faction_id:
+			disloyal_men += da.men_total()
+	out["forza"] = float(disloyal_men) / float(total_men) if total_men > 0 else 0.0
 	var leader_region := state.character_region(leader)
 	for item in disloyal:
 		var g: Character = item
@@ -773,25 +791,304 @@ static func civil_war_trigger(state: GameState, faction_id: String, at_year: int
 			return out
 	if disloyal.size() >= pr.civil_min and float(disloyal.size()) >= pr.civil_share * float(eligible):
 		out["motivo"] = "quota_sleali"
+	elif disloyal_men > 0 and float(out["forza"]) >= pr.civil_force_share:
+		out["motivo"] = "forza_sleali"   # pochi generali sleali ma con molte truppe (come nell'originale)
 	return out
+
+
+## Lato ribelle di una guerra civile (10/12/2026, come nell'originale: le armate seguono il loro comandante): gli eserciti
+## dei generali sleali, interi; le province che governano e quelle dove stanno quei loro eserciti di terra senza altre truppe
+## della fazione; mai la provincia del capo. {"eserciti": [id], "province": [id]}, in ordine.
+static func rebel_side(state: GameState, faction_id: String, rebels: Array) -> Dictionary:
+	var army_ids: Array = []
+	var province_ids: Array = []
+	var leader := state.leader_of(faction_id)
+	var leader_region := state.character_region(leader) if leader != null else ""
+	for item in rebels:
+		var g: Character = item
+		var a := state.army(g.army) if g.army > 0 else null
+		if a != null and a.faction == faction_id and not army_ids.has(a.id):
+			army_ids.append(a.id)
+	for item in rebels:
+		var g: Character = item
+		if g.title == "":
+			continue
+		var p := state.province(g.title)
+		if p != null and p.owner == faction_id and p.id != leader_region and not province_ids.has(p.id):
+			province_ids.append(p.id)
+	for id in army_ids:
+		var a := state.army(int(id))
+		if a.is_fleet:
+			continue
+		var p := state.province(a.region)
+		if p == null or p.owner != faction_id or p.id == leader_region or province_ids.has(p.id):
+			continue
+		var loyal_here := false
+		for o in state.armies_of(faction_id):
+			if not o.is_fleet and o.region == p.id and not army_ids.has(o.id):
+				loyal_here = true
+				break
+		if not loyal_here:
+			province_ids.append(p.id)
+	return {"eserciti": army_ids, "province": province_ids}
 
 
 static func _civil_wars(state: GameState, new_year: int) -> void:
 	var pr := state.rules.province
+	_settle_civil_choices(state, new_year)
 	if pr.civil_chance <= 0.0:
 		return
 	for f in state.factions:
 		if not f.alive or f.id == GameState.REBEL:
 			continue
+		if not civil_choice_of(state, f.id).is_empty():
+			continue
 		var info := civil_war_trigger(state, f.id, new_year)
-		if str(info["motivo"]) == "":
-			continue
 		var rebels: Array = info["sleali"]
-		if not _has_assets(state, f.id, rebels):
+		var ripe := str(info["motivo"]) != "" and _has_assets(state, f.id, rebels) \
+			and float(info.get("forza", 0.0)) >= pr.civil_min_force   # 10/12/2026: niente guerre civili minori
+		if f.last_civil_war >= 0 and new_year - f.last_civil_war < pr.civil_cooldown:
+			ripe = false
+		if not ripe:
+			if f.civil_unrest >= 0:
+				_unrest_ends(state, f, new_year)
 			continue
-		if state.rng.randf() >= pr.civil_chance:
+		# 11/12/2026: prima il malcontento, la guerra civile solo dopo `anni_preavviso` anni
+		if pr.civil_warning_years > 0:
+			if f.civil_unrest < 0:
+				f.civil_unrest = new_year
+			var left := f.civil_unrest + pr.civil_warning_years - new_year
+			_unrest_event(state, f, info, maxi(left, 0), new_year == f.civil_unrest)
+			if left > 0:
+				continue
+		# 10/12/2026: l'influenza del capo pesa molto (re senza carisma molto piu' a rischio)
+		var leader := state.leader_of(f.id)
+		var factor := pr.civil_influence_factor(leader.effective(Character.ATTR_INFLUENCE, state.rules, state.campaign)) if leader != null else 1.0
+		if state.rng.randf() >= minf(1.0, pr.civil_chance * factor):
+			continue
+		f.civil_unrest = -1
+		if f.is_player:
+			_ask_civil_side(state, f, info, new_year)   # come nell'originale: il giocatore sceglie il lato
 			continue
 		_split_faction(state, f, info, new_year)
+
+
+## Malcontento dei generali (11/12/2026): avviso del preavviso della guerra civile, ogni anno finche' dura.
+static func _unrest_event(state: GameState, f: FactionState, info: Dictionary, years_left: int, first: bool) -> void:
+	var ids: Array = []
+	for item in info["sleali"]:
+		ids.append((item as Character).id)
+	var promoter: Character = info["promotore"]
+	var region := state.character_region(promoter) if promoter != null else ""
+	if region == "" and not (info["sleali"] as Array).is_empty():
+		region = state.character_region(info["sleali"][0])
+	var share := roundi(float(info.get("forza", 0.0)) * 100.0)
+	var text := Lang.t("Malcontento in %s: %d generali sono poco fedeli e comandano il %d%% delle truppe. Se nulla cambia, tra %d anni potrebbe scoppiare la guerra civile.") \
+		% [SimUtil.faction_label(f.id), ids.size(), share, years_left]
+	if years_left <= 0:
+		text = Lang.t("Malcontento in %s: %d generali sono poco fedeli e comandano il %d%% delle truppe. La guerra civile puo' scoppiare in qualsiasi momento.") \
+			% [SimUtil.faction_label(f.id), ids.size(), share]
+	state.add_event(GameState.EV_CIVIL_WAR_OMEN, {
+		"fazione": f.id, "regione": region, "generali": ids, "promotore": promoter.id if promoter != null else 0,
+		"motivo": str(info["motivo"]), "anni": years_left, "primo": first, "forza": float(info.get("forza", 0.0)), "testo": text,
+	})
+
+
+static func _unrest_ends(state: GameState, f: FactionState, new_year: int) -> void:
+	f.civil_unrest = -1
+	state.add_event(GameState.EV_CIVIL_WAR_OMEN_END, {"fazione": f.id, "regione": "",
+		"testo": Lang.t("In %s il malcontento dei generali si placa: per ora la guerra civile e' scongiurata.") % SimUtil.faction_label(f.id)})
+
+
+## Scelta del lato in attesa per la fazione ({} se nessuna).
+static func civil_choice_of(state: GameState, faction_id: String) -> Dictionary:
+	for c in state.civil_war_choices:
+		if str(c.get("fazione", "")) == faction_id:
+			return c
+	return {}
+
+
+static func civil_choice(state: GameState, choice_id: int) -> Dictionary:
+	for c in state.civil_war_choices:
+		if int(c.get("id", 0)) == choice_id:
+			return c
+	return {}
+
+
+## Guerra civile del giocatore: niente divisione subito, una scelta in attesa (EV_CIVIL_WAR_THREAT). Se resta senza risposta,
+## l'anno dopo vale «con il re».
+static func _ask_civil_side(state: GameState, f: FactionState, info: Dictionary, new_year: int) -> void:
+	var rebels: Array = info["sleali"]
+	var ids: Array = []
+	for item in rebels:
+		ids.append((item as Character).id)
+	var promoter: Character = info["promotore"]
+	var side := rebel_side(state, f.id, rebels)
+	var men := 0
+	for id in side["eserciti"]:
+		men += state.army(int(id)).men_total()
+	var choice := {"id": state.next_civil_choice_id, "fazione": f.id, "generali": ids, "promotore": promoter.id if promoter != null else 0,
+		"motivo": str(info["motivo"]), "anno": new_year}
+	state.next_civil_choice_id += 1
+	state.civil_war_choices.append(choice)
+	f.last_civil_war = new_year
+	state.add_event(GameState.EV_CIVIL_WAR_THREAT, {
+		"fazione": f.id,
+		"regione": state.character_region(promoter) if promoter != null else state.character_region(rebels[0]),
+		"scelta": int(choice["id"]),
+		"promotore": int(choice["promotore"]),
+		"generali": ids,
+		"eserciti": side["eserciti"],
+		"province": side["province"],
+		"uomini": men,
+		"testo": Lang.t("Guerra civile alle porte in %s: %d generali sleali con %d armate (%d uomini) e %d province sono pronti alla rivolta.") % [
+			SimUtil.faction_label(f.id), ids.size(), (side["eserciti"] as Array).size(), men, (side["province"] as Array).size()],
+	})
+
+
+## Generali sleali ancora in gioco di una scelta in attesa (vivi, della fazione, non capi).
+static func civil_choice_rebels(state: GameState, c: Dictionary) -> Array:
+	var out: Array = []
+	for id in c.get("generali", []):
+		var g := state.character(int(id))
+		if g != null and g.alive and g.faction == str(c.get("fazione", "")) and g.role != Character.ROLE_LEADER:
+			out.append(g)
+	return out
+
+
+## Il giocatore puo' guidare la rivolta solo se il lato ribelle avrebbe almeno una provincia (senza, la fazione morirebbe).
+static func can_lead_revolt(state: GameState, c: Dictionary) -> bool:
+	var rebels := civil_choice_rebels(state, c)
+	return not rebels.is_empty() and not (rebel_side(state, str(c.get("fazione", "")), rebels)["province"] as Array).is_empty()
+
+
+## Scelte rimaste senza risposta dagli anni prima: il giocatore resta con il re.
+static func _settle_civil_choices(state: GameState, new_year: int) -> void:
+	for c in state.civil_war_choices.duplicate():
+		if int(c.get("anno", 0)) < new_year:
+			resolve_civil_choice(state, int(c["id"]), false, new_year)
+
+
+## Esegue la scelta del lato (GameCommands.choose_civil_war_side): `lead` = il giocatore guida la rivolta, altrimenti resta
+## con il re. Restituisce il testo dell'esito ("" se la scelta non c'e' piu').
+static func resolve_civil_choice(state: GameState, choice_id: int, lead: bool, year: int) -> String:
+	var c := civil_choice(state, choice_id)
+	if c.is_empty():
+		return ""
+	state.civil_war_choices.erase(c)
+	var f := state.faction(str(c["fazione"]))
+	if f == null or not f.alive:
+		return ""
+	var rebels := civil_choice_rebels(state, c)
+	if rebels.is_empty():
+		return Lang.t("La rivolta si spegne da sola: i generali sleali non ci sono più.")
+	var promoter := state.character(int(c.get("promotore", 0)))
+	if promoter != null and not rebels.has(promoter):
+		promoter = null
+	var info := {"motivo": str(c.get("motivo", "")), "sleali": rebels, "promotore": promoter}
+	if lead and not (rebel_side(state, f.id, rebels)["province"] as Array).is_empty():
+		return _lead_revolt(state, f, info, year)
+	return _split_faction(state, f, info, year)
+
+
+## Chi prende il trono guidando la rivolta: il promotore, altrimenti lo sleale con piu' stelle (a pari, il piu' anziano).
+static func revolt_chief(state: GameState, promoter: Character, rebels: Array) -> Character:
+	if promoter != null and rebels.has(promoter):
+		return promoter
+	var best: Character = null
+	for item in rebels:
+		var g: Character = item
+		var gs := g.stars(state.rules, state.campaign)
+		var bs := best.stars(state.rules, state.campaign) if best != null else -1
+		if best == null or gs > bs or (gs == bs and g.birth_year < best.birth_year):
+			best = g
+	return best
+
+
+## Il giocatore guida la rivolta (come nell'originale): il promotore, o lo sleale con piu' comando, diventa il capo; il re,
+## la sua famiglia e i generali fedeli escono di scena; i loro eserciti e tutte le province che non sono del lato ribelle
+## passano ai ribelli. I generali della rivolta tornano fedeli (almeno `lealta_dopo_rivolta`).
+static func _lead_revolt(state: GameState, f: FactionState, info: Dictionary, year: int) -> String:
+	var rebels: Array = info["sleali"]
+	var side := rebel_side(state, f.id, rebels)
+	f.last_civil_war = year
+	var keep_armies: Array = side["eserciti"]
+	var keep_provinces: Array = side["province"]
+	var old_leader := state.leader_of(f.id)
+	var chief := revolt_chief(state, info["promotore"], rebels)
+	var army_ids: Array = []
+	var province_ids: Array = []
+	var men := 0
+	for a in state.armies_of(f.id).duplicate():
+		if keep_armies.has(a.id):
+			continue
+		a.faction = GameState.REBEL
+		a.in_castle = false
+		a.path = PackedStringArray()
+		a.sea_route = PackedStringArray()
+		a.assault_ordered = false
+		army_ids.append(a.id)
+		men += a.men_total()
+	for p in state.provinces_of(f.id):
+		if keep_provinces.has(p.id):
+			continue
+		_make_rebel(state, p, f.id)
+		province_ids.append(p.id)
+	var loyal_ids: Array = []
+	for ch in state.characters:
+		if not ch.alive or ch.faction != f.id or rebels.has(ch):
+			continue
+		if ch.role in [Character.ROLE_LEADER, Character.ROLE_HEIR, Character.ROLE_PRINCE, Character.ROLE_GENERAL]:
+			loyal_ids.append(ch.id)
+			ch.army = 0
+			if ch.title != "":
+				ch.title = ""
+			DynastyProcessor.kill(state, ch, year, "guerra_civile", false)
+	var d := state.rules.dynasty
+	chief.role = Character.ROLE_LEADER
+	chief.royal_blood = true
+	if chief.name_index >= 0:
+		chief.numeral = state.next_numeral(f.id, chief.name_index)
+	chief.influence = clampi(d.successor_influence, 0, d.max_attribute)
+	if chief.title != "":
+		DynastyProcessor.release_title(state, chief, "perso", false)
+	DynastyProcessor.release_office(state, chief, "perso", false)
+	for item in rebels:
+		var g: Character = item
+		g.loyalty = maxi(g.loyalty, state.rules.province.loyalty_after_revolt)
+		g.counters[PRESSURE_KEY] = 0
+	_fix_castle_flags(state)
+	WarProcessor.refresh_sieges(state)
+	var old_name := old_leader.full_name() if old_leader != null else SimUtil.faction_label(f.id)
+	var text := Lang.t("Guerra civile in %s: %s guida la rivolta e prende il trono; %s e i suoi fedeli passano ai ribelli con %d eserciti e %d province.") % [
+		SimUtil.faction_label(f.id), chief.full_name(), old_name, army_ids.size(), province_ids.size()]
+	state.add_event(GameState.EV_CIVIL_WAR, {
+		"fazione": f.id,
+		"regione": chief.region,
+		"motivo": str(info["motivo"]),
+		"lato": "rivolta",
+		"tipo_ribelli": REBEL_LOYALISTS,
+		"promotore": chief.id,
+		"generali": loyal_ids,
+		"eserciti": army_ids,
+		"province": province_ids,
+		"uomini": men,
+		"testo": text,
+	})
+	state.add_event(GameState.EV_SUCCESSION, {
+		"fazione": f.id,
+		"regione": chief.region,
+		"personaggio": chief.id,
+		"nome": chief.full_name(),
+		"precedente": old_leader.id if old_leader != null else 0,
+		"precedente_nome": old_name,
+		"per_eredita": false,
+		"contendenti": 0,
+		"fratelli_declassati": 0,
+		"guerra_civile": true,
+		"testo": Lang.t("%s sale al trono di %s dopo la guerra civile contro %s.") % [chief.full_name(), SimUtil.faction_label(f.id), old_name],
+	})
+	return text
 
 
 ## Vero se almeno uno dei generali sleali ha un esercito o governa una provincia della fazione (altrimenti la guerra
@@ -812,9 +1109,12 @@ static func _has_assets(state: GameState, faction_id: String, rebels: Array) -> 
 
 ## La guerra civile (PROVVISORIA): gli eserciti dei generali sleali e le province che governano passano ai ribelli,
 ## i generali escono dal gioco (causa "guerra_civile"). Gli uomini non cambiano: gli eserciti cambiano solo fazione.
-static func _split_faction(state: GameState, f: FactionState, info: Dictionary, new_year: int) -> void:
+static func _split_faction(state: GameState, f: FactionState, info: Dictionary, new_year: int) -> String:
 	var rebels: Array = info["sleali"]
 	var promoter_value: Variant = info["promotore"]
+	# 10/12/2026: con i generali passano anche le province dove stanno le loro armate senza truppe fedeli
+	var side := rebel_side(state, f.id, rebels)
+	f.last_civil_war = new_year
 	var general_ids: Array = []
 	var names := PackedStringArray()
 	var army_ids: Array = []
@@ -837,14 +1137,14 @@ static func _split_faction(state: GameState, f: FactionState, info: Dictionary, 
 				a.assault_ordered = false
 				army_ids.append(a.id)
 				men += a.men_total()
-		if g.title != "":
-			var p := state.province(g.title)
-			if p != null and p.owner == f.id:
-				_make_rebel(state, p, f.id)
-				province_ids.append(p.id)
-			g.title = ""
+		g.title = ""
 		DynastyProcessor.kill(state, g, new_year, "guerra_civile", false)
 		g.army = 0
+	for pid in side["province"]:
+		var p := state.province(str(pid))
+		if p != null and p.owner == f.id:
+			_make_rebel(state, p, f.id)
+			province_ids.append(p.id)
 	_fix_castle_flags(state)
 	WarProcessor.refresh_sieges(state)
 	var promoter_id := 0
@@ -866,6 +1166,8 @@ static func _split_faction(state: GameState, f: FactionState, info: Dictionary, 
 		"testo": Lang.t("Guerra civile in %s: %d generali sleali (%s) passano ai ribelli con %d eserciti e %d province.") % [
 			SimUtil.faction_label(f.id), general_ids.size(), ", ".join(names), army_ids.size(), province_ids.size()],
 	})
+	return Lang.t("Guerra civile in %s: %d generali sleali (%s) passano ai ribelli con %d eserciti e %d province.") % [
+		SimUtil.faction_label(f.id), general_ids.size(), ", ".join(names), army_ids.size(), province_ids.size()]
 
 
 ## Versione pubblica di `_make_rebel` per chi sta fuori dal processore (fase 6a: scioglimento dell'Orda d'Oro).

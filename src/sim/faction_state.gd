@@ -33,12 +33,19 @@ var excommunicated := false
 ## insurrezioni gia' tentate (l'armata seguente e' piu' grande). Zero per le fazioni vive.
 var dead_years := 0
 var uprisings := 0
+## Anno dell'ultima guerra civile (10/12/2026: fra una e l'altra almeno `anni_tra_guerre`; -1 = mai).
+var last_civil_war := -1
+## Anno in cui e' cominciato il malcontento dei generali (11/12/2026: preavviso della guerra civile; -1 = nessuno).
+var civil_unrest := -1
 var excommunication_year := 0
 var excommunication_leader := 0
 ## Piano del commercio navale dell'IA (ADR-053, `AiTrade`): zone di mare da presidiare con una nave ciascuna e anno in cui
 ## e' stato fatto (-1 = mai). La simulazione non lo legge; si salva perche' l'IA ripianifica solo ogni qualche anno.
 var ai_trade_zones := PackedStringArray()
 var ai_trade_year := -1
+## Spedizione oltremare dell'IA (10/12/2026, `AiOverseas`): {"bersaglio", "porto", "rotta" (zone di mare), "dal"} o {}.
+## La simulazione non la legge; si salva perche' il ponte di navi si costruisce in piu' anni.
+var ai_overseas := {}
 ## Informazioni delle spie (missione «spiare», 18/11/2026): "P:<provincia>" o "A:<id esercito>" -> ultimo anno valido.
 var intel := {}
 ## Rancori (specifica «IA competitiva» §3.6, `Rivalry`): id fazione -> punti, crescono con le province perse e calano ogni anno.
@@ -100,6 +107,8 @@ func to_dict() -> Dictionary:
 		d["capo_scomunica"] = excommunication_leader
 	if ai_trade_year >= 0:
 		d["rotte_ia"] = {"anno": ai_trade_year, "zone": Array(ai_trade_zones)}
+	if not ai_overseas.is_empty():
+		d["oltremare_ia"] = ai_overseas.duplicate(true)
 	if not intel.is_empty():
 		d["spionaggio"] = intel.duplicate()
 	if not income_history.is_empty():
@@ -108,6 +117,10 @@ func to_dict() -> Dictionary:
 		d["anni_estinta"] = dead_years
 	if uprisings > 0:
 		d["insurrezioni"] = uprisings
+	if last_civil_war >= 0:
+		d["ultima_guerra_civile"] = last_civil_war
+	if civil_unrest >= 0:
+		d["malcontento"] = civil_unrest
 	if not grudges.is_empty():
 		d["rancori"] = grudges.duplicate()
 	if not ai_campaigns.is_empty():
@@ -134,6 +147,8 @@ static func from_dict(d: Dictionary) -> FactionState:
 			if typeof(h) == TYPE_DICTIONARY:
 				f.income_history.append({"anno": int(h.get("anno", 0)), "netto": int(h.get("netto", 0))})
 	f.uprisings = int(d.get("insurrezioni", 0))
+	f.last_civil_war = int(d.get("ultima_guerra_civile", -1))
+	f.civil_unrest = int(d.get("malcontento", -1))
 	if f.excommunicated:
 		f.excommunication_year = int(d.get("anno_scomunica", 0))
 		f.excommunication_leader = int(d.get("capo_scomunica", 0))
@@ -142,6 +157,11 @@ static func from_dict(d: Dictionary) -> FactionState:
 		var rd: Dictionary = routes
 		f.ai_trade_year = int(rd.get("anno", -1))
 		f.ai_trade_zones = SimUtil.strings_from(rd.get("zone", []))
+	var overseas: Variant = d.get("oltremare_ia", null)
+	if typeof(overseas) == TYPE_DICTIONARY:
+		var od: Dictionary = overseas
+		f.ai_overseas = {"bersaglio": str(od.get("bersaglio", "")), "porto": str(od.get("porto", "")),
+			"rotta": Array(SimUtil.strings_from(od.get("rotta", []))), "dal": int(od.get("dal", 0))}
 	var grudge_data: Variant = d.get("rancori", {})
 	if typeof(grudge_data) == TYPE_DICTIONARY:
 		for key in grudge_data:

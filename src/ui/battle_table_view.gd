@@ -17,24 +17,37 @@ signal withdraw_requested()
 const IMG_DIR := "res://assets/ui/tavola/"
 const PLAYER_COLOR := Color("2a4f9a")
 const ENEMY_COLOR := Color("2f6b3a")
+const PLAYER_TEXT := Color("9cc0ec")   ## testi della propria parte sui pannelli scuri
+const ENEMY_TEXT := Color("a3d48c")
 const DESIGN := Vector2(1600, 900)
 const STEP_SECONDS := 1.1
 const SCOUT_STARS := 4          ## stelle del comandante per vedere anche la riserva nemica
 const SAMPLES := 40             ## battaglie simulate per la forza stimata
 const WING := 2                 ## colonne di ogni ala
-const INK := Color("2e2013")
-const FAINT := Color("6b5638")
-const PAPER := Color("efe4c8")
-const PAPER_LIGHT := Color("f6efdc")
-const PAPER_LINE := Color("d8c7a0")
-const NOTE_BG := Color("e6d7ae")
+## Veste Galleria (richiesta di Federico del 10/12/2026, canvas «Tavola di guerra in veste Galleria»): i fogli di pergamena
+## diventano pannelli scuri con il filo d'oro e il fondo sfocato del tavolo; gli inchiostri sono chiari. Sul campo dipinto
+## (pergamena) restano gli inchiostri scuri FIELD_*.
+const INK := Color("efe3c4")
+const FAINT := Color("bfae88")
+const PAPER := Color("1d150e")
+const PAPER_LIGHT := Color("f6ead0")
+const PAPER_LINE := Color(0.79, 0.64, 0.36, 0.28)
+const NOTE_BG := Color(1.0, 0.925, 0.745, 0.05)
+const VEIL := Color(1.0, 0.925, 0.745, 0.06)       ## fondo velato di riquadri e righe (.box della Galleria)
+const VEIL_LINE := Color(0.79, 0.64, 0.36, 0.35)
+const CARD_BG := Color("1a130c")
+const CARD_EDGE := Color("c9a35c")
+const FIELD_INK := Color("2e2013")
+const FIELD_FAINT := Color("6b5638")
 const BRASS := Color("a9843f")
 const EDGE := Color("4a2f17")
 const GOLD := Color("e3c06f")
 const GOLD_TEXT := Color("f0dca8")
 const DARK := Color("3a2a1a")
-const RED := Color("9a1f12")
+const RED := Color("e8826c")
+const BADGE_RED := Color("b5533f")
 const WINE := Color("5c1a10")
+const STAR := Color("e3c06f")
 const GREEN_GOOD := Color("2f5d23")
 const OCHRE := Color("a5781f")
 const PLAQUE_FAINT := Color("c3b08a")
@@ -178,7 +191,7 @@ func _build() -> void:
 	g.fill_to = Vector2(1.0, 1.0)
 	var grad := Gradient.new()
 	grad.set_color(0, Color(0, 0, 0, 0))
-	grad.set_color(1, Color(0, 0, 0, 0.55))
+	grad.set_color(1, Color(0, 0, 0, 0.7))
 	grad.set_offset(0, 0.45)
 	g.gradient = grad
 	vignette.texture = g
@@ -197,7 +210,7 @@ func _build() -> void:
 	root.add_theme_constant_override("separation", _p(14))
 	margin.add_child(root)
 	_plaque = PanelContainer.new()
-	_plaque.add_theme_stylebox_override("panel", _sb(Color("22170d"), BRASS, 1, 12, 0, 10, Color(0, 0, 0, 0.6)))
+	_plaque.add_theme_stylebox_override("panel", _galleria(0, false))
 	root.add_child(_plaque)
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -207,7 +220,7 @@ func _build() -> void:
 	body.add_child(_left_sheet)
 	_board_holder = PanelContainer.new()
 	_board_holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_board_holder.add_theme_stylebox_override("panel", _sb(Color("2d2015"), BRASS, 1, 12, 10, 18, Color(0, 0, 0, 0.65)))
+	_board_holder.add_theme_stylebox_override("panel", _board_frame(10))
 	body.add_child(_board_holder)
 	_right_sheet = _sheet()
 	body.add_child(_right_sheet)
@@ -422,7 +435,7 @@ func _refresh_left() -> void:
 	tray_scroll.custom_minimum_size.y = shown_rows * _p(60) + maxi(0, shown_rows - 1) * _p(7)
 	box.add_child(tray_scroll)
 	var chosen := _unit_by_key(_selected)
-	box.add_child(_text(Lang.t("Scelta: %s") % _unit_label(chosen) if chosen != null else "", 14, WINE, "bold", true))
+	box.add_child(_text(Lang.t("Scelta: %s") % _unit_label(chosen) if chosen != null else "", 14, GOLD, "bold", true))
 	var total := _battle.rules.rows * _battle.columns
 	box.add_child(_note(Lang.t("Fino a %d tessere per parte su %d colonne. Le unità in più restano [b]rinforzi[/b] ed entrano dalla fase di mischia nelle caselle libere della riserva.") % [total, _battle.columns]))
 
@@ -438,12 +451,12 @@ func _commander_header() -> Control:
 			best_stars = st
 			best = a
 	var who: Character = _state.commander_of(best.id) if best != null else null
-	row.add_child(_portrait(who, Vector2(50, 72)))
+	row.add_child(_portrait(who, Vector2(66, 92)))
 	var col := _vbox(0)
 	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	col.add_child(_caps(Lang.t("Comanda la battaglia")))
-	col.add_child(_text(who.full_name() if who != null else FactionStyle.name_of(_player), 16, INK, "bold", true))
-	col.add_child(_text(CampaignUiBattle.stars_text(maxi(0, best_stars)), 13, OCHRE))
+	col.add_child(_text(who.full_name() if who != null else FactionStyle.name_of(_player), 20, Color("f6e2b0"), "title", true))
+	col.add_child(_text(CampaignUiBattle.stars_text(maxi(0, best_stars)), 15, STAR))
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(col)
 	return row
@@ -594,9 +607,7 @@ func _reinforcement_note() -> String:
 func _refresh_board() -> void:
 	_clear(_board_holder)
 	# nell'assedio il campo va a filo della cornice d'ottone, cosi' il castello tocca il bordo alto della plancia
-	var frame := _sb(Color("2d2015"), BRASS, 1, 12, 0 if _is_siege() else 10, 18, Color(0, 0, 0, 0.65))
-	if _is_siege():
-		frame.set_content_margin_all(1)
+	var frame := _board_frame(1 if _is_siege() else 10)
 	_board_holder.add_theme_stylebox_override("panel", frame)
 	if _is_siege():
 		_siege_board()
@@ -631,11 +642,11 @@ func _field_board() -> void:
 			var g := _vbox(1)
 			g.custom_minimum_size.x = n * _cell.x + (n - 1) * gap
 			var l := _caps(str(gdef[0]))
-			l.add_theme_color_override("font_color", INK)
+			l.add_theme_color_override("font_color", FIELD_INK)
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			g.add_child(l)
 			var line := ColorRect.new()
-			line.color = FAINT
+			line.color = FIELD_FAINT
 			line.custom_minimum_size.y = 1
 			g.add_child(line)
 			head.add_child(g)
@@ -652,7 +663,7 @@ func _field_board() -> void:
 		if r == 3 or r == 5:
 			row.add_theme_constant_override("separation", gap)
 		if not _playing:
-			var l := _text(labels[r], 12, ENEMY_COLOR if r < 3 else (Color("1f3f6b") if r > 4 else FAINT), "bold", true)
+			var l := _text(labels[r], 12, ENEMY_COLOR if r < 3 else (Color("1f3f6b") if r > 4 else FIELD_FAINT), "bold", true)
 			l.custom_minimum_size = Vector2(label_w, 0)
 			l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			row.add_child(l)
@@ -926,7 +937,7 @@ func _siege_board() -> void:
 		stage.add_child(chip)
 	# spianata con le icone di scale, ariete e mina
 	var plain_y := castle_avail + gap * 0.5
-	var lp := _text(Lang.t("Spianata"), 12, EDGE, "bold", true)
+	var lp := _text(Lang.t("Spianata"), 12, FIELD_INK, "bold", true)
 	lp.position = Vector2(0, plain_y + plain_h * 0.5 - _p(10))
 	lp.size = Vector2(label_w, _p(20))
 	stage.add_child(lp)
@@ -1048,7 +1059,7 @@ func _refresh_right() -> void:
 	var mine_label := Lang.t("Assalto %d%%") % pct if _is_siege() and _side == 0 else (Lang.t("Difesa %d%%") % pct if _is_siege() else Lang.t("Voi %d%%") % pct)
 	if _estimate < 0.0:
 		mine_label = Lang.t("Voi …")
-	line.add_child(_text(mine_label, 14, PLAYER_COLOR, "bold"))
+	line.add_child(_text(mine_label, 14, PLAYER_TEXT, "bold"))
 	line.add_child(_spacer_h())
 	line.add_child(_text(Lang.t("in automatico %d%%") % int(roundf(auto * 100.0)), 14, FAINT))
 	box.add_child(line)
@@ -1112,7 +1123,7 @@ func _right_play(box: VBoxContainer) -> void:
 		var faction := _player if side == _side else _enemy
 		var color := PLAYER_COLOR if side == _side else ENEMY_COLOR
 		var head := _hbox(6)
-		var n := _text(FactionStyle.name_of(faction), 21, color, "title")
+		var n := _text(FactionStyle.name_of(faction), 21, PLAYER_TEXT if side == _side else ENEMY_TEXT, "title")
 		head.add_child(n)
 		head.add_child(_spacer_h())
 		var men := 0
@@ -1645,8 +1656,8 @@ func _show_retreat_modal() -> void:
 	_modal.add_child(center)
 	var card := PanelContainer.new()
 	card.custom_minimum_size.x = _p(1080)
-	var style := _sb(PAPER, EDGE, 2, 14, 0, 24, Color(0, 0, 0, 0.6))
-	card.add_theme_stylebox_override("panel", style)
+	card.add_theme_stylebox_override("panel", _galleria(0, true))
+	card.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW   # l'immagine in testa segue gli angoli stondati
 	center.add_child(card)
 	var col := _vbox(0)
 	card.add_child(col)
@@ -1716,7 +1727,7 @@ func _show_retreat_modal() -> void:
 		options.selected = maxi(0, keys.find(_rear_key))
 		options.disabled = not _rear_on
 		options.add_theme_font_size_override("font_size", _p(14))
-		var ost := _sb(PAPER_LIGHT, BRASS, 1, 6, 0)
+		var ost := _sb(VEIL, Color("a9843f"), 1, 10, 0)
 		ost.content_margin_left = _p(10)
 		ost.content_margin_right = _p(10)
 		ost.content_margin_top = _p(8)
@@ -1867,7 +1878,7 @@ func _card(u: TacticalUnit, color: Color, size: Vector2, opts := {}) -> Control:
 	root.custom_minimum_size = size
 	if bool(opts.get("selected", false)):
 		var ring := Panel.new()
-		ring.add_theme_stylebox_override("panel", _sb(Color(0, 0, 0, 0), OCHRE, 3, 8))
+		ring.add_theme_stylebox_override("panel", _sb(Color(0, 0, 0, 0), GOLD, 3, 10))
 		ring.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		ring.offset_left = -_p(3)
 		ring.offset_top = -_p(3)
@@ -1877,11 +1888,11 @@ func _card(u: TacticalUnit, color: Color, size: Vector2, opts := {}) -> Control:
 		root.add_child(ring)
 	var veiled := bool(opts.get("veiled", false))
 	var face := Panel.new()
-	var fs := _sb(Color("4a2f17") if veiled else PAPER_LIGHT, FAINT if veiled else BRASS, 1, 6, 0, 3, Color(0, 0, 0, 0.35))
+	# veste Galleria: carta scura con il filo d'oro, figura intera ritagliata in alto, valori su un velo scuro
+	var fs := _sb(CARD_BG, Color(0.91, 0.51, 0.42, 0.6) if veiled else CARD_EDGE, 1, 8, 0, 3, Color(0, 0, 0, 0.5))
 	fs.shadow_offset = Vector2(0, _p(2))
-	fs.border_width_bottom = maxi(2, _p(3))
-	fs.border_color = BRASS if not veiled else FAINT
 	face.add_theme_stylebox_override("panel", fs)
+	face.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	face.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	face.offset_left = 1
 	face.offset_top = 1
@@ -1890,12 +1901,6 @@ func _card(u: TacticalUnit, color: Color, size: Vector2, opts := {}) -> Control:
 	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	face.clip_contents = true
 	root.add_child(face)
-	var base := ColorRect.new()   # base colorata della tessera (border-bottom della bozza)
-	base.color = color
-	base.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	base.offset_top = -maxi(2, _p(3))
-	base.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	face.add_child(base)
 	if bool(opts.get("dim", false)):
 		root.modulate.a = 0.5
 	if veiled:
@@ -1907,21 +1912,32 @@ func _card(u: TacticalUnit, color: Color, size: Vector2, opts := {}) -> Control:
 		face.add_child(q)
 		return root
 	var pic := TextureRect.new()
-	pic.texture = AssetLibrary.unit_card(u.unit_id) if AssetLibrary.is_available() else null
+	var full := AssetLibrary.unit_full_card(u.unit_id) if AssetLibrary.is_available() else null
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	pic.offset_top = _p(2)
-	pic.offset_bottom = -_p(17)
+	if full != null:
+		pic.texture = _card_crop(full, size)
+		pic.stretch_mode = TextureRect.STRETCH_SCALE
+	else:
+		pic.texture = AssetLibrary.unit_card(u.unit_id) if AssetLibrary.is_available() else null
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.offset_top = _p(2)
+		pic.offset_bottom = -_p(17)
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	face.add_child(pic)
+	var veil := ColorRect.new()   # velo scuro sotto i valori
+	veil.color = Color(0.047, 0.031, 0.016, 0.82)
+	veil.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	veil.offset_top = -_p(17)
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	face.add_child(veil)
 	var live := bool(opts.get("live", false))
 	if live:
 		var hold := clampf((float(u.men) / float(maxi(1, u.men0)) - _battle.rules.unit_rout) / maxf(0.01, 1.0 - _battle.rules.unit_rout), 0.0, 1.0)
 		var bar := ColorRect.new()
-		bar.color = GREEN_GOOD if hold > 0.6 else (Color("c48a1f") if hold > 0.3 else RED)
-		bar.position = Vector2(_p(4), _p(3))
-		bar.size = Vector2(maxf(1.0, (size.x - 2.0) * hold * 0.6), maxf(2.0, float(_p(3))))
+		bar.color = Color("a3d48c") if hold > 0.6 else (Color("e3c06f") if hold > 0.3 else RED)
+		bar.position = Vector2(0, size.y - float(_p(17)) - maxf(2.0, float(_p(3))))
+		bar.size = Vector2(maxf(1.0, size.x * hold), maxf(2.0, float(_p(3))))
 		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		face.add_child(bar)
 		if _playing and not _ended and int(_losses.get(u.key(), 0)) > 0:
@@ -1938,14 +1954,14 @@ func _card(u: TacticalUnit, color: Color, size: Vector2, opts := {}) -> Control:
 	if not live:
 		var sh := _Shape.new()
 		sh.kind = "scudo"
-		sh.color = OCHRE
+		sh.color = GOLD
 		sh.custom_minimum_size = Vector2(_p(7), _p(9))
 		sh.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		stats.add_child(sh)
 	var ad := u.card_stats(_state)
-	stats.add_child(_text("%d-%d" % [ad.x, ad.y], 10, INK, "bold"))
+	stats.add_child(_text("%d-%d" % [ad.x, ad.y], 10, PAPER_LIGHT, "bold"))
 	stats.add_child(_spacer_h())
-	var men_color := RED if live and u.men < u.men0 * 0.6 else INK
+	var men_color := RED if live and u.men < u.men0 * 0.6 else PAPER_LIGHT
 	stats.add_child(_text(str(u.men), 10, men_color, "bold"))
 	var pen := _Shape.new()
 	pen.kind = "pennant"
@@ -1966,6 +1982,44 @@ func _card(u: TacticalUnit, color: Color, size: Vector2, opts := {}) -> Control:
 	pen.add_child(nl)
 	face.add_child(pen)
 	return root
+
+
+## Ritaglio della carta a figura intera per una casella `size`: tutta la larghezza, dall'alto (testa e busto), con le
+## proporzioni della casella; in cache per texture e proporzione.
+var _crop_cache := {}
+func _card_crop(tex: Texture2D, size: Vector2) -> Texture2D:
+	var ratio := size.y / maxf(1.0, size.x)
+	var key := "%d:%.3f" % [tex.get_instance_id(), ratio]
+	if _crop_cache.has(key):
+		return _crop_cache[key]
+	var w := float(tex.get_width())
+	var h := float(tex.get_height())
+	var cw := w
+	var ch := minf(h, cw * ratio)
+	if ch < cw * ratio:   # casella piu' alta della carta: si stringe la larghezza
+		cw = ch / ratio
+	var atlas := AtlasTexture.new()
+	atlas.atlas = tex
+	atlas.region = Rect2((w - cw) / 2.0, minf(h * 0.03, h - ch), cw, ch)
+	_crop_cache[key] = atlas
+	return atlas
+
+
+## Pannello della Galleria con il fondo sfocato del tavolo (gli effetti delle finestre della mappa, UiTheme.window_blur).
+func _galleria(margin: int, corners: bool) -> StyleBox:
+	var box := GalleriaBox.make(_p(margin), corners)
+	if UiTheme.window_blur and _bg != null and _bg.texture != null:
+		var blur := box.with_backdrop(UiTheme.blurred(_bg.texture))
+		blur.backdrop_zoom = 1.25
+		return blur
+	return box
+
+
+## Cornice del campo: filo d'oro sottile e fondo scuro, come le immagini incorniciate della Galleria.
+func _board_frame(margin: int) -> StyleBoxFlat:
+	var st := _sb(Color("120d08"), CARD_EDGE, 1, 16, margin, 18, Color(0, 0, 0, 0.6))
+	st.set_content_margin_all(margin if margin <= 1 else _p(margin))
+	return st
 
 
 ## Carta colpita nell'ultimo passo (02/12/2026, Federico: «un minimo di animazione per far capire meglio»): lampo rosso
@@ -2105,7 +2159,7 @@ func _progress(pct: int, color: Color, height: int, back_color := PAPER_LINE) ->
 
 func _counter(bbcode: String) -> Control:
 	var p := PanelContainer.new()
-	var st := _sb(PAPER_LIGHT, PAPER_LINE, 1, 6)
+	var st := _sb(VEIL, VEIL_LINE, 1, 10)
 	st.content_margin_left = _p(8)
 	st.content_margin_right = _p(8)
 	st.content_margin_top = _p(6)
@@ -2119,7 +2173,8 @@ func _counter(bbcode: String) -> Control:
 func _tip_row(sign: String, color: Color, text: String) -> Control:
 	var row := _hbox(8)
 	var badge := PanelContainer.new()
-	badge.add_theme_stylebox_override("panel", _sb(color, Color(0, 0, 0, 0), 0, 9))
+	var badge_bg := BADGE_RED if color == RED else (Color("2f6b2a") if color == GREEN_GOOD else color)
+	badge.add_theme_stylebox_override("panel", _sb(badge_bg, Color(0, 0, 0, 0), 0, 9))
 	badge.custom_minimum_size = Vector2(_p(18), _p(18))
 	badge.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	var l := _text(sign, 12, PAPER_LIGHT, "bold")
@@ -2135,7 +2190,7 @@ func _tip_row(sign: String, color: Color, text: String) -> Control:
 
 func _cost_row(value: String, color: Color, title: String, desc: String) -> Control:
 	var p := PanelContainer.new()
-	var st := _sb(PAPER_LIGHT, PAPER_LINE, 1, 10)
+	var st := _sb(VEIL, VEIL_LINE, 1, 12)
 	st.content_margin_left = _p(12)
 	st.content_margin_right = _p(12)
 	st.content_margin_top = _p(10)
@@ -2148,7 +2203,7 @@ func _cost_row(value: String, color: Color, title: String, desc: String) -> Cont
 	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	v.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	row.add_child(v)
-	var t := _rich("[b]%s[/b]\n[color=#6b5638]%s[/color]" % [title, desc], 14)
+	var t := _rich("[b]%s[/b]\n[color=#bfae88]%s[/color]" % [title, desc], 14)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(t)
 	return p
@@ -2163,7 +2218,7 @@ func _check(title: String, desc: String, on: bool, enabled: bool, cb: Callable) 
 	box.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	box.toggled.connect(cb)
 	row.add_child(box)
-	var t := _rich("[b]%s[/b]\n[color=#6b5638]%s[/color]" % [title, desc], 14)
+	var t := _rich("[b]%s[/b]\n[color=#bfae88]%s[/color]" % [title, desc], 14)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if not enabled:
 		t.modulate.a = 0.55
@@ -2177,13 +2232,13 @@ func _chip(text: String, on: bool, cb: Callable, height: int, size: int) -> Butt
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size.y = _p(height)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var st := _sb(DARK if on else PAPER_LIGHT, DARK if on else BRASS, 1, 8 if height > 40 else 6, 4)
-	var hv := _sb(DARK if on else Color("fbf5e6"), DARK if on else GOLD, 1, 8 if height > 40 else 6, 4)
+	var st := _sb(Color("c9a35c") if on else VEIL, Color("f0dca8") if on else Color("a9843f"), 1, 12, 4)
+	var hv := _sb(Color("e3c06f") if on else Color(1.0, 0.925, 0.745, 0.12), Color("f0dca8") if on else GOLD, 1, 12, 4)
 	for s in ["normal", "focus", "disabled"]:
 		b.add_theme_stylebox_override(s, st)
 	b.add_theme_stylebox_override("hover", hv)
 	b.add_theme_stylebox_override("pressed", hv)
-	var fg := Color("f3e3b8") if on else INK
+	var fg := Color("1d140b") if on else Color("f0dca8")
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		b.add_theme_color_override(c, fg)
 	b.add_theme_font_override("font", UiTheme.bold_font())
@@ -2197,20 +2252,20 @@ func _button(text: String, kind: String, cb: Callable) -> Button:
 	b.text = text
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size.y = _p(48)
-	var bg := PAPER_LIGHT
-	var border := EDGE
-	var fg := INK
-	var hover_bg := Color("fbf5e6")
+	# veste Galleria: .sb velato con il filo d'oro, il principale oro pieno (.pb)
+	var bg := Color(0.11, 0.08, 0.05, 0.86)
+	var border := Color("a9843f")
+	var fg := Color("f0dca8")
+	var hover_bg := Color(0.2, 0.15, 0.09, 0.92)
 	if kind == "main":
-		bg = Color("4c150d")
-		border = GOLD
-		fg = PAPER_LIGHT
-		hover_bg = Color("6b2214")
+		bg = Color("c9a35c")
+		border = Color("f0dca8")
+		fg = Color("1d140b")
+		hover_bg = Color("e3c06f")
 	elif kind == "danger":
-		border = RED
-		fg = RED
-	var st := _sb(bg, border, 1, 8, 0, 1, Color("120b06"))
-	st.shadow_offset = Vector2(0, _p(2))
+		border = Color("b5533f")
+		fg = Color("f3b3a2")
+	var st := _sb(bg, border, 1, 12)
 	st.content_margin_left = _p(20)
 	st.content_margin_right = _p(20)
 	var hv := st.duplicate() as StyleBoxFlat
@@ -2243,11 +2298,11 @@ func _shield(faction: String) -> Control:
 
 func _portrait(who: Character, size: Vector2) -> Control:
 	var p := PanelContainer.new()
-	var st := _sb(EDGE, BRASS, 1, 6)
+	var st := _sb(CARD_BG, CARD_EDGE, 1, 12)
 	p.add_theme_stylebox_override("panel", st)
 	p.custom_minimum_size = Vector2(_p(size.x), _p(size.y))
 	p.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	p.clip_contents = true
+	p.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	var t := TextureRect.new()
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
@@ -2259,15 +2314,13 @@ func _portrait(who: Character, size: Vector2) -> Control:
 
 func _sheet() -> PanelContainer:
 	var p := PanelContainer.new()
-	var st := _sb(PAPER, EDGE, 2, 12, 14, 14, Color(0, 0, 0, 0.6))
-	st.shadow_offset = Vector2(0, _p(8))
-	p.add_theme_stylebox_override("panel", st)
+	p.add_theme_stylebox_override("panel", _galleria(18, true))
 	return p
 
 
 func _note(bbcode: String) -> Control:
 	var p := PanelContainer.new()
-	var st := _sb(NOTE_BG, Color(0, 0, 0, 0), 0, 8)
+	var st := _sb(NOTE_BG, VEIL_LINE, 1, 12)
 	st.content_margin_left = _p(10)
 	st.content_margin_right = _p(10)
 	st.content_margin_top = _p(8)

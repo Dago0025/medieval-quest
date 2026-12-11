@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bcwm822y3vygu"
+path="res://.godot/imported/Avviso Tamburi Festa.wav-9a3b82e5e91a98d71a7f0c134e66686c.sample"
+
+[deps]
+
+source_file="res://assets/audio/suoni/Avviso Tamburi Festa.wav"
+dest_files=["res://.godot/imported/Avviso Tamburi Festa.wav-9a3b82e5e91a98d71a7f0c134e66686c.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

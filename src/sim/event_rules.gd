@@ -84,6 +84,8 @@ class HistoricalEvent:
 	var value := 0                   ## variazione (lealta', zelo, eretici, pieta' del capo, tesoro)
 	var goods := PackedStringArray() ## merci aggiunte (effetto `merci`)
 	var note := ""                   ## effetti del testo non modellati o scelte dell'autore
+	## Effetti durevoli (10/12/2026): [{"chiave", "valore", "anni"}] da `durevoli=["commercio:20:15"]` (EventModifiers.KEYS).
+	var lasting: Array[Dictionary] = []
 
 	func is_window() -> bool:
 		return year_to > year_from
@@ -92,7 +94,7 @@ class HistoricalEvent:
 		return {
 			"index": index, "key": key, "year_from": year_from, "year_to": year_to, "source": source,
 			"provisional": provisional, "faction": faction, "regions": Array(regions), "culture": culture,
-			"effect": effect, "value": value, "goods": Array(goods), "note": note,
+			"effect": effect, "value": value, "goods": Array(goods), "note": note, "lasting": lasting.duplicate(true),
 		}
 
 
@@ -168,6 +170,12 @@ func load_history(path: String) -> PackedStringArray:
 		e.value = _int(cfg, section, "valore", 0)
 		e.goods = _texts(cfg, section, "merci", PackedStringArray())
 		e.note = _text_raw(cfg, section, "nota", "")
+		for raw in _texts(cfg, section, "durevoli", PackedStringArray()):
+			var parts := raw.to_lower().split(":")
+			if parts.size() != 3 or not EventModifiers.KEYS.has(parts[0]) or not parts[1].is_valid_int() or not parts[2].is_valid_int() or int(parts[2]) < 1:
+				problems.append("Eventi storici: l'evento %s ha un effetto durevole non valido (%s)" % [section, raw])
+				continue
+			e.lasting.append({"chiave": parts[0], "valore": int(parts[1]), "anni": int(parts[2])})
 		if e.index < 0:
 			problems.append("Eventi storici: la sezione %s ha un indice non valido" % section)
 			continue

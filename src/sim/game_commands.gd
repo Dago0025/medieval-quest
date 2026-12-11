@@ -333,6 +333,10 @@ static func order_move(state: GameState, faction_id: String, army_id: int, path:
 			if army.is_fleet:
 				return failure(Lang.t("Le flotte si muovono solo in mare (%s e' terra)") % next.id)
 			return failure(Lang.t("Gli eserciti si muovono solo a terra (%s e' mare)") % next.id)
+		if army.is_fleet:
+			var ocean := Combat.ocean_problem(state, army, next.id)
+			if ocean != "":
+				return failure(Lang.t("La flotta non può entrare in %s: %s") % [WarProcessor.region_label(state, next.id), ocean])
 		if not previous.neighbours.has(next.id):
 			# Spec. fase 3 §9: un solo passo non confinante e' un trasporto via mare, se la catena esiste.
 			if path.size() == 1 and not army.is_fleet:
@@ -2504,6 +2508,23 @@ static func hire_mercenary(state: GameState, faction_id: String, province_id: St
 	state.add_event(GameState.EV_MERCENARY_HIRED, {"fazione": fid, "provincia": province_id, "unita": st.unit_id, "uomini": st.men,
 		"costo": cost, "esercito": target.id})
 	return success({"costo": cost, "esercito": target.id, "unita": st.unit_id})
+
+
+# --- guerra civile ------------------------------------------------------------------------------------------------------
+
+
+## Scelta del lato nella guerra civile del giocatore (10/12/2026, come nell'originale): `lead` = guida la rivolta (il suo
+## lato diventa la fazione e il re passa ai ribelli), altrimenti resta con il re. Esito con "testo".
+static func choose_civil_war_side(state: GameState, faction_id: String, choice_id: int, lead: bool) -> Dictionary:
+	var c := ProvinceProcessor.civil_choice(state, choice_id)
+	if c.is_empty():
+		return failure(Lang.t("Scelta inesistente: %d") % choice_id)
+	if str(c["fazione"]) != SimUtil.norm(faction_id):
+		return failure(Lang.t("La scelta non spetta a questa fazione"))
+	if lead and not ProvinceProcessor.can_lead_revolt(state, c):
+		return failure(Lang.t("La rivolta non avrebbe nessuna provincia: potete solo restare con il re"))
+	var text := ProvinceProcessor.resolve_civil_choice(state, choice_id, lead, state.year)
+	return success({"testo": text})
 
 
 # --- luoghi leggendari ---------------------------------------------------------------------------------------------------

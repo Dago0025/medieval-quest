@@ -332,7 +332,9 @@ static func _assassins(data: AiPlan) -> void:
 		for region_id in AgentMissions.reach(state, a):
 			for item in ctx.characters_in(region_id):
 				var c: Character = item
-				if c.faction == data.id or c.faction == GameState.REBEL or not state.at_war(data.id, c.faction):
+				# 11/12/2026: durante il malcontento anche i propri generali sleali (come il giocatore, ADR-015)
+				var own_target := c.faction == data.id and data.faction.civil_unrest >= 0 and AgentMissions.is_disloyal_own(state, c)
+				if not own_target and (c.faction == data.id or c.faction == GameState.REBEL or not state.at_war(data.id, c.faction)):
 					continue
 				if c.role == Character.ROLE_PRINCESS:
 					continue

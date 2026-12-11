@@ -23,6 +23,7 @@ static func process_year(state: GameState) -> void:
 	if state.campaign == null:
 		return
 	var rules := state.rules.events
+	EventModifiers.expire(state)
 	var black_death_now := _historical(state, rules)
 	var removed := false
 	if state.campaign.has_disaster_data():
@@ -131,6 +132,7 @@ static func apply_historical(state: GameState, e: EventRules.HistoricalEvent) ->
 			if tf != null and tf.alive and not (e.value < 0 and _immune_faction(state, target_treasury)):
 				tf.treasury += e.value
 				factions.append(target_treasury)
+	var lasting := _add_lasting(state, e)
 	var first_region := ""
 	if not e.regions.is_empty():
 		first_region = e.regions[0]
@@ -144,8 +146,44 @@ static func apply_historical(state: GameState, e: EventRules.HistoricalEvent) ->
 		"regioni": regions,
 		"fazioni": factions,
 		"provvisoria": e.provisional,
+		"durevoli": lasting,
 		"testo": Lang.t("Evento storico «%s»: %s.") % [e.key.replace("_", " "), _effect_text(e, regions, factions)],
 	})
+
+
+## Effetti durevoli dell'evento (EventModifiers): ambito = regioni elencate, altrimenti quelle della cultura, altrimenti le
+## province della fazione dell'evento o del proprietario della prima regione. Gli effetti negativi saltano le regioni immuni
+## e le fazioni con la capitale immune (Atlantide). Restituisce [{"chiave", "valore", "anni", "regioni", "fazione"}] per il
+## registro (regioni = colpite oggi).
+static func _add_lasting(state: GameState, e: EventRules.HistoricalEvent) -> Array:
+	var out: Array = []
+	for item in e.lasting:
+		var l: Dictionary = item
+		var value := int(l["valore"])
+		var years := int(l["anni"])
+		var regions: Array = []
+		var faction := ""
+		if not e.regions.is_empty() or e.culture != "":
+			for p in _scope_provinces(state, e):
+				if value < 0 and state.rules.events.is_immune(p.id):
+					continue
+				regions.append(p.id)
+			if regions.is_empty():
+				continue
+		else:
+			faction = _target_faction(state, e)
+			var f := state.faction(faction)
+			if f == null or not f.alive or (value < 0 and _immune_faction(state, faction)):
+				continue
+		state.event_modifiers.append({"indice": e.index, "chiave": str(l["chiave"]), "valore": value,
+			"fino_a": state.year + years, "fazione": faction, "regioni": regions})
+		var touched: Array = regions.duplicate()
+		if faction != "":
+			for p in state.provinces:
+				if p.owner == faction:
+					touched.append(p.id)
+		out.append({"chiave": str(l["chiave"]), "valore": value, "anni": years, "regioni": touched, "fazione": faction})
+	return out
 
 
 ## Vero se la capitale della fazione e' in una regione immune (Atlantide): gli eventi storici avversi non la toccano.
@@ -846,6 +884,7 @@ static func save_data(state: GameState) -> Dictionary:
 		"anni": years,
 		"peste_nera": state.black_death.duplicate(true),
 		"orda": state.horde.duplicate(true),
+		"durevoli": state.event_modifiers.duplicate(true),
 	}
 
 
@@ -855,9 +894,17 @@ static func load_data(state: GameState, data: Variant) -> void:
 	state.historical_years = {}
 	state.black_death = {}
 	state.horde = {}
+	state.event_modifiers = []
 	if typeof(data) != TYPE_DICTIONARY:
 		return
 	var d: Dictionary = data
+	var lasting_data: Variant = d.get("durevoli", [])
+	if typeof(lasting_data) == TYPE_ARRAY:
+		var lasting_list: Array = lasting_data
+		for raw in lasting_list:
+			var m := EventModifiers.clean(raw)
+			if not m.is_empty():
+				state.event_modifiers.append(m)
 	var done: Variant = d.get("accaduti", {})
 	if typeof(done) == TYPE_DICTIONARY:
 		var done_dict: Dictionary = done

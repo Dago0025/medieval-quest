@@ -44,6 +44,8 @@ static func staging_regions(f: FactionState) -> Dictionary:
 	var out := {}
 	for camp in f.ai_campaigns:
 		out[str(camp.get("raccolta", ""))] = true
+	if not f.ai_overseas.is_empty():
+		out[str(f.ai_overseas.get("porto", ""))] = true   # porto della spedizione oltremare (AiOverseas)
 	return out
 
 

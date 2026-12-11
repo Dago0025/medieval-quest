@@ -105,4 +105,7 @@ static func attackable(plan: AiPlan, owner_id: String) -> String:
 		return ""
 	if kind != KIND_REBEL and papal_blocks(plan.state, plan.id, owner_id, plan.profile):
 		return ""
+	# 10/12/2026 (Federico: i popoli degli altri continenti troppo espansionisti): dopo una conquista una pausa (`AiPlan`)
+	if plan.expansion_pause and (kind == KIND_REBEL or kind == KIND_NEUTRAL):
+		return ""
 	return kind
