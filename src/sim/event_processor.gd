@@ -740,7 +740,7 @@ static func horde_entry(state: GameState, rules: EventRules) -> CampaignData.Reg
 
 ## Comparsa dell'Orda (09/12/2026, richiesta di Federico: «almeno 3 armate complete che attaccano 2 o 3 province»): le
 ## `horde_stacks` pile si dividono in `horde_armies` armate (al massimo `max_stacks` pile l'una), una per regione d'ingresso
-## diversa (`horde_entries`; se le regioni sono meno, le armate in piu' entrano nella prima). Ogni armata alterna le migliori
+## diversa (`horde_entries`; se le regioni sono meno, le armate in piu' entrano a turno nelle stesse). Ogni armata alterna le migliori
 ## cavallerie dell'Orda (la prima due volte su tre). Guerra dichiarata a ogni proprietario invaso.
 static func _horde_arrives(state: GameState, rules: EventRules, f: FactionState) -> void:
 	var armies_wanted := maxi(1, rules.horde_armies)
@@ -761,7 +761,7 @@ static func _horde_arrives(state: GameState, rules: EventRules, f: FactionState)
 	var pattern := [0, 0, 1, 0, 0, 2]
 	while left > 0:
 		var count := mini(left, per_army)
-		var region: CampaignData.Region = regions[made] if made < regions.size() else regions[0]
+		var region: CampaignData.Region = regions[made % regions.size()]   # 12/12/2026: a turno sulle regioni d'ingresso
 		var army := state.create_army(f.id, region.id, false)
 		for i in count:
 			var u: UnitType = units[mini(int(pattern[i % pattern.size()]), units.size() - 1)]

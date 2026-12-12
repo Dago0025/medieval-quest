@@ -93,7 +93,7 @@ func test_gli_auror_hanno_armi_e_armature_d_oro(t: TestContext) -> void:
 	if not _load(t):
 		return
 	var s := _game()
-	t.assert_eq(s.rules.combat.start_upgrades_of("FN_DANISH"), 4, "auror.cfg: armi_armatura_iniziali=4")
+	t.assert_eq(s.rules.combat.start_upgrades_of("FN_DANISH"), 5, "auror.cfg: armi_armatura_iniziali=5 (12/12/2026)")
 	var land := 0
 	for a in s.armies:
 		if a.faction != "FN_DANISH":
@@ -102,7 +102,7 @@ func test_gli_auror_hanno_armi_e_armature_d_oro(t: TestContext) -> void:
 			var unit := s.units.get_unit(st.unit_id)
 			if TroopUpgrades.applies_to(unit):
 				land += 1
-				t.assert_eq([st.weapon, st.armour], [4, 4], "pila Auror %s in oro" % st.unit_id)
+				t.assert_eq([st.weapon, st.armour], [5, 5], "pila Auror %s in adamante" % st.unit_id)
 			else:
 				t.assert_eq([st.weapon, st.armour], [0, 0], "le navi non hanno potenziamenti")
 	t.assert_true(land > 0, "ci sono pile di terra Auror")
@@ -125,6 +125,34 @@ func test_gli_auror_hanno_armi_e_armature_d_oro(t: TestContext) -> void:
 	for a in back.armies:
 		if a.faction == "FN_DANISH":
 			for st in a.stacks:
-				if TroopUpgrades.applies_to(back.units.get_unit(st.unit_id)) and (st.weapon != 4 or st.armour != 4):
+				if TroopUpgrades.applies_to(back.units.get_unit(st.unit_id)) and (st.weapon != 5 or st.armour != 5):
 					gold = false
 	t.assert_true(gold, "salvataggio vecchio: tutte le pile di terra Auror in oro al caricamento")
+
+
+## 12/12/2026 (Federico): gli Auror con spada e scudo 5-5 (adamante); negli scontri conta ogni livello di armi e di armatura.
+func test_auror_5_5_contano_negli_scontri(t: TestContext) -> void:
+	if not _load(t):
+		return
+	var s := _game()
+	var unit_id := ""
+	for a in s.armies:
+		if a.faction == "FN_DANISH" and not a.is_fleet:
+			unit_id = a.stacks[0].unit_id
+			break
+	t.assert_true(unit_id != "", "una pila di terra Auror")
+	var levels := []
+	for lvl in [0, 4, 5]:
+		var st := UnitStack.new(unit_id, 60, 0)
+		st.weapon = lvl
+		st.armour = lvl
+		levels.append(Combat.stack_strength(s, st))
+	t.assert_true(levels[1] > levels[0] and levels[2] > levels[1], "0 < oro < adamante: %s" % str(levels))
+	var only_weapon := UnitStack.new(unit_id, 60, 0)
+	only_weapon.weapon = 5
+	var only_armour := UnitStack.new(unit_id, 60, 0)
+	only_armour.armour = 5
+	t.assert_true(Combat.stack_strength(s, only_weapon) > levels[0] and Combat.stack_strength(s, only_armour) > levels[0], "contano sia le armi sia l'armatura")
+	t.assert_eq(TroopUpgrades.METALS[5], "adamante")
+	t.assert_true(OriginalHud.upgrade_icon("armi", 5) != null and OriginalHud.upgrade_icon("armatura", 5) != null, "icone del livello 5")
+	t.assert_true(OriginalHud.upgrade_emblem(5, 5) != null, "emblema 5-5")

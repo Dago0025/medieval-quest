@@ -102,6 +102,7 @@ static func rest_of_year(state: GameState, ctx: Dictionary) -> Dictionary:
 	EventProcessor.clear_temporary(state)
 	_advance_construction(state)
 	_advance_recruitment(state, errors)
+	SteppeHorde.process_year(state)   # 12/12/2026: Orde della steppa scadute
 	RebelForces.grow(state)   # specifica «IA competitiva» §4: leva annua delle guarnigioni ribelli (ribelli.cfg)
 	MercenaryProcessor.process_year(state)   # fase 8d: compagnie di mercenari (invecchiano, si spostano, compaiono)
 	DynastyProcessor.ensure_commanders(state, state.rng, state.year + 1)
@@ -543,6 +544,8 @@ static func _spawn_unit(state: GameState, province: ProvinceState, item: QueueIt
 		# fase 5a: gli agenti nascono nella provincia (AgentState), non in un esercito
 		if AgentState.is_recruitable_type(unit.type_name):
 			AgentProcessor.spawn_recruit(state, province, unit)
+		elif SteppeHorde.is_unit(unit):
+			SteppeHorde.start(state, province, unit, errors)   # 12/12/2026: Orda della steppa
 		elif PapacyProcessor.kind_of_unit(unit.type_name) != "":
 			# fase 5c: crociata e jihad fanno nascere un esercito crociato
 			PapacyProcessor.spawn_crusade(state, province, unit, item, errors)

@@ -37,6 +37,8 @@ var uprisings := 0
 var last_civil_war := -1
 ## Anno in cui e' cominciato il malcontento dei generali (11/12/2026: preavviso della guerra civile; -1 = nessuno).
 var civil_unrest := -1
+## Orda della steppa (12/12/2026, `SteppeHorde`): ultimo anno della modalita' Orda (0 = non attiva). Salvato «orda_steppa».
+var steppe_horde_until := 0
 var excommunication_year := 0
 var excommunication_leader := 0
 ## Piano del commercio navale dell'IA (ADR-053, `AiTrade`): zone di mare da presidiare con una nave ciascuna e anno in cui
@@ -124,6 +126,8 @@ func to_dict() -> Dictionary:
 		d["ultima_guerra_civile"] = last_civil_war
 	if civil_unrest >= 0:
 		d["malcontento"] = civil_unrest
+	if steppe_horde_until > 0:
+		d["orda_steppa"] = steppe_horde_until
 	if not grudges.is_empty():
 		d["rancori"] = grudges.duplicate()
 	if not ai_campaigns.is_empty():
@@ -154,6 +158,7 @@ static func from_dict(d: Dictionary) -> FactionState:
 	f.uprisings = int(d.get("insurrezioni", 0))
 	f.last_civil_war = int(d.get("ultima_guerra_civile", -1))
 	f.civil_unrest = int(d.get("malcontento", -1))
+	f.steppe_horde_until = int(d.get("orda_steppa", 0))
 	if f.excommunicated:
 		f.excommunication_year = int(d.get("anno_scomunica", 0))
 		f.excommunication_leader = int(d.get("capo_scomunica", 0))

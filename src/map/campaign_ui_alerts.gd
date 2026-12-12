@@ -287,6 +287,17 @@ static func _other(state: GameState, kind: String, e: Dictionary, key: String) -
 			return _w(Lang.t("Disastro"), Lang.t("La Peste Nera"), text, "", "peste_nera", first, ESITO_BAD)
 		GameState.EV_HORDE_ARRIVES:
 			return _w(Lang.t("Notizia"), Lang.t("L'Orda d'Oro"), text, "", "orda", region, ESITO_BAD)
+		GameState.EV_STEPPE_HORDE:
+			# 12/12/2026: la propria Orda o quella di una fazione in guerra con voi (le altre restano nel resoconto)
+			if actor == key:
+				return _w(Lang.t("Corte"), Lang.t("L'Orda è in sella"), text, "", "orda", region, ESITO_GOOD)
+			if state.at_war(key, actor):
+				return _w(Lang.t("Notizia"), Lang.t("%s chiama l'Orda") % CampaignUiText.faction_name(actor), text, "", "orda", region, ESITO_BAD)
+			return {}
+		GameState.EV_STEPPE_HORDE_END:
+			if actor != key:
+				return {}
+			return _w(Lang.t("Corte"), Lang.t("L'Orda si scioglie"), text, "", "orda", "", ESITO_NONE)
 	return {}
 
 

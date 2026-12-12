@@ -20,6 +20,15 @@ func test_impostazioni_dell_utente(t: TestContext) -> void:
 	t.assert_true(is_equal_approx(UserSettings.tilt(), MapProjection.MAX_TILT), "inclinazione entro i limiti")
 	UserSettings.set_value("difficolta", "impossibile")
 	t.assert_eq(UserSettings.difficulty(), "normale", "valore sconosciuto: la predefinita")
+	# ADR-205: schermo intero di norma, la finestra se scelta; un valore sconosciuto torna allo schermo intero
+	t.assert_eq(UserSettings.screen_mode(), "intero", "schermo intero predefinito")
+	UserSettings.set_value("schermo", "finestra")
+	t.assert_true(UserSettings.save())
+	UserSettings.reset()
+	t.assert_eq(UserSettings.screen_mode(), "finestra", "finestra riletta dal file")
+	UserSettings.set_value("schermo", "boh")
+	t.assert_eq(UserSettings.screen_mode(), "intero", "valore sconosciuto: schermo intero")
+	t.assert_eq(int(ProjectSettings.get_setting("display/window/size/mode")), DisplayServer.WINDOW_MODE_FULLSCREEN, "progetto a schermo intero")
 	DirAccess.remove_absolute(UserSettings.path)
 	UserSettings.path = UserSettings.PATH
 	UserSettings.reset()

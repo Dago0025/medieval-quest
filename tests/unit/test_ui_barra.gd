@@ -325,7 +325,7 @@ func test_emblema_dei_potenziamenti(t: TestContext) -> void:
 	t.assert_true(OriginalHud.upgrade_emblem_svg(0, 2).find("#6b5640") != -1, "armatura a 0: bordo di legno scuro")
 	var tex := OriginalHud.upgrade_emblem(2, 3)
 	t.assert_true(tex != null and tex.get_width() == 64, "SVG disegnato a 64x64")
-	t.assert_true(OriginalHud.upgrade_emblem(9, 9) == OriginalHud.upgrade_emblem(4, 4), "livelli oltre il massimo: oro")
+	t.assert_true(OriginalHud.upgrade_emblem(9, 9) == OriginalHud.upgrade_emblem(5, 5), "livelli oltre il massimo: adamante (12/12/2026)")
 
 
 ## «H: comandi e tasti» in piccolo sotto le due carte della barra (richiesta di Federico del 27/11/2026): il clic apre

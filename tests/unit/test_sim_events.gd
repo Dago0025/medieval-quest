@@ -798,17 +798,17 @@ func test_l_orda_arriva_nel_1230_con_la_cavalleria(t: TestContext) -> void:
 	t.assert_true(horde.treasury >= 3000)
 	t.assert_eq(str(found[0]["fazione"]), E.HORDE)
 	t.assert_eq(str(found[0]["provincia"]), "ID_RIBELLE")
-	t.assert_eq(int(found[0]["pile"]), 60, "tre armate complete (09/12/2026)")
+	t.assert_eq(int(found[0]["pile"]), 140, "sette armate complete (12/12/2026)")
 	t.assert_eq(str(found[0]["unita"]), "Chevaliers", "la cavalleria migliore non degli ordini militari")
 	var armies := s.armies_of(E.HORDE)
-	t.assert_eq(armies.size(), 3, "tre armate")
+	t.assert_eq(armies.size(), 7, "sette armate")
 	var men := 0
 	for a in armies:
 		t.assert_eq(a.region, "ID_RIBELLE", "una sola regione d'ingresso: entrano tutte li'")
 		t.assert_eq(a.stacks.size(), s.rules.max_stacks, "armata completa")
 		men += a.men_total()
 	t.assert_eq(men, int(found[0]["uomini"]), "gli uomini creati sono dichiarati")
-	t.assert_eq((found[0]["eserciti"] as Array).size(), 3)
+	t.assert_eq((found[0]["eserciti"] as Array).size(), 7)
 	t.assert_eq(str(s.horde["stato"]), "attiva")
 	t.assert_eq(int(s.horde["arrivo"]), 1230)
 	t.assert_eq(str(s.horde["ingresso"]), "ID_RIBELLE")
@@ -854,6 +854,8 @@ func test_l_orda_invade_piu_province_alla_comparsa(t: TestContext) -> void:
 	var s := E.world()
 	s.year = 1230
 	s.rules.events.horde_entry = PackedStringArray(["ID_DELTA1", "ID_RIBELLE", "ID_EST", "ID_NORD1"])
+	s.rules.events.horde_armies = 3   # la scelta delle regioni con meno armate che ingressi
+	s.rules.events.horde_stacks = 3 * s.rules.max_stacks
 	W.land_army(s, "FN_ALPHA", "ID_NORD1").stacks[0].men = 500
 	var entries := EventProcessor.horde_entries(s, s.rules.events, 3)
 	t.assert_eq(entries.size(), 3)

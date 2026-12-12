@@ -297,6 +297,11 @@ static func kill(state: GameState, c: Character, new_year: int, cause: String, e
 static func _coming_of_age(state: GameState, new_year: int) -> void:
 	var d := state.rules.dynasty
 	for c in state.characters:
+		if c.alive and c.in_regency() and c.age(new_year) >= d.prince_age:
+			c.counters.erase(Character.COUNTER_REGENCY)
+			c.influence = clampi(d.successor_influence, 0, d.max_attribute)
+			_emit(state, GameState.EV_COMING_OF_AGE, c, Lang.t("%s compie %d anni: finisce la reggenza e regna da solo.") % [c.full_name(), c.age(new_year)], {"eta": c.age(new_year), "fine_reggenza": true})
+			continue
 		if not c.alive or c.role == Character.ROLE_LEADER or not c.royal_blood:
 			continue
 		var age := new_year - c.birth_year
@@ -313,8 +318,9 @@ static func _coming_of_age(state: GameState, new_year: int) -> void:
 
 ## Per ogni fazione viva che aveva un capo e non ce l'ha piu': sale al trono l'erede designato se e'
 ## maggiorenne; altrimenti il generale di sangue reale maschio e maggiorenne con piu' comando (poi il piu'
-## anziano), con `contendenti` = altri candidati (rischio di guerra civile, blocco 4b); altrimenti la
-## fazione si estingue (manuale p18). Nessun sorteggio.
+## anziano), con `contendenti` = altri candidati (rischio di guerra civile, blocco 4b); altrimenti, con `[reggenza]`
+## attiva, il minorenne (`_minor_claimant`) sotto reggenza; altrimenti la fazione si estingue (manuale p18).
+## Nessun sorteggio.
 static func _successions(state: GameState, new_year: int) -> void:
 	var d := state.rules.dynasty
 	for f in state.factions:
@@ -343,7 +349,11 @@ static func _successions(state: GameState, new_year: int) -> void:
 			if best == null or _better_claim(state, c, best):
 				best = c
 		if best == null:
-			_extinguish(state, f, predecessor, new_year)
+			var child: Character = _minor_claimant(state, f.id, heir) if d.regency else null
+			if child != null:
+				_crown(state, child, child == heir, 0, predecessor, new_year, true)
+			else:
+				_extinguish(state, f, predecessor, new_year)
 		else:
 			_crown(state, best, false, candidates - 1, predecessor, new_year)
 
@@ -391,6 +401,22 @@ static func _elect_pope(state: GameState, f: FactionState, predecessor: Characte
 	})
 
 
+## Minorenne che sale al trono sotto reggenza (12/12/2026): l'erede designato, altrimenti il maschio vivo di sangue
+## reale piu' anziano della fazione (a parita', id minore); null se non ce n'e'.
+static func _minor_claimant(state: GameState, faction_id: String, heir: Character) -> Character:
+	if heir != null and heir.alive:
+		return heir
+	var best: Character = null
+	for c in state.characters:
+		if not c.alive or c.faction != faction_id or not c.male or not c.royal_blood:
+			continue
+		if c.role != Character.ROLE_HEIR and c.role != Character.ROLE_PRINCE and c.role != Character.ROLE_GENERAL:
+			continue
+		if best == null or c.birth_year < best.birth_year or (c.birth_year == best.birth_year and c.id < best.id):
+			best = c
+	return best
+
+
 ## Vero se `a` ha un diritto migliore di `b`: piu' comando efficace, poi piu' anziano, poi id minore.
 static func _better_claim(state: GameState, a: Character, b: Character) -> bool:
 	var stars_a := a.stars(state.rules, state.campaign)
@@ -415,20 +441,31 @@ static func _last_leader(state: GameState, faction_id: String) -> Character:
 ## Incorona `c`: diventa capo, prende il numerale del suo nome reale (e gli attributi di un re famoso
 ## con lo stesso nome e numerale), l'influenza del successore e l'esercito del predecessore se e' libero.
 ## Se sale l'erede, i fratelli perdono lo stato di principi e diventano generali ordinari (manuale p17).
-static func _crown(state: GameState, c: Character, by_heir: bool, contenders: int, predecessor: Character, new_year: int) -> void:
+static func _crown(state: GameState, c: Character, by_heir: bool, contenders: int, predecessor: Character, new_year: int, regency: bool = false) -> void:
 	var d := state.rules.dynasty
 	c.role = Character.ROLE_LEADER
 	if c.name_index >= 0:
 		c.numeral = state.next_numeral(c.faction, c.name_index)
 		CharacterFactory.apply_famous_king(state, c)
 	c.influence = clampi(d.successor_influence, 0, d.max_attribute)
+	if regency:
+		c.influence = clampi(d.regency_influence, 0, d.max_attribute)
+		c.counters[Character.COUNTER_REGENCY] = 1
+		c.army = 0
 	if c.title != "":
 		release_title(state, c, "perso", false)
 	release_office(state, c, "perso", false)   # il capo non detiene cariche (come i titoli)
 	if predecessor != null:
 		c.region = predecessor.region
-		if c.army == 0 and predecessor.army > 0 and state.army(predecessor.army) != null and state.commander_of(predecessor.army) == null:
+		if not regency and c.army == 0 and predecessor.army > 0 and state.army(predecessor.army) != null and state.commander_of(predecessor.army) == null:
 			c.army = predecessor.army
+	var loyalty_lost := 0
+	if regency and d.regency_loyalty_drop > 0:
+		for o in state.characters:
+			if o.alive and o.faction == c.faction and o != c and o.role == Character.ROLE_GENERAL:
+				var before := o.loyalty
+				o.loyalty = clampi(o.loyalty - d.regency_loyalty_drop, 0, d.max_attribute)
+				loyalty_lost += before - o.loyalty
 	var demoted := 0
 	if by_heir:
 		for o in state.characters:
@@ -443,7 +480,9 @@ static func _crown(state: GameState, c: Character, by_heir: bool, contenders: in
 	var text := Lang.t("%s sale al trono di %s") % [c.full_name(), SimUtil.faction_label(c.faction)]
 	if name_before != "":
 		text += Lang.t(" dopo %s") % name_before
-	if by_heir:
+	if regency:
+		text += Lang.t(" a %d anni: regna sotto reggenza fino ai %d.") % [c.age(new_year), d.prince_age]
+	elif by_heir:
 		text += Lang.t(" (erede).")
 	else:
 		text += Lang.t(" (nessun erede maggiorenne: %d altri contendenti).") % contenders
@@ -453,6 +492,9 @@ static func _crown(state: GameState, c: Character, by_heir: bool, contenders: in
 		"per_eredita": by_heir,
 		"contendenti": contenders,
 		"fratelli_declassati": demoted,
+		"reggenza": regency,
+		"eta": c.age(new_year),
+		"lealta_persa": loyalty_lost,
 	})
 
 

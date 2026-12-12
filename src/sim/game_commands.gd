@@ -196,7 +196,8 @@ static func can_queue_unit(state: GameState, faction_id: String, province_id: St
 	if unit == null:
 		return failure(Lang.t("Unita' sconosciuta: %s") % unit_id)
 	var crusade_kind := PapacyProcessor.kind_of_unit(unit.type_name)
-	if not unit.is_military() and not AgentState.is_recruitable_type(unit.type_name) and crusade_kind == "":
+	var steppe := SteppeHorde.is_unit(unit)   # 12/12/2026: Orda della steppa
+	if not unit.is_military() and not AgentState.is_recruitable_type(unit.type_name) and crusade_kind == "" and not steppe:
 		if unit.type_name == AgentState.PRINCESS:
 			return failure(Lang.t("%s non e' reclutabile: le principesse nascono con la dinastia") % unit.id)
 		return failure(Lang.t("%s non e' reclutabile (non e' una truppa, una nave o un agente)") % unit.id)
@@ -208,6 +209,10 @@ static func can_queue_unit(state: GameState, faction_id: String, province_id: St
 	var free := state.rules.lifts_unit_limits(faction.id, unit)   # gli Auror arruolano ogni truppa e nave (auror.cfg)
 	if not free and not unit.recruitable_by(faction.id):
 		return failure(Lang.t("%s non e' reclutabile da %s") % [unit.id, faction.id])
+	if steppe:
+		var horde_problem := SteppeHorde.launch_problem(state, faction.id)
+		if horde_problem != "":
+			return failure(horde_problem)
 	if crusade_kind != "":
 		# fase 5c: crociata (cattolici non scomunicati, una alla volta) e jihad (musulmani)
 		var launch := PapacyProcessor.launch_problem(state, faction.id, crusade_kind)
@@ -2214,7 +2219,7 @@ static func disband_problem(state: GameState, faction_id: String, army: Army) ->
 ## riaddestramento dell'esercito sono annullati e rimborsati (gli indici delle pile cambiano). Esito: "pile" e "uomini"
 ## congedati, "mantenimento" (denari l'anno risparmiati), "rimosso" (vero se l'esercito e' sparito), "mercenari"
 ## (compagnie di mercenari nate dal congedo).
-static func disband_stacks(state: GameState, faction_id: String, army_id: int, indices: PackedInt32Array) -> Dictionary:
+static func disband_stacks(state: GameState, faction_id: String, army_id: int, indices: PackedInt32Array, as_mercenaries: bool = true) -> Dictionary:
 	var army := state.army(army_id)
 	var problem := disband_problem(state, faction_id, army)
 	if problem != "":
@@ -2238,7 +2243,8 @@ static func disband_stacks(state: GameState, faction_id: String, army_id: int, i
 	var men := 0
 	for st in gone:
 		men += st.men
-	var companies := 0 if army.is_fleet else MercenaryProcessor.add_disbanded(state, army.region, gone)
+	# 12/12/2026: il rinnovo delle truppe dell'IA (AiEconomy.plan_renewal) congeda senza creare compagnie di mercenari
+	var companies := 0 if army.is_fleet or not as_mercenaries else MercenaryProcessor.add_disbanded(state, army.region, gone)
 	var removed := army.stacks.is_empty()
 	if removed:
 		for c in state.characters_in(army.id):

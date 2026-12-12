@@ -31,6 +31,8 @@ static func plural_name(unit_id: String) -> String:
 	var own := AurorUnits.text(unit_id, "nome")   # ADR-074: unita' esclusive degli Auror, testi in data/unita_auror.cfg
 	if own == "":
 		own = CultureUnits.text(unit_id, "nome")   # ADR-116: unita' delle fazioni nuove
+	if own == "":
+		own = SteppeHorde.text(unit_id, "nome")   # 12/12/2026: Orda della steppa
 	if own != "":
 		return own
 	var it := _italian_name("nomi", unit_id)
@@ -43,6 +45,8 @@ static func singular_name(unit_id: String) -> String:
 	var own := AurorUnits.text(unit_id, "singolare")
 	if own == "":
 		own = CultureUnits.text(unit_id, "singolare")   # ADR-116: unita' delle fazioni nuove
+	if own == "":
+		own = SteppeHorde.text(unit_id, "singolare")
 	if own != "":
 		return own
 	var it := _italian_name("singolari", unit_id)
@@ -72,6 +76,8 @@ static func description(unit_id: String) -> String:
 	var own := AurorUnits.text(unit_id, "descrizione")
 	if own == "":
 		own = CultureUnits.text(unit_id, "descrizione")   # ADR-116: unita' delle fazioni nuove
+	if own == "":
+		own = SteppeHorde.text(unit_id, "descrizione")
 	if own != "":
 		return own
 	var it := ItalianTexts.text("descrizioni_unita", unit_id)   # testi propri (data/testi/<lingua>), 18/11/2026

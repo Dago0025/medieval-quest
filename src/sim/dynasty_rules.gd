@@ -35,6 +35,11 @@ var princess_retire_age := 32
 # --- successione e valori iniziali ---
 var inherit_spread := 3            ## PROVVISORIA: attributi del figlio entro +-3 da quelli del padre
 var successor_influence := 2       ## PROVVISORIA
+## Reggenza (12/12/2026, richiesta di Federico): senza maggiorenni di sangue reale sale il figlio minorenne invece
+## dell'estinzione; fino a `eta_principe` ha `regency_influence` e non comanda eserciti; i generali perdono lealta'.
+var regency := true
+var regency_influence := 0
+var regency_loyalty_drop := 1
 var start_influence := 5           ## PROVVISORIA
 var start_age_min := 30            ## PROVVISORIA: eta' del capo iniziale
 var start_age_max := 45
@@ -101,6 +106,9 @@ static func load_file(path: String = DEFAULT_PATH, auror_path: String = AUROR_PA
 	r.princess_retire_age = _int(cfg, "maggiore_eta", "eta_ritiro_principessa", r.princess_retire_age)
 	r.inherit_spread = _int(cfg, "successione", "scarto_attributi", r.inherit_spread)
 	r.successor_influence = _int(cfg, "successione", "influenza_successore", r.successor_influence)
+	r.regency = _int(cfg, "reggenza", "attiva", 1 if r.regency else 0) != 0
+	r.regency_influence = _int(cfg, "reggenza", "influenza", r.regency_influence)
+	r.regency_loyalty_drop = _int(cfg, "reggenza", "calo_lealta", r.regency_loyalty_drop)
 	r.start_influence = _int(cfg, "iniziali", "influenza_capo", r.start_influence)
 	r.start_age_min = _int(cfg, "iniziali", "eta_capo_min", r.start_age_min)
 	r.start_age_max = _int(cfg, "iniziali", "eta_capo_max", r.start_age_max)
@@ -285,6 +293,9 @@ func to_dict() -> Dictionary:
 		"princess_retire_age": princess_retire_age,
 		"inherit_spread": inherit_spread,
 		"successor_influence": successor_influence,
+		"regency": regency,
+		"regency_influence": regency_influence,
+		"regency_loyalty_drop": regency_loyalty_drop,
 		"start_influence": start_influence,
 		"start_age_min": start_age_min,
 		"start_age_max": start_age_max,

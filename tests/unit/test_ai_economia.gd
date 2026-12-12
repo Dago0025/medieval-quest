@@ -46,7 +46,10 @@ func test_costruisce_entro_la_riserva(t: TestContext) -> void:
 	var start := s.faction(W.A).treasury
 	AiEconomy.plan_buildings(plan)
 	t.assert_true(W.queued_buildings(s, W.A) > 0, "qualcosa in costruzione")
-	t.assert_true(W.queued_buildings(s, W.A) <= plan.rules.build_max_per_year, "al massimo max_per_anno")
+	var limit := maxi(plan.rules.build_max_per_year, ceili(plan.rules.build_per_province * float(plan.provinces.size())))
+	if AiEconomy.is_rich(plan):
+		limit = maxi(limit, plan.provinces.size())
+	t.assert_true(W.queued_buildings(s, W.A) <= limit, "al massimo il tetto dell'anno")
 	t.assert_true(s.faction(W.A).treasury >= plan.reserve, "la riserva (%d) non si tocca: tesoro %d" % [plan.reserve, s.faction(W.A).treasury])
 	var spent := start - s.faction(W.A).treasury
 	var share := float(start - plan.reserve) * plan.num("quota_costruzioni")

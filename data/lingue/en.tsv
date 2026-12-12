@@ -72,6 +72,8 @@
  Spia province ed eserciti, fomenta il malcontento, sabota edifici e apre le porte dei castelli assediati; nelle province proprie cattura gli agenti nemici.	 Spies on provinces and armies, stirs up unrest, sabotages buildings and opens the gates of besieged castles; in your own provinces it catches enemy agents.
  Trascina un tuo esercito sul castello per barricarlo.	 Drag one of your armies onto the castle to withdraw into it.
  Uccide personaggi e agenti nemici.	 Kills enemy characters and agents.
+ a %d anni, sotto reggenza	 aged %d, under a regency
+ a %d anni: regna sotto reggenza fino ai %d.	 aged %d: rules under a regency until %d.
  a %s	 at %s
  attaccando a %s	 by attacking %s
  con %d province	 with %d provinces
@@ -142,6 +144,7 @@
 %d flotte attaccano la flotta %s (%s).	%d fleets attack the fleet %s (%s).
 %d guerre aperte	%d open wars
 %d l'anno	%d a year
+%d navi	%d ships
 %d navi perdute	%d ships lost
 %d non possono (castello pieno o ordine non valido)	%d cannot (castle full or invalid order)
 %d pile dell'esercito %d di %s tornano all'organico pieno a %s (%d uomini, %d denari).	%d units of army %d of %s return to full strength at %s (%d men, %d denarii).
@@ -228,9 +231,12 @@
 %s attaccherà a fine anno %s, qui in %s.	%s will attack %s at year end, here in %s.
 %s cattura %s a %s.	%s captures %s at %s.
 %s cattura l'agente %d (%s) di %s a %s (%s).	%s captures agent %d (%s) of %s at %s (%s).
+%s chiama l'Orda	%s calls the Horde
+%s chiama l'Orda a %s: %d pile di cavalieri in sella. Fino al %d la cavalleria e' piu' forte e meno cara, gli edifici piu' cari e lenti.	%s calls the Horde in %s: %d units of horsemen in the saddle. Until %d cavalry is stronger and cheaper, buildings dearer and slower.
 %s chiede %d denari di riscatto per %s.	%s demands %d denarii of ransom for %s.
 %s comanda gia' l'esercito %d	%s already commands army %d
 %s compie %d anni ed %s.	%s turns %d and %s.
+%s compie %d anni: finisce la reggenza e regna da solo.	%s turns %d: the regency ends and he rules alone.
 %s con %s	%s with %s
 %s conquista %s (era di %s).	%s conquers %s (it belonged to %s).
 %s conquista %s.	%s conquers %s.
@@ -288,6 +294,8 @@
 %s guadagna una stella di comando%s (ora %s).	%s gains a command star%s (now %s).
 %s guida ora %s.	%s now leads %s.
 %s ha gia' il livello massimo	%s is already at the maximum level
+%s ha gia' un'Orda attiva (fino al %d)	%s already has an active Horde (until %d)
+%s ha gia' un'Orda in coda a %s	%s already has a Horde queued in %s
 %s ha gia' una crociata attiva (esercito %d)	%s already has an active crusade (army %d)
 %s ha gia' una crociata in coda a %s	%s already has a queued crusade at %s
 %s insegue %s (%s): la raggiunge in circa %d anni, se resta a portata.	%s is chasing %s (%s): it will catch it in about %d years, if it stays within reach.
@@ -473,6 +481,7 @@
 1 distrutta	1 destroyed
 1 esercito	1 army
 1 guerra aperta	1 open war
+1 nave	1 ship
 1 porto raggiunto	1 port reached
 1 provincia	1 province
 1 senza incarico	1 without a post
@@ -493,6 +502,7 @@
 ; %d unità svuotate e sciolte	; %d emptied units disbanded
 ; il capo immortale non lascia il trono	; the immortal ruler never leaves the throne
 ; riaddestramento annullato, %d denari restituiti	; retraining cancelled, %d denarii refunded
+; senza maggiorenni regna un minore sotto reggenza	; with no adult heir a minor rules under a regency
 A chi possiede la provincia	For the owner of the province
 A corte, %s	At court, %s
 A fine anno l'esercito assalta il castello invece di attendere.	At year end the army assaults the castle instead of waiting.
@@ -569,6 +579,7 @@ Annullato: rimborsati %d denari.	Cancelled: %d denarii refunded.
 Apre %s sulla scheda Governo, dove si concede la carica.	Opens %s on the Government tab, where the office is granted.
 Apre la finestra della provincia	Opens the province window
 Apre la pergamena informativa (doppio clic sulla pedina o clic destro sulla provincia)	Opens the information scroll (double-click the piece or right-click the province)
+Apri la barra dei pulsanti (militare, alleanze, economia, agenti, famiglia, regnanti, notifiche, menu)	Open the button bar (military, alliances, economy, agents, family, rulers, notifications, menu)
 Apri le porte del castello di %s	Open the castle gates of %s
 Armate viste	Armies seen
 Armatura	Armour
@@ -695,6 +706,7 @@ Chiudi (Esc)	Close (Esc)
 Chiudi (F1)	Close (F1)
 Chiudi (H o Esc)	Close (H or Esc)
 Chiudi (Q)	Close (Q)
+Chiudi la barra dei pulsanti	Close the button bar
 Ci si barrica solo nel castello di una provincia propria	You can withdraw into the castle of one of your own provinces only
 Cina	China
 Classifica	Standings
@@ -1091,6 +1103,7 @@ In costruzione:	Under construction:
 In costruzione: mancano %s.	Under construction: %s to go.
 In età da marito fra %d anni	Marriageable in %d years
 In età da marito fra 1 anno	Marriageable in 1 year
+In finestra	Windowed
 In guerra	At war
 In guerra con	At war with
 In guerra con te	At war with you
@@ -1137,6 +1150,10 @@ L'Orda d'Oro %s: %d province passano ai ribelli	The Golden Horde %s: %d province
 L'Orda d'Oro arriva con %d armate (%d uomini) e invade %s.	The Golden Horde arrives with %d armies (%d men) and invades %s.
 L'Orda d'Oro arriva a %s con %d pile (%d uomini).	The Golden Horde arrives in %s with %d units (%d men).
 L'Orda d'Oro scompare (%s): %d province passano ai ribelli.	The Golden Horde vanishes (%s): %d provinces pass to the rebels.
+L'Orda di %s si scioglie: i clan tornano ai pascoli.	The Horde of %s disbands: the clans return to their pastures.
+L'Orda e' solo dei popoli delle steppe: %s non lo e'	The Horde belongs to the steppe peoples only: %s is not one
+L'Orda si scioglie	The Horde disbands
+L'Orda è in sella	The Horde rides
 L'agente %d (%s) di %s %s da %s a %s.	Agent %d (%s) of %s %s from %s to %s.
 L'agente %d (%s) di %s si ferma a %s: nessun percorso porta piu' a %s.	Agent %d (%s) of %s stops at %s: no route leads to %s any more.
 L'agente %d aspetta la risposta a una proposta e non ha altre missioni	Agent %d is waiting for the reply to a proposal and has no other missions
@@ -1495,6 +1512,10 @@ Opzione non valida	Invalid option
 Opzioni della mappa	Map options
 Opzioni della mappa: confini, tinta, prospettiva	Map options: borders, tint, perspective
 Ora è il %d · %s	It is now %d · %s
+Orda	Horde
+Orda già attiva	Horde already active
+Orda già in coda	Horde already queued
+Orda: alla fine della coda nasce un'armata di cavalieri e per %d anni la cavalleria è più forte (+%d%%) e costa meno, mentre gli edifici costano di più e richiedono più anni. Una alla volta.	Horde: at the end of the queue an army of horsemen is born, and for %d years cavalry is stronger (+%d%%) and cheaper, while buildings cost more and take longer. One at a time.
 Ordina per %s	Sort by %s
 Ordine non possibile.	Order not possible.
 Ortodossa	Orthodox
@@ -1726,6 +1747,7 @@ Scelta sconosciuta: %s	Unknown choice: %s
 Scheda	Sheet
 Scheda del personaggio	Character sheet
 Scheda dell'unità che guida	Sheet of the unit they lead
+Schermo intero	Full screen
 Sciamano	Shaman
 Scomunica	Excommunication
 Scomunica revocata	Excommunication lifted
@@ -1787,6 +1809,8 @@ Sortita della guarnigione	Sally by the garrison
 Sotto %d di lealtà, a ogni fine anno la provincia può ribellarsi: %s di probabilità per ogni punto sotto %d, al massimo %s.	Below %d loyalty the province may revolt at every year end: %s chance for each point below %d, at most %s.
 Sotto 100 la provincia rischia la rivolta.	Below 100 the province risks revolt.
 Sotto assedio	Under siege
+Sotto reggenza: maggiorenne fra %d anni	Under a regency: of age in %d years
+Sotto reggenza: maggiorenne fra 1 anno	Under a regency: of age in 1 year
 Spese dell'anno scorso	Expenses last year
 Spese di quest'anno finora	Expenses so far this year
 Spese di quest'anno finora: %s	Expenses so far this year: %s
@@ -1974,6 +1998,7 @@ Vincono	Won by
 Vinte	Won
 Vinte · perse	Won · lost
 Vista dall'alto.	Top-down view.
+Visualizzazione	Display
 Vittoria	Victory
 Vittoria per dominio	Victory by domination
 Vittoria per dominio nell'anno %d: scegli se continuare a giocare	Domination victory in the year %d: choose whether to keep playing
@@ -2024,6 +2049,7 @@ a %s	to %s
 a corte	at court
 acume	acumen
 acume %d · terrore %d	acumen %d · dread %d
+adamante	adamant
 agente	agent
 alleanza	alliance
 altre religioni	other religions
@@ -2429,6 +2455,8 @@ un figlio maschio	a son
 un generale	a general
 un matrimonio	a marriage
 un personaggio	a character
+un'Orda attiva	an active Horde
+un'Orda in coda	a Horde queued
 un'alleanza	an alliance
 una	one
 una figlia	a daughter

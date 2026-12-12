@@ -82,6 +82,8 @@ func test_unita_ed_edifici_della_fazione_modello(t: TestContext) -> void:
 		# ADR-116: truppe proprie; dal modello solo gli agenti (ADR-118: tranne quelli che il Dharma sostituisce)
 		var dharma := Dharma.factions().has(fid)
 		for u in units.agents():
+			if u.id == SteppeHorde.UNIT_ID:
+				continue   # ADR-207: l'Orda e' solo dei popoli della steppa elencati in orda_steppa.cfg, non di chi li ha per modello
 			if dharma and Dharma.removed_agents().has(u.id):
 				t.assert_false(u.factions.has(fid), "%s non recluta %s (Dharma)" % [fid, u.id])
 				continue

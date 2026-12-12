@@ -3304,12 +3304,13 @@ static func _upgrade_mark(tex: Texture2D, mark_size: Vector2) -> TextureRect:
 	return mark
 
 
-## Metalli dei livelli 1-4 (ferro, bronzo, argento, oro): chiaro, medio, scuro, come le icone in assets/icone.
+## Metalli dei livelli 1-5 (ferro, bronzo, argento, oro, adamante degli Auror): chiaro, medio, scuro, come le icone in assets/icone.
 const UPGRADE_METALS := [
 	["#c3c8ce", "#8d949c", "#3d4248"],
 	["#e9a96a", "#b06a34", "#5c3214"],
 	["#ffffff", "#cfd5dd", "#6f7782"],
 	["#fff1a8", "#e0a91e", "#7a5207"],
+	["#e8fbff", "#5ec8f0", "#155a85"],
 ]
 const UPGRADE_NO_METAL := ["#6b5640", "#4a3a2a", "#2a1f15"]   ## bordo dello scudo senza potenziamento dell'armatura
 static var _upgrade_emblems := {}
@@ -3356,7 +3357,7 @@ static func upgrade_emblem_svg(armour: int, weapons: int) -> String:
 static var _upgrade_icons := {}
 
 
-## Icona del potenziamento: `kind` «armatura» (scudo) o «armi» (spada), `level` 1-4 (ferro, bronzo, argento, oro); null a 0.
+## Icona del potenziamento: `kind` «armatura» (scudo) o «armi» (spada), `level` 1-5 (ferro, bronzo, argento, oro, adamante); null a 0.
 static func upgrade_icon(kind: String, level: int) -> Texture2D:
 	if level <= 0:
 		return null

@@ -188,6 +188,7 @@ static func load_units(path: String) -> UnitProdLoader.UnitTable:
 		CultureUnits.append_to(table)       # ADR-116: unita' proprie delle fazioni nuove
 		WorldFactions.add_to_units(table)   # ADR-079: agenti (e navi, se mancano) della fazione modello
 		Dharma.append_units(table)          # il monaco del Dharma al posto dello sciamano
+	SteppeHorde.append_to(table)   # 12/12/2026: Orda della steppa (come la crociata, per i popoli delle steppe)
 	if auror:
 		_add_equivalent_requirements(table)  # tempio del Dharma e santuario pagano -> chiesa del Culto Imperiale
 	return table

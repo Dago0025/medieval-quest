@@ -73,7 +73,7 @@ static func culture_folder(religion: String) -> String:
 	var r := religion.to_upper()
 	if r.contains("DHARMA"):
 		return "Asian"
-	if r.contains("MUSLIM"):
+	if r.contains("MUSLIM") or r.contains("ISLAM"):   # lo startpos dice REL_ISLAMIC
 		return "Muslim"
 	if r.contains("PAGAN"):
 		return "Pagan"
@@ -85,7 +85,7 @@ static func ship_folder(religion: String) -> String:
 	var r := religion.to_upper()
 	if r.contains("DHARMA"):
 		return "Asian"
-	if r.contains("MUSLIM"):
+	if r.contains("MUSLIM") or r.contains("ISLAM"):   # lo startpos dice REL_ISLAMIC
 		return "Muslim"
 	if r.contains("ORTHODOX"):
 		return "Orthodox"
@@ -161,6 +161,14 @@ static func unit_card(campaign: CampaignData, faction_id: String, unit_id: Strin
 	var culture := faction_culture(f) if f != null else ""   # carte d'agente per cultura, come le pedine
 	if f != null and culture != culture_folder(f.religion) and not AssetLibrary.is_remade("campmap/review_panel/Agents/%s/%s.BIF" % [culture, unit_id]):
 		culture = culture_folder(f.religion)   # cultura propria senza quella carta: la carta della religione
+	var agent_full: Texture2D = null
+	if Scenario.auror and faction_id.strip_edges().to_upper() == AurorUnits.faction():
+		agent_full = AssetLibrary.agent_full_card("campmap/review_panel/Agents/Auror/%s.BIF" % unit_id)   # agenti propri degli Auror
+	if agent_full == null:
+		agent_full = AssetLibrary.agent_full_card(AssetLibrary.unit_card_path(unit_id, culture))   # 12/12/2026: agenti a figura intera
+	if agent_full != null:
+		_cache[key] = agent_full
+		return agent_full
 	var source := AssetLibrary.unit_card(unit_id, culture)
 	if source != null and AssetLibrary.is_remade(AssetLibrary.unit_card_path(unit_id, culture)):
 		tex = source   # carta dipinta (ADR-043): non ha i colori chiave dell'originale da ricolorare

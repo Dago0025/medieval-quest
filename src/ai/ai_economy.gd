@@ -7,6 +7,7 @@ extends RefCounted
 ## Cache delle unita' reclutabili in una provincia: chiave (tabella, fazione, provincia, epoca, edifici) -> elenco di UnitType.
 ## Funzione pura della chiave, quindi valida anche tra partite diverse.
 static var _option_cache := {}
+static var _family_cache := {}   ## 12/12/2026: famiglie di edifici che sbloccano truppe (unit_families)
 
 
 ## Ordine di preferenza: punteggio ("score") decrescente, a parita' "k" crescente (deterministico).
@@ -30,6 +31,7 @@ static func plan_taxes(plan: AiPlan) -> void:
 	var max_level := clampi(roundi(plan.num("tassa_max")), 0, state.rules.tax_multipliers.size() - 1)
 	var threshold := pr.revolt_threshold
 	var rich := is_rich(plan)
+	var very_rich := rich and float(plan.faction.treasury) > float(plan.reserve) + 2.0 * plan.rules.rich_years * float(plan.income)
 	for p in plan.provinces:
 		var terms: Dictionary = p.last_loyalty
 		if terms.is_empty():
@@ -50,6 +52,8 @@ static func plan_taxes(plan: AiPlan) -> void:
 					break
 		if rich and level > normal - 1:
 			level -= 1
+			if very_rich and level > normal - 2:
+				level -= 1   # 12/12/2026: con un tesoro enorme la fazione rinuncia a meta' delle tasse (lealta' e crescita)
 		level = clampi(mini(level, max_level), 0, state.rules.tax_multipliers.size() - 1)
 		if level != p.tax_level:
 			plan.record(GameCommands.set_tax(state, plan.id, p.id, level), "tassa %s %d" % [p.id, level])
@@ -72,19 +76,26 @@ static func is_rich(plan: AiPlan) -> bool:
 ## Un edificio con peso zero per il profilo non si costruisce mai (le influenze non lo resuscitano); i bisogni sono il castello
 ## nelle province minacciate o capitali, la felicita' nelle province vicine alla rivolta, la rendita, il commercio nei porti e,
 ## per i profili navali, porto e cantiere. Si spende al massimo `quota_costruzioni` del tesoro oltre la riserva, al massimo
-## `max_per_anno` costruzioni, scegliendo prima il punteggio migliore.
+## `max_per_anno` costruzioni (o `per_provincia` x province, se di piu'), scegliendo prima il punteggio migliore. Una
+## fazione ricca (12/12/2026, Federico: niente oro accumulato senza uso) costruisce in ogni provincia con la coda vuota e
+## si accontenta di `punteggio_min_ricco`.
 static func plan_buildings(plan: AiPlan) -> void:
 	var state := plan.state
 	var budget_scale := float(plan.ctx.diff.get("budget", 1.0))
 	var available := int(float(plan.faction.treasury - plan.reserve) * clampf(plan.num("quota_costruzioni") * budget_scale, 0.0, 1.0))
 	if available <= 0:
 		return
+	var rich := is_rich(plan)
+	var limit := maxi(plan.rules.build_max_per_year, ceili(plan.rules.build_per_province * float(plan.provinces.size())))
+	if rich:
+		limit = maxi(limit, plan.provinces.size())
+	var min_score := minf(plan.rules.build_min_score, plan.rules.build_min_score_rich) if rich else plan.rules.build_min_score
 	var candidates: Array[Dictionary] = []
 	for i in plan.provinces.size():
 		var p := plan.provinces[i]
 		if not p.building_queue.is_empty():
 			continue
-		var option := _best_building(plan, p, available)
+		var option := _best_building(plan, p, available, min_score)
 		if not option.is_empty():
 			option["i"] = i
 			option["k"] = i
@@ -92,7 +103,7 @@ static func plan_buildings(plan: AiPlan) -> void:
 	candidates.sort_custom(before)
 	var built := 0
 	for c in candidates:
-		if built >= plan.rules.build_max_per_year:
+		if built >= limit:
 			break
 		var cost := int(c["costo"])
 		if cost > available:
@@ -105,7 +116,7 @@ static func plan_buildings(plan: AiPlan) -> void:
 
 
 ## Migliore costruzione ammessa di una provincia entro `available` denari: {"famiglia", "costo", "score"} oppure {}.
-static func _best_building(plan: AiPlan, p: ProvinceState, available: int) -> Dictionary:
+static func _best_building(plan: AiPlan, p: ProvinceState, available: int, min_score: float = -1.0) -> Dictionary:
 	var state := plan.state
 	var region := state.campaign.region(p.id)
 	if region == null:
@@ -120,19 +131,50 @@ static func _best_building(plan: AiPlan, p: ProvinceState, available: int) -> Di
 		if price > available:
 			continue
 		var score := building_score(plan, p, region, family, lv)
-		if score >= plan.rules.build_min_score:
+		if score >= (plan.rules.build_min_score if min_score < 0.0 else min_score):
 			scored.append({"famiglia": family.id, "score": score, "k": k, "costo": price})
 	if scored.is_empty():
 		return {}
 	scored.sort_custom(before)
-	var checked := 0
+	# 12/12/2026: si provano tutte (prima solo le 6 migliori: i livelli col punteggio piu' alto erano spesso quelli coi
+	# requisiti mancanti, e le province restavano senza costruzioni mentre il tesoro cresceva senza fine). Un livello bloccato
+	# da un requisito passa `quota_requisiti` del suo punteggio al primo gradino mancante che si puo' costruire.
+	var best: Dictionary = {}
+	var buildable := {}
 	for s in scored:
-		if checked >= 6:
+		var fam := str(s["famiglia"])
+		if not buildable.has(fam):
+			buildable[fam] = bool(GameCommands.can_queue_building(state, plan.id, p.id, fam)["ok"])
+		if bool(buildable[fam]):
+			if best.is_empty() or float(s["score"]) > float(best["score"]):
+				best = s
+			continue
+		if plan.rules.prereq_share <= 0.0:
+			continue
+		var family: BuildingType = state.buildings.get_family(fam)
+		var lv := family.get_level(p.level_of(fam) + 1) if family != null else null
+		if lv == null or lv.requires.is_empty():
+			continue
+		for token in lv.requires[0]:
+			var need := state.buildings.resolve(token)
+			if need == null or p.level_of(need.family) >= need.level:
+				continue
+			var step_family: BuildingType = state.buildings.get_family(need.family)
+			var step := step_family.get_level(p.level_of(need.family) + 1) if step_family != null else null
+			if step == null:
+				continue
+			if not buildable.has(need.family):
+				buildable[need.family] = bool(GameCommands.can_queue_building(state, plan.id, p.id, need.family)["ok"])
+			if not bool(buildable[need.family]):
+				continue
+			var price := state.rules.traits.building_cost(plan.id, step)
+			if price > available:
+				continue
+			var score := float(s["score"]) * plan.rules.prereq_share
+			if best.is_empty() or score > float(best["score"]):
+				best = {"famiglia": need.family, "score": score, "k": int(s["k"]), "costo": price}
 			break
-		checked += 1
-		if bool(GameCommands.can_queue_building(state, plan.id, p.id, str(s["famiglia"]))["ok"]):
-			return s
-	return {}
+	return best
 
 
 ## Punteggio di un livello di edificio per la fazione (0 se il profilo non lo vuole). Estratto per i test.
@@ -168,6 +210,8 @@ static func building_score(plan: AiPlan, p: ProvinceState, region: CampaignData.
 		numerator += r.need_trade * (goods_factor - 1.0)   # PROVVISORIA (ADR-053): il porto apre il commercio marittimo
 	if plan.flag("navale") and region.has_port and (family.id == plan.state.rules.port_family or family.has_type("SHIP_PRODUCER")):
 		numerator += r.need_port
+	if r.need_barracks > 0.0 and unit_families(plan).has(family.id) and recruit_options(plan, p, false).size() < 3:
+		numerator += r.need_barracks   # 12/12/2026: provincia che arruola poco o niente: prima le caserme
 	if numerator <= 0.0:
 		return 0.0
 	var noise := 1.0 + (plan.rng.randf() * 2.0 - 1.0) * r.build_noise
@@ -247,10 +291,16 @@ static func plan_recruitment(plan: AiPlan) -> int:
 	budget = minf(budget, float(plan.faction.treasury) - floor_reserve)
 	var support_room := cap_ratio * float(plan.income) - float(plan.upkeep)
 	# tetto delle pile di terra (PROVVISORIA, ia.cfg): eserciti e reclute gia' in coda
-	var stack_room := plan.rules.stacks_base + roundi(plan.rules.stacks_per_province * float(plan.provinces.size())) - _land_stacks(plan) \
+	var stack_cap := float(plan.rules.stacks_base) + plan.rules.stacks_per_province * float(plan.provinces.size())
+	if is_rich(plan):
+		stack_cap *= plan.rules.rich_stacks_factor   # 12/12/2026: la ricca spende l'eccesso anche in eserciti piu' grandi
+	var stack_room := roundi(stack_cap) - _land_stacks(plan) \
 			+ WorldFactions.extra_stacks(plan.id)   # fazioni del mondo con pile in piu' (l'orda dei Mongoli, 02/12/2026)
 	# prima delle reclute nuove: le pile decimate tornano all'organico pieno (costo dentro lo stesso budget)
 	var spent := plan_retraining(plan, budget)
+	# 12/12/2026: una fazione ricca al tetto delle pile sostituisce le pile piu' deboli con truppe migliori
+	if stack_room <= 0 and is_rich(plan):
+		spent += plan_renewal(plan, budget - float(spent))
 	# fase 8d: nelle province minacciate i mercenari arrivano subito (costano di piu', dentro lo stesso budget)
 	var hired := plan_mercenaries(plan, budget - float(spent), support_room, stack_room)
 	spent += int(hired["costo"])
@@ -283,6 +333,117 @@ static func plan_recruitment(plan: AiPlan) -> int:
 				stack_room -= 1
 			added += 1
 	return spent
+
+
+## Rinnovo (12/12/2026, richiesta di Federico: «che le IA non restino bloccate, continuino a migliorarsi»): una fazione ricca
+## al tetto delle pile congeda ogni anno fino a `rinnovo_per_anno` pile deboli (forza della pila piena) ferme in province
+## proprie al sicuro e mette in coda, nella provincia che la offre e ha posto, la truppa piu' forte che puo' arruolare se
+## e' almeno `rinnovo_margine` piu' forte (provincia senza nemici dentro, non assediata, minaccia vicina non superiore alle
+## proprie forze). Il congedo non crea mercenari. Restano fuori crociate, eserciti in marcia, guardie
+## dei generali, unita' uniche e d'elite e mercenari. Restituisce i denari spesi.
+static func plan_renewal(plan: AiPlan, budget: float) -> int:
+	var state := plan.state
+	if plan.rules.renew_per_year <= 0 or budget <= 0.0:
+		return 0
+	# truppa piu' forte di ogni provincia propria non assediata (le reclute nascono anche lontano dalla pila che sostituiscono)
+	var sources: Array[Dictionary] = []
+	for p in plan.provinces:
+		if state.is_besieged(p.id):
+			continue
+		var top: UnitType = null
+		var top_strength := 0.0
+		for u in recruit_options(plan, p, false):
+			if u.unique or float(state.rules.traits.unit_cost(plan.id, u)) > budget:
+				continue
+			var sv := full_strength(state, plan.id, u)
+			if sv > top_strength:
+				top_strength = sv
+				top = u
+		if top != null:
+			sources.append({"provincia": p.id, "unita": top, "forza": top_strength})
+	if sources.is_empty():
+		return 0
+	sources.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["forza"]) > float(b["forza"]))
+	var best_strength := float(sources[0]["forza"])
+	var candidates: Array[Dictionary] = []
+	var k := 0
+	for item in plan.ctx.land_armies_of(plan.id):
+		var a: Army = item
+		if a.is_crusade() or not a.path.is_empty() or state.is_besieged(a.region):
+			continue
+		var p := state.province(a.region)
+		var threat: Dictionary = plan.threat.get(a.region, {})
+		if p == null or p.owner != plan.id or float(threat.get("qui", 0.0)) > 0.0 or bool(threat.get("assedio", false)) \
+				or float(threat.get("nemica", 0.0)) > float(threat.get("propria", 0.0)):
+			continue   # nemici nella provincia, assedio o minaccia piu' forte delle forze vicine: qui non si congeda
+		for st in a.stacks:
+			var u := state.units.get_unit(st.unit_id)
+			if u == null or u.unique or u.elite or u.is_ship() or st.mercenary:
+				continue
+			if GeneralUnits.general_of(state, a, st) != null:
+				continue   # la guardia di un generale e' lui: non si congeda
+			var mine := full_strength(state, plan.id, u)
+			if best_strength < mine * (1.0 + plan.rules.renew_margin):
+				continue
+			candidates.append({"army": a.id, "pila": st, "forza": mine, "score": best_strength - mine, "k": k})
+			k += 1
+	candidates.sort_custom(before)
+	var spent := 0
+	var done := 0
+	for c in candidates:
+		if done >= plan.rules.renew_per_year:
+			break
+		# la provincia con la truppa piu' forte che ha ancora posto in coda e la paga
+		var source: Dictionary = {}
+		for src in sources:
+			var sp := state.province(str(src["provincia"]))
+			var cost_try := state.rules.traits.unit_cost(plan.id, src["unita"])
+			if sp.unit_queue.size() >= plan.rules.recruit_queue_max or float(spent + cost_try) > budget:
+				continue
+			if float(src["forza"]) < float(c["forza"]) * (1.0 + plan.rules.renew_margin):
+				break
+			source = src
+			break
+		if source.is_empty():
+			continue
+		var unit: UnitType = source["unita"]
+		var province := state.province(str(source["provincia"]))
+		var army := state.army(int(c["army"]))
+		if army == null:
+			continue
+		var index := army.stacks.find(c["pila"])
+		if index < 0:
+			continue
+		if not bool(GameCommands.can_queue_unit(state, plan.id, province.id, unit.id)["ok"]):
+			continue
+		if not plan.record(GameCommands.disband_stacks(state, plan.id, army.id, PackedInt32Array([index]), false), "rinnovo: congedo %s" % str((c["pila"] as UnitStack).unit_id)):
+			continue
+		if plan.record(GameCommands.queue_unit(state, plan.id, province.id, unit.id), "rinnovo: recluta %s %s" % [province.id, unit.id]):
+			spent += state.rules.traits.unit_cost(plan.id, unit)
+		done += 1
+	return spent
+
+
+## Famiglie di edifici richieste da almeno una truppa di terra della fazione (caserme, scuderie, botteghe d'armi...).
+static func unit_families(plan: AiPlan) -> Dictionary:
+	var state := plan.state
+	var key := "%d|%d|%s" % [state.units.get_instance_id(), state.buildings.get_instance_id(), plan.id]
+	if _family_cache.has(key):
+		return _family_cache[key]
+	var out := {}
+	for u in state.units.land_for(plan.id):
+		for group in u.requires:
+			for token in group:
+				var lv := state.buildings.resolve(token)
+				if lv != null:
+					out[lv.family] = true
+	_family_cache[key] = out
+	return out
+
+
+## Forza di una pila piena dell'unita' per la fazione (tratti compresi), come nelle battaglie.
+static func full_strength(state: GameState, faction_id: String, u: UnitType) -> float:
+	return Combat.stack_strength(state, UnitStack.new(u.id, u.men, 0)) * state.rules.traits.strength_factor(faction_id, u)
 
 
 ## Mercenari (PROVVISORIO, `[mercenari]` di ia.cfg): nelle province proprie minacciate da forze nemiche (le piu' minacciate prima)

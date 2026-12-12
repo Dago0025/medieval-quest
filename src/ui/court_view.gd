@@ -606,6 +606,8 @@ static func dynasty_page(state: GameState, family: Dictionary, body_h: float, ac
 	var rule_text := Lang.t("l'erede è il principe più anziano")
 	if bool(family["immortale"]):
 		rule_text += Lang.t("; il capo immortale non lascia il trono")
+	elif state.rules.dynasty.regency:
+		rule_text += Lang.t("; senza maggiorenni regna un minore sotto reggenza")
 	head.add_child(label(rule_text, 13, INK_SOFT))
 	var king: Character = family["capo"]
 	if king != null:
@@ -668,6 +670,9 @@ static func leader_card(state: GameState, king: Character, family: Dictionary, a
 	if bool(family["immortale"]):
 		parts.append(Lang.t("Immortale"))
 	parts.append(Lang.t("%d anni") % king.age(state.year))
+	var regency := int(family.get("reggenza", -1))
+	if regency >= 0:
+		parts.append(Lang.t("Sotto reggenza: maggiorenne fra 1 anno") if regency <= 1 else Lang.t("Sotto reggenza: maggiorenne fra %d anni") % regency)
 	parts.append(Lang.t("%d figli, %d figlie") % [int(family["figli"]), int(family["figlie"])])
 	col.add_child(label(" · ".join(parts), 14, Color("ead9b0")))
 	var wedding: Dictionary = family["nozze"]

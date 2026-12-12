@@ -56,8 +56,8 @@ var black_death_max_years := 12      ## PROVVISORIA: durata massima del contagio
 var horde_faction := "FN_GOLDEN_HORDE"
 var horde_year := 1230               ## catalogo (MTW Eras, Media)
 var horde_entry := PackedStringArray(["ID_KHAZAR", "ID_VOLGA_BULGARIA", "ID_LESSER_KHAZAR"])   ## PROVVISORIA: ingresso a est
-var horde_stacks := 60               ## pile all'arrivo (09/12/2026, Federico: 8 erano ridicole; almeno 3 armate complete)
-var horde_armies := 3                ## armate in cui si divide l'Orda: ognuna entra in una regione d'ingresso diversa
+var horde_stacks := 140              ## pile all'arrivo (09/12/2026, Federico: 8 erano ridicole; almeno 3 armate complete)
+var horde_armies := 7                ## armate in cui si divide l'Orda: ognuna entra in una regione d'ingresso diversa
 var horde_years := 15                ## PROVVISORIA: anni senza conquiste dopo i quali l'Orda si scioglie
 var horde_treasury := 3000           ## PROVVISORIA: tesoro alla comparsa
 

@@ -39,6 +39,7 @@ var _traits: FactionTraits
 var _difficulty_new: OptionButton
 var _difficulty_note: Label
 var _difficulty_settings: OptionButton
+var _screen_settings: OptionButton   ## ADR-205: schermo intero / in finestra
 var _tilt_slider: HSlider
 var _tilt_label: Label
 var _music_slider: HSlider
@@ -53,6 +54,7 @@ var _version_label: Label
 
 func _ready() -> void:
 	Lang.apply_saved()   # lingua scelta nelle sessioni precedenti (ADR-066)
+	UserSettings.apply_screen_mode()   # ADR-205: schermo intero di norma, la finestra se scelta nelle Impostazioni
 	Scenario.begin_session()   # ADR-068: si parte dallo scenario storico; la modalita' Auror col triplo clic sul logo
 	UiTheme.install()
 	var back := TextureRect.new()
@@ -502,6 +504,12 @@ func _build_settings_page() -> Control:
 	grid.add_child(_label(Lang.t("Difficoltà dell'IA")))
 	_difficulty_settings = _difficulty_button()
 	grid.add_child(_difficulty_settings)
+	grid.add_child(_label(Lang.t("Visualizzazione")))
+	_screen_settings = OptionButton.new()
+	for m in UserSettings.SCREEN_MODES:
+		_screen_settings.add_item(Lang.t(str(UserSettings.SCREEN_MODE_NAMES[m])))
+	_screen_settings.select(UserSettings.SCREEN_MODES.find(UserSettings.screen_mode()))
+	grid.add_child(_screen_settings)
 	grid.add_child(_label(Lang.t("Inclinazione della plancia")))
 	var tilt_row := HBoxContainer.new()
 	_tilt_slider = _slider(MapProjection.MIN_TILT, MapProjection.MAX_TILT, 0.1)
@@ -599,6 +607,7 @@ func _show_page(page: Control) -> void:
 		_continue_button.disabled = SaveGame.list_summaries().is_empty()
 	elif page == _settings_page:
 		_difficulty_settings.select(UserSettings.DIFFICULTIES.find(UserSettings.difficulty()))
+		_screen_settings.select(UserSettings.SCREEN_MODES.find(UserSettings.screen_mode()))
 		_tilt_slider.value = UserSettings.tilt()
 		_tilt_slider.value_changed.emit(_tilt_slider.value)
 		_music_slider.value = float(UserSettings.get_value("volume_musica"))
@@ -810,8 +819,10 @@ func _on_settings_save() -> void:
 	UserSettings.set_value("volume_musica", _music_slider.value)
 	UserSettings.set_value("volume_effetti", _effects_slider.value)
 	UserSettings.set_value("aggiornamenti", _updates_check.button_pressed)
+	UserSettings.set_value("schermo", UserSettings.SCREEN_MODES[maxi(0, _screen_settings.selected)])
 	_message.text = Lang.t("Impostazioni salvate.") if UserSettings.save() else Lang.t("Impostazioni non salvate (file non scrivibile).")
 	GameAudio.apply_volumes()
+	UserSettings.apply_screen_mode()   # ADR-205: subito, senza riavviare
 	_show_page(_home)
 
 

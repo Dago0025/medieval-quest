@@ -238,6 +238,27 @@ static func unit_full_card(unit_id: String) -> Texture2D:
 	return tex
 
 
+## Agenti a figura intera (Federico, 12/12/2026): come le card delle unita', una per carta d'agente e cultura. Dal percorso
+## della carta mostrata (campmap/review_panel/Agents[/<cultura>]/<nome>.BIF, scelto da `unit_card_path` con la cultura)
+## si passa a assets/rifatti/card_intere/agents[/<cultura>]/<nome>.webp (384x569, tools/prepara_card_agenti.py); null se
+## manca, e resta la carta ritagliata. Gli Auror in modalita' Auror hanno i propri (agents/auror/<nome>.webp: spia,
+## assassino, emissario; PieceArt.unit_card li cerca per primi), il Cappellano e' in units/aurorchaplain.webp.
+const FULL_AGENT_DIR := "res://assets/rifatti/card_intere/agents/"
+
+
+static func agent_full_card(card_path: String) -> Texture2D:
+	var key := _key(card_path)
+	if not key.begins_with("campmap/review_panel/agents/"):
+		return null
+	var path := FULL_AGENT_DIR + key.trim_prefix("campmap/review_panel/agents/").get_basename() + ".webp"
+	if not ResourceLoader.exists(path):
+		return null
+	var tex := load(path) as Texture2D
+	if tex != null:
+		tex.set_meta("carta_intera", true)
+	return tex
+
+
 ## Edifici a immagine piena (Federico, 07/12/2026): quadrati, fondo dipinto avorio, senza ritaglio, come le card intere
 ## delle unita'. Per ogni icona rifatta campmap/review_panel/buildings/<cartella>/<nome>.BIF c'e', se preparata da
 ## tools/prepara_edifici_pieni.py, assets/rifatti/card_intere/buildings/<cartella>/<nome>.webp (512x512): `texture` la

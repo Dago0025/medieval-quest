@@ -436,6 +436,8 @@ static func _format_event_raw(state: GameState, e: Dictionary) -> String:
 	var kind := str(e.get("tipo", ""))
 	if kind == GameState.EV_PRISONERS:
 		return str(e.get("testo", ""))   # ADR-073: testo gia' composto da PrisonerProcessor
+	if kind == GameState.EV_STEPPE_HORDE or kind == GameState.EV_STEPPE_HORDE_END:
+		return str(e.get("testo", ""))   # 12/12/2026: Orda della steppa, testo composto da SteppeHorde
 	if kind == GameState.EV_AMERICAS_CONTACT:
 		# ADR-114: arrivo degli europei nelle Americhe
 		return Lang.t("Primo approdo straniero nelle Americhe: %s a %s. Da ora i popoli del Nuovo Mondo conoscono il cavallo.") % [
@@ -930,7 +932,7 @@ static func phase6_sections() -> Array[Dictionary]:
 	var defs := [
 		[Lang.t("Eventi e storia"), [
 			"EV_HISTORICAL", "EV_AMERICAS_CONTACT", "EV_FLOOD", "EV_FAMINE", "EV_QUAKE", "EV_STORM", "EV_PLAGUE", "EV_BLACK_DEATH", "EV_HORDE_ARRIVES",
-			"EV_HORDE_GONE", "EV_VICTORY", "EV_DEFEAT", "EV_CAMPAIGN_END"]],
+			"EV_HORDE_GONE", "EV_STEPPE_HORDE", "EV_STEPPE_HORDE_END", "EV_VICTORY", "EV_DEFEAT", "EV_CAMPAIGN_END"]],
 	]
 	return _sections_from(defs)
 
@@ -997,7 +999,7 @@ static func world_news_kinds() -> PackedStringArray:
 static func always_reported_kinds() -> PackedStringArray:
 	return PackedStringArray([
 		event_kind("EV_FACTION_DESTROYED"), event_kind("EV_FACTION_EXTINCT"), event_kind("EV_FACTION_REEMERGED"), event_kind("EV_PAPACY_REEMERGED"),
-		event_kind("EV_HISTORICAL"), event_kind("EV_AMERICAS_CONTACT"), event_kind("EV_BLACK_DEATH"), event_kind("EV_HORDE_ARRIVES"), event_kind("EV_HORDE_GONE"),
+		event_kind("EV_HISTORICAL"), event_kind("EV_AMERICAS_CONTACT"), event_kind("EV_BLACK_DEATH"), event_kind("EV_HORDE_ARRIVES"), event_kind("EV_HORDE_GONE"), event_kind("EV_STEPPE_HORDE"),
 		event_kind("EV_VICTORY"), event_kind("EV_DEFEAT"), event_kind("EV_CAMPAIGN_END")])
 
 
@@ -2399,6 +2401,8 @@ static func _format_phase4(state: GameState, kind: String, e: Dictionary) -> Str
 		if who == "":
 			return fallback_text
 		var age := int_of(e.get("eta"))
+		if bool(e.get("fine_reggenza", false)):
+			return Lang.t("%s compie %d anni: finisce la reggenza e regna da solo.") % [who, age]
 		var status := Lang.t("è maggiorenne")
 		if role == Character.ROLE_PRINCESS:
 			status = Lang.t("è in età da marito")
@@ -2431,7 +2435,9 @@ static func _format_phase4(state: GameState, kind: String, e: Dictionary) -> Str
 		if before != "":
 			text += Lang.t(" dopo %s") % before
 		var by_heir: Variant = e.get("per_eredita")
-		if typeof(by_heir) == TYPE_BOOL:
+		if bool(e.get("reggenza", false)):
+			text += Lang.t(" a %d anni, sotto reggenza") % int_of(e.get("eta"))
+		elif typeof(by_heir) == TYPE_BOOL:
 			if bool(by_heir):
 				text += Lang.t(" (erede)")
 			else:

@@ -20,6 +20,40 @@ static func plan(data: AiPlan) -> void:
 	var kind := kind_of(data)
 	if kind != "":
 		_launch(data, kind)
+	plan_horde(data)
+
+
+## Orda della steppa (12/12/2026, parita' col giocatore, ADR-015): un popolo delle steppe in guerra o con un profilo
+## aggressivo la chiama con probabilita' `prob_ia` l'anno, se il tesoro oltre la riserva vale `tesoro_ia` volte il costo.
+## Una alla volta (`SteppeHorde.launch_problem`).
+static func plan_horde(data: AiPlan) -> void:
+	var state := data.state
+	if not SteppeHorde.is_steppe(data.id) or SteppeHorde.launch_problem(state, data.id) != "":
+		return
+	if data.profile == AiProfiles.DESPERATE or data.profile == AiProfiles.POVERTY:
+		return
+	var at_war := false
+	for f in state.factions:
+		if f.alive and f.id != data.id and f.id != GameState.REBEL and state.at_war(data.id, f.id):
+			at_war = true
+			break
+	if not at_war and not data.rules.aggressive_profiles.has(AiProfiles.base(data.ctx, data.id)):
+		return
+	if data.rng.randf() >= float(SteppeHorde.value("prob_ia", 0.35)):
+		return
+	var unit := state.units.get_unit(SteppeHorde.UNIT_ID)
+	if unit == null:
+		return
+	var cost := state.rules.traits.unit_cost(data.id, unit)
+	if float(data.faction.treasury - data.reserve) < float(SteppeHorde.value("tesoro_ia", 1.5)) * float(cost):
+		return
+	for p in data.provinces:
+		if p.unit_queue.size() >= data.rules.recruit_queue_max:
+			continue
+		if not bool(GameCommands.can_queue_unit(state, data.id, p.id, unit.id)["ok"]):
+			continue
+		data.record(GameCommands.queue_unit(state, data.id, p.id, unit.id), "orda %s" % p.id)
+		return
 
 
 ## Genere di crociata che il profilo bandisce: KIND_CRUSADE, KIND_JIHAD o "".

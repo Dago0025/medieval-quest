@@ -10,13 +10,14 @@ extends RefCounted
 ## Effetto negli scontri: ogni livello di armi conta come un punto di attacco e ogni livello di armatura come un punto di
 ## armatura nella formula di `Combat.stack_strength` (pesi di scontri.cfg; PROVVISORIA come tutta la formula).
 
-const MAX_LEVEL := 4
+const MAX_LEVEL := 5   ## 12/12/2026: livello 5 «adamante», solo per regola di fazione (Auror), mai dagli edifici
+const BUILDING_MAX_LEVEL := 4   ## armaiolo e fabbro arrivano all'oro
 const ARMOUR := "UPGRADE_ARMOUR"
 const WEAPON := "UPGRADE_WEAPON"
 const VALOUR := "UPGRADE_VALOUR"
 
 ## Nomi dei quattro livelli, come i colori delle icone dell'originale (campmap/Armour_bonus e weapon_bonus).
-const METALS := ["", "ferro", "bronzo", "argento", "oro"]
+const METALS := ["", "ferro", "bronzo", "argento", "oro", "adamante"]
 
 
 ## Livelli che la provincia da' alle reclute: {"armi", "armatura", "valore"}, il massimo tra gli edifici costruiti (ogni
@@ -38,8 +39,8 @@ static func province_levels(state: GameState, province: ProvinceState) -> Dictio
 				continue
 			var key := str(parsed["chiave"])
 			out[key] = maxi(int(out[key]), int(parsed["livello"]))
-	out["armi"] = mini(int(out["armi"]) + LegendarySites.region_int(state, province.id, "armi_reclute"), MAX_LEVEL)   # luoghi leggendari (Fucina di Efesto)
-	out["armatura"] = mini(int(out["armatura"]), MAX_LEVEL)
+	out["armi"] = mini(int(out["armi"]) + LegendarySites.region_int(state, province.id, "armi_reclute"), BUILDING_MAX_LEVEL)   # luoghi leggendari (Fucina di Efesto)
+	out["armatura"] = mini(int(out["armatura"]), BUILDING_MAX_LEVEL)
 	return out
 
 
@@ -103,7 +104,7 @@ static func describe(stack: UnitStack) -> String:
 	return text.left(1).to_upper() + text.substr(1)
 
 
-## Livello minimo della fazione (auror.cfg `armi_armatura_iniziali`, gli Auror: 4 = oro) su una pila di terra: mai giu'.
+## Livello minimo della fazione (auror.cfg `armi_armatura_iniziali`, gli Auror: 5 = adamante dal 12/12/2026) su una pila di terra: mai giu'.
 static func apply_start(state: GameState, stack: UnitStack, faction_id: String) -> void:
 	if state == null or state.rules == null or stack == null:
 		return

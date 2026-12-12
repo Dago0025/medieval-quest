@@ -39,6 +39,9 @@ const DESCRIPTION_ORDER := [
 
 ## FN_* -> {chiave: valore}; i testi restano stringhe.
 var table := {}
+## Tratti temporanei (12/12/2026, Orda della steppa: `SteppeHorde.apply_traits`): fazione -> {chiave: valore}, sommati ai
+## tratti del file. Non si salvano: si ricavano dallo stato.
+var temporary := {}
 var errors := PackedStringArray()
 
 
@@ -94,11 +97,17 @@ func of(faction_id: String) -> Dictionary:
 
 ## Valore numerico di una chiave (0 se assente).
 func value(faction_id: String, key: String) -> float:
-	return float(of(faction_id).get(key, 0))
+	var v := float(of(faction_id).get(key, 0))
+	if not temporary.is_empty():
+		v += float((temporary.get(faction_id.strip_edges().to_upper(), {}) as Dictionary).get(key, 0))
+	return v
 
 
 func int_value(faction_id: String, key: String) -> int:
-	return int(of(faction_id).get(key, 0))
+	var v := int(of(faction_id).get(key, 0))
+	if not temporary.is_empty():
+		v += int((temporary.get(faction_id.strip_edges().to_upper(), {}) as Dictionary).get(key, 0))
+	return v
 
 
 ## Fattore di una chiave in percentuale: 1 + valore / 100 (mai sotto 0,05).
@@ -196,7 +205,7 @@ static func is_missile(unit: UnitType) -> bool:
 
 ## Fattore della forza di una pila nella risoluzione automatica (gli arcieri a cavallo sommano le due voci).
 func strength_factor(faction_id: String, unit: UnitType) -> float:
-	if unit == null or table.is_empty():
+	if unit == null or (table.is_empty() and temporary.is_empty()):
 		return 1.0
 	var pct := 0.0
 	if unit.is_ship():

@@ -65,6 +65,8 @@ static func kind_noun(kind: String) -> String:
 
 ## "Crociata" / "Jihad".
 static func kind_label(kind: String) -> String:
+	if kind == SteppeHorde.KIND:
+		return Lang.t("Orda")
 	return Lang.t("Jihad") if kind == PapacyProcessor.KIND_JIHAD else Lang.t("Crociata")
 
 
@@ -352,6 +354,8 @@ static func target_result_text(state: GameState, result: Dictionary) -> String:
 
 ## Genere dell'unita' del file prod ("crociata" per Crusade, "jihad" per Jihad), "" per ogni altra.
 static func unit_kind(unit: UnitType) -> String:
+	if SteppeHorde.is_unit(unit):
+		return SteppeHorde.KIND   # 12/12/2026: Orda della steppa
 	return PapacyProcessor.kind_of_unit(unit.type_name)
 
 
@@ -359,6 +363,8 @@ static func unit_kind(unit: UnitType) -> String:
 static func recruit_visible(state: GameState, faction_id: String, kind: String) -> bool:
 	if kind == "":
 		return false
+	if kind == SteppeHorde.KIND:
+		return SteppeHorde.is_steppe(faction_id)   # l'Orda e' dei popoli delle steppe
 	return ReligionProcessor.faction_religion(state, faction_id) == PapacyProcessor.kind_religion(kind)
 
 
@@ -371,6 +377,10 @@ static func unavailable_reason(error: String) -> String:
 		return Lang.t("crociata già attiva")
 	if error.contains(Lang.t("crociata in coda")):
 		return Lang.t("crociata già in coda")
+	if error.contains(Lang.t("un'Orda attiva")):
+		return Lang.t("Orda già attiva")
+	if error.contains(Lang.t("un'Orda in coda")):
+		return Lang.t("Orda già in coda")
 	return ""
 
 
@@ -387,7 +397,9 @@ static func recruit_text(unit: UnitType, kind: String, cost: int, years: int, er
 ## Tooltip della voce: quello di base e una spiegazione del genere.
 static func recruit_tip(kind: String, base_tip: String) -> String:
 	var extra := ""
-	if kind == PapacyProcessor.KIND_JIHAD:
+	if kind == SteppeHorde.KIND:
+		extra = Lang.t("Orda: alla fine della coda nasce un'armata di cavalieri e per %d anni la cavalleria è più forte (+%d%%) e costa meno, mentre gli edifici costano di più e richiedono più anni. Una alla volta.") % [int(SteppeHorde.value("durata", 10)), int(SteppeHorde.value("forza_cavalleria", 30))]
+	elif kind == PapacyProcessor.KIND_JIHAD:
 		extra = Lang.t("Jihad: alla fine della coda nasce un esercito che si sceglie un bersaglio tra le province un tempo musulmane.")
 	else:
 		extra = Lang.t("Crociata: alla fine della coda nasce un esercito che si sceglie un bersaglio tra le province di scomunicati, ribelli, non cattolici o eretici. Una alla volta.")

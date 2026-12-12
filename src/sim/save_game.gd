@@ -410,6 +410,7 @@ static func from_dict(data: Dictionary, campaign: CampaignData, units: UnitProdL
 			ag.valour = AgentProcessor.default_valour(state, ag)
 	AgentProcessor.name_agents(state)
 	AgentProcessor.apply_faction_minimum(state)   # 2026-11-13: agenti degli Auror al massimo anche nelle partite salvate
+	SteppeHorde.apply_traits(state)   # 12/12/2026: bonus e malus delle Orde della steppa in corso
 	TroopUpgrades.apply_faction_minimum(state)   # 2026-11-13: le pile salvate prima di armi e armature prendono il livello della fazione
 	Admirals.ensure(state)   # ADR-056: le flotte dei salvataggi di prima ricevono un ammiraglio
 	_remap_merged_seas(state)   # 16/11/2026: flotte e rotte nelle zone del Mediterraneo unite ad altre

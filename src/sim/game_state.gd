@@ -189,6 +189,10 @@ const EV_STORM := "tempesta"
 const EV_PLAGUE := "peste"
 const EV_BLACK_DEATH := "peste_nera"
 const EV_HORDE_ARRIVES := "orda_arrivata"
+## Orda della steppa (12/12/2026, `SteppeHorde`): EV_STEPPE_HORDE "fazione", "provincia", "esercito", "pile", "fino_a", "testo";
+## EV_STEPPE_HORDE_END "fazione", "testo".
+const EV_STEPPE_HORDE := "orda_steppa"
+const EV_STEPPE_HORDE_END := "orda_steppa_finita"
 const EV_HORDE_GONE := "orda_sciolta"
 
 ## Eventi della fase 6b (spec. fase 6 §6b). Hanno "tipo", "anno" (l'anno raggiunto dopo il fine anno), "fazione", "regione" ("" )

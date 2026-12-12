@@ -305,6 +305,7 @@ func test_il_minorenne_non_eredita(t: TestContext) -> void:
 
 func test_estinzione_senza_eredi(t: TestContext) -> void:
 	var s := _calm_world()
+	s.rules.dynasty.regency = false   # regola del manuale: il minorenne non eredita
 	var beta := s.faction("FN_BETA")
 	var old := s.leader_of("FN_BETA")
 	var mezza := _army_in(s, "FN_BETA", "ID_MEZZA")
@@ -327,6 +328,60 @@ func test_estinzione_senza_eredi(t: TestContext) -> void:
 	TurnProcessor.end_year(s)
 	t.assert_eq(_events_of(s, GameState.EV_FACTION_EXTINCT).size(), 0)
 	t.assert_eq(_events_of(s, GameState.EV_FACTION_DESTROYED).size(), 0)
+
+
+func test_reggenza_il_minorenne_sale_al_trono(t: TestContext) -> void:
+	var s := _calm_world()
+	var beta := s.faction("FN_BETA")
+	var old := s.leader_of("FN_BETA")
+	var heir := s.heir_of("FN_BETA")
+	t.assert_true(heir != null and heir.age(s.year + 1) < s.rules.dynasty.prince_age, "l'erede di FN_BETA e' minorenne")
+	var general := CharacterFactory.make_general(s, "FN_BETA", "ID_MEZZA", s.year, s.rng)
+	general.loyalty = 5
+	_doom(s, old)
+	TurnProcessor.end_year(s)
+	t.assert_true(beta.alive, "con la reggenza la fazione non si estingue")
+	t.assert_true(s.leader_of("FN_BETA") == heir, "sale l'erede designato minorenne")
+	t.assert_true(heir.in_regency())
+	t.assert_eq(heir.influence, s.rules.dynasty.regency_influence)
+	t.assert_eq(heir.army, 0, "sotto reggenza non comanda eserciti")
+	t.assert_false(heir.can_command(s.rules.dynasty, s.year))
+	t.assert_eq(general.loyalty, 5 - s.rules.dynasty.regency_loyalty_drop, "i generali perdono lealta'")
+	t.assert_eq(_events_of(s, GameState.EV_FACTION_EXTINCT).size(), 0)
+	var successions := _events_of(s, GameState.EV_SUCCESSION)
+	t.assert_eq(successions.size(), 1)
+	t.assert_true(bool(successions[0]["reggenza"]))
+	# compiuti 16 anni la reggenza finisce
+	var years_left := s.rules.dynasty.prince_age - heir.age(s.year)
+	for i in years_left:
+		TurnProcessor.end_year(s)
+	t.assert_false(heir.in_regency(), "maggiorenne: niente piu' reggenza")
+	t.assert_true(heir.can_command(s.rules.dynasty, s.year))
+	t.assert_eq(heir.influence, s.rules.dynasty.successor_influence)
+	var ends := _events_about(s, GameState.EV_COMING_OF_AGE, heir.id)
+	t.assert_eq(ends.size(), 1)
+	t.assert_true(bool(ends[0].get("fine_reggenza", false)))
+
+
+func test_reggenza_senza_erede_designato_sale_il_maschio_piu_anziano(t: TestContext) -> void:
+	var s := _calm_world()
+	var heir := s.heir_of("FN_BETA")
+	heir.role = Character.ROLE_GENERAL   # nessun erede designato, ma resta un maschio minorenne di sangue reale
+	_doom(s, s.leader_of("FN_BETA"))
+	TurnProcessor.end_year(s)
+	t.assert_true(s.leader_of("FN_BETA") == heir)
+	t.assert_true(heir.in_regency())
+
+
+func test_estinzione_anche_con_la_reggenza_se_non_resta_nessuno(t: TestContext) -> void:
+	var s := _calm_world()
+	for c in s.characters_of("FN_BETA"):
+		if c.royal_blood and c.male and c.role != Character.ROLE_LEADER:
+			c.alive = false
+	_doom(s, s.leader_of("FN_BETA"))
+	TurnProcessor.end_year(s)
+	t.assert_false(s.faction("FN_BETA").alive)
+	t.assert_eq(_events_of(s, GameState.EV_FACTION_EXTINCT).size(), 1)
 
 
 func test_il_titolo_si_perde_con_la_provincia(t: TestContext) -> void:

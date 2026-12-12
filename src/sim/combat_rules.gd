@@ -34,8 +34,8 @@ var star_weight := 0.05
 var fixed_command := {"FN_DANISH": 10}
 ## Fazione -> valore con cui nasce ogni sua pila (da `valore_iniziale` di auror.cfg; assente = 0).
 var start_valour := {"FN_DANISH": 9}
-## Fazione -> livello di armi e armatura (0-4) di ogni sua pila di terra (da `armi_armatura_iniziali` di auror.cfg; assente = 0).
-var start_upgrades := {"FN_DANISH": 4}
+## Fazione -> livello di armi e armatura (0-5) di ogni sua pila di terra (da `armi_armatura_iniziali` di auror.cfg; assente = 0).
+var start_upgrades := {"FN_DANISH": 5}
 
 ## g: bonus del difensore in campo e in mare.
 var defender_bonus := 0.15

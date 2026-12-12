@@ -1,11 +1,14 @@
 class_name UserSettings
 extends RefCounted
 ## Impostazioni dell'utente (fase 8c), in user://impostazioni.cfg: difficolta' predefinita dell'IA, inclinazione della
-## plancia, volumi, lingua, controllo degli aggiornamenti. Le chiavi mancanti valgono i predefiniti; un file illeggibile si ignora.
+## plancia, volumi, lingua, controllo degli aggiornamenti, schermo intero o finestra. Le chiavi mancanti valgono i predefiniti; un file illeggibile si ignora.
 
 const PATH := "user://impostazioni.cfg"
 const DIFFICULTIES := ["facile", "normale", "difficile", "molto_difficile"]
 const DIFFICULTY_NAMES := {"facile": "Facile", "normale": "Normale", "difficile": "Difficile", "molto_difficile": "Molto difficile"}
+## ADR-205: visualizzazione del gioco; schermo intero di norma (anche in project.godot), la finestra dalle Impostazioni
+const SCREEN_MODES := ["intero", "finestra"]
+const SCREEN_MODE_NAMES := {"intero": "Schermo intero", "finestra": "In finestra"}
 
 const DEFAULTS := {
 	"difficolta": "normale",
@@ -15,6 +18,7 @@ const DEFAULTS := {
 	"lingua": "it",          ## Lang.LANGUAGES (ADR-066): scelta nel menu iniziale, vale anche nelle sessioni successive
 	"aggiornamenti": true,    ## ADR-144: controllo delle nuove versioni su GitHub all'avvio (UpdateCheck)
 	"aggiornamenti_salta": "",   ## ADR-144: versione da non riproporre («Salta questa versione»)
+	"schermo": "intero",      ## ADR-205: SCREEN_MODES; si applica all'avvio del menu e al salvataggio delle Impostazioni
 	"battaglie": "",          ## ADR-177: quando chiedere come risolvere uno scontro (TableRules.POLICY_*; "" = predefinita di tavola.cfg)
 }
 
@@ -49,6 +53,35 @@ static func difficulty() -> String:
 ## ADR-177: politica della tavola di guerra (TableRules.POLICY_*), la predefinita di tavola.cfg se non e' stata scelta.
 static func battle_policy() -> String:
 	return TableRules.valid_policy(str(get_value("battaglie")))
+
+
+## ADR-205: "intero" o "finestra" (un valore sconosciuto vale lo schermo intero).
+static func screen_mode() -> String:
+	var m := str(get_value("schermo"))
+	return m if SCREEN_MODES.has(m) else str(DEFAULTS["schermo"])
+
+
+## ADR-205: porta la finestra del gioco alla modalita' scelta. Schermo intero = finestra senza bordi grande quanto lo
+## schermo (WINDOW_MODE_FULLSCREEN: Alt+Tab senza cambi di risoluzione); in finestra si torna alla finestra normale,
+## ingrandita se la misura del progetto (1920x1080) non entra nell'area utile dello schermo. Niente senza finestra vera.
+static func apply_screen_mode() -> void:
+	if DisplayServer.get_name() == "headless" or Engine.is_editor_hint():
+		return
+	var current := DisplayServer.window_get_mode()
+	if screen_mode() == "intero":
+		if current != DisplayServer.WINDOW_MODE_FULLSCREEN and current != DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+		return
+	if current == DisplayServer.WINDOW_MODE_WINDOWED or current == DisplayServer.WINDOW_MODE_MAXIMIZED:
+		return
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	var screen := DisplayServer.window_get_current_screen()
+	var usable := DisplayServer.screen_get_usable_rect(screen)
+	var size := DisplayServer.window_get_size()
+	if size.x > usable.size.x or size.y > usable.size.y:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED)
+	else:
+		DisplayServer.window_set_position(usable.position + (usable.size - size) / 2)
 
 
 static func tilt() -> float:

@@ -92,11 +92,20 @@ func age(at_year: int) -> int:
 	return at_year - birth_year
 
 
+## Contatore del capo salito al trono minorenne (reggenza, 12/12/2026): c'e' finche' non compie `eta_principe`.
+const COUNTER_REGENCY := "reggenza"
+
+
+## Vero se il capo regna sotto reggenza (salito al trono minorenne e non ancora maggiorenne).
+func in_regency() -> bool:
+	return role == ROLE_LEADER and counters.has(COUNTER_REGENCY)
+
+
 ## Maggiorenne all'anno indicato: i maschi a `eta_principe`, le femmine a `eta_principessa`;
-## il capo lo e' sempre.
+## il capo lo e' sempre, tranne sotto reggenza.
 func is_adult(rules: DynastyRules, at_year: int) -> bool:
 	if role == ROLE_LEADER:
-		return true
+		return not in_regency()
 	var limit := rules.prince_age if male else rules.princess_age
 	return age(at_year) >= limit
 

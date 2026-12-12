@@ -125,7 +125,8 @@ static func duty(state: GameState, c: Character) -> Dictionary:
 
 # --- dinastia ----------------------------------------------------------------------------------------------------------
 
-## Linea di successione e famiglia: {"capo": Character o null, "immortale", "eredi": [{"personaggio", "posto", "erede",
+## Linea di successione e famiglia: {"capo": Character o null, "immortale", "reggenza" (anni alla maggiore eta' del capo
+## sotto reggenza, -1 = no), "eredi": [{"personaggio", "posto", "erede",
 ## "minorenne", "mancano" (anni alla maggiore eta')}], "principesse": [{"personaggio", "minorenne", "mancano", "agente"
 ## (id dell'agente, 0 = nessuno)}], "figli", "figlie", "nascita": {"anno", "personaggio"} o vuoto, "nozze": {"fra", "min",
 ## "max"} o vuoto}.
@@ -166,7 +167,10 @@ static func dynasty(state: GameState, faction_id: String) -> Dictionary:
 		var next := int(leader.counters.get(DynastyProcessor.COUNTER_NEXT_WEDDING, 0))
 		if next > 0:
 			wedding = {"fra": maxi(0, next - state.year), "min": int(plan["min"]), "max": int(plan["max"])}
-	return {"capo": leader, "immortale": rules.is_king_immortal(faction_id), "eredi": line, "principesse": girls,
+	var regency := -1
+	if leader != null and leader.in_regency():
+		regency = maxi(0, rules.prince_age - leader.age(state.year))
+	return {"capo": leader, "immortale": rules.is_king_immortal(faction_id), "reggenza": regency, "eredi": line, "principesse": girls,
 		"figli": heirs.size(), "figlie": daughters.size(),
 		"nascita": {"anno": youngest.birth_year, "personaggio": youngest} if youngest != null else {}, "nozze": wedding}
 
