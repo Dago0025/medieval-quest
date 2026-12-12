@@ -86,6 +86,7 @@ static func create(context: AiContext, faction_id: String, profile_name: String)
 			p.expansion_pause = p.state.year - last < pause
 	if p.state.campaign != null:
 		p.land_share = DiplomacyProcessor.land_share(p.state, faction_id)
+	AiDirectives.apply_priority(p)   # ADR-202: priorita' di spesa decisa da Claude
 	return p
 
 

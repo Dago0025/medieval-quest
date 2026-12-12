@@ -53,6 +53,9 @@ var grudges := {}
 ## Campagne militari dell'IA in corso (`AiCampaign`): [{"bersaglio", "raccolta", "dal", "tipo"}]. La simulazione non le legge;
 ## si salvano perche' una campagna dura piu' anni.
 var ai_campaigns: Array[Dictionary] = []
+## Direttive strategiche dell'IA (ADR-202, `AiDirectives`): le scrive Claude prima del fine anno, l'IA del gioco le legge.
+## La simulazione non le legge; si salvano perche' valgono piu' anni e rendono ripetibili gli ordini dopo un caricamento.
+var ai_directives := {}
 
 
 func _init(faction_id: String = "", start_treasury: int = 0, is_alive: bool = true) -> void:
@@ -125,6 +128,8 @@ func to_dict() -> Dictionary:
 		d["rancori"] = grudges.duplicate()
 	if not ai_campaigns.is_empty():
 		d["campagne_ia"] = ai_campaigns.duplicate(true)
+	if not ai_directives.is_empty():
+		d["direttive_ia"] = ai_directives.duplicate(true)
 	return d
 
 
@@ -172,6 +177,7 @@ static func from_dict(d: Dictionary) -> FactionState:
 			if typeof(c) == TYPE_DICTIONARY:
 				f.ai_campaigns.append({"bersaglio": str(c.get("bersaglio", "")), "raccolta": str(c.get("raccolta", "")),
 					"dal": int(c.get("dal", 0)), "tipo": str(c.get("tipo", ""))})
+	f.ai_directives = AiDirectives.from_save(d.get("direttive_ia", null))
 	var intel_data: Variant = d.get("spionaggio", {})
 	if typeof(intel_data) == TYPE_DICTIONARY:
 		for key in intel_data:

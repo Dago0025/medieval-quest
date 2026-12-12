@@ -43,6 +43,10 @@ Con licenza [SIL Open Font License 1.1](https://openfontlicense.org) (testi comp
 
 Ritratti, scene degli eventi, stemmi, cornici e gran parte delle icone sono stati generati in locale con **Intel AI Playground** (modelli di diffusione aperti, tra cui la famiglia Flux) e rifiniti con gli script in `tools/`.
 
+## Dati geografici
+
+La plancia del mondo (coste, laghi, fiumi, rilievo e copertura del suolo) viene da **[Natural Earth](https://www.naturalearthdata.com)**, dati in pubblico dominio: vettori 10m (`nvkelso/natural-earth-vector`) e raster 10m *SR_HR* (rilievo ombreggiato) e *NE1_HR_LC* (copertura del suolo) (`nvkelso/natural-earth-raster`). «Made with Natural Earth.» Script in `tools/mondo`.
+
 ## Audio nuovo
 
 Tutto l'audio del gioco viene da librerie gratuite, con licenza [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (pubblico dominio). Gli autori sono citati per cortesia, la licenza non lo richiede.

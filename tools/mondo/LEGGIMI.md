@@ -71,3 +71,31 @@ territori esterni, origine ed etichette in mondo.json, e dipinge i fiumi sulla p
 Ritocchi storici dopo la crescita (`ritocchi.py`, `RITOCCHI`): oggi Marche e Umbria dalla Toscana allo Stato della Chiesa,
 che cosi' tocca Roma. Li applica ridisegna_terre; sui dati gia' generati `applica_ritocchi.py <mappa_mondo> <geo>`.
 Ordine: ridisegna_terre -> atlantide_confini -> confini_mondo e regioni_vista per le due varianti -> posiziona_luoghi.
+
+## Plancia v2 piu' dettagliata (11/12/2026, ADR-204)
+
+Prende il posto di `dipingi.py` + `alberi.py` per la plancia (le fasi 1-9 non cambiano). Ingressi in una cartella `geo`:
+`scarica_raster.py SR_HR 1080 8700` e `scarica_raster.py NE1_HR_LC 1080 8700` (righe da 72N a 55S dei raster Natural Earth 10m,
+letti a strisce con richieste Range da raw.githubusercontent.com/nvkelso/natural-earth-raster, ~660 MB), e i geojson
+`ne_10m_rivers_lake_centerlines`, `ne_10m_rivers_europe`, `ne_10m_lakes`, `ne_10m_lakes_europe` (natural-earth-vector).
+
+1. `dipingi_v2.py geo <data/mappa_mondo> out mondo` -> `plancia.webp` (12960x5396, ~1,5 minuti).
+2. `dipingi_v2.py geo <data/mappa_mondo> out auror` -> `plancia_auror.webp` (Atlantide: rilievo, boschi, anelli, canale e fiumi
+   da `atlantide.py`).
+3. `dipingi_v2.py geo <data/mappa_mondo> out dettaglio 3` -> `plancia_dettaglio.webp` (Europa e Mediterraneo, 15W-50E e
+   64N-28N, a 3 volte: 7020x4971) e `dettaglio.cfg` (finestra in pixel della bitmap). Il gioco la legge nello stesso shader
+   della plancia (`detail_tex`, `detail_rect`, WorldMap.detail_info). Il file `.import` accanto dice `importer="keep"`.
+
+Le coste vengono dalla bitmap delle regioni (`regioni.webp` / `regioni_auror.webp`) levigata, quindi coincidono con i confini.
+Rilievo, colori, linee d'acqua, fiumi, laghi, boschi e carta sono descritti in testa a `dipingi_v2.py`.
+
+## Atlantide piu' realistica (11/12/2026)
+
+`atlantide.py`: costa frastagliata (`coast`, contorno armonico + rumore frattale a due scale, `COAST_AMP`; `land_grid`
+toglie isolotti sotto 30 px e laghetti), rilievo frattale («ridged») con la catena a nord, boschi e prati secchi a frattale.
+Per rifare l'isola: `atlantide_costa.py <regioni_auror.webp> <mondo.json> <uscita.webp>` (nuova terra nella bitmap) ->
+`atlantide_confini.py` (territori, castelli, porti, mondo.json, startpos) -> `confini_mondo.py` e `regioni_vista.py` per la
+variante Auror (dal nuovo prendere solo le polilinee e i pixel dell'isola) -> `posiziona_luoghi.py` (tenere solo i luoghi
+dell'isola) -> `dipingi_v2.py geo <mappa_mondo> <cartella con plancia_auror.webp> atlantide 4`, che ridipinge l'isola nella
+plancia e scrive `plancia_dettaglio_auror.webp` (sezione `[dettaglio_auror]` di dettaglio.cfg; il gioco la mette nello
+shader come `detail2_tex` solo nella mappa degli Auror).

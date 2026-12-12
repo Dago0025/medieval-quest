@@ -205,7 +205,7 @@ func test_lo_stendardo_si_riempie_con_le_pile(t: TestContext) -> void:
 	t.assert_true(img.get_pixel(0, 4).a < 0.7, "sopra: pallido e trasparente")
 	t.assert_true(img.get_pixel(0, 0).get_luminance() > img.get_pixel(0, 9).get_luminance(), "la parte vuota e' piu' chiara")
 	FactionStyle.reset()
-	t.assert_eq(FactionStyle.banner_color("FN_DANISH", Color.WHITE), Color("3c3c3c"), "gli Auror hanno lo stendardo grigio scuro")
+	t.assert_eq(FactionStyle.banner_color("FN_DANISH", Color.WHITE), Color("101010"), "gli Auror hanno lo stendardo nero")
 	t.assert_eq(FactionStyle.banner_color("FN_ENGLISH", Color.RED), Color.RED, "gli altri il colore primario")
 
 

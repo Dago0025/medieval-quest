@@ -35,6 +35,8 @@ riceve ordini; i ribelli (`FN_REBEL`) nemmeno.
 | `ai_journeys.gd` | (ADR-053) Viaggi lunghi degli agenti: ordini di lungo periodo (`AgentState.ai_order`), obiettivi anche lontani con `AgentTravel`. |
 | `ai_trade.gd` | (ADR-053) Commercio navale: zone di mare da presidiare con la formula del giocatore in ipotesi, una flotta per zona. |
 | `ai_faction.gd` | L'ordine dei moduli per una fazione. |
+| `ai_directives.gd` | (ADR-202) Direttive strategiche scritte da Claude prima del fine anno (`FactionState.ai_directives`): rivale, bersaglio, posture, priorita'. L'IA le legge come ogni altro dato dello stato. |
+| `claude/` | (ADR-202) Impostazioni (`ClaudeRules`), riassunto della situazione e scelta delle fazioni (`ClaudeBrief`), richieste e risposte dell'API (`ClaudeProtocol`); la rete sta in `src/core/claude_strategist.gd`. Spec: doc di progetto `specifiche/ia_claude.md`. |
 
 Ordine per fazione: profilo effettivo, minacce, tasse, reclutamento, costruzioni, tradimento (`AiDiplomacy.plan_betrayal`),
 ordini di viaggio in corso (`AiJourneys.continue_orders`), diplomazia (`AiDiplomacy.plan`), guerra, flotte, commercio navale

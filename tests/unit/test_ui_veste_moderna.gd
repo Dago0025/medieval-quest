@@ -47,7 +47,7 @@ func test_regnanti_menu_e_comandi_dal_gruppo(t: TestContext) -> void:
 	hud.cycle_province.connect(func(step: int) -> void: steps.append(step))
 	var infos := []
 	hud.info_pressed.connect(func(i: int) -> void: infos.append(i))
-	for b in hud._cluster.find_children("*", "Button", true, false):
+	for b in hud._cluster.find_children("*", "Button", true, false) + hud._side.find_children("*", "Button", true, false):
 		(b as Button).pressed.emit()
 	for b in hud._info_buttons:
 		b.pressed.emit()
@@ -194,4 +194,22 @@ func test_molti_comandi_in_colonne(t: TestContext) -> void:
 	hud.set_actions([])
 	hud.set_dismiss(false)
 	t.assert_eq(hud.action_columns(), 1, "senza comandi torna una colonna")
+	hud.free()
+
+
+## Barra laterale (12/12/2026): i pulsanti a icona in colonna sotto la minimappa, richiudibile; le novita' a destra.
+func test_barra_laterale_richiudibile(t: TestContext) -> void:
+	var hud := _hud()
+	t.assert_true(hud._side != null and hud._side.find_children("*", "TextureButton", true, false).size() == OriginalHud.INFO_BUTTONS.size(), "i cinque medaglioni stanno nella barra")
+	hud._set_side_open(true, false)
+	hud._layout_modern(Vector2(1920, 1080))
+	var group := hud.blocked_rects()[0] as Rect2
+	t.assert_true(hud.side_rect().position.y >= group.end.y - 0.5, "la barra sta sotto la minimappa")
+	t.assert_true(absf(hud.side_rect().position.x - group.position.x) < 1.0, "a filo del bordo sinistro del gruppo")
+	t.assert_true(hud.covers(hud.side_rect().get_center()), "la barra copre la mappa sotto")
+	var open_news: float = hud._news.position.x
+	hud._set_side_open(false, false)
+	hud._layout_modern(Vector2(1920, 1080))
+	t.assert_false(hud.side_open())
+	t.assert_true(hud._news.position.x < open_news, "chiusa: le novita' scorrono a sinistra")
 	hud.free()

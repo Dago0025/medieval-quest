@@ -136,6 +136,9 @@ const END_ROSE := 30.0                   ## rosa dei venti nell'angolo in basso 
 const MOD_END := Vector2(131, 31)        ## pulsante di fine anno in basso a destra (236x56 a 1080 righe, come la tavola)
 const MOD_MARGIN := 9.0                  ## distanza dai bordi della finestra
 const MOD_ICON := Vector2(24, 24)        ## pulsanti quadrati del gruppo (44x44 a 1080 righe)
+const MOD_BAR_ICON := Vector2(34, 34)    ## pulsanti a icona piena della barra laterale (12/12/2026: in colonna, piu' grandi)
+const MOD_SIDE_GAP := 5.0                ## spazio tra la barra laterale e il gruppo della minimappa
+const SIDE_STATE_FILE := "user://interfaccia.cfg"   ## barra laterale aperta o chiusa, ricordata tra una partita e l'altra
 const MOD_MEDAL := Vector2(21, 20)       ## medaglione dipinto dentro il pulsante quadrato (38x36)
 const MOD_GLYPH := 12.5                  ## icone disegnate (corona, campana, menu) dentro il pulsante (20x20)
 const MOD_ZOOM := Vector2(18, 18)        ## pulsanti + e - sulla minimappa (32x32)
@@ -233,6 +236,11 @@ var _card_press_pos := Vector2.ZERO
 var _card_dragging := false
 ## Veste moderna
 var _cluster: Control                    ## gruppo in alto a sinistra (scalato)
+var _side: Control                       ## barra laterale a sinistra con i pulsanti a icona (scalata, 12/12/2026)
+var _side_box: VBoxContainer             ## pannello dei pulsanti e linguetta per chiudere/aprire
+var _side_panel: PanelContainer
+var _side_close: Button
+var _side_open_tab: Button
 var _cluster_panel: PanelContainer
 var _news: VBoxContainer                 ## veste moderna: «Novità del turno» sotto il gruppo (ADR-168)
 var _mini_slot: Control
@@ -508,6 +516,28 @@ func set_dismiss(shown: bool, enabled: bool = false, text: String = Lang.t("Cong
 func set_minimap(img: Image, map_size: Vector2) -> void:
 	_map_size = map_size
 	_mini_rect.texture = ImageTexture.create_from_image(img)
+	_cluster_backdrop(_mini_rect.texture)
+
+
+## Fondo del pannello della minimappa (Federico, 11/12/2026): il legno di prima, velato sopra l'immagine sfocata della
+## minimappa come le carte delle novita' e le finestre (UiTheme.window_blur).
+func _cluster_backdrop(tex: Texture2D) -> void:
+	if not moderna or _cluster_panel == null:
+		return
+	var flat := UiTheme.wood_box(7, 5)
+	if tex == null or not UiTheme.window_blur:
+		_cluster_panel.add_theme_stylebox_override("panel", flat)
+		return
+	flat.bg_color.a = NEWS_VEIL
+	var g := GalleriaBox.new()
+	g.corners = false
+	g.base = flat
+	g.backdrop = UiTheme.blurred(tex)
+	g.backdrop_zoom = 1.3
+	g.backdrop_radius = 7.0
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		g.set_content_margin(side, flat.get_content_margin(side))
+	_cluster_panel.add_theme_stylebox_override("panel", g)
 
 
 ## Trapezio della visuale in coordinate della mappa (pixel della bitmap).
@@ -1340,7 +1370,7 @@ func _build_modern() -> void:
 	_cluster.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(_cluster)
 	_cluster_panel = PanelContainer.new()
-	_cluster_panel.add_theme_stylebox_override("panel", UiTheme.wood_box(7, 5))
+	_cluster_panel.add_theme_stylebox_override("panel", UiTheme.wood_box(7, 5))   # con la minimappa: fondo sfocato (set_minimap)
 	_cluster_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	_cluster_panel.custom_minimum_size = Vector2(MOD_CLUSTER_W, 0)
 	_cluster.add_child(_cluster_panel)
@@ -1463,15 +1493,15 @@ func _build_modern() -> void:
 	_year.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_year.mouse_filter = Control.MOUSE_FILTER_STOP
 	status.add_child(_year)
-	# medaglioni (militare, alleanze, economia, spie, famiglia reale), regnanti e menu
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 2)
-	col.add_child(row)
+	# medaglioni (militare, alleanze, economia, spie, famiglia reale), regnanti e menu: dal 12/12/2026 (Federico) in
+	# colonna in una barra laterale flottante a sinistra, richiudibile, con le icone piu' grandi
+	var row := _build_side_bar()
 	for i in INFO_BUTTONS.size():
 		var b := TextureButton.new()
 		var name := str(INFO_BUTTONS[i])
-		# solo il simbolo dipinto, senza l'anello d'ottone (ADR-164: il pulsante quadrato e' gia' la cornice)
-		var painted := painted_texture("simbolo_" + name)
+		# icona a immagine piena (11/12/2026) se c'e'; se no solo il simbolo dipinto, senza l'anello d'ottone (ADR-164)
+		var full := button_icon(str(BUTTON_ICONS.get(name, "")))
+		var painted := full if full != null else painted_texture("simbolo_" + name)
 		if painted == null:
 			painted = medallion_texture(name)
 		if painted != null:
@@ -1484,7 +1514,10 @@ func _build_modern() -> void:
 			b.texture_hover = b.texture_pressed
 		b.ignore_texture_size = true
 		b.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-		b.custom_minimum_size = MOD_MEDAL
+		b.custom_minimum_size = MOD_MEDAL if full == null else MOD_BAR_ICON - Vector2(2, 2)
+		if full != null:
+			b.stretch_mode = TextureButton.STRETCH_SCALE
+			b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		b.tooltip_text = Lang.t("Agenti: dove sono e cosa fanno") if i == 3 else Lang.t(str(INFO_TIPS[i]))
@@ -1493,27 +1526,29 @@ func _build_modern() -> void:
 		b.pressed.connect(func() -> void: info_pressed.emit(i))
 		# medaglione dipinto dentro un pulsante quadrato velato (tavola approvata)
 		var sq := PanelContainer.new()
-		sq.custom_minimum_size = MOD_ICON
-		sq.add_theme_stylebox_override("panel", square_box(false))
+		sq.custom_minimum_size = MOD_BAR_ICON if full != null else MOD_ICON
+		var tight := full != null
+		sq.add_theme_stylebox_override("panel", square_box(false, tight))
 		sq.mouse_filter = Control.MOUSE_FILTER_PASS
-		b.mouse_entered.connect(func() -> void: sq.add_theme_stylebox_override("panel", square_box(true)))
-		b.mouse_exited.connect(func() -> void: sq.add_theme_stylebox_override("panel", square_box(false)))
+		b.mouse_entered.connect(func() -> void: sq.add_theme_stylebox_override("panel", square_box(true, tight)))
+		b.mouse_exited.connect(func() -> void: sq.add_theme_stylebox_override("panel", square_box(false, tight)))
 		sq.add_child(b)
 		row.add_child(sq)
 		_info_buttons.append(b)
 	var divider := ColorRect.new()
 	divider.color = Color(0.79, 0.64, 0.36, 0.35)
-	divider.custom_minimum_size = Vector2(1, 15)
-	divider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	divider.custom_minimum_size = Vector2(MOD_BAR_ICON.x * 0.6, 1)
+	divider.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var div_box := MarginContainer.new()
-	div_box.add_theme_constant_override("margin_left", 2)
-	div_box.add_theme_constant_override("margin_right", 2)
+	div_box.add_theme_constant_override("margin_top", 1)
+	div_box.add_theme_constant_override("margin_bottom", 1)
 	div_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	div_box.add_child(divider)
 	row.add_child(div_box)
-	row.add_child(_icon_button("corona", Lang.t("La sala dei regnanti: i sovrani in carica di tutte le fazioni (K)"), func() -> void: rulers_pressed.emit()))
-	_bell = _icon_button("campana", Lang.t("Notifiche: le proposte delle altre fazioni e il resoconto dell'anno"), _on_bell)
+	var bar := MOD_BAR_ICON if button_icon("sovrani") != null else MOD_ICON
+	row.add_child(_icon_button("corona", Lang.t("La sala dei regnanti: i sovrani in carica di tutte le fazioni (K)"), func() -> void: rulers_pressed.emit(), bar))
+	_bell = _icon_button("campana", Lang.t("Notifiche: le proposte delle altre fazioni e il resoconto dell'anno"), _on_bell, bar)
 	row.add_child(_bell)
 	_bell_badge = Label.new()
 	_bell_badge.add_theme_font_size_override("font_size", 6)
@@ -1530,12 +1565,13 @@ func _build_modern() -> void:
 	badge_style.content_margin_left = 2
 	badge_style.content_margin_right = 2
 	_bell_badge.add_theme_stylebox_override("normal", badge_style)
-	_bell_badge.position = Vector2(MOD_ICON.x - 6.7, -3.3)
+	_bell_badge.position = Vector2(bar.x - 6.7, -3.3)
 	_bell_badge.custom_minimum_size = Vector2(10, 10)
 	_bell_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bell_badge.visible = false
 	_bell.add_child(_bell_badge)
-	row.add_child(_icon_button("menu", Lang.t("Salvare, caricare, tornare al menu iniziale o uscire dal gioco (Esc)"), func() -> void: menu_pressed.emit()))
+	row.add_child(_icon_button("menu", Lang.t("Salvare, caricare, tornare al menu iniziale o uscire dal gioco (Esc)"), func() -> void: menu_pressed.emit(), bar))
+	_set_side_open(_load_side_open(), false)
 	# carte di costruzione e addestramento, frecce delle province, proposte, aiuto
 	# carte, frecce, proposte e aiuto della barra: nella tavola approvata stanno nella scheda della regione (Costruisci,
 	# Arruola, frecce), nella campana (proposte) e nel suggerimento in basso (aiuto). Restano qui nascosti perche' i
@@ -1686,8 +1722,16 @@ func _layout_modern(view: Vector2) -> void:
 	_fit_minimap_slot()
 	_cluster.scale = Vector2(k, k)
 	_cluster.position = Vector2(roundf(MOD_MARGIN * k), roundf(MOD_MARGIN * k))
+	var group_h := _cluster_panel.size.max(_cluster_panel.get_combined_minimum_size()).y
+	var side_w := 0.0
+	if _side != null:
+		# barra laterale sotto la minimappa, a filo del bordo sinistro (Federico, 12/12/2026); le novita' le stanno a destra
+		_side.scale = Vector2(k, k)
+		_side.position = Vector2(roundf(MOD_MARGIN * k), roundf((MOD_MARGIN + group_h + MOD_SIDE_GAP) * k))
+		_side_box.reset_size()
+		side_w = _side_size().x + MOD_SIDE_GAP
 	if _news != null:
-		_news.position = Vector2(0, _cluster_panel.size.max(_cluster_panel.get_combined_minimum_size()).y + MOD_NEWS_GAP)
+		_news.position = Vector2(side_w, group_h + MOD_NEWS_GAP)
 	_strip.scale = Vector2(k, k)
 	_strip.size = _strip_size
 	_strip.position = Vector2(roundf((view.x - _strip_size.x * k) / 2.0), roundf(view.y - (_strip_size.y + MOD_MARGIN) * k))
@@ -1994,6 +2038,8 @@ func blocked_rects() -> Array:
 		return out
 	if _cluster_panel != null:
 		out.append(Rect2(_cluster.position, _cluster_panel.size.max(_cluster_panel.get_combined_minimum_size()) * ui_scale))
+	if _side != null:
+		out.append(side_rect())
 	if _news != null and _news.visible:
 		out.append(news_rect())
 	if _strip != null and _strip.visible:
@@ -2090,18 +2136,130 @@ func _modern_card(parent: Control, painted: String, original: String, tip: Strin
 
 ## Pulsante a icona del gruppo (variante "HudButton" del tema): l'icona e' disegnata a codice, nitida a ogni scala.
 ## Fondo dei pulsanti quadrati del gruppo (tavola: velo chiaro al 6%, filo d'ottone al 35%, angoli di 10 px).
-static func square_box(hover: bool) -> StyleBoxFlat:
+## Barra laterale flottante a sinistra, sotto la minimappa (Federico, 12/12/2026): i pulsanti a icona in colonna in un
+## pannello di legno, e sotto una linguetta per chiuderla; chiusa resta solo la linguetta per riaprirla e le novita' del
+## turno scorrono a sinistra. Lo stato si ricorda in SIDE_STATE_FILE. Restituisce la colonna dove vanno i pulsanti.
+func _build_side_bar() -> VBoxContainer:
+	_side = Control.new()
+	_side.name = "BarraLaterale"
+	_side.theme = _cluster.theme
+	_side.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_side.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	add_child(_side)
+	_side_box = VBoxContainer.new()
+	_side_box.add_theme_constant_override("separation", 3)
+	_side_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_side.add_child(_side_box)
+	_side_panel = PanelContainer.new()
+	_side_panel.add_theme_stylebox_override("panel", UiTheme.wood_box(7, 5))
+	_side_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	_side_box.add_child(_side_panel)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
+	_side_panel.add_child(col)
+	var tab := Vector2(MOD_BAR_ICON.x + 10.0, 14)
+	_side_close = _icon_button("prec", Lang.t("Chiudi la barra dei pulsanti"), func() -> void: _set_side_open(false), tab)
+	_side_close.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_side_box.add_child(_side_close)
+	_side_open_tab = _icon_button("succ", Lang.t("Apri la barra dei pulsanti (militare, alleanze, economia, agenti, famiglia, regnanti, notifiche, menu)"), func() -> void: _set_side_open(true), Vector2(14, MOD_BAR_ICON.y))
+	_side_open_tab.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_side_box.add_child(_side_open_tab)
+	return col
+
+
+## Apre o chiude la barra laterale; `remember`: scrive lo stato in SIDE_STATE_FILE.
+func _set_side_open(open: bool, remember: bool = true) -> void:
+	if _side == null:
+		return
+	_side_panel.visible = open
+	_side_close.visible = open
+	_side_open_tab.visible = not open
+	if remember:
+		var cfg := ConfigFile.new()
+		cfg.load(SIDE_STATE_FILE)
+		cfg.set_value("barra_laterale", "aperta", open)
+		cfg.save(SIDE_STATE_FILE)
+	if is_inside_tree() and _strip != null and _end_root != null:   # durante la costruzione il resto non c'e' ancora
+		_layout_modern(get_viewport().get_visible_rect().size)
+
+
+static func _load_side_open() -> bool:
+	var cfg := ConfigFile.new()
+	if cfg.load(SIDE_STATE_FILE) != OK:
+		return true
+	return bool(cfg.get_value("barra_laterale", "aperta", true))
+
+
+## Vero se la barra laterale e' aperta.
+func side_open() -> bool:
+	return _side != null and _side_panel.visible
+
+
+## Rettangolo dello schermo della barra laterale (pannello o linguetta).
+func side_rect() -> Rect2:
+	if _side == null:
+		return Rect2()
+	return Rect2(_side.position, _side_size() * ui_scale)
+
+
+## Misura della barra (non scalata) secondo lo stato: pannello e linguetta, o la sola linguetta. Calcolata dai figli
+## visibili perche' la misura minima dei contenitori si aggiorna solo al fotogramma dopo.
+func _side_size() -> Vector2:
+	if _side_panel.visible:
+		var p := _side_panel.get_combined_minimum_size()
+		var c := _side_close.get_combined_minimum_size()
+		return Vector2(maxf(p.x, c.x), p.y + c.y + 3.0)
+	return _side_open_tab.get_combined_minimum_size()
+
+
+## Spazi uguali ed elastici tra i pulsanti della fila: il primo tocca il bordo sinistro della minimappa, l'ultimo il destro.
+static func _spread_row(row: HBoxContainer) -> void:
+	var kids := row.get_children()
+	for i in range(kids.size() - 1, 0, -1):
+		var gap := Control.new()
+		gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(gap)
+		row.move_child(gap, i)
+
+
+## `tight`: per le icone a immagine piena, margine di 1 punto (l'immagine riempie il quadrato dentro il filo).
+static func square_box(hover: bool, tight: bool = false) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(1.0, 0.93, 0.75, 0.16 if hover else 0.06)
 	sb.border_color = Color(0.89, 0.75, 0.44, 0.7) if hover else Color(0.79, 0.64, 0.36, 0.35)
 	sb.set_border_width_all(1)
 	sb.set_corner_radius_all(5)
 	sb.anti_aliasing = true
-	sb.content_margin_left = 1.5
-	sb.content_margin_right = 1.5
-	sb.content_margin_top = 2
-	sb.content_margin_bottom = 2
+	sb.content_margin_left = 1 if tight else 1.5
+	sb.content_margin_right = 1 if tight else 1.5
+	sb.content_margin_top = 1 if tight else 2
+	sb.content_margin_bottom = 1 if tight else 2
 	return sb
+
+
+## Icone a immagine piena dei pulsanti sotto la minimappa (Federico, 11/12/2026): quadrate, dipinte con l'IA locale e
+## preparate da tools/prepara_icone_pulsanti.py (angoli gia' arrotondati) in assets/ui/veste/pulsanti/<nome>.webp. Lette
+## come file grezzi (importer keep, come i segnalini) con le mipmap: a schermo sono 22 punti. Null se il file manca:
+## allora restano il simbolo dipinto o il glifo disegnato.
+const BUTTON_ICON_DIR := "res://assets/ui/veste/pulsanti/"
+const BUTTON_ICONS := {"military": "militare", "alliance": "alleanze", "economy": "economia", "spy": "spie",
+	"heirs": "eredi", "corona": "sovrani", "campana": "notifiche", "menu": "menu"}
+static var _button_icons := {}
+static func button_icon(name: String) -> Texture2D:
+	if name == "":
+		return null
+	if _button_icons.has(name):
+		return _button_icons[name]
+	var tex: Texture2D = null
+	var path := BUTTON_ICON_DIR + name + ".webp"
+	if FileAccess.file_exists(path):
+		var img := Image.new()
+		if img.load_webp_from_buffer(FileAccess.get_file_as_bytes(path)) == OK and not img.is_empty():
+			img.generate_mipmaps()
+			tex = ImageTexture.create_from_image(img)
+	_button_icons[name] = tex
+	return tex
 
 
 ## «Fine anno» della tavola: rosso in sfumatura, doppio filo d'oro, titolo e rosa dei venti in basso a destra.
@@ -2224,8 +2382,24 @@ func _icon_button(kind: String, tip: String, action: Callable, size: Vector2 = M
 	b.focus_mode = Control.FOCUS_NONE
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.pressed.connect(action)
+	var full := button_icon(str(BUTTON_ICONS.get(kind, "")))
 	for state in ["normal", "hover", "pressed"]:
-		b.add_theme_stylebox_override(state, square_box(state != "normal"))
+		b.add_theme_stylebox_override(state, square_box(state != "normal", full != null))
+	if full != null:
+		# icona a immagine piena dentro il filo del pulsante (11/12/2026)
+		var pic := TextureRect.new()
+		pic.texture = full
+		pic.set_anchors_preset(Control.PRESET_FULL_RECT)
+		pic.offset_left = 1
+		pic.offset_top = 1
+		pic.offset_right = -1
+		pic.offset_bottom = -1
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(pic)
+		return b
 	var glyph := Control.new()
 	glyph.set_anchors_preset(Control.PRESET_CENTER)
 	var g := minf(MOD_GLYPH, minf(size.x, size.y) - 2.0)
@@ -2807,6 +2981,8 @@ func covers(point: Vector2) -> bool:
 	if moderna:
 		var group := _cluster_panel.size.max(_cluster_panel.get_combined_minimum_size()) if _cluster_panel != null else Vector2.ZERO
 		if _cluster_panel != null and Rect2(_cluster.position, group * ui_scale).has_point(point):
+			return true
+		if _side != null and side_rect().has_point(point):
 			return true
 		if _news != null and _news.visible and news_rect().has_point(point):
 			return true

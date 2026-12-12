@@ -76,6 +76,18 @@ func _ready() -> void:
 	add_child(_new_page)
 	_settings_page = _build_settings_page()
 	add_child(_settings_page)
+	if _new_look():
+		# fondo sfocato (Federico, 11/12/2026): sotto le schede il porto sfocato, proprio la parte che c'e' dietro, sotto il
+		# marrone delle finestre; come il fondo sfocato delle notizie e delle altre finestre
+		var soft := _frosted(back.texture)
+		for page in [_home, _new_page, _settings_page]:
+			var panels: Array = [page] if page is PanelContainer else (page as Node).get_children()
+			for panel in panels:
+				if panel is PanelContainer:
+					var pc := panel as Control
+					UiTheme.window_backdrop(pc, soft)
+					pc.item_rect_changed.connect(_align_backdrop.bind(pc, back))
+					_align_backdrop.call_deferred(pc, back)
 	_saves = SaveLoadPanel.new()
 	_saves.load_requested.connect(_on_load_chosen)
 	add_child(_saves)
@@ -144,6 +156,44 @@ func _button(text: String, action: Callable) -> Button:
 ## Vero se il menu usa la veste nuova: interruttore generale acceso e sfondo presente.
 static func _new_look() -> bool:
 	return OriginalHud.veste_nuova and ResourceLoader.exists(NEW_BACKGROUND)
+
+
+## Porto sfocato per il vetro smerigliato delle schede: ridotto a 160 punti di larghezza e riallargato.
+static func _frosted(tex: Texture2D) -> Texture2D:
+	var img := tex.get_image() if tex != null else null
+	if img == null or img.is_empty():
+		return null
+	img = img.duplicate() as Image
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	var h := maxi(4, roundi(160.0 * float(img.get_height()) / maxf(1.0, float(img.get_width()))))
+	img.resize(160, h, Image.INTERPOLATE_LANCZOS)
+	img.resize(160 * 4, h * 4, Image.INTERPOLATE_CUBIC)
+	return ImageTexture.create_from_image(img)
+
+
+## Fa combaciare il fondo sfocato della scheda `panel` con lo sfondo `back` (a tutta finestra, «cover»): la scheda mostra
+## sfocato proprio il tratto di porto che copre. Il marrone resta pieno come nelle finestre (Federico, 11/12/2026: «il
+## marrone non deve essere trasparente»): si intravede appena lo sfocato.
+const MENU_VEIL := GalleriaBox.BACKDROP_VEIL
+func _align_backdrop(panel: Control, back: TextureRect) -> void:
+	var box := panel.get_theme_stylebox("panel") as GalleriaBox
+	if box == null or box.backdrop == null or back.texture == null:
+		return
+	var view := back.size
+	var ts := back.texture.get_size()
+	var k := maxf(view.x / ts.x, view.y / ts.y)
+	var shown := ts * k
+	var origin := (view - shown) * 0.5
+	var r := panel.get_global_rect()
+	r.position -= back.get_global_rect().position
+	box.backdrop_region = Rect2((r.position - origin) / shown, r.size / shown)
+	if box.base is StyleBoxTexture:
+		(box.base as StyleBoxTexture).modulate_color = Color(1, 1, 1, MENU_VEIL)
+	elif box.base is StyleBoxFlat:
+		(box.base as StyleBoxFlat).bg_color.a = MENU_VEIL
+	panel.queue_redraw()
 
 
 ## Ombra che scurisce il terzo sinistro dello sfondo, dove sta la colonna del menu.

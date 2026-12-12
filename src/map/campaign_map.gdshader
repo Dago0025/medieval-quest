@@ -15,6 +15,13 @@ uniform sampler2D index_tex : filter_nearest, repeat_disable;
 uniform sampler2D table_tex : filter_nearest, repeat_disable;
 // Mappa del mondo (ADR-077): index_tex e' RG8 (indice = R + 256 G), una voce per regione: il gruppo e' l'indice stesso.
 uniform bool index_groups = false;
+// Plancia di dettaglio (ADR-204): Europa e Mediterraneo a risoluzione piu' alta, nella finestra detail_rect (UV della
+// plancia: x, y, larghezza, altezza); detail_rect.z = 0 = nessun dettaglio.
+uniform sampler2D detail_tex : filter_linear_mipmap, repeat_disable;
+uniform vec4 detail_rect = vec4(0.0);
+// Seconda plancia di dettaglio: Atlantide nella mappa degli Auror (11/12/2026), stessa regola.
+uniform sampler2D detail2_tex : filter_linear_mipmap, repeat_disable;
+uniform vec4 detail2_rect = vec4(0.0);
 uniform bool draw_borders = true;
 uniform float tint_strength : hint_range(0.0, 1.0) = 0.45;
 uniform float border_width_px = 1.5;
@@ -63,6 +70,14 @@ int group_at(int palette_index, vec4 info) {
 
 void fragment() {
 	vec4 base = texture(TEXTURE, UV);
+	vec2 duv = (UV - detail_rect.xy) / max(detail_rect.zw, vec2(1e-6));
+	if (detail_rect.z > 0.0 && duv.x >= 0.0 && duv.y >= 0.0 && duv.x <= 1.0 && duv.y <= 1.0) {
+		base = vec4(texture(detail_tex, duv).rgb, base.a);
+	}
+	vec2 duv2 = (UV - detail2_rect.xy) / max(detail2_rect.zw, vec2(1e-6));
+	if (detail2_rect.z > 0.0 && duv2.x >= 0.0 && duv2.y >= 0.0 && duv2.x <= 1.0 && duv2.y <= 1.0) {
+		base = vec4(texture(detail2_tex, duv2).rgb, base.a);
+	}
 	ivec2 size = textureSize(index_tex, 0);
 	vec2 p = UV * vec2(size);
 	// Texel della bitmap per pixel dello schermo: rende il confine di spessore costante a ogni zoom.

@@ -60,6 +60,30 @@ static func texture_path(auror: bool) -> String:
 	return DIR + ("plancia_auror.webp" if auror else "plancia.webp")
 
 
+## Plancia di dettaglio (ADR-204): `dettaglio.cfg` dice il file e la finestra (pixel della bitmap) che copre a risoluzione
+## piu' alta (Europa e Mediterraneo, tools/mondo/dipingi_v2.py). Vale per entrambe le varianti (l'isola di Atlantide e'
+## fuori dalla finestra). Dizionario vuoto se non c'e'.
+const DETAIL_FILE := DIR + "dettaglio.cfg"
+
+
+## `section`: "dettaglio" (Europa e Mediterraneo) o "dettaglio_auror" (Atlantide, solo nella mappa degli Auror).
+static func detail_info(section: String = "dettaglio") -> Dictionary:
+	var cfg := ConfigFile.new()
+	if not FileAccess.file_exists(DETAIL_FILE) or cfg.load(DETAIL_FILE) != OK:
+		return {}
+	var rect: Rect2 = cfg.get_value(section, "finestra", Rect2())
+	var path := DIR + str(cfg.get_value(section, "file", ""))
+	if rect.size.x <= 0.0 or not FileAccess.file_exists(path):
+		return {}
+	return {"file": path, "finestra": rect}
+
+
+## Immagine della plancia di dettaglio, null se manca.
+static func load_detail_image(section: String = "dettaglio") -> Image:
+	var info := detail_info(section)
+	return _read_image(str(info["file"])) if not info.is_empty() else null
+
+
 static func view_index_path(auror: bool) -> String:
 	return DIR + ("regioni_vista_auror.webp" if auror else "regioni_vista.webp")
 

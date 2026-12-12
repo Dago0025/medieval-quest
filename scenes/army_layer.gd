@@ -10,6 +10,8 @@ extends Control
 ## senza immagini restano i segnalini disegnati con il numero.
 ## Dal 2026-11-10 disegna il riquadro della selezione multipla e solleva insieme le pedine scelte quando se ne trascina una.
 ## Contiene solo il disegno; la disposizione sta in MarkerLayout.
+## Dal 2026-12-11 (ADR-203), con le immagini di data/segnalini, castelli, eserciti, flotte e agenti sono i segnalini dipinti
+## (PaintedTokens: sigillo, stendardo, cima con l'ancora, ovale) e i porti stanno nel sigillo; crescono come i castelli.
 
 const HALF := 11.0                      ## metà del lato del segnalino, in pixel dello schermo
 const AGENT_RADIUS := 12.0              ## raggio del segnalino di un agente, in pixel dello schermo
@@ -54,6 +56,10 @@ const PIECE_MAX_SCALE := 2.6
 ## regioni i castelli diventano minuscoli»): -40% a zoom normale, ma da vicino crescono con la mappa fino a 8 volte (castello
 ## ~317 px, porto ~221 px allo zoom massimo; le pedine si fermano a 2,6).
 const STRUCTURE_MAX_SCALE := 8.0
+## Segnalini dipinti (ADR-203): distanza tra segnalini = SLOT_SPACING x scala delle strutture x questo fattore.
+const TOKEN_SLOT_K := 0.6
+## Vero quando la mappa usa i segnalini dipinti (lo imposta campaign_map se PaintedTokens.available()).
+static var painted := false
 const BOX_FILL := Color(1.0, 0.88, 0.25, 0.12)      ## riquadro della selezione multipla (Alt + trascinamento)
 const BOX_BORDER := Color(1.0, 0.88, 0.25, 0.9)
 
@@ -70,6 +76,7 @@ class Marker:
 	var badge := ""                     ## "" = esercito normale; CampaignUiPapacy.BADGE_CROSS o BADGE_CRESCENT (fase 5c)
 	var piece: Texture2D = null         ## pedina dell'originale (fase 8), null = segnalino disegnato
 	var hidden := false                 ## guarnigione nel castello: non si disegna ne' si clicca, ma si trascina dal castello
+	var token: PaintedTokens.Token = null   ## segnalino dipinto (ADR-203), null = pedina o segnalino disegnato
 
 
 class AgentMarker:
@@ -81,6 +88,7 @@ class AgentMarker:
 	var player := false
 	var selected := false
 	var piece: Texture2D = null         ## pedina dell'originale (fase 8), null = segnalino disegnato
+	var token: PaintedTokens.Token = null   ## segnalino dipinto (ADR-203)
 
 
 class Arrow:
@@ -97,6 +105,7 @@ class CastleMark:
 	var anchor := Vector2.ZERO          ## punto della regione (SetCastle), coordinate del mondo
 	var piece: Texture2D = null
 	var scale := 1.0                    ## altezza rispetto agli altri castelli (la fortezza degli Auror e' piu' grande)
+	var token: PaintedTokens.Token = null   ## sigillo dipinto (ADR-203)
 
 
 ## Porto di una provincia (quando l'edificio PORT e' costruito), sulla costa nel punto di SetPort.
@@ -150,7 +159,7 @@ func clear_all() -> void:
 
 
 ## `badge`: distintivo dell'esercito crociato (fase 5c), "" per gli altri.
-func add_marker(army_id: int, anchor: Vector2, slot: Vector2, color: Color, text: String, fleet: bool, player: bool, selected: bool, badge: String = "", piece: Texture2D = null) -> void:
+func add_marker(army_id: int, anchor: Vector2, slot: Vector2, color: Color, text: String, fleet: bool, player: bool, selected: bool, badge: String = "", piece: Texture2D = null, token: PaintedTokens.Token = null) -> void:
 	var m := Marker.new()
 	m.army_id = army_id
 	m.anchor = anchor
@@ -161,12 +170,13 @@ func add_marker(army_id: int, anchor: Vector2, slot: Vector2, color: Color, text
 	m.player = player
 	m.selected = selected
 	m.badge = badge
-	m.piece = piece
+	m.piece = piece if piece != null or token == null else token.body
+	m.token = token
 	_markers.append(m)
 
 
 ## Segnalino di un agente (fase 5a): tondo del colore della fazione con `text` (iniziale e valore).
-func add_agent_marker(agent_id: int, anchor: Vector2, slot: Vector2, color: Color, text: String, player: bool, selected: bool, piece: Texture2D = null) -> void:
+func add_agent_marker(agent_id: int, anchor: Vector2, slot: Vector2, color: Color, text: String, player: bool, selected: bool, piece: Texture2D = null, token: PaintedTokens.Token = null) -> void:
 	var m := AgentMarker.new()
 	m.agent_id = agent_id
 	m.anchor = anchor
@@ -175,7 +185,8 @@ func add_agent_marker(agent_id: int, anchor: Vector2, slot: Vector2, color: Colo
 	m.text = text
 	m.player = player
 	m.selected = selected
-	m.piece = piece
+	m.piece = piece if piece != null or token == null else token.body
+	m.token = token
 	_agents.append(m)
 
 
@@ -290,11 +301,15 @@ func armies_in_box(box: Rect2) -> Array[int]:
 
 ## Altezza sullo schermo della pedina `m` con lo zoom attuale: crociate e jihad `CRUSADE_PIECE_SCALE` volte le altre (ADR-072).
 func marker_height(m: Marker) -> float:
+	if m.token != null:
+		return token_size(m.token)
 	return PIECE_HEIGHT * piece_scale() * (CRUSADE_PIECE_SCALE if m.badge != "" else 1.0)
 
 
 ## Fattore di scala delle pedine con lo zoom attuale: 1 = dimensione base (PIECE_HEIGHT), entro i limiti.
 func piece_scale() -> float:
+	if painted:
+		return structure_scale() * TOKEN_SLOT_K
 	return clampf(PIECE_WORLD_HEIGHT * _zoom / BASE_HEIGHT, PIECE_MIN_SCALE, PIECE_MAX_SCALE)
 
 
@@ -305,6 +320,22 @@ static func structure_scale_at(zoom: float) -> float:
 
 func structure_scale() -> float:
 	return structure_scale_at(_zoom)
+
+
+## Misura di riferimento sullo schermo di un segnalino dipinto (ADR-203), con lo zoom attuale.
+func token_size(t: PaintedTokens.Token) -> float:
+	return PaintedTokens.size_of(t, structure_scale())
+
+
+## Segnalino dipinto davanti sotto `screen` tra `feet` (piedi) e `tokens`: indice, -1 se nessuno. Vince quello piu' in basso.
+func _token_hit(tokens: Array, feet: PackedVector2Array, screen: Vector2) -> int:
+	var best := -1
+	for k in tokens.size():
+		var t: PaintedTokens.Token = tokens[k]
+		if PaintedTokens.bounds(t, feet[k], token_size(t)).has_point(screen):
+			if best < 0 or feet[k].y >= feet[best].y:
+				best = k
+	return best
 
 
 func reach_count() -> int:
@@ -335,14 +366,15 @@ func port_count() -> int:
 
 
 ## Castello della regione `region_id` (immagine gia' colorata per il proprietario, PieceArt.castle_piece).
-func add_castle(region_id: String, anchor: Vector2, piece: Texture2D, scale: float = 1.0) -> void:
-	if piece == null:
+func add_castle(region_id: String, anchor: Vector2, piece: Texture2D, scale: float = 1.0, token: PaintedTokens.Token = null) -> void:
+	if piece == null and token == null:
 		return
 	var c := CastleMark.new()
 	c.region_id = region_id
 	c.anchor = anchor
-	c.piece = piece
+	c.piece = piece if piece != null else token.body
 	c.scale = scale
+	c.token = token
 	_castles.append(c)
 
 
@@ -351,6 +383,12 @@ func castle_at(screen: Vector2) -> String:
 	var castle_h := CASTLE_HEIGHT * structure_scale()
 	for i in range(_castles.size() - 1, -1, -1):
 		var cm := _castles[i]
+		if cm.token != null:
+			var d := PaintedTokens.size_of(cm.token, structure_scale()) * cm.scale
+			var seal := _to_screen(cm.anchor) - Vector2(0.0, d * 0.44 * 0.62)
+			if screen.distance_to(seal) <= d * 0.5 or PaintedTokens.bounds(cm.token, _to_screen(cm.anchor), d).has_point(screen) and screen.y > seal.y:
+				return cm.region_id
+			continue
 		var ch := castle_h * cm.scale
 		var cw := ch * float(cm.piece.get_width()) / float(cm.piece.get_height())
 		var rect := Rect2(_to_screen(cm.anchor) - Vector2(cw * 0.5, ch * 0.9), Vector2(cw, ch))
@@ -431,6 +469,17 @@ func set_view(center: Vector2, zoom: float, view_size: Vector2, projection: MapP
 
 ## Id dell'esercito il cui segnalino è sotto `screen` (coordinate dello schermo), 0 se nessuno.
 func army_at(screen: Vector2, exclude: int = 0) -> int:
+	var tokens := []
+	var feet := PackedVector2Array()
+	var ids: Array[int] = []
+	for m in _markers:
+		if m.token != null and not m.hidden and not (exclude > 0 and m.army_id == exclude):
+			tokens.append(m.token)
+			feet.append(_marker_center(m))
+			ids.append(m.army_id)
+	var hit_token := _token_hit(tokens, feet, screen)
+	if hit_token >= 0:
+		return ids[hit_token]
 	# le pedine (fase 8) stanno sopra il punto: l'area cliccabile sale di mezza altezza; `exclude` = pedina da ignorare
 	# (quella che si sta trascinando)
 	for pass_piece in [true, false]:
@@ -439,7 +488,7 @@ func army_at(screen: Vector2, exclude: int = 0) -> int:
 		var index_of: Array[int] = []
 		for i in _markers.size():
 			var m := _markers[i]
-			if m.hidden or (m.piece != null) != pass_piece or (exclude > 0 and m.army_id == exclude):
+			if m.hidden or m.token != null or (m.piece != null) != pass_piece or (exclude > 0 and m.army_id == exclude):
 				continue
 			var c := _marker_center(m)
 			var mh := marker_height(m)
@@ -469,6 +518,17 @@ func army_at(screen: Vector2, exclude: int = 0) -> int:
 
 ## Id dell'agente il cui segnalino è sotto `screen`, 0 se nessuno (gli agenti stanno sopra gli eserciti).
 func agent_at(screen: Vector2, exclude: int = 0) -> int:
+	var tokens := []
+	var feet := PackedVector2Array()
+	var ids: Array[int] = []
+	for am in _agents:
+		if am.token != null and not (exclude > 0 and am.agent_id == exclude):
+			tokens.append(am.token)
+			feet.append(_agent_center(am))
+			ids.append(am.agent_id)
+	var hit_token := _token_hit(tokens, feet, screen)
+	if hit_token >= 0:
+		return ids[hit_token]
 	var centers := PackedVector2Array()
 	var index_of: Array[int] = []
 	for k in _agents.size():
@@ -584,6 +644,12 @@ func _draw() -> void:
 	var castle_h := CASTLE_HEIGHT * structure_scale()
 	for cm in _castles:
 		var cc := _to_screen(cm.anchor)
+		if cm.token != null:
+			var cd := token_size(cm.token) * cm.scale
+			if cc.x < -cd or cc.y < -cd or cc.x > screen.x + cd or cc.y > screen.y + cd * 1.5:
+				continue
+			PaintedTokens.draw(self, cm.token, cc, cd, false)
+			continue
 		var ch := castle_h * cm.scale
 		if cc.x < -ch or cc.y < -40.0 or cc.x > screen.x + ch or cc.y > screen.y + ch:
 			continue
@@ -611,7 +677,14 @@ func _draw() -> void:
 		if m.hidden:
 			continue   # nel castello: la pedina sparisce dalla mappa (richiesta di Federico, 2026-11-10)
 		var c := _marker_center(m)
-		if c.x < -40.0 or c.y < -40.0 or c.x > screen.x + 40.0 or c.y > screen.y + PIECE_HEIGHT + 40.0:
+		if m.token != null:
+			var ts := token_size(m.token)
+			if c.x < -ts or c.y < -ts * 0.2 or c.x > screen.x + ts or c.y > screen.y + ts * 1.2:
+				continue
+			var token_ghost := _drag_kind == "esercito" and (_drag_id == m.army_id or _followers.has(m.army_id))
+			var top := PaintedTokens.draw(self, m.token, c, ts, m.selected and not token_ghost, GHOST_ALPHA if token_ghost else 1.0)
+			if m.badge != "":
+				_draw_badge(top - Vector2(0.0, BADGE_RADIUS + 2.0), m.badge)
 			continue
 		if m.piece != null:
 			var ghost := _drag_kind == "esercito" and (_drag_id == m.army_id or _followers.has(m.army_id))
@@ -641,6 +714,13 @@ func _draw() -> void:
 			_draw_badge(badge_center(c), m.badge)
 	for am in _agents:
 		var ac := _agent_center(am)
+		if am.token != null:
+			var asz := token_size(am.token)
+			if ac.x < -asz * 2.0 or ac.y < -asz * 0.2 or ac.x > screen.x + asz * 2.0 or ac.y > screen.y + asz * 3.0:
+				continue
+			var token_agent_ghost := _drag_kind == "agente" and _drag_id == am.agent_id
+			PaintedTokens.draw(self, am.token, ac, asz, am.selected and not token_agent_ghost, GHOST_ALPHA if token_agent_ghost else 1.0)
+			continue
 		if ac.x < -40.0 or ac.y < -40.0 or ac.x > screen.x + 40.0 or ac.y > screen.y + 40.0:
 			continue
 		if am.piece != null:
@@ -675,18 +755,37 @@ func _draw_dragged_piece() -> void:
 	var foot := _drag_pos + _drag_offset
 	if _drag_kind == "agente":
 		for am in _agents:
+			if am.agent_id == _drag_id and am.token != null:
+				_draw_lifted_token(am.token, foot)
+				return
 			if am.agent_id == _drag_id and am.piece != null:
 				_draw_lifted(am.piece, foot, AGENT_PIECE_HEIGHT * piece_scale())
 				return
 	else:
 		# prima i compagni della selezione multipla (dietro), poi la pedina presa
 		for m in _markers:
-			if _followers.has(m.army_id) and m.piece != null:
+			if _followers.has(m.army_id) and m.token != null:
+				_draw_lifted_token(m.token, _drag_pos + Vector2(_followers[m.army_id]))
+			elif _followers.has(m.army_id) and m.piece != null:
 				_draw_lifted(m.piece, _drag_pos + Vector2(_followers[m.army_id]), marker_height(m))
 		for m in _markers:
+			if m.army_id == _drag_id and m.token != null:
+				_draw_lifted_token(m.token, foot)
+				return
 			if m.army_id == _drag_id and m.piece != null:
 				_draw_lifted(m.piece, foot, marker_height(m))
 				return
+
+
+## Segnalino dipinto sollevato: ombra ai piedi e segnalino un po' piu' grande e piu' in alto.
+func _draw_lifted_token(t: PaintedTokens.Token, foot: Vector2) -> void:
+	var size := token_size(t)
+	var shadow := PackedVector2Array()
+	for i in 24:
+		var a := TAU * float(i) / 24.0
+		shadow.append(foot + Vector2(cos(a) * size * 0.3, sin(a) * size * 0.07))
+	draw_colored_polygon(shadow, Color(0, 0, 0, 0.35))
+	PaintedTokens.draw(self, t, foot - Vector2(0.0, size * LIFT * 0.6), size * LIFT_SCALE, true)
 
 
 ## Pedina sollevata: ombra scura ai piedi e figura un po' piu' grande e piu' in alto, come presa in mano.

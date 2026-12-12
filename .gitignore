@@ -8,6 +8,7 @@ export/
 godot_path.txt
 tests/esito_test.txt
 tests/esito_economia.txt
+tests/esito_claude.txt
 # Cache di Python degli strumenti
 __pycache__/
 # Dati del gioco originale copiati dall'installazione (non redistribuibili): tools/copia_originale.py

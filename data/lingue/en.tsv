@@ -700,6 +700,8 @@ Cina	China
 Classifica	Standings
 Classifica (G)	Standings (G)
 Classifica · anno %d · dominio: %d province su %d	Ranking · year %d · domination: %d provinces of %d
+Claude ha guidato %d fazioni su %d · %s $ (in tutto %s $)	Claude led %d of %d factions · $%s (total $%s)
+Claude non ha risposto (%s): decide l'IA del gioco.	Claude did not answer (%s): the game AI decides.
 Clic destro con un agente	Right-click with an agent
 Clic destro con un esercito	Right-click with an army
 Clic destro sulla carta del comandante	Right-click the commander's card
@@ -1260,6 +1262,8 @@ La tua fazione	Your faction
 Le cariche più alte siedono accanto al trono	The highest offices sit beside the throne
 Le code di costruzione e addestramento di tutte le tue province	The construction and training queues of all your provinces
 Le compagnie di mercenari si spostano di provincia in provincia, attratte da locande e taverne, e si sciolgono dopo %d anni. Si assoldano subito, costano il %d%% in più e il loro mantenimento è %s; non si riaddestrano.	Mercenary companies move from province to province, drawn by inns and taverns, and disband after %d years. They can be hired at once, cost %d%% more and their upkeep is %s; they cannot be retrained.
+Le corti stanno ancora deliberando…	The courts are still deliberating…
+Le corti straniere deliberano…	The foreign courts are deliberating…
 Le fazioni per province, reddito e quota, e quante province servono per il dominio.	The factions by provinces, income and share, and how many provinces are needed for domination.
 Le flotte non assaltano i castelli	Fleets do not assault castles
 Le flotte non entrano nei castelli	Fleets do not enter castles

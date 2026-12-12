@@ -44,9 +44,34 @@ def polar(X, Y):
     return np.hypot(dx, dy), np.arctan2(dy, dx), np.hypot(X - cx, Y - cy)
 
 
+COAST_AMP = (0.20, 0.07)   # costa frastagliata (11/12/2026): rumore frattale a due scale sul bordo dell'isola
+
+
+def coast(X, Y):
+    """Distanza (in raggi) dalla costa, positiva dentro l'isola. Dall'11/12/2026 (Federico: «costa meno regolare») il
+    contorno armonico riceve un rumore frattale a due scale: golfi, promontori e insenature."""
+    rho, theta, d = polar(X, Y)
+    big = fbm(X, Y, 42.0 * SCALE, 4, 601) - 0.5
+    small = fbm(X, Y, 11.0 * SCALE, 3, 613) - 0.5
+    keep = np.clip((d - CORE_R * 1.4) / (CORE_R * 0.6), 0, 1)   # il disco della citta' resta intero
+    return _radius(theta) - rho + keep * (COAST_AMP[0] * 2 * big + COAST_AMP[1] * 2 * small)
+
+
 def land(X, Y):
-    rho, theta, _ = polar(X, Y)
-    return rho <= _radius(theta)
+    return coast(X, Y) >= 0
+
+
+def land_grid(X, Y):
+    """Terra dell'isola su una griglia di pixel, senza isolotti sotto i 30 pixel e senza laghetti chiusi."""
+    from scipy import ndimage
+    m = land(X, Y)
+    comp, n = ndimage.label(m)
+    if n > 1:
+        sizes = np.bincount(comp.ravel())
+        sizes[0] = 0
+        main = int(np.argmax(sizes))
+        m = (comp == main) | np.isin(comp, np.nonzero(sizes >= 30)[0])
+    return ndimage.binary_fill_holes(m)
 
 
 def rings(X, Y):
@@ -114,7 +139,7 @@ def territory(X, Y):
     from PIL import Image, ImageDraw
     from scipy import ndimage
     rho, theta, d = polar(X, Y)
-    inside = rho <= _radius(theta)
+    inside = land_grid(X, Y)
     core = d <= CORE_R * (1 + 0.06 * np.sin(5 * theta))
     x0, y0 = float(X[0, 0]) - 0.5, float(Y[0, 0]) - 0.5
     h, w = X.shape
@@ -146,25 +171,91 @@ def territory(X, Y):
     return np.where(inside, t, -1)
 
 
-def relief(X, Y):
-    """Rilievo aggiunto (0..1): monte sacro al centro, catena che corre lungo l'isola."""
+def _hash(i, j, seed):
+    h = (i.astype(np.int64) * 374761393 + j.astype(np.int64) * 668265263 + seed * 1442695041) & 0xFFFFFFFF
+    h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF
+    return ((h ^ (h >> 16)) & 0xFFFF) / 65535.0
+
+
+def vnoise(X, Y, scale, seed):
+    """Rumore a valori (0..1) legato alle coordinate della bitmap: uguale in ogni tassello e a ogni risoluzione."""
+    u, v = np.asarray(X) / scale, np.asarray(Y) / scale
+    i, j = np.floor(u), np.floor(v)
+    fu, fv = u - i, v - j
+    fu, fv = fu * fu * (3 - 2 * fu), fv * fv * (3 - 2 * fv)
+    a, b = _hash(i, j, seed), _hash(i + 1, j, seed)
+    c, d = _hash(i, j + 1, seed), _hash(i + 1, j + 1, seed)
+    return (a + (b - a) * fu) + ((c + (d - c) * fu) - (a + (b - a) * fu)) * fv
+
+
+def fbm(X, Y, scale, octaves, seed, gain=0.5, ridged=False):
+    tot, amp, norm = 0.0, 1.0, 0.0
+    X, Y = np.asarray(X, float), np.asarray(Y, float)
+    for o in range(octaves):
+        ca, sa = math.cos(0.9 * o + 0.3), math.sin(0.9 * o + 0.3)   # ottave ruotate: niente griglia visibile
+        n = vnoise(X * ca - Y * sa + 97.0 * o, X * sa + Y * ca - 53.0 * o, scale / (2.0 ** o), seed + 17 * o)
+        if ridged:
+            n = 1.0 - np.abs(2.0 * n - 1.0)
+            n = n * n
+        tot = tot + amp * n
+        norm += amp
+        amp *= gain
+    return tot / norm
+
+
+def _inland(X, Y):
     rho, theta, d = polar(X, Y)
-    inside = rho <= _radius(theta)
-    peak = 0.38 * np.exp(-(d / (8.0 * SCALE)) ** 2)
+    return rho, theta, d, np.clip(coast(X, Y) / 0.32, 0, 1)
+
+
+def relief(X, Y):
+    """Rilievo (0..1), 11/12/2026 piu' realistico: catena montuosa a rumore «ridged» che cinge la pianura a nord e a
+    ovest (Crizia: monti a riparo dai venti del nord), colline a frattale, la pianura della citta' quasi piatta e il colle
+    sacro al centro."""
+    rho, theta, d, inland = _inland(X, Y)
+    inside = inland > 0
     k = SCALE
-    n = (np.sin(X / (14.1 * k) + 2.0 * np.sin(Y / (31.7 * k))) * np.sin(Y / (12.3 * k) + 1.7 * np.sin(X / (25.9 * k)))
-         + 0.4 * np.sin(X / (7.9 * k) + Y / (9.1 * k)) * np.sin(Y / (8.3 * k) - X / (11.7 * k)))
-    n = 0.5 + 0.35 * n
-    band = np.exp(-((rho - 0.66) / 0.2) ** 2)
-    ridge = 0.5 * band * n * (0.75 + 0.25 * np.sin(3 * theta + 0.8))
-    hills = 0.05 * n * (rho > 0.38)
-    coast = np.clip((_radius(theta) - rho) / 0.12, 0, 1)
-    return np.where(inside, (peak + ridge + hills) * coast, 0.0)
+    ridge = fbm(X, Y, 60.0 * k, 6, 101, 0.52, ridged=True)
+    warp = fbm(X + 31.0, Y - 17.0, 90.0 * k, 3, 211)
+    # fascia montuosa: piu' alta a nord (theta ~ -90 gradi) e nord-ovest, piu' bassa a sud
+    north = 0.5 + 0.5 * np.cos(theta + math.pi / 2 + 0.35)
+    band = np.exp(-((rho - 0.62 - 0.12 * (warp - 0.5)) / 0.23) ** 2)
+    mountains = band * (0.25 + 0.75 * north) * ridge ** 1.6 * 0.95
+    hills = 0.16 * fbm(X, Y, 28.0 * k, 5, 307) * (0.4 + 0.6 * north)
+    plain = np.clip((d - CORE_R * 1.05) / (CORE_R * 0.5), 0, 1)   # pianura attorno alla citta'
+    peak = 0.22 * np.exp(-(d / (6.5 * k)) ** 2)
+    rel = (mountains + hills * plain) * inland ** 0.7 * plain + peak
+    return np.where(inside, rel, 0.0)
 
 
 def forest(X, Y):
-    """Densita' dei boschi sull'isola (0..1): pianure dei territori esterni."""
-    rho, theta, d = polar(X, Y)
-    inside = rho <= _radius(theta) * 0.9
-    n = np.sin(X / (17.0 * SCALE) + np.sin(Y / 23.0)) * np.sin(Y / (19.0 * SCALE) + np.cos(X / 29.0))
-    return np.where(inside & (d > CORE_R + 6 * SCALE), np.clip(n * 1.6, 0, 1), 0.0)
+    """Densita' dei boschi (0..1), 11/12/2026: macchie a frattale nelle pianure e sui fianchi dei monti, non sulle creste
+    piu' alte ne' nella pianura della citta'; piu' fitti a nord (piu' umido)."""
+    rho, theta, d, inland = _inland(X, Y)
+    k = SCALE
+    n = fbm(X, Y, 34.0 * k, 5, 401)
+    north = 0.5 + 0.5 * np.cos(theta + math.pi / 2 + 0.35)
+    thr = 0.56 - 0.12 * north
+    rel = relief(X, Y)
+    f = np.clip((n - thr) / 0.08, 0, 1) * np.clip((0.62 - rel) / 0.2, 0, 1)
+    f *= np.clip((d - CORE_R * 1.15) / (6.0 * k), 0, 1) * np.clip(inland / 0.25, 0, 1)
+    return np.where(inland > 0, f, 0.0)
+
+
+def dry(X, Y):
+    """Prati secchi e campi d'ocra (0..1): piu' a sud e sulle colline basse."""
+    rho, theta, d, inland = _inland(X, Y)
+    south = 0.5 - 0.5 * np.cos(theta + math.pi / 2 + 0.35)
+    n = fbm(X + 500.0, Y, 26.0 * SCALE, 4, 509)
+    return np.clip((n - 0.62 + 0.25 * south) / 0.12, 0, 1) * (inland > 0)
+
+
+def water_soft(X, Y, F):
+    """Anelli e canale con il bordo sfumato su un pixel d'uscita (a F pixel per pixel della bitmap): niente scalini."""
+    cx, cy = center_px()
+    _, _, d = polar(X, Y)
+    m = np.zeros(np.shape(X), np.float32)
+    for r in RINGS:
+        m = np.maximum(m, np.clip(0.5 - (np.abs(d - r) - RING_W / 2) * F, 0, 1))
+    canal = np.clip(0.5 - (np.abs(X - cx) - 3.0 * SCALE) * F, 0, 1) * np.clip(0.5 + (Y - cy) * F, 0, 1)
+    return np.maximum(m, canal)

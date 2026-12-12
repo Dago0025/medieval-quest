@@ -13,6 +13,10 @@ static func rival(p: AiPlan) -> String:
 		return p.rival
 	p.rival_ready = true
 	p.rival = ""
+	var directed := AiDirectives.rival(p.faction, p.state)   # ADR-202: il rivale scelto da Claude prevale
+	if directed != "":
+		p.rival = directed
+		return p.rival
 	var leader := p.ctx.coalition_leader
 	var neighbours := _neighbour_factions(p)
 	if leader != "" and leader != p.id and neighbours.has(leader):

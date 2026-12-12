@@ -111,6 +111,11 @@ static func _choose(p: AiPlan) -> Dictionary:
 			if not staging_of.has(n) or own > float(staging_force[n]):
 				staging_of[n] = q.id
 				staging_force[n] = own
+	# ADR-202: la provincia scelta da Claude si valuta per prima (non la taglia `candidati_max`)
+	var directed := AiDirectives.target(p.faction, state)
+	if directed != "" and order.has(directed):
+		order.erase(directed)
+		order.push_front(directed)
 	var radius := int(c.get("raggio_raccolta", 5))
 	var min_share := float(c.get("quota_disponibile", 0.8))
 	var rolled := {}
@@ -122,7 +127,9 @@ static func _choose(p: AiPlan) -> Dictionary:
 		var kind := AiPolicy.attackable(p, owner_id)
 		if kind == "":
 			continue
-		if kind == AiPolicy.KIND_NEUTRAL:
+		# ADR-202: guerra decisa da Claude o provincia indicata da lui = niente sorteggio, anche per i profili prudenti
+		var wanted := n == directed or AiDirectives.posture(p.faction, state, owner_id) == AiDirectives.WAR
+		if kind == AiPolicy.KIND_NEUTRAL and not wanted:
 			if not expansionist and owner_id != rival:
 				continue
 			if not rolled.has(owner_id):
@@ -131,13 +138,16 @@ static func _choose(p: AiPlan) -> Dictionary:
 				continue
 		var need := need_for(p, n, kind)
 		var available := _available(p, str(staging_of[n]), radius)
-		if available < need * min_share:
+		var share := minf(min_share, AiDirectives.effect("quota_bersaglio")) if n == directed else min_share
+		if available < need * share:
 			continue
 		candidates += 1
 		var region := state.campaign.region(n)
 		var value := (float(region.income) + 50.0 * float(Combat.castle_level(state, n)) + 100.0) * LegendarySites.region_factor(state, n, "bersaglio_ia")
 		if owner_id == rival:
 			value *= float(c.get("bonus_rivale", 1.5))
+		if n == directed:
+			value *= AiDirectives.effect("bonus_bersaglio")
 		if last != "" and (n == last or ctx.land_neighbours.get(last, PackedStringArray()).has(n)):
 			value *= float(c.get("bonus_continuita", 1.2))
 		var score := value * minf(available / maxf(need, 1.0), 2.0)

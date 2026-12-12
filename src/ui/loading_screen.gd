@@ -70,6 +70,22 @@ func _init() -> void:
 	back.set_anchors_preset(Control.PRESET_FULL_RECT)
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(back)
+	# fondo: il porto del menu iniziale molto sfocato sotto un velo scuro (Federico, 11/12/2026), come le finestre
+	var porto := blurred_background()
+	if porto != null:
+		var pic := TextureRect.new()
+		pic.texture = porto
+		pic.set_anchors_preset(Control.PRESET_FULL_RECT)
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(pic)
+		var veil := ColorRect.new()
+		veil.color = Color(BACKGROUND, VEIL)
+		veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+		veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(veil)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -114,6 +130,30 @@ func _init() -> void:
 	_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_bar.draw.connect(_draw_bar)
 	column.add_child(_bar)
+
+
+## Sfondo del menu iniziale (il porto) sfocato: ridotto a 64 punti di larghezza e riallargato. Null senza l'immagine.
+const PORT_BACKGROUND := "res://assets/ui/menu/sfondo.webp"
+const VEIL := 0.55
+static var _blurred_port: Texture2D = null
+static func blurred_background() -> Texture2D:
+	if _blurred_port != null:
+		return _blurred_port
+	if not ResourceLoader.exists(PORT_BACKGROUND):
+		return null
+	var tex := load(PORT_BACKGROUND) as Texture2D
+	var img := tex.get_image() if tex != null else null
+	if img == null or img.is_empty():
+		return null
+	img = img.duplicate() as Image
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	var h := maxi(4, roundi(64.0 * float(img.get_height()) / maxf(1.0, float(img.get_width()))))
+	img.resize(64, h, Image.INTERPOLATE_LANCZOS)
+	img.resize(64 * 6, h * 6, Image.INTERPOLATE_CUBIC)
+	_blurred_port = ImageTexture.create_from_image(img)
+	return _blurred_port
 
 
 static func _load_font(path: String) -> Font:

@@ -365,6 +365,8 @@ const BATTLE_HEADER_MIN := 150.0        ## testata minima della finestra di batt
 var _table_view: BattleTableView        ## ADR-177: la tavola di guerra (schieramento e svolgimento)
 var _year_runner: YearRunner = null   ## ADR-177: anno in corso fermo su una battaglia del giocatore (null = nessuno)
 var _runner_year := 0                 ## anno giocato dal fine anno in corso
+var _claude: ClaudeStrategist = null  ## ADR-202: direttive delle fazioni chieste a Claude (spento senza chiave)
+var _claude_waiting := false          ## ADR-202: il fine anno aspetta le direttive di Claude
 var _prisoner_title: Label
 var _prisoner_text: Label
 var _prisoner_buttons: Array[Button] = []
@@ -450,10 +452,15 @@ func _ready() -> void:
 	# schermata di caricamento (30/11/2026): aperta dal menu, o qui se la mappa parte da sola; la chiude la fine di _ready
 	LoadingScreen.open(get_tree(), Lang.t("Carico la partita salvata…") if GameLaunch.load_save != "" else Lang.t("Preparo la nuova campagna…"))
 	await get_tree().process_frame
+	PaintedTokens.forget_memo()   # ritratti e carte dei segnalini legati agli id della partita precedente
 	# ADR-077: minimappa nelle proporzioni della mappa del mondo (prima di costruire la barra)
 	OriginalHud.set_minimap_aspect(WorldMap.ASPECT if WorldMap.available() else 0.0)
 	_setup_view()
 	_build_ui()
+	_claude = ClaudeStrategist.new()
+	_claude.name = "Claude"
+	add_child(_claude)
+	_claude.deliberation_finished.connect(_on_claude_finished)
 	_border_layer = BorderLayer.new()
 	_border_layer.name = "Borders"
 	_world.add_child(_border_layer)
@@ -478,6 +485,7 @@ func _ready() -> void:
 	if not await _load_map():
 		return
 	_ready_to_navigate = true
+	_claude_prefetch()
 	GameAudio.play_music(GameAudio.map_music_key(_player_religion()))
 	get_viewport().size_changed.connect(_on_viewport_resized)
 	_zoom = _min_zoom
@@ -849,6 +857,21 @@ func _load_world_image() -> Image:
 	return image
 
 
+## Plancia di dettaglio (ADR-204): Europa e Mediterraneo a tre volte la risoluzione della plancia, letta dallo stesso shader
+## nella sua finestra (tinte, confini e selezione restano quelli di sempre). Senza il file la plancia resta com'e'.
+func _set_detail_texture(material: ShaderMaterial, section: String = "dettaglio", uniform: String = "detail") -> void:
+	var info := WorldMap.detail_info(section)
+	if info.is_empty() or _map_size.x <= 0.0:
+		return
+	var img := WorldMap.load_detail_image(section)
+	if img == null:
+		return
+	img.generate_mipmaps()
+	var r: Rect2 = info["finestra"]
+	material.set_shader_parameter(uniform + "_tex", ImageTexture.create_from_image(img))
+	material.set_shader_parameter(uniform + "_rect", Vector4(r.position.x / _map_size.x, r.position.y / _map_size.y, r.size.x / _map_size.x, r.size.y / _map_size.y))
+
+
 ## Fase della schermata di caricamento e un fotogramma per mostrarla (il lavoro seguente blocca la finestra).
 func _loading_step(text: String, progress: float) -> void:
 	LoadingScreen.step(text, progress)
@@ -893,6 +916,10 @@ func _load_map() -> bool:
 	map_material.set_shader_parameter("index_tex", ImageTexture.create_from_image(index_image))
 	map_material.set_shader_parameter("table_tex", _table_texture)
 	map_material.set_shader_parameter("index_groups", world)
+	if world:
+		_set_detail_texture(map_material, "dettaglio", "detail")
+		if (lbm as WorldMap).auror_variant:
+			_set_detail_texture(map_material, "dettaglio_auror", "detail2")   # Atlantide a 4x (11/12/2026)
 	_sprite.material = map_material
 	_map_material = map_material
 	_summary_button.visible = true
@@ -1670,6 +1697,21 @@ func _on_end_year() -> void:
 			_show_next_civil_war()
 		_toast_show(Lang.t("Scegliete prima da che parte stare nella guerra civile."))
 		return
+	if _claude_waiting:
+		_toast_show(Lang.t("Le corti stanno ancora deliberando…"))
+		return
+	# ADR-202: prima del fine anno servono le direttive di Claude (solo se acceso e con la chiave). Di solito sono gia' pronte:
+	# le chiede `_claude_prefetch` all'inizio del turno; qui si aspetta solo se non hanno ancora finito o se mancano.
+	if _claude != null and (_claude.busy or not _claude.wanted(_state, _player_id).is_empty()):
+		_claude_waiting = true
+		_toast_show(Lang.t("Le corti straniere deliberano…"))
+		if _claude.busy:
+			await _claude.deliberation_finished
+		if not _claude.wanted(_state, _player_id).is_empty():
+			await _claude.deliberate(_state, _player_id, _difficulty())
+		_claude_waiting = false
+		if _state == null or _battle_running() or _state.is_game_over():
+			return
 	var played_year := _state.year
 	_hide_mission_menu()
 	_assault_local.clear()
@@ -1678,6 +1720,30 @@ func _on_end_year() -> void:
 	_runner_year = played_year
 	_year_runner = YearRunner.start(_state, _player_id, UserSettings.battle_policy(), _difficulty())
 	_continue_year()
+
+
+## ADR-202: chiede subito le direttive dell'anno (senza aspettare: Claude lavora mentre il giocatore gioca il turno).
+func _claude_prefetch() -> void:
+	if _claude == null or _claude.busy or _state == null or _state.is_game_over():
+		return
+	if _claude.wanted(_state, _player_id).is_empty():
+		return
+	_claude.deliberate(_state, _player_id, _difficulty())
+
+
+## ADR-202: avviso solo se qualche fazione e' rimasta senza direttive (spesa e dettagli nel registro di Claude).
+func _on_claude_finished(report: Dictionary) -> void:
+	if not (report.get("errori", []) as Array).is_empty():
+		_toast_show(_claude_summary(report))
+
+
+## ADR-202: riga per l'avviso dopo le direttive di Claude (fazioni guidate, spesa dell'anno e totale, o il primo errore).
+func _claude_summary(report: Dictionary) -> String:
+	var errors: Array = report.get("errori", [])
+	if int(report.get("ok", 0)) == 0 and not errors.is_empty():
+		return Lang.t("Claude non ha risposto (%s): decide l'IA del gioco.") % str(errors[0])
+	return Lang.t("Claude ha guidato %d fazioni su %d · %s $ (in tutto %s $)") % [int(report.get("ok", 0)), int(report.get("fazioni", 0)),
+		String.num(float(report.get("usd", 0.0)), 3), String.num(float(report.get("totale_usd", 0.0)), 2)]
 
 
 ## Vero mentre l'anno e' fermo su una battaglia in attesa della scelta del giocatore (ADR-177).
@@ -1708,6 +1774,7 @@ func _after_end_year(result: Dictionary, played_year: int) -> void:
 	var sections := CampaignUiText.year_report_sections(_state, _player_id, result)
 	_refresh_all()
 	_auto_save()
+	_claude_prefetch()   # ADR-202: le corti deliberano mentre il giocatore gioca il turno
 	var finished := CampaignUiVictory.finished_line(_state)
 	# finestre illustrate una dopo l'altra (avvisi degli eventi importanti con la mappa sul luogo, eventi storici, notizie),
 	# poi prigionieri, scelte dei luoghi leggendari e proposte, e solo quando sono tutte chiuse il resoconto dell'anno e la
@@ -1989,6 +2056,7 @@ func _load_named(save_name: String) -> void:
 		return
 	_load_named_now(save_name)
 	LoadingScreen.close()
+	_claude_prefetch()
 
 
 func _load_named_now(save_name: String) -> void:
@@ -2040,6 +2108,8 @@ func _load_named_now(save_name: String) -> void:
 ## Da pixel dello schermo a dimensione base (slot delle pedine) a coordinate della mappa, allo zoom attuale: le pedine
 ## crescono con lo zoom entro i limiti di ArmyLayer.piece_scale.
 func _piece_world_factor() -> float:
+	if ArmyLayerScript.painted:   # segnalini dipinti (ADR-203): crescono come i castelli
+		return ArmyLayerScript.structure_scale_at(_zoom) * ArmyLayerScript.TOKEN_SLOT_K / maxf(_zoom, 0.0001)
 	var scale := clampf(ArmyLayerScript.PIECE_WORLD_HEIGHT * _zoom / ArmyLayerScript.BASE_HEIGHT, ArmyLayerScript.PIECE_MIN_SCALE, ArmyLayerScript.PIECE_MAX_SCALE)
 	return scale / maxf(_zoom, 0.0001)
 
@@ -2065,7 +2135,13 @@ func _fit_slots(region_id: String, anchor: Vector2, slots: PackedVector2Array, h
 				return false
 		return true
 	var avoid := Rect2()
-	if has_castle:
+	if has_castle and ArmyLayerScript.painted:
+		# segnalini dipinti (ADR-203): i piedi di uno stendardo non stanno davanti al sigillo ne' sotto di lui per l'altezza
+		# dello stendardo, cosi' la seta non copre il castello (misure in unita' della scala delle strutture)
+		var sw := _structure_world_factor() * _castle_factor(region_id)
+		var half_w := (PaintedTokens.CASTLE_SIZE * 0.62 + PaintedTokens.BANNER_SIZE * 0.28) * sw
+		avoid = Rect2(anchor.x - half_w, anchor.y - PaintedTokens.CASTLE_SIZE * 0.9 * sw, half_w * 2.0, PaintedTokens.CASTLE_SIZE * 0.9 * sw + PaintedTokens.BANNER_SIZE * 1.0 * sw)
+	elif has_castle:
 		var k := _castle_factor(region_id)
 		var h := ArmyLayerScript.CASTLE_HEIGHT * _structure_world_factor() * k
 		var w := h * 0.95 + ArmyLayerScript.PIECE_HALF_WIDTH * f * 2.0
@@ -2075,6 +2151,7 @@ func _fit_slots(region_id: String, anchor: Vector2, slots: PackedVector2Array, h
 
 func _rebuild_markers() -> void:
 	_markers_zoom = _zoom
+	ArmyLayerScript.painted = PaintedTokens.available()   # ADR-203: segnalini dipinti se ci sono le immagini
 	_army_layer.clear_all()
 	if _state.army(_selected_army) == null:
 		_selected_army = 0
@@ -2159,25 +2236,29 @@ func _rebuild_markers() -> void:
 			else:
 				at = spots[i - garrison_ids.size()]
 			var fill := army.banner_fill(_state.rules.max_stacks)
-			var piece := PieceArt.army_piece(_data, army.faction, _piece_kind(army), not army.path.is_empty(), fill)
-			_army_layer.add_marker(army.id, at, slot, StateTint.owner_color(_region_map, army.faction), str(army.stack_count()), army.is_fleet, army.faction == _player_id, army.id == _selected_army or _group.has(army.id), CampaignUiPapacy.badge_of(army), piece)
+			var token := _army_token(army, fill)
+			var piece := PieceArt.army_piece(_data, army.faction, _piece_kind(army), not army.path.is_empty(), fill) if token == null else null
+			_army_layer.add_marker(army.id, at, slot, StateTint.owner_color(_region_map, army.faction), str(army.stack_count()), army.is_fleet, army.faction == _player_id, army.id == _selected_army or _group.has(army.id), CampaignUiPapacy.badge_of(army), piece, token)
 			if i < garrison_ids.size():
 				_army_layer.hide_marker(army.id)   # nel castello la pedina sparisce: lo stendardo del castello dice quanto e' pieno
 		for army_id in spotted_ids:
 			var placed := _state.army(army_id)
 			var placed_fill := placed.banner_fill(_state.rules.max_stacks)
-			var placed_piece := PieceArt.army_piece(_data, placed.faction, _piece_kind(placed), not placed.path.is_empty(), placed_fill)
-			_army_layer.add_marker(placed.id, placed.spot_here(), Vector2.ZERO, StateTint.owner_color(_region_map, placed.faction), str(placed.stack_count()), placed.is_fleet, placed.faction == _player_id, placed.id == _selected_army or _group.has(placed.id), CampaignUiPapacy.badge_of(placed), placed_piece)
+			var placed_token := _army_token(placed, placed_fill)
+			var placed_piece := PieceArt.army_piece(_data, placed.faction, _piece_kind(placed), not placed.path.is_empty(), placed_fill) if placed_token == null else null
+			_army_layer.add_marker(placed.id, placed.spot_here(), Vector2.ZERO, StateTint.owner_color(_region_map, placed.faction), str(placed.stack_count()), placed.is_fleet, placed.faction == _player_id, placed.id == _selected_army or _group.has(placed.id), CampaignUiPapacy.badge_of(placed), placed_piece, placed_token)
 		for agent_key in spotted_agent_ids:
 			var placed_agent := _state.agent(agent_key)
-			var placed_agent_piece := PieceArt.agent_piece(_data, placed_agent.faction, placed_agent.type_name, not placed_agent.path.is_empty())
-			_army_layer.add_agent_marker(placed_agent.id, placed_agent.spot_here(), Vector2.ZERO, StateTint.owner_color(_region_map, placed_agent.faction), CampaignUiAgents.marker_text(placed_agent), placed_agent.faction == _player_id, placed_agent.id == _selected_agent, placed_agent_piece)
+			var placed_agent_token := _agent_token(placed_agent)
+			var placed_agent_piece := PieceArt.agent_piece(_data, placed_agent.faction, placed_agent.type_name, not placed_agent.path.is_empty()) if placed_agent_token == null else null
+			_army_layer.add_agent_marker(placed_agent.id, placed_agent.spot_here(), Vector2.ZERO, StateTint.owner_color(_region_map, placed_agent.faction), CampaignUiAgents.marker_text(placed_agent), placed_agent.faction == _player_id, placed_agent.id == _selected_agent, placed_agent_piece, placed_agent_token)
 		for i in range(agent_ids.size()):
 			var agent_unit := _state.agent(agent_ids[i])
 			if agent_unit == null:
 				continue
-			var agent_piece := PieceArt.agent_piece(_data, agent_unit.faction, agent_unit.type_name, not agent_unit.path.is_empty())
-			_army_layer.add_agent_marker(agent_unit.id, spots[army_slots.size() + i], Vector2.ZERO, StateTint.owner_color(_region_map, agent_unit.faction), CampaignUiAgents.marker_text(agent_unit), agent_unit.faction == _player_id, agent_unit.id == _selected_agent, agent_piece)
+			var agent_token := _agent_token(agent_unit)
+			var agent_piece := PieceArt.agent_piece(_data, agent_unit.faction, agent_unit.type_name, not agent_unit.path.is_empty()) if agent_token == null else null
+			_army_layer.add_agent_marker(agent_unit.id, spots[army_slots.size() + i], Vector2.ZERO, StateTint.owner_color(_region_map, agent_unit.faction), CampaignUiAgents.marker_text(agent_unit), agent_unit.faction == _player_id, agent_unit.id == _selected_agent, agent_piece, agent_token)
 	for region_key in CampaignUiText.sieged_regions(_state):
 		if not _anchors.has(region_key) or not _seen.has(region_key):
 			continue
@@ -2192,7 +2273,7 @@ func _rebuild_markers() -> void:
 ## Porti delle province con l'edificio PORT costruito (richiesta di Federico: come nell'originale), nel punto di SetPort con
 ## il molo orientato come nello startpos.
 func _add_ports() -> void:
-	if not AssetLibrary.is_available():
+	if not AssetLibrary.is_available() or ArmyLayerScript.painted:   # segnalini dipinti: il porto e' il distintivo del sigillo (ADR-203)
 		return
 	for p in _state.provinces:
 		var region := _state.campaign.region(p.id)
@@ -2224,15 +2305,19 @@ func _add_castles() -> Dictionary:
 			fill = 0.0   # nebbia di guerra: la guarnigione altrui fuori vista non si conosce
 		var special := FortressArt.map_original(p.id)   # ADR-076: la fortezza bianca nella regione natia degli Auror
 		var fortress := special != ""
-		if not fortress:
-			special = CastleStyle.map_original(RegionStyle.castle_faction(_state, p.id), tier)   # castelli della fazione d'origine della regione (22/11/2026)
-		var tex := PieceArt.castle_piece(_data, p.owner, tier, fill, special)
-		if tex == null:
+		var token := _castle_token(p, tier, fortress, fill)
+		var tex: Texture2D = null
+		if token == null:
+			# pedina dell'originale; CastleStyle.map_original cerca sul disco: solo qui (coi segnalini dipinti rallentava)
+			if not fortress:
+				special = CastleStyle.map_original(RegionStyle.castle_faction(_state, p.id), tier)   # castelli della fazione d'origine della regione (22/11/2026)
+			tex = PieceArt.castle_piece(_data, p.owner, tier, fill, special)
+		if tex == null and token == null:
 			continue
 		var scale := FortressArt.MAP_SCALE if fortress else 1.0
-		_army_layer.add_castle(p.id, _anchors[p.id], tex, scale)
+		_army_layer.add_castle(p.id, _anchors[p.id], tex, scale, token)
 		# ingombro per le pedine: piu' alto con la scala, piu' largo se l'immagine e' piu' larga di un castello comune (~0,86)
-		_castle_widen[p.id] = scale * maxf(1.0, float(tex.get_width()) / float(maxi(1, tex.get_height())) / 0.86) if fortress else 1.0
+		_castle_widen[p.id] = scale * maxf(1.0, float(tex.get_width()) / float(maxi(1, tex.get_height())) / 0.86) if fortress and tex != null else (scale if fortress else 1.0)
 		out[p.id] = true
 	return out
 
@@ -2240,6 +2325,77 @@ func _add_castles() -> Dictionary:
 ## Fattore dell'ingombro del castello di `region_id` rispetto a un castello comune (1 se non e' la fortezza degli Auror).
 func _castle_factor(region_id: String) -> float:
 	return float(_castle_widen.get(region_id, 1.0))
+
+
+## Sigillo dipinto del castello della provincia `p` (ADR-203): dipinto del grado nello stile della cultura della regione
+## (la fortezza bianca degli Auror nella loro regione natia), filo del colore del padrone, perle del grado, porto, stemma.
+## Null senza le immagini dei segnalini.
+func _castle_token(p: ProvinceState, tier: int, fortress: bool, garrison: float = 0.0) -> PaintedTokens.Token:
+	if not ArmyLayerScript.painted:
+		return null
+	var names: Array = CastleStyle.TIER_NAMES
+	var tier_name := str(names[clampi(tier, 0, names.size() - 1)]).to_lower()
+	var style := CastleStyle.style_of(RegionStyle.castle_faction(_state, p.id))
+	# il dipinto si cerca sul disco una volta sola per stile e grado (a ogni ricostruzione rallentava la mappa)
+	var painting: Texture2D = PaintedTokens.memo("castello|%s|%s|%s" % [style, tier_name, fortress], func() -> Texture2D:
+		var root := "campmap/review_panel/buildings/"
+		var found: Texture2D = AssetLibrary.building_full_for(root + "fortezza_auror.BIF") if fortress else null
+		if found == null and style != "":
+			found = AssetLibrary.building_full_for(root + style + "/" + tier_name + ".BIF")
+		if found == null:
+			found = AssetLibrary.building_full_for(root + tier_name + ".BIF")
+		return found)
+	var region := _state.campaign.region(p.id)
+	var port := region != null and region.has_port and p.level_of(_rules.port_family) > 0
+	var owner := StateTint.owner_color(_region_map, p.owner)
+	# filo del sigillo nel colore del padrone (Auror: bianco); stendardo della guarnigione nella stoffa delle armate (Auror: nero)
+	return PaintedTokens.castle_token(painting, owner, tier, port, AssetLibrary.faction_shield(p.owner), _cloth(p.owner), garrison)
+
+
+## Stoffa di stendardi, fiamme e basette della fazione: il colore delle pedine (FactionStyle.banner_color, Auror neri)
+## leggermente spento come nelle tavole.
+func _cloth(faction: String) -> Color:
+	return PaintedTokens.cloth_color(FactionStyle.banner_color(faction, StateTint.owner_color(_region_map, faction)))
+
+
+## Segnalino dipinto dell'esercito o della flotta (ADR-203): stendardo con ritratto, stemma e uomini, oppure nave nella cima
+## con la fiamma, l'ancora e le navi; stelle del comando (Combat.command_stars: Auror 10) solo sulle nostre. Anche
+## Ankalagon ha lo stendardo dipinto (Federico, 11/12/2026). Null senza le immagini.
+func _army_token(army: Army, fill: float) -> PaintedTokens.Token:
+	if not ArmyLayerScript.painted or army == null:
+		return null
+	var color := _cloth(army.faction)
+	var owner := StateTint.owner_color(_region_map, army.faction)
+	var shield := AssetLibrary.faction_shield(army.faction)
+	var mine := army.faction == _player_id
+	var moving := not army.path.is_empty()
+	var stars := maxi(0, Combat.command_stars(_state, army)) if mine else 0
+	if army.is_fleet:
+		var unit_id := ""
+		for st in army.stacks:
+			unit_id = st.unit_id
+			break
+		var card: Texture2D = PaintedTokens.memo("carta|" + unit_id, func() -> Texture2D:
+			for st in army.stacks:
+				var found := AssetLibrary.unit_full_card(st.unit_id)
+				if found != null:
+					return found
+			return null)
+		return PaintedTokens.fleet_token(color, army.stack_count(), card, shield, stars, moving, owner)
+	var commander := _state.commander_of(army.id)
+	var portrait: Texture2D = PaintedTokens.memo("ritratto|%d|%s" % [commander.id, commander.role], func() -> Texture2D: return PortraitArt.portrait(_data, commander)) if commander != null else null
+	var king := commander != null and commander.role == Character.ROLE_LEADER   # corona sopra lo stendardo (12/12/2026)
+	return PaintedTokens.army_token(color, fill, portrait, shield, army.men_total(), stars, moving, king)
+
+
+## Segnalino dipinto dell'agente (ADR-203): ritratto nell'ovale, l'oggetto del mestiere e sotto lo stemma della fazione;
+## basetta colorata quando si sposta. Null senza le immagini.
+func _agent_token(agent: AgentState) -> PaintedTokens.Token:
+	if not ArmyLayerScript.painted or agent == null:
+		return null
+	var portrait: Texture2D = PaintedTokens.memo("agente|%d|%d|%s" % [agent.id, agent.character_id, agent.unit_id], func() -> Texture2D: return PortraitArt.agent_image(_state, agent))   # principesse: il loro ritratto
+	var moving := not agent.path.is_empty()
+	return PaintedTokens.agent_token(_cloth(agent.faction), portrait, agent.type_name, AssetLibrary.faction_shield(agent.faction), moving, StateTint.owner_color(_region_map, agent.faction))
 
 
 ## Tipo di pedina dell'esercito (fase 8): flotta, crociata, jihad, con un capo o un erede al comando, oppure comune.
@@ -4042,14 +4198,13 @@ func _army_status(army: Army) -> String:
 	return Lang.t("Pronta a muovere")
 
 
-## Righe di stato senza una scelta: guerre in corso, avviso del Papa, avanzamento verso la vittoria.
+## Righe di stato senza una scelta: solo l'avviso del Papa. «In pace»/«In guerra» e «Province N/M» tolte dal gruppo per
+## fare spazio (Federico, 11/12/2026): restano nei tooltip del tesoro e dell'anno, in Diplomazia e in Classifica.
 func _idle_lines() -> PackedStringArray:
 	var lines := PackedStringArray()
-	lines.append(CampaignUiText.war_bar_text(CampaignUiText.enemies_of(_state, _player_id)))
 	var warning := CampaignUiPapacy.warning_info(_state, _player_id)
 	if bool(warning["visibile"]):
 		lines.append(str(warning["testo"]))
-	lines.append(str(CampaignUiVictory.progress_info(_state, _player_id)["testo"]))
 	return lines
 
 

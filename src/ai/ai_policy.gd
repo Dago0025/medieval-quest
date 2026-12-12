@@ -71,6 +71,10 @@ static func overextension(plan: AiPlan) -> float:
 ## alleati, tregue, politica papale).
 static func attackable(plan: AiPlan, owner_id: String) -> String:
 	var kind := target_kind(plan.state, plan.id, owner_id)
+	# ADR-202: postura decisa da Claude verso il proprietario (guerra, pace, alleanza; neutrale = decide l'IA del gioco)
+	var posture := AiDirectives.posture(plan.faction, plan.state, owner_id)
+	if kind == "" and posture == AiDirectives.WAR and plan.state.relation(plan.id, owner_id) == GameState.REL_ALLIANCE:
+		plan.betray[owner_id] = true
 	if kind == "" and plan.betray.has(owner_id) and plan.state.relation(plan.id, owner_id) == GameState.REL_ALLIANCE:
 		kind = KIND_BETRAYAL
 	# «IA competitiva» §3.6 (scelta di Federico): contro il capo da fermare tutti, anche gli alleati; le tregue restano
@@ -88,6 +92,8 @@ static func attackable(plan: AiPlan, owner_id: String) -> String:
 		kind = KIND_WAR
 	if kind == "":
 		return ""
+	if not counter and (posture == AiDirectives.PEACE or posture == AiDirectives.ALLIANCE) and kind != KIND_REBEL and kind != KIND_WAR:
+		return ""   # ADR-202: niente guerre nuove (ne' tradimenti ne' coalizione) contro chi Claude vuole in pace o alleato
 	if plan.courting.has(owner_id) and not counter:
 		return ""
 	if counter:
@@ -101,6 +107,8 @@ static func attackable(plan: AiPlan, owner_id: String) -> String:
 		needed = 2  # con bersagli «guerra» la soglia e' piu' alta (threshold_for)
 	elif kind == KIND_BETRAYAL:
 		needed = 2 if not AiProfiles.is_expansionist(plan.profile) else 3
+	if posture == AiDirectives.WAR:
+		needed = 1   # ADR-202: la guerra decisa da Claude vale per ogni profilo che attacca almeno i ribelli
 	if plan.target_level < needed:
 		return ""
 	if kind != KIND_REBEL and papal_blocks(plan.state, plan.id, owner_id, plan.profile):

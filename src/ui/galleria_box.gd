@@ -28,6 +28,9 @@ var backdrop: Texture2D = null
 var backdrop_zoom := 2.6                ## quanto si ingrandisce l'immagine (2,6 = se ne vede il 38% centrale)
 var backdrop_radius := 19.0             ## raggio degli angoli del fondo sfocato (pannelli 19; carte delle novita' meno)
 const BACKDROP_VEIL := 0.75             ## opacita' del marrone sopra l'immagine sfocata
+## Parte dell'immagine (UV 0..1) sotto il pannello, se il fondo deve combaciare con quello che c'e' davvero dietro (menu
+## iniziale, 11/12/2026: vetro smerigliato sul porto). Vuota = ritaglio centrale ingrandito di `backdrop_zoom`.
+var backdrop_region := Rect2()
 
 
 static func make(margin: int = 26, with_corners: bool = true) -> GalleriaBox:
@@ -140,6 +143,9 @@ func _draw_backdrop(to_canvas_item: RID, rect: Rect2) -> void:
 	var region := Vector2(1.0, ta / ra) if ra > ta else Vector2(ra / ta, 1.0)
 	region /= backdrop_zoom
 	var origin := Vector2(0.5, 0.45) - region * 0.5
+	if backdrop_region.size.x > 0.0 and backdrop_region.size.y > 0.0:
+		origin = backdrop_region.position
+		region = backdrop_region.size
 	var uvs := PackedVector2Array()
 	for p in pts:
 		uvs.append(origin + (p - r.position) / r.size * region)

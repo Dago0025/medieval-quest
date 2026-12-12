@@ -41,13 +41,24 @@ static func _truces(data: AiPlan, emissaries: Array[AgentState]) -> void:
 		var enemy := data.state.faction(enemy_id)
 		if enemy == null or not enemy.alive or data.courting.has(enemy_id):
 			continue
-		if not wants_truce(data, enemy_id, near):
+		if not truce_wanted(data, enemy_id, near):
 			continue
 		_send(data, emissaries, AgentMissions.TRUCE, enemy_id)
 
 
 ## Vero se la fazione cerca la tregua con il nemico: la guerra va male, oppure e' in stallo da `anni_stallo` anni e lo dice un
 ## sorteggio (ogni profilo), oppure (profili non espansionisti) un sorteggio di pace.
+## ADR-202: la postura decisa da Claude prima delle regole del gioco: «pace» o «alleanza» = tregua cercata; «guerra» = tregua solo
+## se la guerra va male; altrimenti `wants_truce`.
+static func truce_wanted(data: AiPlan, enemy_id: String, near: Dictionary = {}) -> bool:
+	var posture := AiDirectives.posture(data.faction, data.state, enemy_id)
+	if posture == AiDirectives.PEACE or posture == AiDirectives.ALLIANCE:
+		return true
+	if posture == AiDirectives.WAR:
+		return war_going_badly(data, enemy_id, near)
+	return wants_truce(data, enemy_id, near)
+
+
 static func wants_truce(data: AiPlan, enemy_id: String, near: Dictionary = {}) -> bool:
 	if war_going_badly(data, enemy_id, near):
 		return true
@@ -139,7 +150,11 @@ static func alliance_candidates(data: AiPlan) -> Array[Dictionary]:
 			if owner_id != "" and owner_id != data.id:
 				neighbours[owner_id] = true
 	for f in state.factions:
-		if not neighbours.has(f.id) or not f.alive or f.id == GameState.REBEL or f.id == GameState.PAPAL:
+		var posture := AiDirectives.posture(data.faction, state, f.id)   # ADR-202
+		if posture == AiDirectives.WAR:
+			continue
+		var asked := posture == AiDirectives.ALLIANCE
+		if (not neighbours.has(f.id) and not asked) or not f.alive or f.id == GameState.REBEL or f.id == GameState.PAPAL:
 			continue
 		if state.relation(data.id, f.id) != GameState.REL_NEUTRAL:
 			continue
@@ -151,10 +166,10 @@ static func alliance_candidates(data: AiPlan) -> Array[Dictionary]:
 		# PROVVISORIA: un nemico comune e' il motivo migliore; senza, si cerca un vicino della stessa religione (amicizia
 		# di confine), con punteggio minore. Nella prima partita IA contro IA, col solo nemico comune, nessuna alleanza in 700 anni.
 		var same_faith := my_religion != "" and ReligionProcessor.faction_religion(state, f.id) == my_religion
-		if not common and not same_faith:
+		if not common and not same_faith and not asked:
 			continue
 		var p_accept := DiplomacyProcessor.acceptance(state, DiplomacyProcessor.KIND_ALLIANCE, data.id, f.id, state.rules.agents.start_valour)
-		var score := p_accept + (0.3 if common else 0.0)
+		var score := p_accept + (0.3 if common else 0.0) + (1.0 if asked else 0.0)
 		out.append({"id": f.id, "p": p_accept, "k": out.size(), "score": score})
 	out.sort_custom(AiEconomy.before)
 	return out
@@ -172,7 +187,8 @@ static func _alliances(data: AiPlan, emissaries: Array[AgentState], partners: Ar
 		var faction_id := str(cand["id"])
 		if data.courting.has(faction_id) or _approaching(data, faction_id):
 			continue
-		if data.rng.randf() >= data.rules.alliance_prob:
+		var asked := AiDirectives.posture(data.faction, data.state, faction_id) == AiDirectives.ALLIANCE   # ADR-202: senza sorteggio
+		if not asked and data.rng.randf() >= data.rules.alliance_prob:
 			continue
 		if _send(data, emissaries, AgentMissions.ALLIANCE, faction_id):
 			sent += 1
