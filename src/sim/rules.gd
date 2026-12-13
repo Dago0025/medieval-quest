@@ -144,6 +144,8 @@ var traits := FactionTraits.new()
 var sites := LegendarySites.new()
 ## Limiti storici (data/regole/storia.cfg, ADR-114): invenzioni, cavalli nelle Americhe, guardia del capo.
 var history := HistoryRules.new()
+## Rotte commerciali della mappa del mondo (data/regole/rotte.cfg, 13/12/2026): vuote con `Rules.new()`.
+var routes := TradeRoutes.Config.new()
 
 ## Errori di lettura del file (chiave con tipo sbagliato e simili).
 var errors := PackedStringArray()
@@ -278,6 +280,11 @@ static func load_file(path: String = DEFAULT_PATH) -> Rules:
 	if FileAccess.file_exists(history_path):
 		rules.history = HistoryRules.load_file(history_path, path.get_base_dir().path_join("auror.cfg"))
 		rules.errors.append_array(rules.history.errors)
+	# Le rotte commerciali stanno in rotte.cfg (assente = nessuna rotta, 13/12/2026).
+	var routes_path := path.get_base_dir().path_join("rotte.cfg")
+	if FileAccess.file_exists(routes_path):
+		rules.routes = TradeRoutes.load_file(routes_path)
+		rules.errors.append_array(rules.routes.errors)
 	return rules
 
 

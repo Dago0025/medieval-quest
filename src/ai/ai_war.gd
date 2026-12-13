@@ -427,7 +427,8 @@ static func _best_target(plan: AiPlan, tried: Dictionary, rolls: Dictionary) -> 
 		if r < AiPolicy.threshold_for(plan, kind):
 			continue
 		var region := state.campaign.region(n)
-		var value := (float(region.income) + 50.0 * float(Combat.castle_level(state, n)) + 100.0) * LegendarySites.region_factor(state, n, "bersaglio_ia")   # luoghi leggendari
+		var value := (float(region.income) + 50.0 * float(Combat.castle_level(state, n)) + 100.0) * LegendarySites.region_factor(state, n, "bersaglio_ia")
+		value *= TradeRoutes.ai_target_factor(state, plan.id, n)   # 13/12/2026: priorita' ai ribelli sulle rotte commerciali
 		var score := value if raider else value * minf(r, 4.0)
 		if score <= best_score:
 			continue

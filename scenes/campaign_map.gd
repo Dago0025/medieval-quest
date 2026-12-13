@@ -123,6 +123,8 @@ var _name_layer: NameLayer          ## nomi delle regioni sulla mappa del mondo 
 var _decor_layer: DecorLayer        ## rose dei venti, navi e mostri marini sulla mappa del mondo (04/12/2026)
 var _map_decor_button: Button
 var _aged_layer: AgedLayer          ## velo anticato su plancia e decorazioni (04/12/2026)
+var _route_layer: RouteLayer        ## rotte commerciali, solo col filtro e da vicino (13/12/2026)
+var _map_routes_button: Button
 var _map_aged_button: Button
 var _border_thread: Thread
 var _vector_borders := true       ## B alterna vettoriali (true) e shader (false)
@@ -479,6 +481,11 @@ func _ready() -> void:
 	_name_layer.camera = _camera
 	_world.add_child(_name_layer)
 	_world.move_child(_name_layer, _border_layer.get_index() + 1)   # sopra i confini, sotto le pedine
+	_route_layer = RouteLayer.new()
+	_route_layer.name = "Routes"
+	_route_layer.camera = _camera
+	_world.add_child(_route_layer)
+	_world.move_child(_route_layer, _name_layer.get_index())   # sopra confini e velo anticato, sotto nomi e pedine
 	if not GameFiles.campaign_available():
 		_show_message(Lang.t("Dati della campagna non trovati:\n%s") % GameFiles.startpos())
 		return
@@ -802,6 +809,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				_update_border_mode()
 			elif key.keycode == KEY_R:
 				_toggle_religion_tint()
+			elif key.keycode == KEY_T:
+				_toggle_routes()
 			elif key.keycode == KEY_P:
 				if _projection.is_flat():
 					_set_tilt(maxf(_last_tilt, MapProjection.MIN_TILT + TILT_STEP))
@@ -913,7 +922,9 @@ func _load_map() -> bool:
 	map_material.shader = load(SHADER_PATH) as Shader
 	# sulla mappa del mondo lo shader legge la bitmap con i confini levigati (solo grafica, 23/11/2026)
 	var index_image: Image = (lbm as WorldMap).view_image() if lbm is WorldMap else lbm.to_image()
-	map_material.set_shader_parameter("index_tex", ImageTexture.create_from_image(index_image))
+	var index_texture := ImageTexture.create_from_image(index_image)
+	map_material.set_shader_parameter("index_tex", index_texture)
+	_border_layer.set_index_texture(index_texture)   # fasce dei regni ritagliate sulle regioni (13/12/2026)
 	map_material.set_shader_parameter("table_tex", _table_texture)
 	map_material.set_shader_parameter("index_groups", world)
 	if world:
@@ -933,6 +944,8 @@ func _load_map() -> bool:
 		_name_layer.set_regions(_data, lbm as WorldMap)   # la plancia del mondo non ha i nomi dipinti
 		_decor_layer.load_decorations((lbm as WorldMap).auror_variant)
 		_update_decor_button()
+	_route_layer.refresh(_state)
+	_update_routes_button()
 	_top_bar.visible = false   # l'originale non ha barra in alto: tesoreria, anno e pulsanti stanno nella barra in basso
 	_hud.visible = true
 	_layout_hud()
@@ -1067,6 +1080,10 @@ func _build_map_options() -> void:
 		_update_decor_button())
 	_map_decor_button.visible = false   # solo sulla mappa del mondo, quando le decorazioni ci sono
 	box.add_child(_map_decor_button)
+	_map_routes_button = _make_button(Lang.t("Mostra le rotte commerciali (T)"))
+	_map_routes_button.pressed.connect(_toggle_routes)
+	_map_routes_button.visible = false   # solo dove ci sono rotte (mappa del mondo)
+	box.add_child(_map_routes_button)
 	_map_aged_button = _make_button(Lang.t("Togli l'effetto anticato"))
 	_map_aged_button.pressed.connect(func() -> void:
 		_aged_layer.set_shown(not _aged_layer.shown)
@@ -1084,6 +1101,23 @@ func _build_map_options() -> void:
 	var help := _make_button(Lang.t("Comandi e tasti (H)"))
 	help.pressed.connect(func() -> void: _help_panel.visible = not _help_panel.visible)
 	box.add_child(help)
+
+
+## Filtro delle rotte commerciali (13/12/2026, Federico: animazione sempre accesa solo col filtro delle rotte).
+func _toggle_routes() -> void:
+	if _route_layer == null or _route_layer.route_count() == 0:
+		return
+	_route_layer.set_shown(not _route_layer.shown)
+	_update_routes_button()
+	if _route_layer.shown and _camera.zoom.x < _state.rules.routes.zoom_show:
+		_toast_show(Lang.t("Rotte commerciali: avvicina la mappa per vederle"))
+
+
+func _update_routes_button() -> void:
+	if _map_routes_button == null or _route_layer == null:
+		return
+	_map_routes_button.visible = _route_layer.route_count() > 0
+	_map_routes_button.text = Lang.t("Nascondi le rotte commerciali (T)") if _route_layer.shown else Lang.t("Mostra le rotte commerciali (T)")
 
 
 ## Pulsante delle decorazioni (rose dei venti, navi, mostri marini): visibile solo se la mappa ne ha.
@@ -1360,6 +1394,8 @@ func _compute_anchors(lbm: LbmReader) -> void:
 ## Aggiorna tutto ciò che dipende dallo stato di gioco.
 func _refresh_all() -> void:
 	_minimap_dirty = true
+	if _route_layer != null:
+		_route_layer.refresh(_state)
 	_apply_tint()
 	_rebuild_markers()
 	_refresh_top_bar()

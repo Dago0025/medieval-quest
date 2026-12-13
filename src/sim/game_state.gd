@@ -168,6 +168,7 @@ const EV_PAPAL_GIFT := "dono_papale"
 const EV_PAPACY_REEMERGED := "papato_riemerso"
 ## ADR-114: primo approdo di una fazione straniera nelle Americhe ("fazione", "regione", "provincia").
 const EV_AMERICAS_CONTACT := "contatto_americhe"
+const EV_TRADE_ROUTE := "rotta_commerciale"   ## 13/12/2026: si apre una rotta oceanica (contatto tra continenti)
 ## ADR-114: il capo riceve la guardia ("fazione", "regione", "personaggio", "unita", "esercito", "uomini" creati).
 const EV_ROYAL_GUARD := "guardia_del_capo"
 
@@ -292,6 +293,9 @@ var papal_leader := 0
 var papacy_dead_years := 0
 ## ADR-114: anno dell'arrivo degli europei nelle Americhe (0 = non ancora; da allora Aztechi, Inca e Cahokia hanno i cavalli).
 var americas_contact_year := 0
+## 13/12/2026 (rotte commerciali): contatti tra continenti ("americhe|europa" -> anno) e rotte oceaniche aperte (id -> anno).
+var continent_contacts := {}
+var trade_routes_opened := {}
 var papacy_reemergences := 0
 ## Fase 5c (non salvato): esercito crociato -> {"fazione", "tipo"} all'inizio del fine anno, per riconoscere quelli distrutti.
 var crusade_roster := {}

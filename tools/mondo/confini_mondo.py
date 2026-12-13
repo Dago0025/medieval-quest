@@ -23,10 +23,11 @@ import numpy as np
 KIND_LAND_LAND, KIND_COAST, KIND_SEA_SEA, KIND_LAND_NONE, KIND_SEA_NONE = range(5)
 MAGIC = 0x4D514231
 TOL_INTERNI = 4.0   # pixel della bitmap: terra-terra e mare-mare
-TOL_TERRA = 2.0     # terra-terra (29/11/2026): i confini rifiniti a piena risoluzione seguono fiumi e confini storici,
-                    # una tolleranza alta ne cancellerebbe le anse; i mari restano a TOL_INTERNI
+TOL_TERRA = 0.75    # terra-terra (13/12/2026, confini realistici): i confini seguono le suddivisioni reali e lo
+                    # spartiacque frastagliato; si toglie solo lo scalino dei pixel (prima 2,0)
 TOL_COSTE = 1.5     # terra-mare e confini con "nessuna regione": restano sulla costa dipinta
 CHAIKIN_ITER = 3
+CHAIKIN_TERRA = 1   # terra-terra (13/12/2026): un solo giro, con tre i confini tornavano curve morbide
 
 
 def simplify(pts, tol):
@@ -205,7 +206,7 @@ def main(src, dst, sea_first=1024, tol_interni=TOL_INTERNI, tol_coste=TOL_COSTE,
                 if closed and len(simple) < 4:
                     simple = pts
                 pts = simple
-            pts = chaikin(pts, closed, iterations)
+            pts = chaikin(pts, closed, CHAIKIN_TERRA if kind == KIND_LAND_LAND else iterations)
             out.append((ga, gb, kind, closed, pts.astype(np.float32)))
     with open(dst, 'wb') as f:
         f.write(struct.pack('<IIIII', MAGIC, 1, w, h, len(out)))

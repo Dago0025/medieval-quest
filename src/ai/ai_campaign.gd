@@ -144,6 +144,7 @@ static func _choose(p: AiPlan) -> Dictionary:
 		candidates += 1
 		var region := state.campaign.region(n)
 		var value := (float(region.income) + 50.0 * float(Combat.castle_level(state, n)) + 100.0) * LegendarySites.region_factor(state, n, "bersaglio_ia")
+		value *= TradeRoutes.ai_target_factor(state, p.id, n)   # 13/12/2026: priorita' ai ribelli sulle rotte commerciali
 		if owner_id == rival:
 			value *= float(c.get("bonus_rivale", 1.5))
 		if n == directed:

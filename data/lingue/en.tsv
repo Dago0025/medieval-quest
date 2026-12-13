@@ -3088,3 +3088,30 @@ Malcontento dei generali	The generals' unrest
 Il malcontento non si placa	The unrest does not subside
 Riepilogo	Summary
 Tasse	Taxes
+Si apre la %s: i popoli di due continenti si sono incontrati (%s a %s). Le navi collegano %s e %s.	The %s opens: peoples of two continents have met (%s at %s). Ships now link %s and %s.
+Nuova rotta commerciale	New trade route
+   via terra (rotte commerciali): %d	   overland (trade routes): %d
+Via terra	Overland
+Rotte commerciali	Trade routes
+transito l'anno	transit per year
+attiva	active
+apogeo	peak
+a rischio (-%d%%)	at risk (-%d%%)
+1 rotta	1 route
+%d rotte	%d routes
+da aprire	not yet open
+Tappa %d di %d · da %s a %s	Stage %d of %d · from %s to %s
++%d denari l'anno al commercio della provincia	+%d denari a year to the province's trade
+(già ridotti del %d%% per i rischi lungo il tragitto)	(already cut by %d%% for the risks along the way)
+si apre al contatto tra i due continenti	opens when the two continents make contact
+attiva dal %d al %d	active from %d to %d
+in mano ai ribelli: niente transito e la rotta e' piu' rischiosa	held by rebels: no transit and the route is riskier
+serve un edificio commerciale per incassare il transito	a trade building is needed to collect transit
+serve il porto per la rotta oceanica	the ocean route needs a port
+chiusa	closed
+%s · tappe tue %d su %d · %s · %d	%s · your stages %d of %d · %s · %d
+B · R · N · T	B · R · N · T
+confini · tinta della religione · nomi delle regioni · rotte commerciali	borders · religion tint · region names · trade routes
+Mostra le rotte commerciali (T)	Show trade routes (T)
+Nascondi le rotte commerciali (T)	Hide trade routes (T)
+Rotte commerciali: avvicina la mappa per vederle	Trade routes: zoom in to see them

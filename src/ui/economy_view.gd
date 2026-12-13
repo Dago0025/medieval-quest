@@ -531,14 +531,25 @@ static func trade_tab(r: Dictionary, on_province: Callable) -> Control:
 	rcol.add_theme_constant_override("separation", 2)
 	right.add_child(rcol)
 	rcol.add_child(card_head(Lang.t("Commercio per provincia"), label(Lang.t("denari l'anno"), 13, UiTheme.INK_FAINT)))
-	var widths := [-1, 80, 80, 100, 90]
+	var widths := [-1, 70, 70, 70, 100, 80]
 	rcol.add_child(table_row([head_cell(Lang.t("Provincia")), head_cell(Lang.t("Locale"), true), head_cell(Lang.t("Via mare"), true),
-		head_cell(Lang.t("Importazioni"), true), head_cell(Lang.t("Totale"), true)], widths, true))
+		head_cell(Lang.t("Via terra"), true), head_cell(Lang.t("Importazioni"), true), head_cell(Lang.t("Totale"), true)], widths, true))
 	var rows: Array = (r["righe"] as Array).duplicate()
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["commercio"]) > int(b["commercio"]))
 	for d in rows:
 		rcol.add_child(table_row([province_link(str(d["nome"]), str(d["provincia"]), on_province, 120),
-			num(int(d["commercio_locale"])), num(int(d["commercio_marittimo"])), num(int(d["importazioni"])), num(int(d["commercio"]), true)], widths))
+			num(int(d["commercio_locale"])), num(int(d["commercio_marittimo"])), num(int(d.get("commercio_terrestre", 0))),
+			num(int(d["importazioni"])), num(int(d["commercio"]), true)], widths))
+	# 13/12/2026: rotte commerciali che toccano le proprie province
+	var trade_routes: Array = r.get("rotte_commerciali", [])
+	if not trade_routes.is_empty():
+		rcol.add_child(card_head(Lang.t("Rotte commerciali"), label(Lang.t("transito l'anno"), 13, UiTheme.INK_FAINT)))
+		var words := {"attiva": Lang.t("attiva"), "apogeo": Lang.t("apogeo"), "chiusa": Lang.t("chiusa")}
+		for tr in trade_routes:
+			var risky := str(tr["stato"]) == "a rischio"
+			var word := Lang.t("a rischio (-%d%%)") % int(tr.get("rischio", 0)) if risky else str(words.get(str(tr["stato"]), str(tr["stato"])))
+			rcol.add_child(label(Lang.t("%s · tappe tue %d su %d · %s · %d") % [str(tr["nome"]), int(tr["tappe_proprie"]), int(tr["tappe"]),
+				word, int(tr["transito"])], 14, UiTheme.INK_BAD if risky else UiTheme.INK))
 	box.add_child(right)
 	return box
 

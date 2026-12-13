@@ -110,6 +110,7 @@ static func rest_of_year(state: GameState, ctx: Dictionary) -> Dictionary:
 	Admirals.ensure(state)   # ADR-056: flotte nuove e Auror al massimo
 	AurorUnits.ensure_king_guard(state)   # ADR-074: il re degli Auror ha sempre i Corazzieri del Drago
 	HistoricalLimits.update_contact(state)   # ADR-114: arrivo degli europei nelle Americhe (cavalli ai popoli del Nuovo Mondo)
+	TradeRoutes.update_contacts(state)   # 13/12/2026: contatto tra continenti, si aprono le rotte oceaniche
 	RoyalGuard.ensure(state)   # ADR-114: ogni capo combatte con un'unita' a cavallo (a piedi chi non ha cavalli)
 	GeneralUnits.sync(state)   # 04/12/2026: ogni generale nella sua unita' (guardie nuove, successioni, prigionieri)
 	Rivalry.decay(state)   # «IA competitiva» §3.6: i rancori calano ogni anno

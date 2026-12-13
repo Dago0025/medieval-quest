@@ -502,6 +502,8 @@ static func province_overview(state: GameState, d: Dictionary, act: Dictionary, 
 	c2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cols.add_child(c2)
 	c2.add_child(goods_box(d))
+	if not (d.get("rotte_commerciali", []) as Array).is_empty():
+		c2.add_child(routes_box(d, known))
 	c2.add_child(faith_box(d))
 	c2.add_child(borders_box(d, act))
 	# colonna 3: governatore, lavori in corso, agenti
@@ -598,6 +600,45 @@ static func goods_box(d: Dictionary) -> PanelContainer:
 		col.add_child(label(Lang.t("Nessun giacimento"), 14, UiTheme.INK_FAINT))
 	else:
 		col.add_child(UiIcons.pill_flow("risorse", ores))
+	return p
+
+
+## Rotte commerciali che attraversano la regione (13/12/2026, richiesta di Federico): quale rotta, che tappa, com'e' messa
+## e quanto porta al commercio della provincia (o perche' non porta niente). Il transito si vede solo se la provincia e' nota.
+static func routes_box(d: Dictionary, known: bool) -> PanelContainer:
+	var p := box(12)
+	var col := vbox(8)
+	p.add_child(col)
+	var lines: Array = d["rotte_commerciali"]
+	col.add_child(box_head(Lang.t("Rotte commerciali"), Lang.t("1 rotta") if lines.size() == 1 else Lang.t("%d rotte") % lines.size()))
+	var words := {"attiva": Lang.t("attiva"), "apogeo": Lang.t("apogeo"), "chiusa": Lang.t("chiusa"), "da aprire": Lang.t("da aprire")}
+	for l in lines:
+		var head := hbox(8)
+		head.add_child(label(str(l["nome"]), 15, UiTheme.INK_TITLE, true))
+		head.add_child(spacer())
+		var risky := str(l["stato"]) == "a rischio"
+		var word := Lang.t("a rischio (-%d%%)") % int(l["rischio"]) if risky else str(words.get(str(l["stato"]), str(l["stato"])))
+		head.add_child(label(word, 13, UiTheme.INK_BAD if risky else (UiTheme.INK_GOOD if str(l["stato"]) in ["attiva", "apogeo"] else UiTheme.INK_FAINT)))
+		col.add_child(head)
+		var where := label(Lang.t("Tappa %d di %d · da %s a %s") % [int(l["tappa"]), int(l["tappe"]), str(l["da"]), str(l["a"])], 13, UiTheme.INK_FAINT)
+		where.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		col.add_child(where)
+		if not known:
+			continue
+		var effect := ""
+		var ink := UiTheme.INK
+		if int(l["transito"]) > 0:
+			effect = Lang.t("+%d denari l'anno al commercio della provincia") % int(l["transito"])
+			ink = UiTheme.INK_GOOD
+			if risky:
+				effect += " " + Lang.t("(già ridotti del %d%% per i rischi lungo il tragitto)") % int(l["rischio"])
+		elif str(l["nota"]) != "":
+			effect = str(l["nota"])
+			ink = UiTheme.INK_FAINT
+		if effect != "":
+			var e := label(effect, 14, ink)
+			e.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			col.add_child(e)
 	return p
 
 

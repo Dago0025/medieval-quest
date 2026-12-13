@@ -99,3 +99,15 @@ variante Auror (dal nuovo prendere solo le polilinee e i pixel dell'isola) -> `p
 dell'isola) -> `dipingi_v2.py geo <mappa_mondo> <cartella con plancia_auror.webp> atlantide 4`, che ridipinge l'isola nella
 plancia e scrive `plancia_dettaglio_auror.webp` (sezione `[dettaglio_auror]` di dettaglio.cfg; il gioco la mette nello
 shader come `detail2_tex` solo nella mappa degli Auror).
+
+## Confini realistici a mosaico e rotte commerciali (13/12/2026, ADR-210)
+
+`confini_realistici.py <data/mappa_mondo> <geo> <uscita>` riparte dalla bitmap attuale (cambia solo pixel di terra tra regioni
+di terra): suddivisioni di Natural Earth admin-1 intere dove dominano, spartiacque frattale nelle suddivisioni miste, ritocchi
+`RITOCCHI` (Stato della Chiesa e Roma), contatti dello startpos garantiti. geo: `ne_10m_admin_1_states_provinces`,
+`ne_10m_rivers_lake_centerlines`, `ne_10m_rivers_europe` (geojson di natural-earth-vector). Poi, per le due varianti,
+`confini_mondo.py` e `regioni_vista.py`; la plancia non cambia (coste identiche). Riepilogo in `<uscita>/riepilogo.txt`.
+
+`rotte.py <data/mappa_mondo> <rotte_storiche.json> <data/mappa_mondo/rotte.json>`: tracciati delle 9 rotte dai punti di
+passaggio storici (MTW/_ia_locale/confini_rotte_2026-12-13/rotte_storiche.json), dal castello della regione di partenza al
+castello di quella d'arrivo; tratti di mare a costo minimo sull'acqua; da rifare dopo ogni cambio della bitmap.

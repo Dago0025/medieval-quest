@@ -341,10 +341,10 @@ func test_sezione_della_fase_6(t: TestContext) -> void:
 	var kinds: PackedStringArray = sections[0]["tipi"]
 	for kind in [GameState.EV_HISTORICAL, GameState.EV_AMERICAS_CONTACT, GameState.EV_FLOOD, GameState.EV_FAMINE, GameState.EV_QUAKE,
 			GameState.EV_STORM, GameState.EV_PLAGUE, GameState.EV_BLACK_DEATH, GameState.EV_HORDE_ARRIVES, GameState.EV_HORDE_GONE,
-			GameState.EV_STEPPE_HORDE, GameState.EV_STEPPE_HORDE_END,
+			GameState.EV_STEPPE_HORDE, GameState.EV_STEPPE_HORDE_END, GameState.EV_TRADE_ROUTE,
 			GameState.EV_VICTORY, GameState.EV_DEFEAT, GameState.EV_CAMPAIGN_END]:
 		t.assert_true(kinds.has(kind), "nel resoconto: %s" % kind)
-	t.assert_eq(kinds.size(), 15, "con l'Orda della steppa (12/12/2026)")
+	t.assert_eq(kinds.size(), 16, "con l'Orda della steppa (12/12/2026) e le rotte oceaniche (13/12/2026)")
 	var every := CampaignUiText.all_report_sections()
 	t.assert_eq(every[every.size() - 1]["titolo"], "Eventi e storia", "in fondo, dopo le sezioni della fase 5")
 	var always := CampaignUiText.always_reported_kinds()

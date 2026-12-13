@@ -423,6 +423,8 @@ static func income_lines(income: Dictionary) -> PackedStringArray:
 	var routes: Array = income.get("rotte", [])
 	if not routes.is_empty():
 		out.append(Lang.t("   rotte commerciali: %d porti stranieri") % routes.size())
+	if int(income.get("commercio_terrestre", 0)) > 0:
+		out.append(Lang.t("   via terra (rotte commerciali): %d") % int(income.get("commercio_terrestre", 0)))
 	out.append(Lang.t("Totale annuo: %d") % int(income.get("totale", 0)))
 	return out
 
@@ -438,6 +440,8 @@ static func _format_event_raw(state: GameState, e: Dictionary) -> String:
 		return str(e.get("testo", ""))   # ADR-073: testo gia' composto da PrisonerProcessor
 	if kind == GameState.EV_STEPPE_HORDE or kind == GameState.EV_STEPPE_HORDE_END:
 		return str(e.get("testo", ""))   # 12/12/2026: Orda della steppa, testo composto da SteppeHorde
+	if kind == GameState.EV_TRADE_ROUTE:
+		return str(e.get("testo", ""))   # 13/12/2026: rotta oceanica aperta, testo composto da TradeRoutes
 	if kind == GameState.EV_AMERICAS_CONTACT:
 		# ADR-114: arrivo degli europei nelle Americhe
 		return Lang.t("Primo approdo straniero nelle Americhe: %s a %s. Da ora i popoli del Nuovo Mondo conoscono il cavallo.") % [
@@ -931,7 +935,7 @@ static func phase5c_sections() -> Array[Dictionary]:
 static func phase6_sections() -> Array[Dictionary]:
 	var defs := [
 		[Lang.t("Eventi e storia"), [
-			"EV_HISTORICAL", "EV_AMERICAS_CONTACT", "EV_FLOOD", "EV_FAMINE", "EV_QUAKE", "EV_STORM", "EV_PLAGUE", "EV_BLACK_DEATH", "EV_HORDE_ARRIVES",
+			"EV_HISTORICAL", "EV_AMERICAS_CONTACT", "EV_TRADE_ROUTE", "EV_FLOOD", "EV_FAMINE", "EV_QUAKE", "EV_STORM", "EV_PLAGUE", "EV_BLACK_DEATH", "EV_HORDE_ARRIVES",
 			"EV_HORDE_GONE", "EV_STEPPE_HORDE", "EV_STEPPE_HORDE_END", "EV_VICTORY", "EV_DEFEAT", "EV_CAMPAIGN_END"]],
 	]
 	return _sections_from(defs)
@@ -999,7 +1003,7 @@ static func world_news_kinds() -> PackedStringArray:
 static func always_reported_kinds() -> PackedStringArray:
 	return PackedStringArray([
 		event_kind("EV_FACTION_DESTROYED"), event_kind("EV_FACTION_EXTINCT"), event_kind("EV_FACTION_REEMERGED"), event_kind("EV_PAPACY_REEMERGED"),
-		event_kind("EV_HISTORICAL"), event_kind("EV_AMERICAS_CONTACT"), event_kind("EV_BLACK_DEATH"), event_kind("EV_HORDE_ARRIVES"), event_kind("EV_HORDE_GONE"), event_kind("EV_STEPPE_HORDE"),
+		event_kind("EV_HISTORICAL"), event_kind("EV_AMERICAS_CONTACT"), event_kind("EV_TRADE_ROUTE"), event_kind("EV_BLACK_DEATH"), event_kind("EV_HORDE_ARRIVES"), event_kind("EV_HORDE_GONE"), event_kind("EV_STEPPE_HORDE"),
 		event_kind("EV_VICTORY"), event_kind("EV_DEFEAT"), event_kind("EV_CAMPAIGN_END")])
 
 

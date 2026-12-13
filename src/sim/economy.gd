@@ -40,10 +40,11 @@ static func province_income(state: GameState, province: ProvinceState, acumen: D
 	var farm := roundi(float(region.income) * rules.annual_scale * rules.farm_multiplier(province.level_of(rules.farm_family)) * rules.tax_multiplier(province.tax_level) * factor * province.temp_factor(ProvinceState.TEMP_FARM) * income_factor * traits.farm_factor(province.owner) * LegendarySites.region_factor(state, province.id, "agricoltura") * vnv_farm)
 	var mines := roundi(float(mine_income(state, province)) * rules.mine_scale * income_factor * traits.mine_factor(province.owner) * LegendarySites.region_factor(state, province.id, "miniere"))
 	var parts := trade_breakdown(state, province, region, factor)
-	var trade := roundi(float(int(parts["locale"]) + int(parts["marittimo"]) + int(parts["importazioni"])) * income_factor * traits.trade_factor(province.owner) * LegendarySites.region_factor(state, province.id, "commercio") * vnv_trade)
+	var trade := roundi(float(int(parts["locale"]) + int(parts["marittimo"]) + int(parts["importazioni"]) + int(parts["terrestre"])) * income_factor * traits.trade_factor(province.owner) * LegendarySites.region_factor(state, province.id, "commercio") * vnv_trade)
 	result["commercio_locale"] = int(parts["locale"])
 	result["commercio_marittimo"] = int(parts["marittimo"])
 	result["importazioni"] = int(parts["importazioni"])
+	result["commercio_terrestre"] = int(parts["terrestre"])
 	result["rotte"] = Array(parts["partner"])
 	result["agricoltura"] = farm
 	result["miniere"] = mines
@@ -82,14 +83,14 @@ static func mine_income(state: GameState, province: ProvinceState) -> int:
 ## Commercio della provincia (somma delle tre parti di `trade_breakdown`), prima degli effetti temporanei.
 static func trade_income(state: GameState, province: ProvinceState, region: CampaignData.Region, factor: float = 1.0) -> int:
 	var parts := trade_breakdown(state, province, region, factor)
-	return int(parts["locale"]) + int(parts["marittimo"]) + int(parts["importazioni"])
+	return int(parts["locale"]) + int(parts["marittimo"]) + int(parts["importazioni"]) + int(parts.get("terrestre", 0))
 
 
 ## Le tre parti del commercio: {"locale", "marittimo", "importazioni" (denari l'anno, arrotondati), "partner" (id delle
 ## province straniere raggiunte via mare, PackedStringArray)}. `hypothesis` (facoltativo, vedi `trade_partners`) calcola le rotte
 ## di un'ipotesi invece che delle flotte presenti: lo usa l'IA (ADR-053) con la stessa formula del giocatore.
 static func trade_breakdown(state: GameState, province: ProvinceState, region: CampaignData.Region, factor: float = 1.0, hypothesis: Dictionary = {}) -> Dictionary:
-	var out := {"locale": 0, "marittimo": 0, "importazioni": 0, "partner": PackedStringArray()}
+	var out := {"locale": 0, "marittimo": 0, "importazioni": 0, "terrestre": 0, "partner": PackedStringArray()}
 	var rules := state.rules
 	var has_port := region.has_port and province.level_of(rules.port_family) > 0
 	var trade_level := 0
@@ -100,6 +101,8 @@ static func trade_breakdown(state: GameState, province: ProvinceState, region: C
 	var building := rules.trade_multiplier(trade_level) if trade_level > 0 else 0.0
 	if trade_level > 0 and (has_port or rules.local_trade_without_port):
 		out["locale"] = roundi(float(_sum(goods)) * building * scale)
+	if trade_level > 0:
+		out["terrestre"] = TradeRoutes.transit_of(state, province, factor)   # 13/12/2026: transito delle rotte commerciali
 	if not has_port or not rules.sea_trade:
 		return out
 	var partners := trade_partners(state, province, region, hypothesis)

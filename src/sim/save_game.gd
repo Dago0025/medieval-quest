@@ -114,6 +114,8 @@ static func to_dict(state: GameState) -> Dictionary:
 		"papa": state.papal_leader,
 		"anni_senza_papato": state.papacy_dead_years,
 		"contatto_americhe": state.americas_contact_year,
+		"contatti_continenti": state.continent_contacts.duplicate(),   # 13/12/2026: rotte commerciali
+		"rotte_aperte": state.trade_routes_opened.duplicate(),
 		"riemersioni_papato": state.papacy_reemergences,
 		"eventi_6a": _plain(EventProcessor.save_data(state)),
 		"luoghi": _plain(LegendarySiteProcessor.save_data(state)),   # luoghi leggendari (assenti nei salvataggi di prima)
@@ -329,6 +331,14 @@ static func from_dict(data: Dictionary, campaign: CampaignData, units: UnitProdL
 		state.papal_leader = int(d.get("papa", 0))
 		state.papacy_dead_years = int(d.get("anni_senza_papato", 0))
 		state.americas_contact_year = int(d.get("contatto_americhe", 0))
+		var contacts: Variant = d.get("contatti_continenti", {})
+		if typeof(contacts) == TYPE_DICTIONARY:
+			for key in contacts:
+				state.continent_contacts[str(key)] = int(contacts[key])
+		var opened: Variant = d.get("rotte_aperte", {})
+		if typeof(opened) == TYPE_DICTIONARY:
+			for key in opened:
+				state.trade_routes_opened[str(key)] = int(opened[key])
 		state.papacy_reemergences = int(d.get("riemersioni_papato", 0))
 	else:
 		for f in state.factions:

@@ -11,7 +11,7 @@ static func sections() -> Array:
 			[Lang.t("Trascina col tasto sinistro · frecce"), Lang.t("sposta la mappa")],
 			[Lang.t("Rotella"), Lang.t("zoom")],
 			[Lang.t("P · Pagina su/giù"), Lang.t("prospettiva")],
-			[Lang.t("B · R · N"), Lang.t("confini · tinta della religione · nomi delle regioni")],
+			[Lang.t("B · R · N · T"), Lang.t("confini · tinta della religione · nomi delle regioni · rotte commerciali")],
 			[Lang.t("Stemma accanto al tesoro, in alto a sinistra") if OriginalHud.moderna else Lang.t("Stemma nella barra in basso"), Lang.t("opzioni della mappa")],
 			[Lang.t("Bussola sulla minimappa"), Lang.t("medaglioni di tutti i luoghi leggendari scoperti")],
 		]],

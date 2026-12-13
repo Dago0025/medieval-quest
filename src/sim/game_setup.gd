@@ -44,6 +44,7 @@ static func new_game(campaign: CampaignData, units: UnitProdLoader.UnitTable, bu
 	AurorUnits.setup_king_army(state)     # ADR-074: Darkos parte in un'armata completa di unita' esclusive
 	AurorUnits.ensure_king_guard(state)   # ADR-074: e ha sempre i Corazzieri del Drago
 	HistoricalLimits.update_contact(state)   # ADR-114: europei gia' nelle Americhe all'inizio (cavalli ai nativi)
+	TradeRoutes.update_contacts(state)   # 13/12/2026: rotte oceaniche gia' aperte all'inizio (contatti tra continenti)
 	RoyalGuard.ensure(state)   # ADR-114: guardia a cavallo dei capi
 	GeneralUnits.sync(state)   # 04/12/2026: ogni generale nella sua unita'
 	RebelForces.apply_start(state)   # specifica «IA competitiva» §4: regni indipendenti (ribelli.cfg [inizio])

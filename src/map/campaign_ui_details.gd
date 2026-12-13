@@ -112,6 +112,7 @@ static func province_overview(state: GameState, player_id: String, region_id: St
 		d["rendita_nota"] = Lang.t("come l'anno scorso") if pct == 0 else Lang.t("%s%% sull'anno scorso") % CampaignUiText.signed(pct)
 		d["rendita_su"] = pct >= 0
 	d["porti"] = ports_reached(state, p)
+	d["rotte_commerciali"] = TradeRoutes.province_lines(state, p)   # 13/12/2026: rotte che attraversano la regione
 	# merci, giacimenti, fede, confinanti
 	d["merci"] = r.trade_goods
 	d["giacimenti"] = r.resources

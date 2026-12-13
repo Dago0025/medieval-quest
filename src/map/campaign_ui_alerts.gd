@@ -264,6 +264,8 @@ static func _other(state: GameState, kind: String, e: Dictionary, key: String) -
 			return _w(Lang.t("Notizia"), Lang.t("Ritorno %s") % CampaignUiText.fprep("di", actor, "of"), text, "", "fazione_riemersa", region, ESITO_NONE)
 		GameState.EV_AMERICAS_CONTACT:
 			return _w(Lang.t("Notizia"), Lang.t("Il Nuovo Mondo"), text, "", "commercio", region, ESITO_NONE)
+		GameState.EV_TRADE_ROUTE:
+			return _w(Lang.t("Notizia"), Lang.t("Nuova rotta commerciale"), text, "", "commercio", region, ESITO_NONE)
 		GameState.EV_FLOOD, GameState.EV_FAMINE, GameState.EV_QUAKE, GameState.EV_PLAGUE:
 			if not _owned_or_ours(state, region, SimUtil.norm(CampaignUiText.text_of(e.get("proprietario"))), key):
 				return {}

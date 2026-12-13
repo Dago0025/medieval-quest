@@ -27,7 +27,7 @@ static func report(state: GameState, player_id: String) -> Dictionary:
 		rows.append({"provincia": p.id, "nome": CampaignUiText.region_name(state, p.id),
 			"agricoltura": int(inc["agricoltura"]), "miniere": int(inc["miniere"]), "commercio": int(inc["commercio"]),
 			"commercio_locale": int(inc.get("commercio_locale", 0)), "commercio_marittimo": int(inc.get("commercio_marittimo", 0)),
-			"importazioni": int(inc.get("importazioni", 0)), "porti": ports,
+			"importazioni": int(inc.get("importazioni", 0)), "commercio_terrestre": int(inc.get("commercio_terrestre", 0)), "porti": ports,
 			"totale": int(inc["totale"]), "tassa": CampaignUiText.tax_name(p.tax_level), "nota": note})
 		for key in sums:
 			sums[key] = int(sums[key]) + int(inc[key])
@@ -39,6 +39,7 @@ static func report(state: GameState, player_id: String) -> Dictionary:
 		"tesoro": f.treasury if f != null else 0, "anno_scorso": f.last_income.duplicate() if f != null else {}}
 	out["storico"] = f.income_history.duplicate(true) if f != null else []
 	out["mantenimento_voci"] = upkeep_parts(state, player_id)
+	out["rotte_commerciali"] = TradeRoutes.faction_lines(state, player_id)   # 13/12/2026
 	out["spese_anno"] = f.spent.duplicate() if f != null else {}
 	for key in sums:
 		out[key] = sums[key]
