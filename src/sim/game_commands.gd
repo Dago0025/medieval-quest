@@ -1284,6 +1284,35 @@ static func assign_office(state: GameState, faction_id: String, character_id: in
 	return success({"edificio": b, "personaggio": c.id, "provincia": seat})
 
 
+## Concede la carica a un ammiraglio (`kind` "ammiraglio", `id` della flotta) o a un agente (`kind` "agente") della
+## fazione, se e' del tipo preferito dalla carica (ADR-213, OfficeHolders). Esito: "edificio", "titolare", "id", "provincia".
+static func assign_office_holder(state: GameState, faction_id: String, kind: String, id: int, building: String) -> Dictionary:
+	var faction := state.faction(faction_id)
+	if faction == null or not faction.alive:
+		return failure(Lang.t("Fazione sconosciuta o non attiva: %s") % SimUtil.faction_label(faction_id))
+	var b := building.strip_edges().to_lower()
+	if state.campaign.office_for(faction.id, b) == null:
+		return failure(Lang.t("%s non ha una carica legata a %s") % [faction.id, b])
+	var seat := DynastyProcessor.office_seat(state, faction.id, b)
+	if seat == "":
+		return failure(Lang.t("La carica si sblocca costruendo %s") % b)
+	if OfficeHolders.preferred_kind(state, b) == "":
+		return failure(Lang.t("Questa carica va solo ai personaggi della corte"))
+	if not OfficeHolders.assign(state, faction.id, kind, id, b):
+		return failure(Lang.t("Non può ricevere questa carica"))
+	return success({"edificio": b, "titolare": kind, "id": id, "provincia": seat})
+
+
+## Toglie la carica all'ammiraglio o all'agente che la detiene (ADR-213). Esito: "edificio".
+static func revoke_office_holder(state: GameState, faction_id: String, building: String) -> Dictionary:
+	var faction := state.faction(faction_id)
+	if faction == null or not faction.alive:
+		return failure(Lang.t("Fazione sconosciuta o non attiva: %s") % SimUtil.faction_label(faction_id))
+	if not OfficeHolders.release(state, faction.id, building, "revocato"):
+		return failure(Lang.t("Nessun ammiraglio o agente detiene questa carica"))
+	return success({"edificio": building.strip_edges().to_lower()})
+
+
 ## Toglie la carica di Stato a un personaggio della fazione: la lealta' cala di `calo_lealta_revoca`.
 ## Eventi EV_OFFICE_CHANGED. Esito: "edificio", "personaggio".
 static func revoke_office(state: GameState, faction_id: String, character_id: int) -> Dictionary:

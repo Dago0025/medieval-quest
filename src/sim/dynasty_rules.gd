@@ -60,6 +60,13 @@ var influence_step := 2            ## province perse o conquistate per ogni punt
 var star_win_chance := 0.2         ## PROVVISORIA
 var star_loss_chance := 0.15       ## PROVVISORIA
 var revoke_loyalty_drop := 2       ## PROVVISORIA
+## Cariche con titolare preferito (ADR-213, OfficeHolders): edifici delle cariche dell'ammiraglio, ecclesiastiche e
+## amministrative; bonus di valore dell'agente e minimo di stelle dell'ammiraglio con una carica.
+var office_admiral := PackedStringArray(["admiralty"])
+var office_cleric := PackedStringArray(["cathedral", "grand_mosque", "pagan_monument"])
+var office_envoy := PackedStringArray(["royal_palace", "chancellery"])
+var office_agent_bonus := 1
+var office_admiral_min := 1
 var high_tax_level := 3            ## PROVVISORIA: livello di tassa "alta" per la catena Dread (0-4)
 var high_tax_share := 0.5          ## PROVVISORIA: quota di province a tassa alta oltre la quale conta l'anno
 var governor_acumen := 0.10        ## per punto di acume del governatore (agricoltura e commercio)
@@ -127,6 +134,11 @@ static func load_file(path: String = DEFAULT_PATH, auror_path: String = AUROR_PA
 	r.star_win_chance = _float(cfg, "generali", "p_stella_vittoria", r.star_win_chance)
 	r.star_loss_chance = _float(cfg, "generali", "p_stella_sconfitta", r.star_loss_chance)
 	r.revoke_loyalty_drop = _int(cfg, "titoli", "calo_lealta_revoca", r.revoke_loyalty_drop)
+	r.office_admiral = _buildings(cfg.get_value("cariche_titolari", "ammiraglio", Array(r.office_admiral)))
+	r.office_cleric = _buildings(cfg.get_value("cariche_titolari", "religioso", Array(r.office_cleric)))
+	r.office_envoy = _buildings(cfg.get_value("cariche_titolari", "emissario", Array(r.office_envoy)))
+	r.office_agent_bonus = _int(cfg, "cariche_titolari", "bonus_agente", r.office_agent_bonus)
+	r.office_admiral_min = _int(cfg, "cariche_titolari", "bonus_ammiraglio_min", r.office_admiral_min)
 	r.high_tax_level = _int(cfg, "terrore", "livello_tassa_alta", r.high_tax_level)
 	r.high_tax_share = _float(cfg, "terrore", "quota_province_tassa_alta", r.high_tax_share)
 	r.governor_acumen = _float(cfg, "economia", "acume_governatore", r.governor_acumen)
@@ -137,6 +149,14 @@ static func load_file(path: String = DEFAULT_PATH, auror_path: String = AUROR_PA
 
 
 ## Valore fisso di un attributo per una fazione ("command", "loyalty", "influence"); -1 se non e' fisso.
+static func _buildings(raw: Variant) -> PackedStringArray:
+	var out := PackedStringArray()
+	if typeof(raw) == TYPE_ARRAY or typeof(raw) == TYPE_PACKED_STRING_ARRAY:
+		for item in raw:
+			out.append(str(item).strip_edges().to_lower())
+	return out
+
+
 func fixed_value(faction_id: String, attr: String) -> int:
 	var entry: Variant = fixed.get(faction_id.strip_edges().to_upper())
 	if typeof(entry) != TYPE_DICTIONARY:

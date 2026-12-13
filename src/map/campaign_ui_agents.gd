@@ -356,6 +356,8 @@ static func sheet_lines(state: GameState, agent: AgentState) -> PackedStringArra
 	if role != "":
 		lines.append(role)
 	lines.append(Lang.t("Posizione: %s") % CampaignUiText.region_name(state, agent.region))
+	if agent.office != "":   # ADR-213
+		lines.append(Lang.t("Carica di corte: %s (valore +%d)") % [DynastyProcessor.office_label(state, agent.faction, agent.office), agent.office_bonus])
 	lines.append_array(religious_effect_lines(state, agent))
 	var text := describe_agent(state, agent).split("\n")
 	for i in range(1, text.size()):

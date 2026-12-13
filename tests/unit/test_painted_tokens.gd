@@ -182,3 +182,13 @@ func test_filo_stoffa_guarnigione_e_agenti(t: TestContext) -> void:
 	PaintedTokens.forget_memo()
 	PaintedTokens.memo("prova|x", f)
 	t.assert_eq(calls[0], 2, "forget_memo dimentica")
+
+
+## 13/12/2026: le navi delle fazioni nuove con la carta presa in prestito (`carta` in unita_mondo.cfg) hanno la carta intera,
+## quindi il segnalino dipinto della flotta e non la vecchia pedina.
+func test_le_navi_con_carta_in_prestito_hanno_la_carta_intera(t: TestContext) -> void:
+	for id in ["MayCanoa", "MayGrandeCanoa", "PueTomol", "PueGrandeTomol", "GhaPiroga", "GhaCanoa", "ZimPiroga", "ZimDau"]:
+		var card := AssetLibrary.unit_full_card(id)
+		t.assert_true(card != null, "%s senza carta intera" % id)
+	t.assert_true(AssetLibrary.unit_full_card("MayCanoa").resource_path.ends_with("aztacalli.webp"), "i Maya usano le canoe azteche")
+	t.assert_true(AssetLibrary.unit_full_card("") == null)

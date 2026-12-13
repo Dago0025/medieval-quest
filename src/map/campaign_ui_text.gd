@@ -1879,6 +1879,8 @@ static func office_rows(state: GameState, faction_id: String) -> Array[Dictionar
 			"nome": DynastyProcessor.office_label(state, faction_id, o.building),
 			"bonus": office_bonus_text(o),
 			"titolare": holder.id if holder != null else 0,
+			"titolare_altro": OfficeHolders.holder(state, faction_id, o.building),   # ADR-213: ammiraglio o agente
+			"preferito": OfficeHolders.preferred_kind(state, o.building),
 			"provincia": DynastyProcessor.office_seat(state, faction_id, o.building),
 			"serve": needs if needs != "" else o.building.replace("_", " ").capitalize(),
 		})
@@ -2123,6 +2125,26 @@ static func office_choices(state: GameState, faction_id: String, building: Strin
 		out.append({"personaggio": c, "qui": state.character_region(c) == here, "titolato": c.office != "",
 			"punteggio": c.stars(state.rules, state.campaign), "testo": office_option_text(state, c)})
 	return _sorted_choices(out)
+
+
+## Ammiragli o agenti a cui concedere la carica (ADR-213), per l'elenco a comparsa: voci {"gruppo" (Ammiragli,
+## Ecclesiastici, Ambasciatori), "titolato" (ha gia' un'altra carica), "testo", "altro" (voce di OfficeHolders.candidates)}.
+static func office_holder_choices(state: GameState, faction_id: String, building: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var group := OfficeHolders.kind_label(OfficeHolders.preferred_kind(state, building))
+	for e in OfficeHolders.candidates(state, faction_id, building):
+		var text := "%s · %s · %s" % [str(e["nome"]), holder_value_text(e), region_name(state, str(e["regione"]))]
+		if str(e["carica"]) != "":
+			text += Lang.t(" (lascia: %s)") % DynastyProcessor.office_label(state, faction_id, str(e["carica"]))
+		out.append({"gruppo": group, "qui": false, "titolato": str(e["carica"]) != "", "testo": text, "altro": e})
+	return out
+
+
+## «valore 4» per un agente, «3 stelle» per un ammiraglio (voce di OfficeHolders).
+static func holder_value_text(e: Dictionary) -> String:
+	if str(e.get("tipo", "")) == OfficeHolders.HOLDER_ADMIRAL:
+		return Lang.t("%d stelle") % int(e["valore"]) if int(e["valore"]) != 1 else Lang.t("1 stella")
+	return Lang.t("valore %d") % int(e["valore"])
 
 
 ## Ordine comune dei selettori di personaggi: presenti prima, poi liberi prima dei titolati, poi `punteggio` decrescente,

@@ -6404,11 +6404,19 @@ func _add_offices_section(province: ProvinceState) -> void:
 		var label := DynastyProcessor.office_label(_state, province.owner, o.building)
 		var bonus := CampaignUiText.office_bonus_text(o)
 		var holder := DynastyProcessor.office_holder(_state, province.owner, o.building)
+		var other := OfficeHolders.holder(_state, province.owner, o.building)   # ADR-213
 		var head := "%s — %s" % [label, bonus] if bonus != "" else label
-		_add_text("%s\n%s" % [head, (Lang.t("Titolare: %s") % holder.full_name()) if holder != null else Lang.t("Vacante")])
+		var holder_text := Lang.t("Vacante")
+		if holder != null:
+			holder_text = Lang.t("Titolare: %s") % holder.full_name()
+		elif not other.is_empty():
+			holder_text = Lang.t("Titolare: %s") % str(other["nome"])
+		_add_text("%s\n%s" % [head, holder_text])
 		if holder != null:
 			_province_box.add_child(_attribute_row(holder))
-		var candidates := CampaignUiText.eligible_officers(_state, province.owner, o.building)
+		var candidates: Array = []
+		candidates.append_array(CampaignUiText.eligible_officers(_state, province.owner, o.building))
+		candidates.append_array(OfficeHolders.candidates(_state, province.owner, o.building))
 		var row := HBoxContainer.new()
 		# come per il governatore (20/11/2026): elenco a comparsa, presenti per primi, in blu chi ha gia' una carica
 		var options := _make_button((Lang.t("Concedi la carica a…") + "  ▾") if not candidates.is_empty() else Lang.t("Nessun personaggio idoneo"))
@@ -6420,10 +6428,12 @@ func _add_offices_section(province: ProvinceState) -> void:
 		options.pressed.connect(_open_office_menu.bind(options, o.building))
 		row.add_child(options)
 		var revoke := _make_button(Lang.t("Revoca"))
-		revoke.disabled = holder == null
+		revoke.disabled = holder == null and other.is_empty()
 		revoke.tooltip_text = Lang.t("Toglie la carica: la lealtà del titolare cala di %d.") % _rules.dynasty.revoke_loyalty_drop
 		if holder != null:
 			revoke.pressed.connect(_on_revoke_office.bind(holder.id))
+		elif not other.is_empty():
+			revoke.pressed.connect(_on_revoke_office_holder.bind(o.building))
 		row.add_child(revoke)
 		_province_box.add_child(row)
 
@@ -6432,8 +6442,34 @@ func _open_office_menu(anchor: Control, building: String, seat_region: String = 
 	var where := seat_region
 	if where == "" and _selected != null:
 		where = _selected.id
-	_open_character_menu(anchor, CampaignUiText.office_choices(_state, _player_id, building, where),
+	# ADR-213: prima ammiragli, ecclesiastici o ambasciatori, poi i personaggi della corte
+	var choices: Array[Dictionary] = []
+	for ch in CampaignUiText.office_holder_choices(_state, _player_id, building):
+		var e: Dictionary = ch["altro"]
+		ch["scelta"] = _assign_office_holder.bind(str(e["tipo"]), int(e["id"]), building)
+		choices.append(ch)
+	choices.append_array(CampaignUiText.office_choices(_state, _player_id, building, where))
+	_open_character_menu(anchor, choices,
 		Lang.t("In blu chi ha già un'altra carica: ricevendo questa la lascia."), _assign_office.bind(building))
+
+
+## Concede la carica a un ammiraglio o a un agente (ADR-213).
+func _assign_office_holder(kind: String, id: int, building: String) -> void:
+	var r := GameCommands.assign_office_holder(_state, _player_id, kind, id, building)
+	var who := str(OfficeHolders.holder(_state, _player_id, building).get("nome", Lang.t("Il titolare")))
+	_after_command(r, Lang.t("%s riceve la carica di %s.") % [who, DynastyProcessor.office_label(_state, _player_id, building)])
+
+
+func _on_revoke_office_holder(building: String) -> void:
+	var who := str(OfficeHolders.holder(_state, _player_id, building).get("nome", Lang.t("Il titolare")))
+	var label := DynastyProcessor.office_label(_state, _player_id, building)
+	var r := GameCommands.revoke_office_holder(_state, _player_id, building)
+	_after_command(r, Lang.t("Carica di %s revocata a %s.") % [label, who])
+
+
+## Vero se qualcuno puo' ricevere la carica: un personaggio o un ammiraglio o agente del tipo preferito (ADR-213).
+func _office_has_candidates(building: String) -> bool:
+	return not CampaignUiText.eligible_officers(_state, _player_id, building).is_empty() or not OfficeHolders.candidates(_state, _player_id, building).is_empty()
 
 
 func _assign_office(character_id: int, building: String) -> void:
@@ -6482,19 +6518,22 @@ func _open_character_menu(anchor: Control, choices: Array[Dictionary], note: Str
 	var titled := false
 	for ch in choices:
 		var here := bool(ch["qui"])
-		var name_group := "qui" if here else "altrove"
+		var name_group := str(ch.get("gruppo", "qui" if here else "altrove"))   # ADR-213: gruppo proprio (Ammiragli...)
 		if name_group != group:
 			group = name_group
 			var head := Label.new()
-			head.text = Lang.t("Nella provincia") if here else Lang.t("Altrove")
+			head.text = str(ch["gruppo"]) if ch.has("gruppo") else (Lang.t("Nella provincia") if here else Lang.t("Altrove"))
 			head.add_theme_color_override("font_color", UiTheme.INK_TITLE)
 			if UiTheme.bold_font() != null:
 				head.add_theme_font_override("font", UiTheme.bold_font())
 			box.add_child(head)
 			height += 28.0
-		var c: Character = ch["personaggio"]
 		var b := _governor_menu_row(str(ch["testo"]), bool(ch["titolato"]))
-		b.pressed.connect(_on_character_picked.bind(c.id, on_pick))
+		if ch.has("scelta"):
+			b.pressed.connect(_on_character_picked.bind(0, ch["scelta"].unbind(1)))
+		else:
+			var c: Character = ch["personaggio"]
+			b.pressed.connect(_on_character_picked.bind(c.id, on_pick))
 		box.add_child(b)
 		widest = maxf(widest, b.get_combined_minimum_size().x)
 		height += 31.0
@@ -10135,6 +10174,10 @@ func _court_actions() -> Dictionary:
 			_court_seat = building
 			_assign_office(cid, building),
 		"revoca": func(cid: int) -> void: _on_revoke_office(cid),
+		"nomina_altro": func(kind: String, id: int, building: String) -> void:
+			_court_seat = building
+			_assign_office_holder(kind, id, building),
+		"revoca_altro": func(building: String) -> void: _on_revoke_office_holder(building),
 		"esercito": func(army_id: int) -> void: _on_court_army_pressed(army_id),
 		"regione": func(region_id: String) -> void: _on_court_region_pressed(region_id),
 		"agente": func(agent_id: int) -> void:
@@ -10244,6 +10287,7 @@ func _council_throne(king: Character) -> Control:
 ## «Cambia» apre l'elenco dei personaggi (presenti nella sede per primi, in blu chi ha gia' una carica), «Revoca» la toglie.
 func _council_seat(seat: Dictionary) -> Control:
 	var holder := _state.character(int(seat["titolare"])) if int(seat["titolare"]) > 0 else null
+	var other: Dictionary = seat.get("titolare_altro", {})
 	var where := str(seat["provincia"])
 	var office := str(seat["nome"])
 	var bonus := str(seat["bonus"])
@@ -10252,7 +10296,11 @@ func _council_seat(seat: Dictionary) -> Control:
 	if bonus != "":
 		lines.append([bonus, UiTheme.INK_FAINT, false])
 	var tip := office + ((" (%s)" % bonus) if bonus != "" else "")
-	if holder != null:
+	if holder == null and not other.is_empty():   # ADR-213: ammiraglio o agente
+		picture = UiTheme.portrait(CourtView.holder_picture(_state, other), COUNCIL_SEAT_PORTRAIT)
+		lines.append([str(other["nome"]), UiTheme.INK, false])
+		tip += "\n" + str(other["nome"])
+	elif holder != null:
 		picture = UiTheme.portrait(PortraitArt.portrait(_data, holder), COUNCIL_SEAT_PORTRAIT)
 		lines.append([holder.full_name(), UiTheme.INK, false])
 		tip += Lang.t("\n%s\nClic: la sua scheda") % holder.full_name()
@@ -10277,12 +10325,16 @@ func _council_seat(seat: Dictionary) -> Control:
 	if where == "":
 		box.modulate = Color(1, 1, 1, 0.55)
 		return column
-	var grant := _council_button((Lang.t("Cambia") if holder != null else Lang.t("Concedi")) + " ▾")
+	var grant := _council_button((Lang.t("Cambia") if holder != null or not other.is_empty() else Lang.t("Concedi")) + " ▾")
 	grant.tooltip_text = Lang.t("Concedi la carica di %s: chi la deteneva la perde e la sua lealtà cala di %d; una sola carica a testa.") % [office, _rules.dynasty.revoke_loyalty_drop]
-	grant.disabled = CampaignUiText.eligible_officers(_state, _player_id, building).is_empty()
+	grant.disabled = not _office_has_candidates(building)
 	grant.pressed.connect(_open_office_menu.bind(grant, building, where))
 	column.add_child(grant)
-	if holder != null:
+	if holder == null and not other.is_empty():
+		var orevoke := _council_button(Lang.t("Revoca"))
+		orevoke.pressed.connect(_on_revoke_office_holder.bind(building))
+		column.add_child(orevoke)
+	elif holder != null:
 		var revoke := _council_button(Lang.t("Revoca"))
 		revoke.tooltip_text = Lang.t("Toglie la carica: la lealtà del titolare cala di %d.") % _rules.dynasty.revoke_loyalty_drop
 		revoke.pressed.connect(_on_revoke_office.bind(holder.id))

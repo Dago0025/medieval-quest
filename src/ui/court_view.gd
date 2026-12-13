@@ -321,7 +321,12 @@ static func seat(state: GameState, d: Dictionary, selected: bool, act: Dictionar
 		pic_holder.add_child(glow)
 	var tip := office + ((" (%s)" % str(d["bonus"])) if str(d["bonus"]) != "" else "")
 	var pick := func() -> void: call_act(act, "seggio", [building])
-	if holder != null:
+	var other: Dictionary = d.get("titolare_altro", {})
+	if holder == null and not other.is_empty():   # ADR-213: ammiraglio o agente
+		var opic := UiTheme.portrait(holder_picture(state, other), SEAT_PIC)
+		pic_holder.add_child(opic)
+		clickable(opic, tip + Lang.t("\n%s\nClic: scegli il seggio") % str(other["nome"]), pick)
+	elif holder != null:
 		var pic := UiTheme.portrait(portrait_of(state, holder), SEAT_PIC)
 		pic_holder.add_child(pic)
 		clickable(pic, tip + Lang.t("\n%s\nClic: scegli il seggio") % holder.full_name(), pick)
@@ -373,6 +378,8 @@ static func seat(state: GameState, d: Dictionary, selected: bool, act: Dictionar
 	var who: Label
 	if holder != null:
 		who = label(holder.full_name(), 13, INK, true)
+	elif not other.is_empty():
+		who = label(str(other["nome"]), 13, INK, true)
 	elif where != "":
 		who = label(Lang.t("Nessun titolare"), 13, Color("e8826c"), true)
 	else:
@@ -392,6 +399,14 @@ static func seat(state: GameState, d: Dictionary, selected: bool, act: Dictionar
 		buttons.add_child(change)
 		var holder_id := holder.id
 		buttons.add_child(ruby_button("revoca", Lang.t("Revoca la carica"), func() -> void: call_act(act, "revoca", [holder_id])))
+	elif not other.is_empty():
+		var obuttons := hbox(8)
+		obuttons.alignment = BoxContainer.ALIGNMENT_CENTER
+		col.add_child(obuttons)
+		var ochange := ruby_button("cambia", Lang.t("Cambia titolare"), Callable())
+		ochange.pressed.connect(func() -> void: call_act(act, "concedi", [ochange, building, where]))
+		obuttons.add_child(ochange)
+		obuttons.add_child(ruby_button("revoca", Lang.t("Revoca la carica"), func() -> void: call_act(act, "revoca_altro", [building])))
 	else:
 		var grant := mini_button(Lang.t("Concedi"), Callable(), true)
 		grant.custom_minimum_size.x = SEAT_W
@@ -470,8 +485,11 @@ static func seat_panel(state: GameState, faction_id: String, d: Dictionary, size
 		for part in str(d["bonus"]).split(" · "):
 			pills.add_child(gold_pill(part))
 	var holder := state.character(int(d["titolare"])) if int(d["titolare"]) > 0 else null
+	var other: Dictionary = d.get("titolare_altro", {})
 	if holder != null:
 		col.add_child(holder_card(state, holder, act))
+	elif not other.is_empty():
+		col.add_child(other_holder_card(state, other, building, act))
 	elif where == "":
 		var note := label(Lang.t("La carica si sblocca costruendo %s: allora potrai concederla.") % str(d["serve"]), 14, INK_SOFT)
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -481,9 +499,10 @@ static func seat_panel(state: GameState, faction_id: String, d: Dictionary, size
 	var cands := CampaignUiCourt.candidates(state, faction_id, building, where)
 	var here: Array = cands["qui"]
 	var away: Array = cands["altrove"]
+	var preferred: Array = cands.get("preferiti", [])
 	var head := hbox(8)
 	col.add_child(head)
-	head.add_child(kicker(Lang.t("Candidati · %d") % (here.size() + away.size())))
+	head.add_child(kicker(Lang.t("Candidati · %d") % (here.size() + away.size() + preferred.size())))
 	head.add_child(spacer())
 	head.add_child(label(Lang.t("chi è nella sede per primo"), 12, INK_SOFT))
 	var scroll := ScrollContainer.new()
@@ -493,8 +512,16 @@ static func seat_panel(state: GameState, faction_id: String, d: Dictionary, size
 	var list := vbox(0)
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(list)
-	if here.is_empty() and away.is_empty():
+	if here.is_empty() and away.is_empty() and preferred.is_empty():
 		list.add_child(label(Lang.t("Nessun personaggio può riceverla ora."), 14, INK_SOFT))
+	if not preferred.is_empty():   # ADR-213: ammiragli, ecclesiastici o ambasciatori prima dei generali
+		list.add_child(group_label(str(cands.get("gruppo_preferiti", ""))))
+		for e in preferred:
+			list.add_child(other_candidate_row(state, e, building, act))
+		if not here.is_empty() or not away.is_empty():
+			var gg := group_label(Lang.t("Generali e personaggi della corte (in mancanza)"))
+			gg.add_theme_constant_override("margin_top", 8)
+			list.add_child(gg)
 	if not here.is_empty():
 		list.add_child(group_label(Lang.t("Nella sede · %s") % CampaignUiText.region_name(state, where)))
 		for e in here:
@@ -548,6 +575,80 @@ static func holder_card(state: GameState, c: Character, act: Dictionary) -> Cont
 	revoke.size_flags_horizontal = Control.SIZE_SHRINK_END
 	side.add_child(revoke)
 	return card
+
+
+## Immagine di un titolare ammiraglio o agente (ADR-213): il ritratto dell'agente o la carta della nave dell'ammiraglio.
+static func holder_picture(state: GameState, e: Dictionary) -> Texture2D:
+	if not AssetLibrary.is_available():
+		return null
+	if str(e.get("tipo", "")) == OfficeHolders.HOLDER_AGENT:
+		var a := state.agent(int(e["id"]))
+		return PortraitArt.agent_image(state, a) if a != null else null
+	var f := state.army(int(e["id"]))
+	if f == null or f.stacks.is_empty():
+		return null
+	var i := maxi(0, Admirals.flagship(state, f))
+	return AssetLibrary.unit_full_card(f.stacks[i].unit_id)
+
+
+## Titolare ammiraglio o agente nel pannello del seggio: immagine, nome, dove, valore o stelle; «Mostra» e «Revoca».
+static func other_holder_card(state: GameState, e: Dictionary, building: String, act: Dictionary) -> Control:
+	var card := card_box(10, Color(1.0, 0.925, 0.745, 0.08))
+	var row := hbox(12)
+	card.add_child(row)
+	row.add_child(UiTheme.portrait(holder_picture(state, e), Vector2(64, 94)))
+	var col := vbox(3)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(col)
+	col.add_child(kicker(Lang.t("Titolare")))
+	var n := title(str(e["nome"]), 21)
+	n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(n)
+	var admiral := str(e["tipo"]) == OfficeHolders.HOLDER_ADMIRAL
+	var role := Lang.t("al comando della sua flotta") if admiral else Lang.t("continua il suo lavoro di agente")
+	var meta := label("%s · %s · %s" % [CampaignUiText.holder_value_text(e), CampaignUiText.region_name(state, str(e["regione"])), role], 13, INK_SOFT)
+	meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(meta)
+	var side := vbox(6)
+	side.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(side)
+	var id := int(e["id"])
+	side.add_child(mini_button(Lang.t("Mostra"), func() -> void: call_act(act, "esercito" if admiral else "agente", [id]), false))
+	var revoke := ruby_button("revoca", Lang.t("Revoca la carica"), func() -> void: call_act(act, "revoca_altro", [building]))
+	revoke.size_flags_horizontal = Control.SIZE_SHRINK_END
+	side.add_child(revoke)
+	return card
+
+
+## Candidato ammiraglio o agente (ADR-213): immagine, nome, dove, valore o stelle, carica che lascerebbe; «Nomina».
+static func other_candidate_row(state: GameState, e: Dictionary, building: String, act: Dictionary) -> Control:
+	var o: Dictionary = e["altro"]
+	var wrap := vbox(0)
+	var row := hbox(10)
+	row.custom_minimum_size.y = 84
+	wrap.add_child(row)
+	var pic := UiTheme.portrait(holder_picture(state, o), Vector2(48, 70))
+	pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(pic)
+	var col := vbox(1)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(col)
+	for item in [[str(o["nome"]), 15, BLUE if bool(e["titolato"]) else INK, true], [str(e["meta"]), 13, INK_SOFT, false],
+			[str(e["stats"]), 12, INK_SOFT, false], [str(e["nota"]), 12, BLUE, false]]:
+		if str(item[0]) == "":
+			continue
+		var l := label(str(item[0]), int(item[1]), item[2], bool(item[3]))
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = 60
+		col.add_child(l)
+	var kind := str(o["tipo"])
+	var id := int(o["id"])
+	var go := mini_button(Lang.t("Nomina"), func() -> void: call_act(act, "nomina_altro", [kind, id, building]), true)
+	go.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(go)
+	wrap.add_child(rule(LINE_SOFT))
+	return wrap
 
 
 static func candidate_row(state: GameState, e: Dictionary, building: String, act: Dictionary) -> Control:

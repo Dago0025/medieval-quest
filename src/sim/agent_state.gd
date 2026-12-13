@@ -42,6 +42,9 @@ var map_spot := Vector2.INF
 var map_spot_region := ""
 ## Solo principesse con una dinastia: id del `Character` collegato (0 = nessuno).
 var character_id := 0
+## Carica di corte (ADR-213, OfficeHolders): edificio in minuscolo ("" = nessuna) e valore che la carica gli ha dato.
+var office := ""
+var office_bonus := 0
 
 
 func _init(agent_id: int = 0, owner_id: String = "", at_region: String = "", type_id: String = "", kind: String = "", born: int = 0) -> void:
@@ -82,6 +85,9 @@ func to_dict() -> Dictionary:
 	d["valore"] = valour
 	d["nome"] = name
 	d["personaggio"] = character_id
+	if office != "":
+		d["carica"] = office
+		d["bonus_carica"] = office_bonus
 	if not path.is_empty():
 		d["percorso"] = Array(path)
 	if not sea_route.is_empty():
@@ -108,6 +114,8 @@ static func from_dict(d: Dictionary) -> AgentState:
 	a.valour = int(d.get("valore", -1))
 	a.name = str(d.get("nome", ""))
 	a.character_id = int(d.get("personaggio", 0))
+	a.office = str(d.get("carica", ""))
+	a.office_bonus = int(d.get("bonus_carica", 0))
 	a.path = SimUtil.strings_from(d.get("percorso", []))
 	a.sea_route = SimUtil.strings_from(d.get("rotta_mare", []))
 	a.destination = str(d.get("destinazione", ""))

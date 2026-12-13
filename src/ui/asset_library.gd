@@ -228,9 +228,18 @@ static func unit_card_path(unit_id: String, culture: String = "") -> String:
 const FULL_CARD_DIR := "res://assets/rifatti/card_intere/units/"
 
 
+## Le unita' delle fazioni nuove senza carta propria prendono quella di `carta` o del `modello` (CultureUnits.card_model),
+## come la carta ritagliata: senza questo le flotte dei Maya, dei Pueblo, del Ghana e dello Zimbabwe restavano con la
+## vecchia pedina sulla mappa (13/12/2026).
 static func unit_full_card(unit_id: String) -> Texture2D:
-	var path := FULL_CARD_DIR + unit_id.to_lower() + ".webp"
-	if unit_id == "" or not ResourceLoader.exists(path):
+	var id := unit_id
+	var path := FULL_CARD_DIR + id.to_lower() + ".webp"
+	for step in 3:
+		if id == "" or ResourceLoader.exists(path):
+			break
+		id = CultureUnits.card_model(id)
+		path = FULL_CARD_DIR + id.to_lower() + ".webp"
+	if id == "" or not ResourceLoader.exists(path):
 		return null
 	var tex := load(path) as Texture2D
 	if tex != null:

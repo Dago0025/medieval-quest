@@ -30,7 +30,7 @@ static func council(state: GameState, faction_id: String) -> Dictionary:
 	var vacant := 0
 	var locked := 0
 	for r in rows:
-		if int(r["titolare"]) > 0:
+		if int(r["titolare"]) > 0 or not (r.get("titolare_altro", {}) as Dictionary).is_empty():
 			assigned += 1
 		elif str(r["provincia"]) != "":
 			vacant += 1
@@ -82,7 +82,14 @@ static func candidates(state: GameState, faction_id: String, building: String, s
 			here.append(entry)
 		else:
 			away.append(entry)
-	return {"qui": here, "altrove": away}
+	# ADR-213: prima ammiragli, ecclesiastici o ambasciatori, se la carica li preferisce
+	var preferred: Array[Dictionary] = []
+	for e in OfficeHolders.candidates(state, faction_id, building):
+		var note := Lang.t("lascerebbe: %s") % DynastyProcessor.office_label(state, faction_id, str(e["carica"])) if str(e["carica"]) != "" else ""
+		preferred.append({"altro": e, "meta": CampaignUiText.region_name(state, str(e["regione"])), "stats": CampaignUiText.holder_value_text(e),
+			"nota": note, "titolato": note != ""})
+	return {"qui": here, "altrove": away, "preferiti": preferred,
+		"gruppo_preferiti": OfficeHolders.kind_label(OfficeHolders.preferred_kind(state, building))}
 
 
 # --- personaggi in comune ----------------------------------------------------------------------------------------------

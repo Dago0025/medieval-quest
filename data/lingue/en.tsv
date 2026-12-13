@@ -3098,6 +3098,21 @@ attiva	active
 apogeo	peak
 a rischio (-%d%%)	at risk (-%d%%)
 1 rotta	1 route
+Ammiragli	Admirals
+Ecclesiastici	Clergy
+Ambasciatori	Ambassadors
+Ammiraglio %s	Admiral %s
+valore %d	valour %d
+Generali e personaggi della corte (in mancanza)	Generals and court members (if none of these)
+al comando della sua flotta	in command of his fleet
+continua il suo lavoro di agente	carries on with his work as an agent
+Mostra	Show
+Carica di corte: %s (valore +%d)	Court office: %s (valour +%d)
+Carica di %s revocata a %s.	Office of %s revoked from %s.
+Il titolare	The holder
+Questa carica va solo ai personaggi della corte	This office goes only to court members
+Non può ricevere questa carica	Cannot receive this office
+Nessun ammiraglio o agente detiene questa carica	No admiral or agent holds this office
 %d rotte	%d routes
 da aprire	not yet open
 Tappa %d di %d · da %s a %s	Stage %d of %d · from %s to %s

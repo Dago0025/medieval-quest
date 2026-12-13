@@ -44,7 +44,8 @@ static func stars(state: GameState, army: Army) -> int:
 	if army == null or not army.is_fleet or army.admiral.is_empty():
 		return -1
 	var top := state.rules.combat.admiral_max_stars if state.rules != null else 10
-	return clampi(maxi(int(army.admiral.get("stelle", 0)), floor_of(state, army.faction)), 0, top)
+	var own := maxi(int(army.admiral.get("stelle", 0)), floor_of(state, army.faction))
+	return clampi(own + OfficeHolders.admiral_bonus(state, army), 0, top)   # ADR-213: stelle della carica di corte
 
 
 ## Ogni flotta senza ammiraglio ne riceve uno, e gli Auror tornano al massimo (partita nuova, salvataggi di prima, fine anno).
@@ -105,7 +106,10 @@ static func flagship(state: GameState, army: Army) -> int:
 static func merge_into(source: Army, target: Army) -> void:
 	if not source.is_fleet or not target.is_fleet or source.admiral.is_empty():
 		return
-	if target.admiral.is_empty() or _better(source.admiral, target.admiral):
+	# ADR-213: l'ammiraglio con una carica di corte resta al comando (la carica non si perde unendo le flotte)
+	if str(target.admiral.get("carica", "")) != "":
+		return
+	if target.admiral.is_empty() or str(source.admiral.get("carica", "")) != "" or _better(source.admiral, target.admiral):
 		target.admiral = source.admiral.duplicate()
 
 

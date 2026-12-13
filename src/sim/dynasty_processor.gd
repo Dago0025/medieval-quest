@@ -798,6 +798,10 @@ static func assign_initial_titles(state: GameState, at_year: int) -> void:
 		for o in state.campaign.offices_of(f.id):
 			if not _building_exists(state, f.id, o.building):
 				continue
+			var preferred := OfficeHolders.best_free(state, f.id, o.building)   # ADR-213: ammiragli, religiosi, ambasciatori
+			if not preferred.is_empty():
+				OfficeHolders.assign(state, f.id, str(preferred["tipo"]), int(preferred["id"]), o.building)
+				continue
 			for c in state.characters:
 				if c.alive and c.faction == f.id and c.office == "" and c.role != Character.ROLE_LEADER and c.can_command(state.rules.dynasty, at_year):
 					c.office = o.building
@@ -909,6 +913,7 @@ static func assign_office(state: GameState, c: Character, building: String) -> v
 	var previous := office_holder(state, c.faction, b)
 	if previous != null and previous != c:
 		release_office(state, previous, "revocato", true)
+	OfficeHolders.release(state, c.faction, b, "revocato")   # ADR-213: anche un ammiraglio o un agente
 	if c.office != "" and c.office != b:
 		release_office(state, c, "ceduto", false)
 	c.office = b
@@ -949,6 +954,7 @@ static func _clean_offices(state: GameState) -> void:
 			continue
 		if state.campaign.office_for(c.faction, c.office) == null or office_seat(state, c.faction, c.office) == "":
 			release_office(state, c, "perso", false)
+	OfficeHolders.clean(state)
 
 
 # --- eventi ---------------------------------------------------------------------------------------------------

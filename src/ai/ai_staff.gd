@@ -111,7 +111,12 @@ static func _offices(plan: AiPlan, chars: Array) -> void:
 	for o in DynastyProcessor.available_offices(state, plan.id):
 		if given >= plan.rules.offices_per_year:
 			break
-		if DynastyProcessor.office_holder(state, plan.id, o.building) != null:
+		if OfficeHolders.is_held(state, plan.id, o.building):
+			continue
+		var preferred := OfficeHolders.best_free(state, plan.id, o.building)   # ADR-213: prima ammiragli, religiosi, ambasciatori
+		if not preferred.is_empty():
+			if plan.record(GameCommands.assign_office_holder(state, plan.id, str(preferred["tipo"]), int(preferred["id"]), o.building), "carica %s <- %s %d" % [o.building, preferred["tipo"], preferred["id"]]):
+				given += 1
 			continue
 		var best: Character = null
 		var best_stars := -1
