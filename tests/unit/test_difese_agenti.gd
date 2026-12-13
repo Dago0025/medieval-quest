@@ -69,3 +69,22 @@ func test_gli_agenti_auror_vivono_molto_piu_a_lungo(t: TestContext) -> void:
 	Scenario.set_auror(true)
 	t.assert_true(AgentAging.threshold(s, b) < t_auror, "le altre fazioni no")
 	Scenario.set_auror(was)
+
+
+## ADR-216: gli ammiragli invecchiano; chi muore lascia la flotta a un successore con un altro nome e la carica vacante.
+func test_gli_ammiragli_invecchiano_e_vengono_sostituiti(t: TestContext) -> void:
+	var s := W.world()
+	var f := s.create_army(W.A, W.NORD, true)
+	if f.admiral.is_empty():
+		f.admiral = Admirals.new_admiral(s, f)
+	var age := Admirals.age_of(s, f)
+	t.assert_true(age >= s.rules.agents.recruit_age_min and age <= s.rules.agents.recruit_age_max + 5, "ammiraglio adulto: %d" % age)
+	var old_name := str(f.admiral["nome"])
+	f.admiral["nascita"] = s.year - 95
+	f.admiral["stelle"] = 6
+	s.rules.agents.old_age_divisor = 1.0
+	Admirals.old_age(s)
+	t.assert_true(str(f.admiral["nome"]) != old_name, "un successore con un altro nome")
+	t.assert_true(int(f.admiral["stelle"]) < 6, "il successore riparte dalle stelle iniziali")
+	t.assert_true(Admirals.age_of(s, f) < 60)
+	t.assert_eq(W.events_of(s, GameState.EV_AGENT_OLD_AGE).size(), 1)

@@ -15,21 +15,90 @@ extends RefCounted
 
 ## Ammiraglio nuovo per la flotta `army`: nome dalla lista della fazione (scelto con l'id, nessun sorteggio), stelle iniziali
 ## o il massimo per le fazioni con `ammiragli_al_massimo`.
-static func new_admiral(state: GameState, army: Army) -> Dictionary:
+static func new_admiral(state: GameState, army: Army, generation: int = 0) -> Dictionary:
 	var stars := 0
 	if state.rules != null:
 		stars = maxi(state.rules.combat.admiral_start_stars, floor_of(state, army.faction))
-	return {"nome": admiral_name(state, army), "stelle": stars, "vinte": 0, "perse": 0}
+	var d := {"nome": admiral_name(state, army, generation), "stelle": stars, "vinte": 0, "perse": 0}
+	if generation > 0:
+		d["generazione"] = generation
+	if state.rules != null:
+		d["nascita"] = state.year - start_age(state, army, generation)   # ADR-216: gli ammiragli invecchiano
+	return d
 
 
-## Nome dell'ammiraglio: un nome e un cognome delle liste della fazione, scelti con l'id della flotta.
-static func admiral_name(state: GameState, army: Army) -> String:
+## Nome dell'ammiraglio: un nome e un cognome delle liste della fazione, scelti con l'id della flotta e, per i successori,
+## con la generazione (il successore non si chiama come chi l'ha preceduto).
+static func admiral_name(state: GameState, army: Army, generation: int = 0) -> String:
 	var forenames := CharacterFactory.forenames_of(state, army.faction)
 	var surnames := CharacterFactory.surnames_of(state, army.faction)
-	var name := forenames[posmod(army.id * 7 + 3, forenames.size())] if not forenames.is_empty() else Lang.t("Senza nome")
+	var name := forenames[posmod(army.id * 7 + 3 + generation * 13, forenames.size())] if not forenames.is_empty() else Lang.t("Senza nome")
 	if not surnames.is_empty():
-		name += " " + surnames[posmod(army.id * 11 + 5, surnames.size())]
+		name += " " + surnames[posmod(army.id * 11 + 5 + generation * 17, surnames.size())]
 	return name
+
+
+# --- vecchiaia (ADR-216, richiesta di Federico del 13/12/2026: «anche gli ammiragli come i generali invecchino e poi
+# vengano sostituiti») -------------------------------------------------------------------------------------------------
+# Stesse regole degli agenti (agenti.cfg [vecchiaia], PROVVISORIE): eta' iniziale fra eta_arruolamento_min e max, soglia
+# + scarto (+ anni_in_piu_auror per gli Auror), probabilita' annua (eta' - soglia + k) / divisore. Alla morte la flotta
+# riceve subito un nuovo ammiraglio (stelle iniziali, nessuna battaglia) e l'eventuale carica di corte resta vacante.
+
+
+## Eta' iniziale dell'ammiraglio, deterministica con la flotta e la generazione.
+static func start_age(state: GameState, army: Army, generation: int = 0) -> int:
+	var ar := state.rules.agents
+	var span := maxi(0, ar.recruit_age_max - ar.recruit_age_min)
+	return ar.recruit_age_min + 5 + posmod(army.id * 104729 + generation * 31 + army.faction.hash(), span + 1)
+
+
+## Eta' dell'ammiraglio in `at_year` (l'anno corrente se 0); -1 senza ammiraglio.
+static func age_of(state: GameState, army: Army, at_year: int = 0) -> int:
+	if army == null or not army.is_fleet or army.admiral.is_empty() or not army.admiral.has("nascita"):
+		return -1
+	return (at_year if at_year > 0 else state.year) - int(army.admiral["nascita"])
+
+
+static func threshold(state: GameState, army: Army) -> int:
+	var ar := state.rules.agents
+	var extra := ar.auror_extra_years if Scenario.auror and army.faction == AurorUnits.faction() else 0
+	return ar.old_age + extra + posmod(army.id * 37 + int(army.admiral.get("generazione", 0)) * 5, maxi(0, ar.old_age_spread) + 1)
+
+
+## Fine anno: gli ammiragli oltre la soglia possono morire di vecchiaia e la flotta riceve un successore. Il sorteggio
+## avviene solo per chi ha raggiunto la soglia.
+static func old_age(state: GameState) -> void:
+	if state.rules != null and not state.rules.combat.admirals_on:
+		return
+	var new_year := state.year + 1
+	var ar := state.rules.agents
+	for f in state.armies:
+		if not f.is_fleet or f.admiral.is_empty():
+			continue
+		if not f.admiral.has("nascita"):
+			f.admiral["nascita"] = state.year - start_age(state, f, int(f.admiral.get("generazione", 0)))
+		var age := age_of(state, f, new_year)
+		var over := age - threshold(state, f)
+		if over < 0 or ar.old_age_divisor <= 0.0:
+			continue
+		if state.rng.randf() >= clampf((float(over) + ar.old_age_k) / ar.old_age_divisor, 0.0, 1.0):
+			continue
+		var office := str(f.admiral.get("carica", ""))
+		if office != "":
+			OfficeHolders.release(state, f.faction, office, "perso")
+		var old_name := str(f.admiral.get("nome", ""))
+		var generation := int(f.admiral.get("generazione", 0)) + 1
+		f.admiral = new_admiral(state, f, generation)
+		var who := Lang.t("Ammiraglio %s") % old_name
+		state.add_event(GameState.EV_AGENT_OLD_AGE, {
+			"fazione": f.faction,
+			"regione": f.region,
+			"esercito": f.id,
+			"nome": who,
+			"eta": age,
+			"successore": str(f.admiral.get("nome", "")),
+			"testo": Lang.t("%s di %s muore di vecchiaia a %d anni: la flotta passa all'ammiraglio %s.") % [who, SimUtil.faction_label(f.faction), age, str(f.admiral.get("nome", ""))],
+		})
 
 
 ## Stelle minime della fazione: `stelle_max` per le fazioni di `ammiragli_al_massimo`, altrimenti 0.

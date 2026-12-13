@@ -650,6 +650,9 @@ static func admiral_lines(state: GameState, army: Army) -> PackedStringArray:
 		return out
 	out.append(Lang.t("Ammiraglio %s con %d %s") % [str(army.admiral.get("nome", "")), army.stack_count(), Lang.t("nave") if army.stack_count() == 1 else Lang.t("navi")])
 	out.append(Lang.t("Stelle: %s · battaglie navali vinte %d, perse %d") % [admiral_stars_text(stars), int(army.admiral.get("vinte", 0)), int(army.admiral.get("perse", 0))])
+	var age := Admirals.age_of(state, army)   # ADR-216
+	if age >= 0:
+		out.append(Lang.t("Età: %d anni") % age)
 	return out
 
 
@@ -2736,6 +2739,9 @@ static func _format_phase5a(state: GameState, kind: String, e: Dictionary) -> St
 		var dead_name := text_of(e.get("nome", ""))
 		if actor_id == "" or dead_name == "":
 			return fallback_text
+		var heir := text_of(e.get("successore", ""))
+		if heir != "":
+			return Lang.t("%s %s muore di vecchiaia a %d anni%s: la flotta passa all'ammiraglio %s.") % [dead_name, fprep("di", actor_id), int_of(e.get("eta")), at, heir]
 		return Lang.t("%s %s muore di vecchiaia a %d anni%s.") % [dead_name, fprep("di", actor_id), int_of(e.get("eta")), at]
 	if kind == event_kind("EV_AGENT_CAPTURED"):
 		if actor_id == "" or other_id == "":

@@ -577,7 +577,8 @@ static func holder_card(state: GameState, c: Character, act: Dictionary) -> Cont
 	return card
 
 
-## Immagine di un titolare ammiraglio o agente (ADR-213): il ritratto dell'agente o la carta della nave dell'ammiraglio.
+## Immagine di un titolare ammiraglio o agente (ADR-213): il ritratto dell'agente o quello dell'ammiraglio (13/12/2026, Federico:
+## «vedo l'immagine della nave, non il ritratto dell'ammiraglio»); la carta della nave solo se il ritratto manca.
 static func holder_picture(state: GameState, e: Dictionary) -> Texture2D:
 	if not AssetLibrary.is_available():
 		return null
@@ -587,6 +588,9 @@ static func holder_picture(state: GameState, e: Dictionary) -> Texture2D:
 	var f := state.army(int(e["id"]))
 	if f == null or f.stacks.is_empty():
 		return null
+	var face := PortraitArt.admiral_portrait(state.campaign, f)
+	if face != null:
+		return face
 	var i := maxi(0, Admirals.flagship(state, f))
 	return AssetLibrary.unit_full_card(f.stacks[i].unit_id)
 

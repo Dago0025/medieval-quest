@@ -3099,6 +3099,8 @@ apogeo	peak
 a rischio (-%d%%)	at risk (-%d%%)
 1 rotta	1 route
 Ammiragli	Admirals
+%s di %s muore di vecchiaia a %d anni: la flotta passa all'ammiraglio %s.	%s of %s dies of old age at %d: the fleet passes to Admiral %s.
+%s %s muore di vecchiaia a %d anni%s: la flotta passa all'ammiraglio %s.	%s %s dies of old age at %d%s: the fleet passes to Admiral %s.
 castello liv. %d	castle level %d
 scorta di %d uomini	escort of %d men
 Difese: nessuna (bersaglio senza mura né scorta).	Defences: none (target without walls or escort).

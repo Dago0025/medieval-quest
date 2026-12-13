@@ -791,6 +791,7 @@ static func sync_year(state: GameState) -> void:
 	if kept.size() != state.agents.size():
 		state.agents = kept
 	AgentAging.process(state)   # ADR-214: vecchiaia degli agenti (prima delle proposte: quelle di chi muore decadono)
+	Admirals.old_age(state)     # ADR-216: e degli ammiragli, con il successore
 	expire_proposals(state)
 	plan_journeys(state)
 	if state.characters.is_empty():
