@@ -112,6 +112,7 @@ func test_senza_flotte_solo_le_confinanti(t: TestContext) -> void:
 
 func test_il_blocco_navale_toglie_le_province_via_mare(t: TestContext) -> void:
 	var s := _world()
+	s.rules.combat.neutral_blockade = true   # 13/12/2026: spento di norma (scontri.cfg), qui si prova la regola
 	_all_seas(s)
 	_fleet(s, "FN_BETA", "ID_MARE_UNO")   # BETA e' neutrale con ALPHA
 	var reach := CampaignUiMoves.army_reach(s, s.army(1))
@@ -146,6 +147,7 @@ func test_agente_confinanti_e_via_mare(t: TestContext) -> void:
 
 func test_il_blocco_navale_non_ferma_gli_agenti(t: TestContext) -> void:
 	var s := _world()
+	s.rules.combat.neutral_blockade = true   # 13/12/2026: spento di norma (scontri.cfg), qui si prova la regola
 	_all_seas(s)
 	_fleet(s, "FN_BETA", "ID_MARE_UNO")   # neutrale: blocca le truppe, non gli agenti
 	var ag := s.create_agent("FN_ALPHA", "ID_PORTA", "Emissary", "EMISSARY", 980)

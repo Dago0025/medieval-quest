@@ -114,6 +114,7 @@ func test_catena_piu_corta_e_ordine_dei_vicini(t: TestContext) -> void:
 
 func test_manca_una_flotta_propria_nella_catena(t: TestContext) -> void:
 	var s := _world()
+	s.rules.combat.neutral_blockade = true   # 13/12/2026: spento di norma (scontri.cfg), qui si prova la regola
 	# solo UNO ha una flotta: FARO non e' raggiungibile
 	t.assert_true(GameCommands.sea_route(s, "FN_ALPHA", "ID_PORTA", "ID_FARO").is_empty())
 	var r := GameCommands.order_move(s, "FN_ALPHA", 1, PackedStringArray(["ID_FARO"]))
@@ -177,7 +178,8 @@ func test_senza_blocco_navale_una_flotta_in_pace_non_blocca(t: TestContext) -> v
 func test_blocco_navale_una_flotta_neutrale_chiude_la_zona(t: TestContext) -> void:
 	# richiesta di Federico (2026-11-10): navi neutrali o nemiche bloccano l'arrivo di truppe
 	var s := _world()
-	t.assert_true(s.rules.combat.neutral_blockade, "il blocco navale e' attivo per impostazione")
+	t.assert_false(s.rules.combat.neutral_blockade, "13/12/2026: niente blocco navale in pace per impostazione")
+	s.rules.combat.neutral_blockade = true
 	_all_seas(s)
 	t.assert_eq(s.relation("FN_ALPHA", "FN_BETA"), GameState.REL_NEUTRAL)
 	_fleet(s, "FN_BETA", "ID_MARE_DUE")
@@ -198,6 +200,7 @@ func test_blocco_navale_la_flotta_alleata_non_blocca(t: TestContext) -> void:
 
 func test_blocco_navale_interrompe_un_trasporto_gia_ordinato(t: TestContext) -> void:
 	var s := _world()
+	s.rules.combat.neutral_blockade = true   # 13/12/2026: spento di norma (scontri.cfg), qui si prova la regola
 	_all_seas(s)
 	t.assert_true(bool(GameCommands.order_move(s, "FN_ALPHA", 1, PackedStringArray(["ID_FARO"]))["ok"]))
 	# durante l'anno una flotta neutrale si mette in ognuna delle zone della catena e delle alternative
@@ -242,6 +245,7 @@ func test_partenza_senza_porto(t: TestContext) -> void:
 
 func test_destinazioni_via_mare(t: TestContext) -> void:
 	var s := _world()
+	s.rules.combat.neutral_blockade = true   # 13/12/2026: spento di norma (scontri.cfg), qui si prova la regola
 	t.assert_eq(GameCommands.sea_destinations(s, "FN_ALPHA", 1), PackedStringArray(["ID_SENZAPORTO"]), "con la sola flotta di UNO")
 	_all_seas(s)
 	t.assert_eq(GameCommands.sea_destinations(s, "FN_ALPHA", 1), PackedStringArray(["ID_SENZAPORTO", "ID_FARO", "ID_LONTANA"]),
@@ -559,6 +563,7 @@ func test_catene_sui_dati_reali(t: TestContext) -> void:
 func test_blocco_solo_in_inferiorita_di_navi(t: TestContext) -> void:
 	t.assert_true(Rules.load_file().combat.blockade_needs_more_ships, "attivo in scontri.cfg")
 	var s := _world()
+	s.rules.combat.neutral_blockade = true   # 13/12/2026: spento di norma (scontri.cfg), qui si prova la regola
 	s.rules.combat.blockade_needs_more_ships = true
 	_all_seas(s)   # una nave ALPHA in DUE, TRE e QUATTRO
 	var beta := _fleet(s, "FN_BETA", "ID_MARE_DUE")
@@ -581,5 +586,6 @@ func test_blocco_solo_in_inferiorita_di_navi(t: TestContext) -> void:
 	# senza navi proprie basta una flotta non alleata
 	var s2 := _world()
 	s2.rules.combat.blockade_needs_more_ships = true
+	s2.rules.combat.neutral_blockade = true
 	_fleet(s2, "FN_BETA", "ID_MARE_DUE")
 	t.assert_eq(GameCommands.sea_zone_status(s2, "FN_ALPHA", "ID_MARE_DUE"), GameCommands.ZONE_BLOCKED, "nessuna nave propria")

@@ -115,10 +115,16 @@ static func _build_fleets(plan: AiPlan, fleets: Array) -> void:
 	if budget <= 0.0:
 		return
 	var support_room := plan.num("tetto_mantenimento") * float(plan.income) - float(plan.upkeep)
+	# 13/12/2026: una fazione ricca paga il mantenimento delle navi dal tesoro (i Bizantini chiusi a Creta, 225.000 denari e
+	# mantenimento oltre il reddito, non costruivano neppure una nave): `anni_tesoro_navi` anni di mantenimento
+	support_room = maxf(support_room, float(plan.faction.treasury - plan.reserve) / maxf(1.0, plan.rules.fleet_treasury_years))
 	for p in ports:
-		if p.unit_queue.size() >= plan.rules.recruit_queue_max:
+		# una nave passa anche con la coda piena di truppe (il rinnovo la riempiva ogni anno prima delle flotte: 13/12/2026)
+		if p.unit_queue.size() >= plan.rules.recruit_queue_max + 1:
 			continue
 		var ship := AiEconomy.pick_unit(plan, p, budget, support_room, true)
+		if ship == null:
+			ship = _cheapest_ship(plan, p, budget, support_room)   # profili che non amano le navi (peso 0): la piu' economica
 		if ship == null:
 			continue
 		if not bool(GameCommands.can_queue_unit(state, plan.id, p.id, ship.id)["ok"]):
@@ -126,6 +132,20 @@ static func _build_fleets(plan: AiPlan, fleets: Array) -> void:
 		if plan.record(GameCommands.queue_unit(state, plan.id, p.id, ship.id), "nave %s %s" % [p.id, ship.id]):
 			plan.upkeep += ship.support_cost
 			return
+
+
+## Nave piu' economica che il porto puo' costruire entro costo e mantenimento, anche se il profilo le da' peso 0 (13/12/2026:
+## i Bizantini, ORTHODOX_STAGNANT, chiusi a Creta non costruivano navi perche' il loro profilo non ne vuole).
+static func _cheapest_ship(plan: AiPlan, p: ProvinceState, budget: float, support_room: float) -> UnitType:
+	var traits := plan.state.rules.traits
+	var multiplier := plan.state.rules.upkeep_multiplier
+	var best: UnitType = null
+	for u in AiEconomy.recruit_options(plan, p, true):
+		if float(traits.unit_cost(plan.id, u)) > budget or float(u.support_cost) * multiplier * traits.upkeep_factor(plan.id, u) > support_room:
+			continue
+		if best == null or u.cost < best.cost:
+			best = u
+	return best
 
 
 # --- sbarchi ------------------------------------------------------------------------------------------------

@@ -62,8 +62,8 @@ static func _ids(text: String) -> PackedStringArray:
 
 static func plan(p: AiPlan) -> void:
 	var state := p.state
-	if not world_map(state) or p.target_level <= 0 or tier(p.rules, p.id, state.year) == 0:
-		return
+	if not world_map(state) or p.target_level <= 0 or (tier(p.rules, p.id, state.year) == 0 and not p.flag("isolata")):
+		return   # 13/12/2026: anche le fazioni chiuse dal mare (AiPlan.cut_off_by_sea), qualunque sia la lista
 	if p.profile == "DESPERATE_DEFENCE" or p.profile == "POVERTY_STRICKEN":
 		return
 	var o := p.rules.overseas

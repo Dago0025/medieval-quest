@@ -65,6 +65,12 @@ static func create(context: AiContext, faction_id: String, profile_name: String)
 		p.params["navale"] = true
 	p.rng = context.rng_for(faction_id)
 	p.provinces = p.state.provinces_of(faction_id)
+	# 13/12/2026 (Federico: «i Bizantini sono fermi a Creta da anni senza creare neppure una nave»): chi non confina per
+	# terra con nessun'altra provincia (un'isola, un regno chiuso dal mare) si comporta da fazione navale: flotte e sbarchi
+	if cut_off_by_sea(context, p.provinces):
+		p.params = p.params.duplicate()
+		p.params["navale"] = true
+		p.params["isolata"] = true   # anche l'oltremare (AiOverseas): ponte di navi verso un bersaglio e sbarco
 	p.income = context.income_of(faction_id)
 	p.upkeep = context.upkeep_of(faction_id)
 	p.reserve = AiProfiles.reserve_of(context, faction_id)
@@ -88,6 +94,22 @@ static func create(context: AiContext, faction_id: String, profile_name: String)
 		p.land_share = DiplomacyProcessor.land_share(p.state, faction_id)
 	AiDirectives.apply_priority(p)   # ADR-202: priorita' di spesa decisa da Claude
 	return p
+
+
+## Vero se la fazione ha almeno un porto e nessuna sua provincia confina per terra con una provincia d'altri: senza navi non
+## puo' raggiungere nessuno.
+static func cut_off_by_sea(context: AiContext, provinces: Array[ProvinceState]) -> bool:
+	if provinces.is_empty():
+		return false
+	var owner_id := provinces[0].owner
+	var port := false
+	for prov in provinces:
+		var region := context.state.campaign.region(prov.id)
+		port = port or (region != null and region.has_port)
+		for n in context.land_neighbours.get(prov.id, PackedStringArray()):
+			if context.owner_of(str(n)) != owner_id:
+				return false
+	return port
 
 
 ## Agente libero: senza percorso ne' missione, che non aspetta una risposta e non e' gia' stato usato quest'anno.

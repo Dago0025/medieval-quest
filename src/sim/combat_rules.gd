@@ -77,7 +77,7 @@ var compass_bonus := 1
 ## 3: ovunque. La flotta va dove arriva la sua nave piu' limitata (la bussola non cambia questo limite).
 var coast_limit := true
 ## Blocco navale: anche le flotte delle fazioni neutrali (non alleate) chiudono le zone ai trasporti (vero), o solo le nemiche.
-var neutral_blockade := true
+var neutral_blockade := false   # 13/12/2026: niente blocco navale in pace (scontri.cfg)
 ## Il blocco vale solo se chi blocca ha piu' navi (richiesta di Federico del 22/11/2026: «se io ho piu' navi di un avversario
 ## o di un neutrale, non ha senso che ci sia il blocco»): una fazione chiude la zona solo con piu' navi di quelle proprie
 ## presenti; a parita' resta aperta. false = basta una flotta (regola di prima).
