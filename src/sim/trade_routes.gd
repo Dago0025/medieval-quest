@@ -51,6 +51,7 @@ class Config:
 	var risk_floor := 0.25            ## transito minimo rispetto a una rotta sicura
 	var ai_rebel_stake := 1.8         ## IA: valore di una provincia ribelle su una rotta dove la fazione ha gia' una tappa
 	var ai_rebel_route := 1.3         ## IA: valore di una provincia ribelle su una rotta qualsiasi aperta
+	var always_open := true           ## 13/12/2026 (Federico): rotte di terra aperte per tutta la partita; gli anni danno solo l'apogeo
 	var zoom_show := 0.3
 	var zoom_full := 0.5
 	var continents := {}             ## per i test: regione -> continente (vuoto = data/mappa_mondo/continenti.cfg)
@@ -79,6 +80,7 @@ static func load_file(path: String = DEFAULT_PATH) -> Config:
 	r.risk_floor = float(cfg.get_value("rischio", "minimo", r.risk_floor))
 	r.ai_rebel_stake = float(cfg.get_value("ia", "ribelli_su_rotta_propria", r.ai_rebel_stake))
 	r.ai_rebel_route = float(cfg.get_value("ia", "ribelli_su_rotta", r.ai_rebel_route))
+	r.always_open = bool(cfg.get_value("rotte", "sempre_aperte", r.always_open))
 	r.zoom_show = float(cfg.get_value("mappa", "zoom_comparsa", r.zoom_show))
 	r.zoom_full = float(cfg.get_value("mappa", "zoom_piena", r.zoom_full))
 	var file := str(cfg.get_value("rotte", "file", "res://data/mappa_mondo/rotte.json"))
@@ -239,6 +241,8 @@ static func _contact_between(state: GameState, rt: Route) -> bool:
 static func is_open(state: GameState, rt: Route) -> bool:
 	if rt.is_ocean():
 		return state.trade_routes_opened.has(rt.id)
+	if state.rules != null and state.rules.routes.always_open:
+		return true   # 13/12/2026: le rotte di terra non si chiudono piu' con gli anni storici (Variaghi, Champagne, Qhapaq Nan)
 	return state.year >= rt.year_from and state.year <= rt.year_to
 
 

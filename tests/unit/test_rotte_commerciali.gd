@@ -81,6 +81,9 @@ func test_fuori_dagli_anni_la_rotta_e_chiusa(t: TestContext) -> void:
 	var rt := _route(["ID_ALTA", "ID_BASSA", "ID_MEZZA"])
 	rt.year_from = s.year + 5
 	s.rules.routes.routes = [rt]
+	t.assert_true(s.rules.routes.always_open, "13/12/2026: rotte di terra sempre aperte per impostazione")
+	t.assert_true(TradeRoutes.is_open(s, rt))
+	s.rules.routes.always_open = false
 	t.assert_false(TradeRoutes.is_open(s, rt))
 	t.assert_eq(TradeRoutes.transit_of(s, s.province("ID_ALTA")), 0)
 
