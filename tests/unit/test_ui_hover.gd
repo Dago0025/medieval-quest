@@ -101,3 +101,16 @@ func test_striscia_della_zona_di_mare(t: TestContext) -> void:
 	var fog := CampaignUiHover.sea_strip(s, "FN_ALPHA", "ID_MARE_SUD", {"ID_ALTA": true})
 	t.assert_true("\n".join(fog["righe"]).contains("non osservate"), "nebbia")
 	t.assert_true(CampaignUiHover.sea_strip(s, "FN_ALPHA", "ID_ALTA")["righe"].is_empty(), "una provincia non e' un mare")
+
+
+## 13/12/2026: in pace niente blocco navale; il riquadro non parla piu' di navi in meno ma della pace.
+func test_in_pace_niente_blocco_navale(t: TestContext) -> void:
+	var s := _world()
+	s.rules.combat.neutral_blockade = false
+	var beta := _fleet(s, "FN_BETA", "ID_MARE_NORD")
+	for i in 6:
+		beta.stacks.append(UnitStack.new(beta.stacks[0].unit_id, 4, 0))
+	var text := CampaignUiHover.region_text(s, "FN_ALPHA", "ID_MARE_NORD")
+	t.assert_false(text.contains("Blocco navale:"), text)
+	t.assert_true(text.contains("in pace con voi"), text)
+	t.assert_false(text.contains("non hanno più navi"), text)

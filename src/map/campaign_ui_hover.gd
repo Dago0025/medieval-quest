@@ -149,8 +149,16 @@ static func region_text(state: GameState, player_id: String, region_id: String, 
 		lines.append(paint(Lang.t("Blocco navale: i vostri eserciti non passano per mare (%s)") % CampaignUiText.fnames(blockers), "nemico", rich))
 	elif status == GameCommands.ZONE_PASSABLE:
 		lines.append(Lang.t("Acque vostre: la vostra flotta apre la rotta ai trasporti"))
-		if not neutrals.is_empty() or not enemies.is_empty():
+		# 13/12/2026: in pace niente blocco navale (scontri.cfg blocco_neutrali); la regola delle navi vale per i nemici
+		var neutral_rule := state.rules.combat.neutral_blockade
+		if not enemies.is_empty() or (neutral_rule and not neutrals.is_empty()):
 			lines.append(Lang.t("Nessun blocco navale: le altre flotte non hanno più navi delle vostre"))
+		elif not neutrals.is_empty():
+			lines.append(Lang.t("Nessun blocco navale: le flotte di chi è in pace con voi non bloccano i trasporti"))
+	elif status != GameCommands.ZONE_BLOCKED and not neutrals.is_empty() and not state.rules.combat.neutral_blockade:
+		if enemies.is_empty():
+			lines.append(paint(Lang.t("Acque neutrali"), "neutrale", rich))
+		lines.append(Lang.t("Nessun blocco navale: le flotte di chi è in pace con voi non bloccano i trasporti"))
 	elif enemies.is_empty():
 		lines.append(paint(Lang.t("Acque neutrali"), "neutrale", rich))
 	if not neutrals.is_empty() and status != GameCommands.ZONE_BLOCKED:
