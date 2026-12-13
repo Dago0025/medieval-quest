@@ -23,6 +23,20 @@ var old_age := 55
 var old_age_spread := 6
 var old_age_divisor := 40.0
 var old_age_k := 1.0
+var auror_extra_years := 70
+## Difese contro spie e assassini (ADR-215, AgentDefenses), PROVVISORIA.
+var guard_castle_levels := 4
+var guard_castle_max := 3
+var guard_men_per_step := 500
+var guard_men_max := 2
+var guard_garrison_share := 0.5
+var guard_max := 4
+var spy_castle_k := 0.015
+var spy_tower_k := 0.03
+var spy_men_k := 0.05
+var spy_men_max := 0.15
+var spy_defense_max := 0.35
+var spy_p_min := 0.05
 var valour_growth := 1               ## PROVVISORIA: dopo una missione riuscita o la cattura di un agente nemico
 
 # --- corruzione ---
@@ -97,6 +111,19 @@ static func load_file(path: String = DEFAULT_PATH) -> AgentRules:
 	r.old_age_spread = _int(cfg, "vecchiaia", "scarto", r.old_age_spread)
 	r.old_age_divisor = _float(cfg, "vecchiaia", "divisore", r.old_age_divisor)
 	r.old_age_k = _float(cfg, "vecchiaia", "k", r.old_age_k)
+	r.auror_extra_years = _int(cfg, "vecchiaia", "anni_in_piu_auror", r.auror_extra_years)
+	r.guard_castle_levels = _int(cfg, "difese", "livelli_castello_per_gradino", r.guard_castle_levels)
+	r.guard_castle_max = _int(cfg, "difese", "gradini_castello_max", r.guard_castle_max)
+	r.guard_men_per_step = _int(cfg, "difese", "uomini_scorta_per_gradino", r.guard_men_per_step)
+	r.guard_men_max = _int(cfg, "difese", "gradini_scorta_max", r.guard_men_max)
+	r.guard_garrison_share = _float(cfg, "difese", "quota_guarnigione", r.guard_garrison_share)
+	r.guard_max = _int(cfg, "difese", "gradini_protezione_max", r.guard_max)
+	r.spy_castle_k = _float(cfg, "difese", "spia_per_livello_castello", r.spy_castle_k)
+	r.spy_tower_k = _float(cfg, "difese", "spia_per_livello_forte", r.spy_tower_k)
+	r.spy_men_k = _float(cfg, "difese", "spia_per_mille_uomini", r.spy_men_k)
+	r.spy_men_max = _float(cfg, "difese", "spia_uomini_max", r.spy_men_max)
+	r.spy_defense_max = _float(cfg, "difese", "spia_difesa_max", r.spy_defense_max)
+	r.spy_p_min = _float(cfg, "difese", "spia_p_min", r.spy_p_min)
 	r.valour_growth = _int(cfg, "crescita", "crescita_valore", r.valour_growth)
 	r.bribe_price_k = _float(cfg, "corruzione", "k_prezzo", r.bribe_price_k)
 	r.bribe_base = _float(cfg, "corruzione", "p_base", r.bribe_base)
@@ -163,6 +190,9 @@ func to_dict() -> Dictionary:
 		"old_age_spread": old_age_spread,
 		"old_age_divisor": old_age_divisor,
 		"old_age_k": old_age_k,
+		"auror_extra_years": auror_extra_years,
+		"guard": [guard_castle_levels, guard_castle_max, guard_men_per_step, guard_men_max, guard_garrison_share, guard_max],
+		"spy_defense": [spy_castle_k, spy_tower_k, spy_men_k, spy_men_max, spy_defense_max, spy_p_min],
 		"valour_growth": valour_growth,
 		"bribe_price_k": bribe_price_k,
 		"bribe_base": bribe_base,

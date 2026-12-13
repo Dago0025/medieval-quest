@@ -362,7 +362,7 @@ static func _resolve_bribe(state: GameState, a: AgentState, army: Army) -> void:
 ## spia muore con `sabotage_death`. Porte: come la spia passiva, con probabilita' piu' alta.
 static func _resolve_spy(state: GameState, a: AgentState, kind: String, target: Variant, region_id: String) -> void:
 	var ar := state.rules.agents
-	var p := AgentMissions.spy_chance(state, kind, a.valour)
+	var p := AgentMissions.spy_chance(state, kind, a.valour, target)   # ADR-215: difese della regione
 	var success := state.rng.randf() < p
 	var place := WarProcessor.region_label(state, region_id)
 	if not success:
@@ -643,7 +643,7 @@ static func _open_gates(state: GameState) -> void:
 		for spy in state.agents:
 			if spy.type_name != AgentState.SPY or spy.region != siege.region or spy.faction != siege.faction:
 				continue
-			var chance := minf(1.0, ar.gates_k * float(maxi(0, spy.valour)))
+			var chance := AgentDefenses.spy_chance_after(state, minf(1.0, ar.gates_k * float(maxi(0, spy.valour))), AgentMissions.GATES, siege.region)
 			if chance <= 0.0 or state.rng.randf() >= chance:
 				continue
 			var besieged := p.owner

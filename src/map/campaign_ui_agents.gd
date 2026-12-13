@@ -641,6 +641,9 @@ static func option_tooltip(state: GameState, agent: AgentState, opt: Dictionary)
 		lines.append(Lang.t("Se riesce un edificio (mai il castello) perde un livello; se fallisce la spia può morire."))
 	if kind == AgentMissions.GATES:
 		lines.append(Lang.t("Se riesce l'assedio finisce subito con la conquista del castello."))
+	var defenses := AgentDefenses.describe(state, kind, opt.get("bersaglio"))   # ADR-215
+	if defenses != "":
+		lines.append(defenses)
 	return "\n".join(lines)
 
 

@@ -31,7 +31,7 @@ static func ensure_birth(state: GameState, a: AgentState) -> void:
 	if not ages(a):
 		return
 	var age := state.year - a.birth_year
-	if a.birth_year <= 0 or age < state.rules.agents.min_plausible_age or age > 100:
+	if a.birth_year <= 0 or age < state.rules.agents.min_plausible_age or age > 100 + (state.rules.agents.auror_extra_years if Scenario.auror and a.faction == AurorUnits.faction() else 0):
 		a.birth_year = state.year - start_age(state, a)
 
 
@@ -50,7 +50,8 @@ static func age_of(state: GameState, a: AgentState, at_year: int = 0) -> int:
 ## Soglia di vecchiaia dell'agente: `soglia` + 0..`scarto` anni, con l'id.
 static func threshold(state: GameState, a: AgentState) -> int:
 	var ar := state.rules.agents
-	return ar.old_age + posmod(a.id * 31 + 7, maxi(0, ar.old_age_spread) + 1)
+	var extra := ar.auror_extra_years if Scenario.auror and a.faction == AurorUnits.faction() else 0   # Auror longevi
+	return ar.old_age + extra + posmod(a.id * 31 + 7, maxi(0, ar.old_age_spread) + 1)
 
 
 ## Probabilita' di morire di vecchiaia nell'anno in cui ha `age` anni.

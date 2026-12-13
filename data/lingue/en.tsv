@@ -3099,6 +3099,13 @@ apogeo	peak
 a rischio (-%d%%)	at risk (-%d%%)
 1 rotta	1 route
 Ammiragli	Admirals
+castello liv. %d	castle level %d
+scorta di %d uomini	escort of %d men
+Difese: nessuna (bersaglio senza mura né scorta).	Defences: none (target without walls or escort).
+Difese: %s (-%d gradini sulla tabella dell'assassino).	Defences: %s (-%d steps on the assassin's table).
+torri di guardia liv. %d	watchtowers level %d
+Difese: nessuna.	Defences: none.
+Difese: %s (-%d%%).	Defences: %s (-%d%%).
 %s di %s muore di vecchiaia a %d anni.	%s of %s dies of old age at %d.
 %s %s muore di vecchiaia a %d anni%s.	%s %s dies of old age at %d%s.
 Ecclesiastici	Clergy

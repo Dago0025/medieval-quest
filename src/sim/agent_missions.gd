@@ -160,18 +160,20 @@ static func sabotage_targets(state: GameState, p: ProvinceState) -> PackedString
 
 
 ## Probabilita' di una missione di spia con valore `valour` (PROVVISORIA, agenti.cfg [spie]).
-static func spy_chance(state: GameState, kind: String, valour: int) -> float:
+## `target` (provincia o esercito): con un bersaglio le difese della regione abbassano la probabilita' (ADR-215).
+static func spy_chance(state: GameState, kind: String, valour: int, target: Variant = null) -> float:
 	var ar := state.rules.agents
 	var v := float(maxi(0, valour))
+	var base := 0.0
 	if kind == SPY_ON:
-		return clampf(ar.intel_base + ar.intel_k * v, 0.0, 1.0)
-	if kind == UNREST:
-		return clampf(ar.unrest_base + ar.unrest_k * v, 0.0, 0.95)
-	if kind == SABOTAGE:
-		return clampf(ar.sabotage_base + ar.sabotage_k * v, 0.0, ar.sabotage_max)
-	if kind == GATES:
-		return clampf(ar.gates_k * v * ar.gates_mission_factor, 0.0, 1.0)
-	return 0.0
+		base = clampf(ar.intel_base + ar.intel_k * v, 0.0, 1.0)
+	elif kind == UNREST:
+		base = clampf(ar.unrest_base + ar.unrest_k * v, 0.0, 0.95)
+	elif kind == SABOTAGE:
+		base = clampf(ar.sabotage_base + ar.sabotage_k * v, 0.0, ar.sabotage_max)
+	elif kind == GATES:
+		base = clampf(ar.gates_k * v * ar.gates_mission_factor, 0.0, 1.0)
+	return AgentDefenses.spy_chance_after(state, base, kind, target)
 
 
 ## Calo di lealta' obiettivo del malcontento fomentato da una spia di valore `valour`.
@@ -412,7 +414,7 @@ static func chance(state: GameState, agent: AgentState, kind: String, target: Va
 		var trial_target: Dictionary = target
 		return trial_chance(state, trial_target)
 	if kind == SPY_ON or kind == UNREST or kind == SABOTAGE or kind == GATES:
-		return spy_chance(state, kind, agent.valour)
+		return spy_chance(state, kind, agent.valour, target)
 	return 1.0
 
 
@@ -475,7 +477,7 @@ static func kill_step(state: GameState, assassin_valour: int, target: Dictionary
 		elif other.type_name == AgentState.PRINCESS:
 			base = ar.step_princess
 		value = maxi(0, other.valour)
-	return clampi(base + assassin_valour - value, 0, ar.max_step())
+	return clampi(base + assassin_valour - value - AgentDefenses.protection_steps(state, target), 0, ar.max_step())   # ADR-215: mura e scorta
 
 
 ## Probabilita' del processo (PROVVISORIA): `base_processo + k_pieta * (5 - pieta')`, limitata a [p_min, p_max]. La pieta'
