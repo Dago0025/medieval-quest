@@ -8,6 +8,7 @@ extends RefCounted
 ## Funzione pura della chiave, quindi valida anche tra partite diverse.
 static var _option_cache := {}
 static var _family_cache := {}   ## 12/12/2026: famiglie di edifici che sbloccano truppe (unit_families)
+static var _agent_need_cache := {}   ## 13/12/2026: famiglie che sbloccano un tipo di agente che la fazione non puo' arruolare
 
 
 ## Ordine di preferenza: punteggio ("score") decrescente, a parita' "k" crescente (deterministico).
@@ -212,6 +213,8 @@ static func building_score(plan: AiPlan, p: ProvinceState, region: CampaignData.
 		numerator += r.need_port
 	if r.need_barracks > 0.0 and unit_families(plan).has(family.id) and recruit_options(plan, p, false).size() < 3:
 		numerator += r.need_barracks   # 12/12/2026: provincia che arruola poco o niente: prima le caserme
+	if r.need_agents > 0.0 and missing_agent_families(plan).has(family.id):
+		numerator += r.need_agents   # 13/12/2026: senza bordello o taverna l'IA non aveva mai spie ne' assassini
 	if numerator <= 0.0:
 		return 0.0
 	var noise := 1.0 + (plan.rng.randf() * 2.0 - 1.0) * r.build_noise
@@ -422,6 +425,39 @@ static func plan_renewal(plan: AiPlan, budget: float) -> int:
 			spent += state.rules.traits.unit_cost(plan.id, unit)
 		done += 1
 	return spent
+
+
+## Famiglie di edifici che sbloccano un tipo di agente (spia, assassino, emissario) che la fazione oggi non puo' arruolare
+## in nessuna provincia: bordello, taverna, palazzo reale. Banco degli agenti del 13/12/2026: in 99 anni di partita le IA
+## non avevano reclutato una sola spia o un solo assassino, perche' nessuna costruiva bordelli e taverne.
+static func missing_agent_families(plan: AiPlan) -> Dictionary:
+	var state := plan.state
+	var key := "%d|%s|%d|%d" % [state.get_instance_id(), plan.id, state.year, plan.provinces.size()]
+	if _agent_need_cache.has(key):
+		return _agent_need_cache[key]
+	if _agent_need_cache.size() > 512:
+		_agent_need_cache.clear()
+	var out := {}
+	for type_name in [AgentState.SPY, AgentState.ASSASSIN, AgentState.EMISSARY]:
+		var families := {}
+		var possible := false
+		for u in plan.ctx.units_of_type(type_name):
+			var unit: UnitType = u
+			if not unit.allows_faction(plan.id) or not unit.available_in_period(state.era):
+				continue
+			for group in unit.requires:
+				for token in group:
+					var lv := state.buildings.resolve(token)
+					if lv != null:
+						families[lv.family] = true
+			for p in plan.provinces:
+				if GameCommands.requirements_met(unit.requires, p, state.buildings):
+					possible = true
+					break
+		if not possible:
+			out.merge(families)
+	_agent_need_cache[key] = out
+	return out
 
 
 ## Famiglie di edifici richieste da almeno una truppa di terra della fazione (caserme, scuderie, botteghe d'armi...).

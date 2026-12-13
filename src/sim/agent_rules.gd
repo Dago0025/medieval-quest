@@ -15,6 +15,14 @@ var base_valour := 1                 ## PROVVISORIA
 var valour_per_level := 1            ## PROVVISORIA
 var start_valour := 2                ## PROVVISORIA: emissari dello startpos
 var max_valour := 10                 ## PROVVISORIA
+## Vecchiaia (ADR-214, AgentAging), PROVVISORIA.
+var recruit_age_min := 25
+var recruit_age_max := 35
+var min_plausible_age := 16
+var old_age := 55
+var old_age_spread := 6
+var old_age_divisor := 40.0
+var old_age_k := 1.0
 var valour_growth := 1               ## PROVVISORIA: dopo una missione riuscita o la cattura di un agente nemico
 
 # --- corruzione ---
@@ -82,6 +90,13 @@ static func load_file(path: String = DEFAULT_PATH) -> AgentRules:
 	r.valour_per_level = _int(cfg, "reclutamento", "valore_per_livello", r.valour_per_level)
 	r.start_valour = _int(cfg, "reclutamento", "valore_iniziale_startpos", r.start_valour)
 	r.max_valour = _int(cfg, "reclutamento", "valore_max", r.max_valour)
+	r.recruit_age_min = _int(cfg, "vecchiaia", "eta_arruolamento_min", r.recruit_age_min)
+	r.recruit_age_max = _int(cfg, "vecchiaia", "eta_arruolamento_max", r.recruit_age_max)
+	r.min_plausible_age = _int(cfg, "vecchiaia", "eta_minima", r.min_plausible_age)
+	r.old_age = _int(cfg, "vecchiaia", "soglia", r.old_age)
+	r.old_age_spread = _int(cfg, "vecchiaia", "scarto", r.old_age_spread)
+	r.old_age_divisor = _float(cfg, "vecchiaia", "divisore", r.old_age_divisor)
+	r.old_age_k = _float(cfg, "vecchiaia", "k", r.old_age_k)
 	r.valour_growth = _int(cfg, "crescita", "crescita_valore", r.valour_growth)
 	r.bribe_price_k = _float(cfg, "corruzione", "k_prezzo", r.bribe_price_k)
 	r.bribe_base = _float(cfg, "corruzione", "p_base", r.bribe_base)
@@ -141,6 +156,13 @@ func to_dict() -> Dictionary:
 		"valour_per_level": valour_per_level,
 		"start_valour": start_valour,
 		"max_valour": max_valour,
+		"recruit_age_min": recruit_age_min,
+		"recruit_age_max": recruit_age_max,
+		"min_plausible_age": min_plausible_age,
+		"old_age": old_age,
+		"old_age_spread": old_age_spread,
+		"old_age_divisor": old_age_divisor,
+		"old_age_k": old_age_k,
 		"valour_growth": valour_growth,
 		"bribe_price_k": bribe_price_k,
 		"bribe_base": bribe_base,

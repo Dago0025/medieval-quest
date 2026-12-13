@@ -903,7 +903,7 @@ static func report_sections() -> Array[Dictionary]:
 ## assassinii, porte aperte dalle spie) e «Diplomazia» (alleanze, tregue, proposte rifiutate, matrimoni).
 static func phase5a_sections() -> Array[Dictionary]:
 	var defs := [
-		[Lang.t("Agenti"), ["EV_AGENT_RECRUITED", "EV_AGENT_MOVED", "EV_AGENT_JOURNEY_STOPPED", "EV_AGENT_CAPTURED", "EV_MISSION_FAILED"]],
+		[Lang.t("Agenti"), ["EV_AGENT_RECRUITED", "EV_AGENT_MOVED", "EV_AGENT_JOURNEY_STOPPED", "EV_AGENT_CAPTURED", "EV_MISSION_FAILED", "EV_AGENT_OLD_AGE"]],
 		[Lang.t("Intrighe"), ["EV_BRIBE", "EV_BRIBE_REFUSED", "EV_ASSASSINATION", "EV_ASSASSINATION_FAILED", "EV_GATES_OPENED", "EV_SPY_REPORT", "EV_UNREST", "EV_SABOTAGE"]],
 		[Lang.t("Diplomazia"), ["EV_ALLIANCE_FORMED", "EV_ALLIANCE_BROKEN", "EV_TRUCE", "EV_TRUCE_BROKEN", "EV_TRUCE_EXPIRED", "EV_PROPOSAL_REFUSED", "EV_PROPOSAL_RECEIVED", "EV_PROPOSAL_EXPIRED", "EV_MARRIAGE"]],
 	]
@@ -2732,6 +2732,11 @@ static func _format_phase5a(state: GameState, kind: String, e: Dictionary) -> St
 		if bool(e.get("assassino_morto", false)):
 			failed += Lang.t(" e muore")
 		return failed + "."
+	if kind == event_kind("EV_AGENT_OLD_AGE"):
+		var dead_name := text_of(e.get("nome", ""))
+		if actor_id == "" or dead_name == "":
+			return fallback_text
+		return Lang.t("%s %s muore di vecchiaia a %d anni%s.") % [dead_name, fprep("di", actor_id), int_of(e.get("eta")), at]
 	if kind == event_kind("EV_AGENT_CAPTURED"):
 		if actor_id == "" or other_id == "":
 			return fallback_text

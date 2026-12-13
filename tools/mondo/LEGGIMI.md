@@ -111,3 +111,5 @@ di terra): suddivisioni di Natural Earth admin-1 intere dove dominano, spartiacq
 `rotte.py <data/mappa_mondo> <rotte_storiche.json> <data/mappa_mondo/rotte.json>`: tracciati delle 9 rotte dai punti di
 passaggio storici (MTW/_ia_locale/confini_rotte_2026-12-13/rotte_storiche.json), dal castello della regione di partenza al
 castello di quella d'arrivo; tratti di mare a costo minimo sull'acqua; da rifare dopo ogni cambio della bitmap.
+
+Rotte meno dritte (13/12/2026, ADR-214): `python3 rotte.py ../../data/mappa_mondo <rotte_storiche.json> ../../data/mappa_mondo/rotte.json --tieni-tappe ../../data/mappa_mondo/rotte.json` rifà le linee tenendo le tappe del transito; parametri in testa al file (RUMORE_*, CORRIDOIO*, PASSO, ADDOLCI, MEANDRO, ONDE). Serve scipy e scikit-image.

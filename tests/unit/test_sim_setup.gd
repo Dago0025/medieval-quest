@@ -223,7 +223,10 @@ func test_agenti_conservati(t: TestContext) -> void:
 	t.assert_eq(s.agents[0].type_name, "EMISSARY")
 	t.assert_eq(s.agents[0].faction, "FN_ALPHA")
 	t.assert_eq(s.agents[0].region, "ID_BASSA")
-	t.assert_eq(s.agents[0].birth_year, 985, "per gli emissari l'argomento e' l'anno di nascita")
+	# ADR-214: l'anno della MakeUnit (985 qui, 994 nello startpos reale: emissari bambini al 1000) non e' un'eta'
+	# plausibile, e l'emissario riceve un'eta' adulta
+	var envoy_age := AgentAging.age_of(s, s.agents[0])
+	t.assert_true(envoy_age >= s.rules.agents.recruit_age_min and envoy_age <= s.rules.agents.recruit_age_max, "emissario adulto")
 	t.assert_eq(s.agents[1].type_name, "PRINCESS")
 	t.assert_eq(s.agents[1].faction, "FN_BETA")
 	t.assert_eq(s.agents[1].birth_year, 990)

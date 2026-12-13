@@ -170,6 +170,7 @@ static func _create_forces(state: GameState) -> void:
 			else:
 				var agent := state.create_agent(region.owner, region.id, ut.id, ut.type_name, su.amount)
 				agent.valour = clampi(state.rules.agents.start_valour, 0, state.rules.agents.max_valour)
+				AgentAging.ensure_birth(state, agent)   # ADR-214: chi non ha un anno di nascita plausibile ne riceve uno
 		_fill_armies(state, region.owner, region.id, troops, false)
 		if not ships.is_empty():
 			var sea_id := first_sea_neighbour(campaign, region)

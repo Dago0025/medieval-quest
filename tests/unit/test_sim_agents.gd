@@ -154,7 +154,8 @@ func test_l_agente_nasce_alla_fine_della_coda(t: TestContext) -> void:
 	t.assert_true(spy != null, "la spia e' nata")
 	t.assert_eq(spy.region, W.ALTA)
 	t.assert_eq(spy.unit_id, "Spy")
-	t.assert_eq(spy.birth_year, 1001)
+	var spy_age := 1001 - spy.birth_year   # ADR-214: arruolato adulto
+	t.assert_true(spy_age >= s.rules.agents.recruit_age_min and spy_age <= s.rules.agents.recruit_age_max, "eta' all'arruolamento")
 	t.assert_true(spy.name != "")
 	t.assert_eq(s.armies.size(), armies_before, "un agente non entra in un esercito")
 	t.assert_eq(s.province(W.ALTA).unit_queue.size(), 0)

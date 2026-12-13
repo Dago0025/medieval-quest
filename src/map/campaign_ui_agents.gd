@@ -405,7 +405,7 @@ static func agent_age(state: GameState, agent: AgentState) -> int:
 		var c := state.character(agent.character_id)
 		if c != null:
 			return c.age(state.year)
-	return -1
+	return AgentAging.age_of(state, agent)   # ADR-214
 
 
 ## Tooltip del segnalino: "Emissario Giovanni · valore 3".

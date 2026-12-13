@@ -665,6 +665,7 @@ static func _open_gates(state: GameState) -> void:
 ## produttore, nome dalla lista della fazione (EV_AGENT_RECRUITED).
 static func spawn_recruit(state: GameState, province: ProvinceState, unit: UnitType) -> AgentState:
 	var a := state.create_agent(province.owner, province.id, unit.id, unit.type_name, state.year + 1)
+	a.birth_year = state.year + 1 - AgentAging.start_age(state, a)   # ADR-214: arruolato adulto
 	a.valour = clampi(initial_valour(state, province, unit) + state.rules.traits.agent_bonus(province.owner, unit.type_name) + LegendarySites.agent_bonus(state, province.id, unit.type_name), 0, state.rules.agents.max_valour)   # ADR-089, luoghi leggendari
 	apply_valour_floor(state, a)
 	a.name = agent_name(state, a)
@@ -789,6 +790,7 @@ static func sync_year(state: GameState) -> void:
 		kept.append(a)
 	if kept.size() != state.agents.size():
 		state.agents = kept
+	AgentAging.process(state)   # ADR-214: vecchiaia degli agenti (prima delle proposte: quelle di chi muore decadono)
 	expire_proposals(state)
 	plan_journeys(state)
 	if state.characters.is_empty():

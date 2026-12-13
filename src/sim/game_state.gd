@@ -122,6 +122,7 @@ const EV_BRIBE_REFUSED := "corruzione_rifiutata"
 const EV_ASSASSINATION := "assassinio"
 const EV_ASSASSINATION_FAILED := "assassinio_fallito"
 const EV_AGENT_CAPTURED := "agente_catturato"
+const EV_AGENT_OLD_AGE := "agente_morto_vecchiaia"   ## ADR-214: "agente", "tipo_agente", "nome", "eta"
 const EV_GATES_OPENED := "porte_aperte"
 const EV_MISSION_FAILED := "missione_fallita"
 ## Missioni delle spie (18/11/2026): EV_SPY_REPORT "bersaglio_tipo" ("provincia"/"esercito"), "bersaglio", "fino_al";

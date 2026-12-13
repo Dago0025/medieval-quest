@@ -4,7 +4,13 @@ punti di passaggio storici (città, oasi, passi, stretti). I tratti di mare segu
 costo minimo a 1/4 della risoluzione, lontano dalla costa); un'oceanica va dal castello al porto, attraversa il mare e
 risale dal porto al castello.
 
-Uso: python3 rotte.py <data/mappa_mondo> <rotte_storiche.json> <uscita/rotte.json>
+I tratti di terra (13/12/2026, Federico: «meno dritte e lineari, come sono ora sembrano poco realistiche») non sono piu'
+segmenti fra i punti di passaggio: seguono un percorso di costo minimo su un rumore frattale fisso (seme RUMORE_SEME),
+dentro un corridoio attorno al segmento (largo CORRIDOIO della sua lunghezza, fra CORRIDOIO_MIN e CORRIDOIO_MAX pixel),
+con l'acqua scoraggiata (COSTO_ACQUA); cosi' la strada serpeggia come una carovaniera senza allontanarsi dal tracciato.
+Con --tieni-tappe <rotte.json> le regioni attraversate (le tappe del transito) restano quelle del file indicato.
+
+Uso: python3 rotte.py <data/mappa_mondo> <rotte_storiche.json> <uscita/rotte.json> [--tieni-tappe <rotte.json>]
 rotte_storiche.json: punti di passaggio (lat, lon, tipo terra|mare) raccolti per la proposta del 13/12/2026.
 Scrive per ogni rotta: id, nomi it/en, tipo, anni di attività e apogeo, merci, contatto (rotte oceaniche), regioni di
 terra attraversate in ordine (le tappe del transito) e i punti della linea in pixel della bitmap.
@@ -23,6 +29,17 @@ import proiezione as P
 
 Image.MAX_IMAGE_PIXELS = None
 S = 4   # riduzione per i percorsi di mare
+RUMORE_SEME = 20261213
+RUMORE_SIGMA = 6.0       # celle (x4 pixel): ampiezza delle curve
+RUMORE_PESO = 12.0       # quanto il rumore devia il percorso
+COSTO_ACQUA = 25.0       # stretti e fiumi larghi si attraversano, il mare aperto no
+CORRIDOIO = 0.35
+CORRIDOIO_MIN = 32.0     # pixel
+CORRIDOIO_MAX = 120.0
+PASSO = 5.0              # pixel fra i punti prima di ammorbidire
+ADDOLCI = 6.0            # punti: gli angoli ai punti di passaggio diventano curve
+MEANDRO = 11.0           # pixel di scostamento laterale massimo
+ONDE = ((230.0, 0.65), (95.0, 0.35))   # lunghezze d'onda in pixel e pesi delle anse
 
 TERRA = ['via_seta_nord', 'variaghi_greci', 'fiere_champagne', 'sahara_occidentale', 'hajj_siria_mecca_yemen',
          'grand_trunk', 'qhapaq_nan']
@@ -57,6 +74,41 @@ def startpos_points(path):
         m = re.match(r'\s*Set(Castle|Port)::\s+(ID_\w+)\s+(-?\d+)\s+(-?\d+)', line)
         if m:
             out.setdefault((m.group(1), m.group(2)), (int(m.group(3)) / 16.0, int(m.group(4)) / 16.0))
+    return out
+
+
+def naturalize(p, water_at, seed):
+    """Linea di terra piu' naturale: punti ogni PASSO pixel, angoli addolciti e anse laterali morbide (somma di onde con
+    fasi dal seme), nulle ai capolinea; un'ansa che finirebbe in acqua si accorcia."""
+    from scipy.ndimage import gaussian_filter1d
+    seg = np.hypot(*np.diff(p, axis=0).T)
+    cum = np.concatenate([[0.0], np.cumsum(seg)])
+    total = float(cum[-1])
+    if total < 4 * PASSO:
+        return p
+    s = np.linspace(0.0, total, int(total / PASSO) + 1)
+    q = np.column_stack([np.interp(s, cum, p[:, 0]), np.interp(s, cum, p[:, 1])])
+    sm = np.column_stack([gaussian_filter1d(q[:, 0], ADDOLCI, mode='nearest'), gaussian_filter1d(q[:, 1], ADDOLCI, mode='nearest')])
+    ramp = np.clip(np.minimum(s, total - s) / (4 * ADDOLCI * PASSO), 0.0, 1.0)
+    sm = q + (sm - q) * ramp[:, None]
+    rng = np.random.default_rng(seed)
+    wave = np.zeros_like(s)
+    for length, weight in ONDE:
+        wave += weight * np.sin(2 * np.pi * s / length + rng.uniform(0, 2 * np.pi))
+    taper = np.clip(np.minimum(s, total - s) / 60.0, 0.0, 1.0)
+    tang = np.gradient(sm, axis=0)
+    tang /= np.maximum(np.hypot(tang[:, 0], tang[:, 1]), 1e-9)[:, None]
+    normal = np.column_stack([-tang[:, 1], tang[:, 0]])
+    out = sm.copy()
+    for k in range(len(sm)):
+        off = MEANDRO * wave[k] * taper[k]
+        base_wet = water_at(sm[k])
+        for f in (1.0, 0.5, 0.25, 0.0):
+            cand = sm[k] + normal[k] * off * f
+            if water_at(cand) == base_wet:
+                out[k] = cand
+                break
+    out[0], out[-1] = p[0], p[-1]
     return out
 
 
@@ -97,7 +149,7 @@ def simplify(pts, tol):
     return pts[keep]
 
 
-def main(data_dir, src, dst):
+def main(data_dir, src, dst, keep_from=None):
     lab = load_labels(os.path.join(data_dir, 'regioni.webp'))
     mondo = json.load(open(os.path.join(data_dir, 'mondo.json'), encoding='utf-8'))
     sea_first = int(mondo['sea_first'])
@@ -111,6 +163,44 @@ def main(data_dir, src, dst):
     cost2 = np.hstack([cost, cost])
     H4, W4 = w4.shape
     _, near = ndimage.distance_transform_edt(~w4, return_indices=True)
+    rng = np.random.default_rng(RUMORE_SEME)
+    noise = ndimage.gaussian_filter(rng.random((H4, W4)), RUMORE_SIGMA, mode='wrap')
+    noise = (noise - noise.min()) / max(1e-9, noise.max() - noise.min())
+    noise = ndimage.gaussian_filter(noise ** 2, 1.0, mode='wrap')   # valli e creste piu' marcate
+
+    def land_path(a, b):
+        """Tratto di terra da a a b (pixel della bitmap, continui): costo minimo sul rumore dentro un corridoio."""
+        ax, ay, bx, by = a[0] / S, a[1] / S, b[0] / S, b[1] / S
+        length = np.hypot(bx - ax, by - ay) * S
+        if length < 3 * S:
+            return [a, b]
+        rad = float(np.clip(length * CORRIDOIO, CORRIDOIO_MIN, CORRIDOIO_MAX)) / S
+        x0, x1 = int(np.floor(min(ax, bx) - rad - 2)), int(np.ceil(max(ax, bx) + rad + 2))
+        y0, y1 = max(0, int(np.floor(min(ay, by) - rad - 2))), min(H4 - 1, int(np.ceil(max(ay, by) + rad + 2)))
+        xs = np.arange(x0, x1 + 1)
+        ys = np.arange(y0, y1 + 1)
+        gx, gy = np.meshgrid(xs, ys)
+        win_noise = noise[np.ix_(ys, xs % W4)]
+        win_water = w4[np.ix_(ys, xs % W4)]
+        ab = np.array([bx - ax, by - ay])
+        ll = float(ab @ ab)
+        t = np.clip(((gx - ax) * ab[0] + (gy - ay) * ab[1]) / ll, 0, 1)
+        d = np.hypot(gx - (ax + t * ab[0]), gy - (ay + t * ab[1]))
+        cost = 1.0 + RUMORE_PESO * win_noise
+        cost = np.where(win_water, COSTO_ACQUA, cost)
+        cost = np.where(d > rad, np.inf, cost)
+        sa = (int(np.clip(round(ay) - y0, 0, len(ys) - 1)), int(np.clip(round(ax) - x0, 0, len(xs) - 1)))
+        sb = (int(np.clip(round(by) - y0, 0, len(ys) - 1)), int(np.clip(round(bx) - x0, 0, len(xs) - 1)))
+        cost[sa] = 1.0
+        cost[sb] = 1.0
+        m = MCP_Geometric(cost, fully_connected=True)
+        m.find_costs([sa], [sb])
+        try:
+            path = m.traceback(sb)
+        except ValueError:
+            return [a, b]
+        pts = [((px + x0) * S + S / 2, (py + y0) * S + S / 2) for py, px in path]
+        return [a] + pts[1:-1] + [b]
 
     def region_at(x, y):
         return int(lab[int(np.clip(round(y), 0, h - 1)), int(round(x)) % w])
@@ -202,18 +292,29 @@ def main(data_dir, src, dst):
                     and r['tipo'] != 'terra'
                 if sea_leg:
                     line += sea_path(stops[i], stops[i + 1])[1:]
-                line.append(stops[i + 1])
+                    line.append(stops[i + 1])
+                else:
+                    line += land_path(stops[i], stops[i + 1])[1:]
         arr = np.array(line, float)
-        arr = simplify(arr, 2.0 if ocean else 0.8)
-        arr = chaikin(arr, 2)
+        if ocean:
+            arr = simplify(arr, 2.0)
+            arr = chaikin(arr, 2)
+        else:   # 13/12/2026: via la scalinatura della griglia, poi angoli addolciti e anse
+            arr = simplify(arr, 2.5)
+            arr = naturalize(arr, lambda pt: region_at(pt[0], pt[1]) >= sea_first or region_at(pt[0], pt[1]) == 0,
+                             RUMORE_SEME + sum(map(ord, rid)))
         arr = simplify(arr, 0.4)
         regions = regions_along([tuple(p) for p in arr])
+        if keep_from is not None:
+            regions = list(keep_from[OCEANICHE[rid][0] if ocean else RINOMINA.get(rid, rid)])
+        elif ocean:
+            regions = [first, last]
         if ocean:
             nid, n_it, n_en, side_a, side_b = OCEANICHE[rid]
-            regions = [first, last]
         else:
             nid = RINOMINA.get(rid, rid)
             n_it, n_en = NOMI[rid]
+        if keep_from is None and not ocean:
             if regions[0] != first:
                 regions.insert(0, first)
             if last in regions:
@@ -272,4 +373,8 @@ def main(data_dir, src, dst):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2], sys.argv[3])
+    keep = None
+    if '--tieni-tappe' in sys.argv:
+        f = sys.argv[sys.argv.index('--tieni-tappe') + 1]
+        keep = {r['id']: r['regioni'] for r in json.load(open(f, encoding='utf-8'))['rotte']}
+    main(sys.argv[1], sys.argv[2], sys.argv[3], keep)

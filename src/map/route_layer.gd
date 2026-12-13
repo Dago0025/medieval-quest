@@ -9,8 +9,8 @@ extends Node2D
 ## attorno alle tappe a rischio (ribelli, assedi, guerre) diventano rossicci e il flusso rallenta (Federico, 13/12/2026). Sta sopra confini e velo anticato, sotto nomi e segnalini; non riceve clic.
 
 const SHADER := preload("res://src/map/route_flow.gdshader")
-const LINE_PX := 4.5            ## spessore della linea sullo schermo
-const SHADOW_PX := 9.0          ## ombra sotto la linea
+const LINE_PX := 2.6            ## spessore della linea sullo schermo (13/12/2026: piu' sottile, era 4,5)
+const SHADOW_PX := 5.0          ## ombra sotto la linea (era 9)
 const COLORS := {"terra": Color(0.89, 0.65, 0.24), "mista": Color(0.64, 0.83, 0.55), "mare": Color(0.56, 0.72, 0.91)}
 const PEAK_COLOR := Color(0.96, 0.76, 0.32)
 const RISK_COLOR := Color(0.86, 0.40, 0.28)
@@ -121,7 +121,7 @@ func _add_line(pts: PackedVector2Array, color: Color, danger: bool, peak: bool, 
 	mat.set_shader_parameter("base_color", color)
 	mat.set_shader_parameter("running", 1.0)
 	mat.set_shader_parameter("speed", (0.9 if peak else 0.5) * (0.6 if sea else 1.0) * (0.5 if danger else 1.0))
-	mat.set_shader_parameter("period", 9.0 if sea else 6.0)
+	mat.set_shader_parameter("period", 15.0 if sea else 10.0)   # in larghezze di linea: trattini lunghi come prima
 	mat.set_shader_parameter("duty", 0.35 if peak else 0.28)
 	line.material = mat
 	add_child(line)

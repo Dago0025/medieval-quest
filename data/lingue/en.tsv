@@ -3099,6 +3099,8 @@ apogeo	peak
 a rischio (-%d%%)	at risk (-%d%%)
 1 rotta	1 route
 Ammiragli	Admirals
+%s di %s muore di vecchiaia a %d anni.	%s of %s dies of old age at %d.
+%s %s muore di vecchiaia a %d anni%s.	%s %s dies of old age at %d%s.
 Ecclesiastici	Clergy
 Ambasciatori	Ambassadors
 Ammiraglio %s	Admiral %s
