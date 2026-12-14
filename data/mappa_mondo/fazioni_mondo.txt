@@ -155,7 +155,8 @@ SetActiveFaction::	FN_INCA	FT_MAJOR
 SetTreasury::	FN_INCA	10000	8000	6000	4000
 SetCulture::	FN_INCA	PAGAN_CULTURE
 SetReligion::	FN_INCA	REL_PAGAN
-SetBehaviour::	FN_INCA	ORTHODOX_EXPANSIONIST
+// 14/12/2026 (Federico: gli Inca si espandevano troppo, come lo Zimbabwe): profilo difensivo, non navale
+SetBehaviour::	FN_INCA	ORTHODOX_DEFENSIVE
 SetFactionMusic::	FN_INCA	3
 GGConquestReward::	FN_INCA	0.5
 SetShieldImage::	FN_INCA	"Lithuanians_lge"	"Lithuanians_sml"	"Lithuanians"	"F1024"	"F1024"
