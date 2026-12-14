@@ -776,10 +776,12 @@ static func civil_war_trigger(state: GameState, faction_id: String, at_year: int
 	for a in state.armies_of(faction_id):
 		total_men += a.men_total()
 	var disloyal_men := 0
+	var counted := {}   # 14/12/2026: piu' sleali nella stessa armata la contavano piu' volte (forza oltre il 100%)
 	for item in disloyal:
 		var dg: Character = item
 		var da := state.army(dg.army) if dg.army > 0 else null
-		if da != null and da.faction == faction_id:
+		if da != null and da.faction == faction_id and not counted.has(da.id):
+			counted[da.id] = true
 			disloyal_men += da.men_total()
 	out["forza"] = float(disloyal_men) / float(total_men) if total_men > 0 else 0.0
 	var leader_region := state.character_region(leader)

@@ -75,3 +75,23 @@ func test_le_navi_nuove_non_nascono_in_un_oceano_chiuso(t: TestContext) -> void:
 	s.historical_done[69] = 1434
 	t.assert_eq(Combat.launch_zone(s, W.A, W.MEZZA, "Cog"), W.SUD, "dopo l'evento la cocca prende il largo")
 	t.assert_eq(Combat.launch_zone(s, W.A, W.MEZZA, "Galley"), "", "la galea no")
+
+
+## Ogni fazione europea che costruisce navi ha almeno una nave d'altura (raggio >= raggio_oceani), da usare dopo l'apertura
+## degli oceani (richiesta di Federico del 14/12/2026: Bizantini, Veneziani, Genovesi, Siciliani e Papato avevano solo galee).
+func test_ogni_fazione_navale_europea_ha_navi_d_altura(t: TestContext) -> void:
+	var data := StartposLoader.load_file(GameFiles.prod_file("EARLY_XL.TXT"))
+	var units := UnitProdLoader.load_file(GameFiles.prod_file("MTW_XL_EARLY_UNIT_PROD11.TXT"))
+	var reach := Rules.load_file().combat.ocean_range
+	var naval := 0
+	for f in data.factions:
+		var any := false
+		var deep := false
+		for u in units.units:
+			if u.is_ship() and u.allows_faction(f.id):
+				any = true
+				deep = deep or u.ship_range >= reach
+		if any:
+			naval += 1
+			t.assert_true(deep, "%s ha navi ma nessuna d'altura" % f.id)
+	t.assert_true(naval >= 25, "fazioni navali contate: %d" % naval)

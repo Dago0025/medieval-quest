@@ -508,6 +508,21 @@ func test_tasse_alte_a_lungo_portano_alla_guerra_civile(t: TestContext) -> void:
 
 
 ## G sleale ma solo (sotto il minimo di sleali): con il suo esercito pesa abbastanza da innescare la guerra.
+## Due sleali nella stessa armata la contano una volta sola (14/12/2026: nei banchi la forza degli sleali superava il 100%).
+func test_forza_degli_sleali_senza_doppi_conteggi(t: TestContext) -> void:
+	var s := _world()
+	var g := _governor(s)
+	g.loyalty = 0
+	var info := ProvinceProcessor.civil_war_trigger(s, "FN_ALPHA", s.year + 1)
+	var alone := float(info["forza"])
+	var twin := _add_general(s, g.region, 0, 1, false)
+	twin.army = g.army
+	var both := float(ProvinceProcessor.civil_war_trigger(s, "FN_ALPHA", s.year + 1)["forza"])
+	t.assert_true(g.army > 0, "il governatore comanda un'armata")
+	t.assert_true(absf(both - alone) < 0.0001, "stessa armata contata una volta: %.3f contro %.3f" % [both, alone])
+	t.assert_true(both <= 1.0)
+
+
 func test_innesco_per_forza_degli_sleali(t: TestContext) -> void:
 	var s := _world()
 	s.rules.province.civil_min = 2
