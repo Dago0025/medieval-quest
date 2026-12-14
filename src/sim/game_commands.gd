@@ -228,6 +228,10 @@ static func can_queue_unit(state: GameState, faction_id: String, province_id: St
 			return failure(Lang.t("%s non e' reclutabile con la cultura %s") % [unit.id, region.culture])
 		if unit.is_ship() and not region.has_port:
 			return failure(Lang.t("Le navi si costruiscono solo in regioni con porto"))
+		# porto solo su oceani chiusi (14/12/2026): niente navi finche' non possono prendere il largo; gli Auror (ogni unita'
+		# ovunque, ADR-042) restano esenti e la nave nasce nella prima zona come prima
+		if unit.is_ship() and not free and Combat.launch_zone(state, faction.id, region.id, unit.id) == "":
+			return failure(Lang.t("Questo porto si affaccia solo sull'oceano: %s non può ancora prendere il largo") % unit.id)
 	if not requirements_met(unit.requires, province, state.buildings):
 		return failure(Lang.t("Requisiti di %s non soddisfatti") % unit.id)
 	if not HistoricalLimits.unit_inventions_ok(state, faction.id, unit):

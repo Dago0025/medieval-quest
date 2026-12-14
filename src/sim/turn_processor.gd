@@ -556,7 +556,9 @@ static func _spawn_unit(state: GameState, province: ProvinceState, item: QueueIt
 	var region_id := province.id
 	var fleet := unit.is_ship()
 	if fleet:
-		region_id = GameSetup.first_sea_neighbour(state.campaign, state.campaign.region(province.id))
+		region_id = Combat.launch_zone(state, province.owner, province.id, unit.id)   # mai in un oceano chiuso (14/12/2026)
+		if region_id == "":   # coda di prima della regola: la nave pagata nasce comunque
+			region_id = GameSetup.first_sea_neighbour(state.campaign, state.campaign.region(province.id))
 		if region_id == "":
 			errors.append("Reclutamento in %s: %s non ha una zona di mare confinante" % [province.id, unit.id])
 			return

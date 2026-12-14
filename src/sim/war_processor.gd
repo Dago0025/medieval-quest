@@ -378,7 +378,8 @@ static func _retreat_fleet(state: GameState, army: Army, region: CampaignData.Re
 			return
 	for n in region.neighbours:
 		var neighbour := state.campaign.region(n)
-		if neighbour != null and neighbour.is_sea and not _hostile_present(state, neighbour.id, army.faction, true):
+		# mai in un oceano che la flotta non puo' tenere (14/12/2026): sarebbe una traversata prima del tempo
+		if neighbour != null and neighbour.is_sea and not _hostile_present(state, neighbour.id, army.faction, true) and Combat.ocean_problem(state, army, neighbour.id) == "":
 			_record_retreat(state, army, region.id, neighbour.id, "mare_vicino", result)
 			return
 	_capture(state, army, region.id, "nessuna_via", result)

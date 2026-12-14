@@ -140,7 +140,9 @@ static func _choose(p: AiPlan) -> Dictionary:
 		if GameCommands.embark_problem(state, p.id, prov.id) != "" or state.is_besieged(prov.id):
 			continue
 		for z in ctx.sea_neighbours.get(prov.id, PackedStringArray()):
-			if parent.has(z) or Combat.sea_depth(state.campaign, z) > max_depth:
+			# anche la prima zona accanto al porto rispetta gli oceani (14/12/2026: i Maya dal porto di Groenlandia, sul mar di
+			# Groenlandia, puntavano all'Egitto nel 1179)
+			if parent.has(z) or Combat.sea_depth(state.campaign, z) > max_depth or not sea_open(state, z, oceans_ok):
 				continue
 			parent[z] = ""
 			source[z] = prov.id
@@ -161,7 +163,7 @@ static func _choose(p: AiPlan) -> Dictionary:
 			if r == null:
 				continue
 			if r.is_sea:
-				if not parent.has(n) and int(dist[zone_id]) < max_route and Combat.sea_depth(state.campaign, n) <= max_depth and not _hostile_sea(p, n) and (oceans_ok or not GameCommands.is_ocean(state, n)):
+				if not parent.has(n) and int(dist[zone_id]) < max_route and Combat.sea_depth(state.campaign, n) <= max_depth and not _hostile_sea(p, n) and sea_open(state, n, oceans_ok):
 					parent[n] = zone_id
 					source[n] = source[zone_id]
 					dist[n] = int(dist[zone_id]) + 1
@@ -195,6 +197,12 @@ static func _choose(p: AiPlan) -> Dictionary:
 					step = str(parent[step])
 				best = {"bersaglio": n, "porto": str(source[zone_id]), "rotta": Array(route), "dal": state.year}
 	return best
+
+
+## Vero se la rotta puo' passare per la zona: i mari sempre, gli oceani solo con `oceans_ok` (evento delle traversate e navi
+## d'altura, come Combat.ocean_problem per le flotte).
+static func sea_open(state: GameState, zone_id: String, oceans_ok: bool) -> bool:
+	return oceans_ok or not GameCommands.is_ocean(state, zone_id)
 
 
 static func _path_hostile(p: AiPlan, path: PackedStringArray) -> bool:

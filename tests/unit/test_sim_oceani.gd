@@ -55,3 +55,23 @@ func test_senza_evento_nella_tabella_o_con_la_regola_spenta(t: TestContext) -> v
 	var s2 := W.world()
 	s2.rules.combat.oceans = {W.SUD: true}
 	t.assert_true(Combat.ocean_open(s2), "mondi senza l'evento: nessun limite")
+
+
+## L'IA dell'oltremare non sceglie rotte che partono o passano per un oceano chiuso (14/12/2026, porto di Groenlandia).
+func test_rotte_dell_oltremare_senza_oceani_chiusi(t: TestContext) -> void:
+	var s := _world()
+	t.assert_false(AiOverseas.sea_open(s, W.SUD, Combat.ocean_open(s)), "oceano chiuso prima dell'evento")
+	t.assert_true(AiOverseas.sea_open(s, W.NORD, Combat.ocean_open(s)), "i mari restano aperti")
+	s.historical_done[69] = 1434
+	t.assert_true(AiOverseas.sea_open(s, W.SUD, Combat.ocean_open(s)), "dopo l'evento")
+
+
+## Le navi nascono in una zona che possono tenere: mai in un oceano chiuso (14/12/2026, porto di Groenlandia sul mar di
+## Groenlandia). Se il porto da' solo sull'oceano, la nave non si arruola finche' non puo' prendere il largo.
+func test_le_navi_nuove_non_nascono_in_un_oceano_chiuso(t: TestContext) -> void:
+	var s := _world()
+	t.assert_eq(Combat.launch_zone(s, W.A, W.ALTA, "Cog"), W.NORD, "porto su un mare")
+	t.assert_eq(Combat.launch_zone(s, W.A, W.MEZZA, "Cog"), "", "porto solo sull'oceano chiuso")
+	s.historical_done[69] = 1434
+	t.assert_eq(Combat.launch_zone(s, W.A, W.MEZZA, "Cog"), W.SUD, "dopo l'evento la cocca prende il largo")
+	t.assert_eq(Combat.launch_zone(s, W.A, W.MEZZA, "Galley"), "", "la galea no")

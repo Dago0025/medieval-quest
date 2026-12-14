@@ -216,6 +216,23 @@ static func ocean_problem(state: GameState, army: Army, zone_id: String) -> Stri
 	return ""
 
 
+## Zona di mare in cui nasce una nave `unit_id` costruita nel porto di `region_id`: la prima confinante in cui una flotta di
+## quella nave puo' stare per la regola degli oceani (ocean_problem); "" se il porto da' solo su oceani ancora chiusi a quella
+## nave. 14/12/2026: le navi del porto di Groenlandia nascevano nel mar di Groenlandia (oceano) prima del 1434 e da li'
+## passavano al Nord Atlantico, collegando le Americhe all'Europa senza traversata.
+static func launch_zone(state: GameState, faction_id: String, region_id: String, unit_id: String) -> String:
+	var region := state.campaign.region(region_id) if state.campaign != null else null
+	if region == null:
+		return ""
+	var probe := Army.new(0, SimUtil.norm(faction_id), region_id, true)
+	probe.stacks.append(UnitStack.new(unit_id, 1, 0))
+	for n in region.neighbours:
+		var other := state.campaign.region(n)
+		if other != null and other.is_sea and ocean_problem(state, probe, other.id) == "":
+			return other.id
+	return ""
+
+
 ## Vero se l'evento storico che apre gli oceani e' gia' accaduto (o se la regola non ne chiede uno).
 static func ocean_open(state: GameState) -> bool:
 	var key := state.rules.combat.ocean_event.to_upper()

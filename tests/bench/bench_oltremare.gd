@@ -7,6 +7,8 @@ extends SceneTree
 ##
 ## Uso: godot --headless --script res://tests/bench/bench_oltremare.gd -- seme=20261210 anni=150 passo=25 oltremare=si
 ## `oltremare=no`: spegne AiOverseas e la frenata dei continenti nuovi (confronto con prima).
+## A tappe (14/12/2026, la VM ferma i processi oltre ~3 minuti): `salva=nome` salva partita e contatori a fine tappa,
+## `riprendi=nome` riparte da li', `secondi=N` chiude la tappa dopo N secondi.
 
 const EUROPE_STARTPOS := "res://data/campagna/EARLY_XL.TXT"
 
@@ -36,6 +38,21 @@ func _initialize() -> void:
 		names_file = HeroesLoader.DEFAULT_FILE
 	var heroes := Scenario.load_heroes(GameFiles.heroes_file(names_file))
 	var s := GameSetup.new_game(data, units, buildings, rules, seed_value, heroes)
+	var resume := str(args.get("riprendi", ""))
+	if resume != "":
+		var r := SaveGame.load_file(resume, data, units, buildings, rules, heroes)
+		if not bool(r["ok"]):
+			print("errore: ", r["errore"])
+			quit(1)
+			return
+		s = r["stato"]
+		for f in s.factions:
+			f.is_player = false
+		var counters: Variant = JSON.parse_string(FileAccess.get_file_as_string(_counters_path(resume)))
+		if typeof(counters) == TYPE_DICTIONARY:
+			_landings = int((counters as Dictionary).get("sbarchi", 0))
+			_ships = int((counters as Dictionary).get("navi", 0))
+	var budget_ms := int(args.get("secondi", "0")) * 1000
 	var ai_rules := AiRules.load_file(AiRules.DEFAULT_PATH)
 	if str(args.get("oltremare", "si")) == "no":
 		ai_rules.overseas["attiva"] = false
@@ -62,7 +79,7 @@ func _initialize() -> void:
 	var from_year := int(args.get("da", "0"))
 	var started := Time.get_ticks_msec()
 	var played := 0
-	while played < years and not s.is_game_over():
+	while played < years and not s.is_game_over() and (budget_ms <= 0 or Time.get_ticks_msec() - started < budget_ms):
 		var report := AiController.plan_year(s, "", ai_rules, true)
 		for item in report["registro"]:
 			var entry := str(item)
@@ -99,12 +116,25 @@ func _initialize() -> void:
 			_trace(s, follow, report["registro"])
 		if played % step == 0:
 			print("   " + _line(s, ai_rules))
-	print("RIEPILOGO anni %d in %.1f s" % [played, float(Time.get_ticks_msec() - started) / 1000.0])
+	print("RIEPILOGO anni %d in %.1f s, anno %d" % [played, float(Time.get_ticks_msec() - started) / 1000.0, s.year])
+	print("   " + _line(s, ai_rules))
+	var save_name := str(args.get("salva", ""))
+	if save_name != "":
+		var w := SaveGame.save_file(s, save_name)
+		var fc := FileAccess.open(_counters_path(save_name), FileAccess.WRITE)
+		fc.store_string(JSON.stringify({"sbarchi": _landings, "navi": _ships}))
+		fc.close()
+		print("salvato %s: %s" % [save_name, str(w["ok"])])
 	quit(0)
+
+
+func _counters_path(save_name: String) -> String:
+	return "user://banco_%s_contatori.json" % save_name
 
 
 func _line(s: GameState, ai_rules: AiRules) -> String:
 	var overseas_by := {}
+	var by_continent := {}
 	var eu_out := 0
 	var chosen := 0
 	var new_world := 0
@@ -119,6 +149,8 @@ func _line(s: GameState, ai_rules: AiRules) -> String:
 		if _european_factions.has(p.owner) and not _europe.has(p.id):
 			eu_out += 1
 			overseas_by[p.owner] = int(overseas_by.get(p.owner, 0)) + 1
+			var cont := AiOverseas.continent_of(p.id)
+			by_continent[cont] = int(by_continent.get(cont, 0)) + 1
 	for a in s.armies:
 		if a.is_fleet and not a.stacks.is_empty() and AiOverseas.tier(ai_rules, a.faction, 9999) == 2:
 			chosen_fleets += 1
@@ -130,8 +162,8 @@ func _line(s: GameState, ai_rules: AiRules) -> String:
 	for f in s.factions:
 		if f.alive and not f.ai_overseas.is_empty():
 			goals.append("%s->%s(%d zone)" % [f.id.trim_prefix("FN_"), str(f.ai_overseas["bersaglio"]).trim_prefix("ID_"), (f.ai_overseas["rotta"] as Array).size()])
-	return "%d: europei fuori d'Europa %d %s | scelte %d prov, %d flotte | continenti nuovi %d | ribelli %d | sbarchi %d, navi %d | bersagli %s" % [
-		s.year, eu_out, str(overseas_by), chosen, chosen_fleets, new_world, rebels, _landings, _ships, ", ".join(goals)]
+	return "%d: europei fuori d'Europa %d %s per continente %s | scelte %d prov, %d flotte | continenti nuovi %d | ribelli %d | sbarchi %d, navi %d | bersagli %s" % [
+		s.year, eu_out, str(overseas_by), str(by_continent), chosen, chosen_fleets, new_world, rebels, _landings, _ships, ", ".join(goals)]
 
 
 ## Traccia di una fazione (argomento `segui=`): bersaglio, rotta e flotte con zona, ordine e navi.
