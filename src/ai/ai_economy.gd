@@ -30,6 +30,9 @@ static func plan_taxes(plan: AiPlan) -> void:
 	var pr := state.rules.province
 	var normal := state.rules.default_tax
 	var max_level := clampi(roundi(plan.num("tassa_max")), 0, state.rules.tax_multipliers.size() - 1)
+	var cap := AiLoyalty.tax_cap(plan)   # 14/12/2026: generali scontenti, niente tasse alte
+	if cap >= 0:
+		max_level = mini(max_level, cap)
 	var threshold := pr.revolt_threshold
 	var rich := is_rich(plan)
 	var very_rich := rich and float(plan.faction.treasury) > float(plan.reserve) + 2.0 * plan.rules.rich_years * float(plan.income)

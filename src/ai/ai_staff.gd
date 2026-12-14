@@ -10,6 +10,7 @@ static func plan(plan_data: AiPlan) -> void:
 	if chars.is_empty():
 		return
 	_commanders(plan_data, chars)
+	AiLoyalty.rotate(plan_data, chars)   # 14/12/2026: in crisi titoli e cariche passano ai generali a rischio
 	_titles(plan_data, chars)
 	_offices(plan_data, chars)
 
@@ -119,12 +120,14 @@ static func _offices(plan: AiPlan, chars: Array) -> void:
 				given += 1
 			continue
 		var best: Character = null
-		var best_stars := -1
+		var best_stars := -1.0
 		for item in chars:
 			var c: Character = item
 			if not c.alive or c.role == Character.ROLE_LEADER or c.office != "" or not c.can_command(state.rules.dynasty, state.year):
 				continue
-			var stars := c.stars(state.rules, state.campaign)
+			var stars := float(c.stars(state.rules, state.campaign))
+			if AiLoyalty.at_risk(plan, c):
+				stars = 1000.0 + AiLoyalty.danger(plan, c)   # 14/12/2026: la carica alza subito la lealta'
 			if stars > best_stars or (stars == best_stars and best != null and c.id < best.id):
 				best = c
 				best_stars = stars
@@ -147,7 +150,10 @@ static func _titles(plan: AiPlan, chars: Array) -> void:
 		if c.role == Character.ROLE_LEADER or c.title != "" or not c.can_command(state.rules.dynasty, state.year):
 			continue
 		var loyalty := c.effective(Character.ATTR_LOYALTY, state.rules, state.campaign)
-		if loyalty >= plan.rules.title_min_loyalty:
+		# 14/12/2026 (AiLoyalty): prima i generali a rischio, dal piu' pericoloso (il titolo alza subito la lealta'), poi i leali
+		if AiLoyalty.at_risk(plan, c):
+			candidates.append({"c": c, "score": 1000.0 + AiLoyalty.danger(plan, c), "k": c.id})
+		elif loyalty >= plan.rules.title_min_loyalty:
 			candidates.append({"c": c, "score": float(loyalty), "k": c.id})
 	if candidates.is_empty():
 		return

@@ -380,11 +380,16 @@ static func _chase(data: AiPlan, a: AgentState, chasing: Dictionary) -> void:
 	var goals := {}
 	var search := bfs(ctx, a.region, data.rules.agent_radius)
 	var order: Array = search["ordine"]
+	# 14/12/2026 (AiLoyalty, manuale p33): durante il malcontento l'assassino va prima verso il proprio generale sleale piu' forte
+	var unrest := data.faction.civil_unrest >= 0
 	for region_id in order:
 		if chasing.has(region_id):
 			continue
 		for item in ctx.characters_in(str(region_id)):
 			var c: Character = item
+			if unrest and c.faction == data.id and AgentMissions.is_disloyal_own(state, c) and c.stars(state.rules, state.campaign) >= state.rules.province.promoter_command:
+				goals[str(region_id)] = true
+				break
 			if c.faction == data.id or c.faction == GameState.REBEL or not state.at_war(data.id, c.faction):
 				continue
 			if c.role == Character.ROLE_GENERAL or c.role == Character.ROLE_PRINCE or c.role == Character.ROLE_HEIR or c.role == Character.ROLE_LEADER:

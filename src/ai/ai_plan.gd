@@ -49,6 +49,7 @@ var agents_used := {}
 ## Agenti della fazione (`AiAgents.own_agents`, calcolati alla prima richiesta).
 var own_agents: Array[AgentState] = []
 var own_agents_ready := false
+var loyalty_crisis := -1       ## AiLoyalty.crisis: -1 non calcolata, 0 no, 1 si' (14/12/2026)
 
 
 static func create(context: AiContext, faction_id: String, profile_name: String) -> AiPlan:

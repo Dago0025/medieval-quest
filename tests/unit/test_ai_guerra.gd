@@ -337,14 +337,16 @@ func test_mette_il_generale_migliore_al_comando(t: TestContext) -> void:
 
 
 func test_assegna_titoli_ai_generali_leali(t: TestContext) -> void:
+	# senza generali a rischio il titolo libero va al piu' leale (14/12/2026: quelli a rischio passano prima, test_ai_fedelta)
 	var s := W.world()
 	W.clear_armies(s)
+	for c in s.characters:
+		if c.faction == W.A:
+			c.loyalty = 6
 	var loyal := W.add_general(s, W.A, W.A2, 3, 9)
-	var disloyal := W.add_general(s, W.A, W.A3, 3, 0)
 	var plan := W.plan_for(s, W.A, "CATHOLIC_EXPANSIONIST")
 	AiStaff.plan(plan)
 	t.assert_true(loyal.title != "", "il leale governa una provincia")
-	t.assert_eq(disloyal.title, "", "chi ha lealta' 0 no")
 	t.assert_eq(plan.ctx.rejected, 0, str(plan.ctx.rejections))
 
 

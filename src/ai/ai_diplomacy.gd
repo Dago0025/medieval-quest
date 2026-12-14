@@ -201,6 +201,11 @@ static func _marriages(data: AiPlan, princesses: Array[AgentState], partners: Ar
 	for princess in princesses:
 		if not data.is_agent_free(princess) or AgentMissions.princess_problem(data.state, princess) != "":
 			continue
+		# 14/12/2026 (AiLoyalty): in crisi di fedelta' la principessa sposa prima un generale scontento, poi le alleanze
+		if AiLoyalty.crisis(data) and data.rng.randf() < AiLoyalty.bride_chance(data):
+			_bride(data, princess)
+			if not data.is_agent_free(princess):
+				continue
 		var done := false
 		for cand in partners:
 			var faction_id := str(cand["id"])
@@ -215,7 +220,7 @@ static func _marriages(data: AiPlan, princesses: Array[AgentState], partners: Ar
 				break
 		if done:
 			continue
-		if data.rng.randf() < data.rules.marriage_prob:
+		if data.rng.randf() < AiLoyalty.bride_chance(data):
 			_bride(data, princess)
 
 

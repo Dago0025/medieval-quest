@@ -75,14 +75,14 @@ var disloyal_loyalty := 3            ## lealta' massima di un generale sleale (m
 var civil_share := 0.5               ## PROVVISORIA: quota di generali sleali che basta a innescare la guerra civile
 var civil_min := 2                   ## PROVVISORIA: numero minimo di generali sleali per la quota
 var promoter_command := 5            ## PROVVISORIA: comando minimo del promotore (forte e sleale)
-var civil_chance := 0.01             ## PROVVISORIA: probabilita' annua quando c'e' l'innesco (prima del peso dell'influenza)
+var civil_chance := 0.007            ## PROVVISORIA: probabilita' annua quando c'e' l'innesco (prima del peso dell'influenza)
 ## Richiesta di Federico del 10/12/2026 (come nell'originale): la guerra civile scatta anche quando i generali sleali
 ## comandano almeno questa quota degli uomini degli eserciti della fazione (PROVVISORIA).
 var civil_force_share := 0.4
 ## Lealta' minima dei generali che hanno seguito il giocatore nella rivolta (PROVVISORIA, 10/12/2026).
 var loyalty_after_revolt := 6
 ## Anni minimi fra due guerre civili della stessa fazione (PROVVISORIA, 10/12/2026: «non deve essere troppo frequente»).
-var civil_cooldown := 50
+var civil_cooldown := 70
 ## Quota minima degli uomini della fazione con gli sleali perche' la guerra civile scoppi (PROVVISORIA, 10/12/2026).
 var civil_min_force := 0.25
 ## Anni di malcontento dei generali prima che la guerra civile possa scoppiare (11/12/2026, richiesta di Federico: «avvisare
