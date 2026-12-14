@@ -77,15 +77,54 @@ func test_testo_del_segnalino_e_titolo(t: TestContext) -> void:
 	t.assert_eq(CampaignUiAgents.label_of(s, 9999), "Un agente")
 
 
+## Manuale p38-39: spie e assassini altrui non si vedono senza una propria spia nella regione (segnalazione 2026-12-14).
 func test_visibilita_degli_agenti(t: TestContext) -> void:
 	var s := _world()
 	var spy := W.add_agent(s, W.B, W.BASSA, "SPY", 2)
+	var killer := W.add_agent(s, W.B, W.BASSA, "ASSASSIN", 2)
 	var emissary := _emissary(s, W.B)
-	t.assert_false(CampaignUiAgents.HIDE_FOREIGN_INVISIBLE, "per ora la mappa mostra anche le spie nemiche")
+	t.assert_true(CampaignUiAgents.HIDE_FOREIGN_INVISIBLE)
+	t.assert_false(CampaignUiAgents.is_visible_to(s, spy, W.A), "spia altrui nascosta")
+	t.assert_false(CampaignUiAgents.is_visible_to(s, killer, W.A), "assassino altrui nascosto")
+	t.assert_true(CampaignUiAgents.is_visible_to(s, emissary, W.A), "l'emissario si vede")
+	t.assert_true(CampaignUiAgents.is_visible_to(s, spy, W.B), "i propri si vedono")
+	t.assert_eq(CampaignUiAgents.visible_agents(s, W.A).size(), s.agents.size() - 2)
+	t.assert_eq(CampaignUiAgents.visible_agents_in(s, W.BASSA, W.A).size(), 1, "in BASSA solo l'emissario di ALPHA")
+	s.form_alliance(W.A, W.B)
+	t.assert_false(CampaignUiAgents.is_visible_to(s, spy, W.A), "gli alleati non condividono la vista")
+	# una spia propria nella regione li smaschera; altrove no
+	var mine := W.add_agent(s, W.A, W.ALTA, "SPY", 2)
+	t.assert_false(CampaignUiAgents.is_visible_to(s, killer, W.A), "spia propria in un'altra regione")
+	mine.region = W.BASSA
 	t.assert_true(CampaignUiAgents.is_visible_to(s, spy, W.A))
-	t.assert_true(CampaignUiAgents.is_visible_to(s, emissary, W.A))
-	t.assert_eq(CampaignUiAgents.visible_agents(s, W.A).size(), s.agents.size())
-	t.assert_eq(CampaignUiAgents.visible_agents_in(s, W.BASSA, W.A).size(), 2, "emissario e spia in BASSA")
+	t.assert_true(CampaignUiAgents.is_visible_to(s, killer, W.A))
+	t.assert_eq(CampaignUiAgents.visible_agents_in(s, W.BASSA, W.A).size(), 4)
+
+
+## Il menu delle missioni non offre di assassinare un agente che non si vede.
+func test_menu_senza_bersagli_nascosti(t: TestContext) -> void:
+	var s := _world()
+	var killer := W.add_agent(s, W.B, W.BASSA, "ASSASSIN", 2)
+	var mine := W.add_agent(s, W.A, W.BASSA, "ASSASSIN", 5)
+	var opts := _options(s, mine)
+	var aimed := false
+	for item in opts:
+		var opt: Dictionary = item
+		if CampaignUiAgents.targets_hidden_agent(s, opt, W.A):
+			aimed = true
+	t.assert_true(aimed, "la simulazione espone il bersaglio")
+	var plan := CampaignUiAgents.click_plan(s, mine, opts, W.BASSA)
+	for e in _entries(plan):
+		var target: Variant = e.get("bersaglio")
+		if typeof(target) == TYPE_DICTIONARY:
+			t.assert_false(CampaignUiText.int_of((target as Dictionary).get("id")) == killer.id and str((target as Dictionary).get("tipo", "")) == AgentMissions.TARGET_AGENT, "assassino nascosto non nel menu")
+	W.add_agent(s, W.A, W.BASSA, "SPY", 2)
+	var found := false
+	for e in _entries(CampaignUiAgents.click_plan(s, mine, _options(s, mine), W.BASSA)):
+		var target: Variant = e.get("bersaglio")
+		if typeof(target) == TYPE_DICTIONARY and str((target as Dictionary).get("tipo", "")) == AgentMissions.TARGET_AGENT and CampaignUiText.int_of((target as Dictionary).get("id")) == killer.id:
+			found = true
+	t.assert_true(found, "con una spia propria l'assassino diventa bersaglio")
 
 
 func test_percorso_della_freccia_dell_agente(t: TestContext) -> void:
@@ -203,13 +242,16 @@ func test_elenco_degli_agenti_della_provincia(t: TestContext) -> void:
 	spy.name = "Ombra"
 	var mine := _emissary(s)
 	mine.name = "Luca"
+	t.assert_eq(CampaignUiAgents.province_lines(s, W.BASSA, W.A).size(), 1, "la spia altrui non si vede senza una spia propria")
+	W.add_agent(s, W.A, W.BASSA, "SPY", 2)
 	var lines := CampaignUiAgents.province_lines(s, W.BASSA, W.A)
-	t.assert_eq(lines.size(), 2)
+	t.assert_eq(lines.size(), 3)
 	t.assert_true(bool(lines[0]["mio"]), "prima i propri")
 	t.assert_eq(lines[0]["id"], mine.id)
 	t.assert_eq(lines[0]["testo"], "[E] Emissario Luca · valore 2")
-	t.assert_false(bool(lines[1]["mio"]))
-	t.assert_eq(lines[1]["testo"], "[S] Spia Ombra · valore 2 · Beta")
+	t.assert_true(bool(lines[1]["mio"]))
+	t.assert_false(bool(lines[2]["mio"]))
+	t.assert_eq(lines[2]["testo"], "[S] Spia Ombra · valore 2 · Beta")
 	mine.mission = {"tipo": "alleanza", "bersaglio": W.B, "regione": W.MEZZA, "avvicinamento": true}
 	t.assert_eq(CampaignUiAgents.province_lines(s, W.BASSA, W.A)[0]["testo"], "[E] Emissario Luca · valore 2 · in missione")
 	t.assert_true(CampaignUiAgents.province_lines(s, W.SOLA, W.A).is_empty())

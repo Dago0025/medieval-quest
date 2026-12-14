@@ -8,9 +8,12 @@ extends RefCounted
 ## - pannello della diplomazia: una riga per fazione viva, il giocatore in cima;
 ## - elenco degli agenti di una provincia e voci di reclutamento.
 
-## Se vero, spie e assassini di altre fazioni (non alleate) non compaiono sulla mappa ne' tra i bersagli: nel gioco
-## sono invisibili (catalogo). Spento: la simulazione li espone (mission_options li elenca) e la mappa li mostra.
-const HIDE_FOREIGN_INVISIBLE := false
+## Se vero, spie e assassini di altre fazioni non compaiono sulla mappa, negli elenchi ne' tra i bersagli delle missioni,
+## salvo dove il giocatore ha una propria spia (manuale p38-39: «Se non hai una spia in campo, non puoi vedere sulla mappa
+## della campagna gli assassini delle altre fazioni»; la spia nelle proprie province fa da «poliziotto segreto»).
+## Segnalazione di Federico 2026-12-14: si vedevano anche quelli delle altre fazioni. Gli alleati non condividono la vista
+## (ADR-017). L'IA non e' limitata (ADR-017, PROVVISORIA).
+const HIDE_FOREIGN_INVISIBLE := true
 
 const TYPE_LABELS := {
 	"EMISSARY": "Emissario",
@@ -142,15 +145,36 @@ static func label_of(state: GameState, agent_id: int, type_name: String = "") ->
 	return Lang.t("Un agente")
 
 
-## Vero se l'agente si mostra al giocatore `viewer`: i propri e gli alleati sempre; gli altri sempre, salvo
-## `HIDE_FOREIGN_INVISIBLE` (spie e assassini di fazioni non alleate).
+## Vero se l'agente si mostra al giocatore `viewer`: i propri e gli agenti palesi (emissari, religiosi, principesse) sempre;
+## spie e assassini altrui solo se `viewer` ha una propria spia nella stessa regione (`HIDE_FOREIGN_INVISIBLE`).
 static func is_visible_to(state: GameState, agent: AgentState, viewer: String) -> bool:
 	if not HIDE_FOREIGN_INVISIBLE:
 		return true
 	var key := SimUtil.norm(viewer)
 	if agent.faction == key or not agent.is_invisible():
 		return true
-	return state.relation(key, agent.faction) == GameState.REL_ALLIANCE
+	return has_watching_spy(state, key, agent.region)
+
+
+## Vero se la fazione ha una propria spia nella regione: smaschera spie e assassini altrui presenti li'.
+static func has_watching_spy(state: GameState, faction_id: String, region_id: String) -> bool:
+	var key := SimUtil.norm(faction_id)
+	for a in state.agents_in(region_id):
+		if a.faction == key and a.type_name == AgentState.SPY:
+			return true
+	return false
+
+
+## Vero se la voce di missione ha per bersaglio un agente che `viewer` non vede (spia o assassino nascosti).
+static func targets_hidden_agent(state: GameState, opt: Dictionary, viewer: String) -> bool:
+	var target: Variant = opt.get("bersaglio")
+	if typeof(target) != TYPE_DICTIONARY:
+		return false
+	var td: Dictionary = target
+	if str(td.get("tipo", "")) != AgentMissions.TARGET_AGENT:
+		return false
+	var other := state.agent(CampaignUiText.int_of(td.get("id")))
+	return other != null and not is_visible_to(state, other, viewer)
 
 
 ## Agenti visibili al giocatore, in ordine di id.
@@ -670,7 +694,10 @@ static func click_plan(state: GameState, agent: AgentState, options: Array, regi
 	var plan := {"azione": PLAN_NONE, "regione": region_id, "voci": []}
 	if region_id == "":
 		return plan
-	var picked := select_options(state, options, region_id, army_id, agent_id)
+	var picked: Array[Dictionary] = []
+	for opt in select_options(state, options, region_id, army_id, agent_id):
+		if not targets_hidden_agent(state, opt, agent.faction):   # niente bersagli invisibili nel menu (manuale p39)
+			picked.append(opt)
 	var same := region_id == agent.region
 	if picked.is_empty():
 		plan["azione"] = PLAN_CANCEL if same else PLAN_MOVE
