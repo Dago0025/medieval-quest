@@ -567,7 +567,8 @@ SetActiveFaction::	FN_ZIMBABWE	FT_MAJOR
 SetTreasury::	FN_ZIMBABWE	10000	8000	6000	4000
 SetCulture::	FN_ZIMBABWE	PAGAN_CULTURE
 SetReligion::	FN_ZIMBABWE	REL_PAGAN
-SetBehaviour::	FN_ZIMBABWE	ORTHODOX_EXPANSIONIST
+// 14/12/2026 (Federico: lo Zimbabwe si espandeva troppo; era uno Stato di commercio di oro e avorio): profilo commerciale
+SetBehaviour::	FN_ZIMBABWE	CATHOLIC_TRADER
 SetFactionMusic::	FN_ZIMBABWE	1
 GGConquestReward::	FN_ZIMBABWE	0.5
 SetShieldImage::	FN_ZIMBABWE	"Almohads_lge"	"Almohads_sml"	"Almohads"	"F1000"	"F1000"
