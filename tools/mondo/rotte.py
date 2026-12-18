@@ -42,7 +42,11 @@ MEANDRO = 11.0           # pixel di scostamento laterale massimo
 ONDE = ((230.0, 0.65), (95.0, 0.35))   # lunghezze d'onda in pixel e pesi delle anse
 
 TERRA = ['via_seta_nord', 'variaghi_greci', 'fiere_champagne', 'sahara_occidentale', 'hajj_siria_mecca_yemen',
-         'grand_trunk', 'qhapaq_nan']
+         'grand_trunk', 'qhapaq_nan',
+         # 18/12/2026 (Federico): rotte di pellegrinaggio, punti di passaggio in rotte_pellegrinaggi.json accanto a questo file
+         'pellegrini_gerusalemme', 'darb_zubayda']
+# rotta di pellegrinaggio -> fede che ne trae beneficio (TradeRoutes: «pellegrinaggio»)
+FEDE = {'via_pellegrini': 'cristiani', 'via_hajj': 'musulmani'}
 # rotta oceanica -> (id nuovo, nome it, nome en, continenti da una parte, continenti dall'altra)
 OCEANICHE = {
     'carrera_indias_nueva_espana': ('atlantico', "Rotta dell'Atlantico", 'Atlantic route', ['europa', 'africa'], ['americhe']),
@@ -56,11 +60,13 @@ NOMI = {   # nome breve it, en
     'hajj_siria_mecca_yemen': ("Via dell'Incenso", 'Incense Road'),
     'grand_trunk': ('Grand Trunk Road', 'Grand Trunk Road'),
     'qhapaq_nan': ('Qhapaq Ñan', 'Qhapaq Ñan'),
+    'pellegrini_gerusalemme': ('Via dei Pellegrini', 'Pilgrims\' Road'),
+    'darb_zubayda': ("Via dell'Hajj", 'Hajj Road'),
 }
 
 
 RINOMINA = {'via_seta_nord': 'via_seta', 'variaghi_greci': 'via_variaghi', 'sahara_occidentale': 'transahariana',
-            'hajj_siria_mecca_yemen': 'via_incenso'}
+            'hajj_siria_mecca_yemen': 'via_incenso', 'pellegrini_gerusalemme': 'via_pellegrini', 'darb_zubayda': 'via_hajj'}
 
 
 def load_labels(path):
@@ -237,6 +243,9 @@ def main(data_dir, src, dst, keep_from=None):
         return out
 
     data = {r['id']: r for r in json.load(open(src, encoding='utf-8'))['rotte']}
+    extra = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rotte_pellegrinaggi.json')
+    if os.path.exists(extra):
+        data.update({r['id']: r for r in json.load(open(extra, encoding='utf-8'))['rotte']})
     result = []
     for rid in TERRA + list(OCEANICHE):
         r = data[rid]
@@ -305,7 +314,8 @@ def main(data_dir, src, dst, keep_from=None):
                              RUMORE_SEME + sum(map(ord, rid)))
         arr = simplify(arr, 0.4)
         regions = regions_along([tuple(p) for p in arr])
-        if keep_from is not None:
+        kept = keep_from is not None and (OCEANICHE[rid][0] if ocean else RINOMINA.get(rid, rid)) in keep_from
+        if kept:
             regions = list(keep_from[OCEANICHE[rid][0] if ocean else RINOMINA.get(rid, rid)])
         elif ocean:
             regions = [first, last]
@@ -314,7 +324,7 @@ def main(data_dir, src, dst, keep_from=None):
         else:
             nid = RINOMINA.get(rid, rid)
             n_it, n_en = NOMI[rid]
-        if keep_from is None and not ocean:
+        if not kept and not ocean:
             if regions[0] != first:
                 regions.insert(0, first)
             if last in regions:
@@ -367,6 +377,8 @@ def main(data_dir, src, dst, keep_from=None):
         }
         if ocean:
             entry['contatto'] = [side_a, side_b]
+        if nid in FEDE:
+            entry['pellegrinaggio'] = FEDE[nid]
         result.append(entry)
         print('%-24s %-5s %3d punti, %d tratti, %2d regioni: %s -> %s' % (nid, entry['tipo'], len(arr), len(tratti), len(regions), regions[0], regions[-1]))
     json.dump({'versione': 1, 'rotte': result}, open(dst, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

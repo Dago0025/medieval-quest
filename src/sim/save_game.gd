@@ -144,6 +144,14 @@ static func to_dict(state: GameState) -> Dictionary:
 		out["scenario"] = state.scenario   # ADR-068: senza la voce = salvataggio Auror (di prima)
 	if state.difficulty != "":
 		out["difficolta"] = state.difficulty   # «IA competitiva»: senza la voce = nessun vantaggio dell'IA
+	if not state.route_requests.is_empty() or not state.route_pacts.is_empty() or not state.route_trust.is_empty() or not state.route_detours.is_empty() or not state.papal_favor.is_empty():
+		out["carovanieri"] = _plain({"richieste": state.route_requests.duplicate(true), "prossima": state.next_route_request_id,
+			"patti": state.route_pacts.duplicate(true), "fiducia": state.route_trust.duplicate(), "deviazioni": state.route_detours.duplicate(),
+			"favore_papa": state.papal_favor.duplicate()})
+	if not state.bands.is_empty():
+		out["bande"] = _plain(state.bands.duplicate(true))   # predoni e pirati (18/12/2026): senza la voce = nessuna
+	if not state.god.is_empty():
+		out["dio"] = _plain(state.god.duplicate(true))   # editor del Dio Imperatore (17/12/2026): senza la voce = nessuna
 	out["mappa"] = WorldMap.map_id()   # ADR-077: senza la voce = mappa d'Europa originale
 	return out
 
@@ -212,6 +220,25 @@ static func from_dict(data: Dictionary, campaign: CampaignData, units: UnitProdL
 	state.seed_value = int(str(d.get("seme", "0")))
 	state.scenario = str(d.get("scenario", ""))
 	state.difficulty = str(d.get("difficolta", ""))
+	var caravans: Variant = d.get("carovanieri", {})
+	if typeof(caravans) == TYPE_DICTIONARY:
+		var cd: Dictionary = caravans
+		for item in cd.get("richieste", []):
+			if typeof(item) == TYPE_DICTIONARY:
+				state.route_requests.append(item)
+		for item in cd.get("patti", []):
+			if typeof(item) == TYPE_DICTIONARY:
+				state.route_pacts.append(item)
+		state.next_route_request_id = maxi(1, int(cd.get("prossima", 1)))
+		state.route_trust = (cd.get("fiducia", {}) as Dictionary).duplicate()
+		state.route_detours = (cd.get("deviazioni", {}) as Dictionary).duplicate()
+		state.papal_favor = (cd.get("favore_papa", {}) as Dictionary).duplicate()
+	var bands_data: Variant = d.get("bande", {})
+	if typeof(bands_data) == TYPE_DICTIONARY:
+		state.bands = (bands_data as Dictionary).duplicate(true)
+	var god_data: Variant = d.get("dio", {})
+	if typeof(god_data) == TYPE_DICTIONARY:
+		state.god = (god_data as Dictionary).duplicate(true)
 	# ADR-073: prigionieri in attesa (assenti nei salvataggi di prima)
 	var prisoner_list: Variant = d.get("prigionieri", [])
 	if typeof(prisoner_list) == TYPE_ARRAY:

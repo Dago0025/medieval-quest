@@ -8,10 +8,11 @@ extends RefCounted
 
 static func plan(plan_data: AiPlan) -> void:
 	var fleets := plan_data.ctx.fleets_of(plan_data.id)
-	if not plan_data.flag("navale") and fleets.is_empty():
+	var pirates := pirate_zones(plan_data)   # 18/12/2026: i pirati che depredano i propri porti si cacciano anche senza profilo navale
+	if not plan_data.flag("navale") and fleets.is_empty() and pirates.is_empty():
 		return
-	_fleet_attacks(plan_data, fleets)
-	if plan_data.flag("navale"):
+	_fleet_attacks(plan_data, fleets, pirates)
+	if plan_data.flag("navale") or not pirates.is_empty():
 		_build_fleets(plan_data, fleets)
 	if not fleets.is_empty() and plan_data.target_level > 0:
 		if not _invade(plan_data) and plan_data.flag("navale"):
@@ -21,10 +22,26 @@ static func plan(plan_data: AiPlan) -> void:
 # --- flotte -------------------------------------------------------------------------------------------------
 
 
+## Peso in piu' delle zone dei pirati nella scelta del bersaglio delle flotte (18/12/2026, PROVVISORIO).
+const PIRATE_PRIORITY := 1.5
+
+
+## Zone di mare con una flotta di pirati che si affaccia su un porto della fazione: zona -> true.
+static func pirate_zones(plan: AiPlan) -> Dictionary:
+	var out := {}
+	var state := plan.state
+	for a in state.armies:
+		if not RouteBands.is_pirate(a) or a.stacks.is_empty():
+			continue
+		if RouteBands._port_owners(state, a.region).has(plan.id):
+			out[a.region] = true
+	return out
+
+
 ## Flotte (di mare) nemiche: la flotta (o tutte le flotte libere della zona) attacca una zona entro il raggio delle sue navi
 ## (Combat.fleet_range, come il giocatore dal 2026-11-09) se il rapporto di forza stimato supera `soglia_flotte` x difficolta';
 ## la rotta e' la piu' breve (GameCommands.fleet_path).
-static func _fleet_attacks(plan: AiPlan, fleets: Array) -> void:
+static func _fleet_attacks(plan: AiPlan, fleets: Array, pirates: Dictionary = {}) -> void:
 	var ctx := plan.ctx
 	var state := plan.state
 	var bonus := 1.0 + state.rules.combat.sea_defender_bonus
@@ -59,6 +76,8 @@ static func _fleet_attacks(plan: AiPlan, fleets: Array) -> void:
 			if treaty or enemy <= 0.0:
 				continue
 			var r := AiForce.ratio(attack_force, enemy * bonus)
+			if pirates.has(zone):
+				r *= PIRATE_PRIORITY   # pirati che depredano i propri porti: prima degli altri bersagli a parita' di forza
 			if r > best_ratio:
 				best_ratio = r
 				best_zone = zone

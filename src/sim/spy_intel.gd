@@ -43,9 +43,16 @@ static func knows_army(state: GameState, viewer: String, army: Army) -> bool:
 	var me := SimUtil.norm(viewer)
 	if army.faction == me or army.faction == GameState.REBEL or state.is_allied(me, army.faction):
 		return true
-	if has_spy(state, me, army.region) or watches_region(state, me, army.region):
+	if god_sees(state, me) or has_spy(state, me, army.region) or watches_region(state, me, army.region):
 		return true
 	return _valid(state, me, army_key(army.id)) or _valid(state, me, province_key(army.region))
+
+
+## Editor del Dio Imperatore (richiesta di Federico del 18/12/2026): con l'ombra di guerra tolta («Svela la mappa») il
+## giocatore conosce eserciti, flotte e guarnigioni ovunque. Edifici, lealta' e rendite restano alle spie.
+static func god_sees(state: GameState, viewer: String) -> bool:
+	var f := state.faction(SimUtil.norm(viewer))
+	return f != null and f.is_player and GodEditor.reveals(state)
 
 
 ## Vero se `viewer` osserva da vicino la regione (terra o mare) e ne conosce quindi eserciti, flotte e guarnigioni
@@ -53,6 +60,8 @@ static func knows_army(state: GameState, viewer: String, army: Army) -> bool:
 ## e' una sua provincia, oppure una sua flotta (con almeno una nave) sta nella regione o in una regione confinante.
 static func watches_region(state: GameState, viewer: String, region_id: String) -> bool:
 	var me := SimUtil.norm(viewer)
+	if god_sees(state, me):
+		return true
 	var key := SimUtil.norm(region_id)
 	var near: Array = [key]
 	var region := state.campaign.region(key)

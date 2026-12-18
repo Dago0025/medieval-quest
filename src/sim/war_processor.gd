@@ -504,7 +504,7 @@ static func refresh_sieges(state: GameState) -> Dictionary:
 	var garrison := {}
 	var field := {}
 	for a in state.armies:
-		if a.is_fleet or a.stacks.is_empty():
+		if a.is_fleet or a.stacks.is_empty() or RouteBands.is_band(state, a):   # i predoni non assediano
 			continue
 		var bucket := field
 		if a.in_castle:
@@ -760,7 +760,7 @@ static func conquests(state: GameState) -> void:
 		var capable: Array = []
 		for item in here:
 			var able: Army = item
-			if PapacyProcessor.may_conquer(able, p.id):
+			if PapacyProcessor.may_conquer(able, p.id) and not RouteBands.is_band(state, able):   # i predoni non conquistano
 				capable.append(able)
 		var conqueror := ""
 		var siege := state.siege_in(p.id)

@@ -13,6 +13,8 @@ const LINE_PX := 2.6            ## spessore della linea sullo schermo (13/12/202
 const SHADOW_PX := 5.0          ## ombra sotto la linea (era 9)
 const COLORS := {"terra": Color(0.89, 0.65, 0.24), "mista": Color(0.64, 0.83, 0.55), "mare": Color(0.56, 0.72, 0.91)}
 const PEAK_COLOR := Color(0.96, 0.76, 0.32)
+## Vie di pellegrinaggio (18/12/2026): bianco perla per i cristiani, verde per l'Hajj.
+const PILGRIM_COLORS := {"cristiani": Color(0.95, 0.93, 0.86), "musulmani": Color(0.45, 0.78, 0.50)}
 const RISK_COLOR := Color(0.86, 0.40, 0.28)
 const SHADOW_COLOR := Color(0.10, 0.07, 0.05, 0.5)
 
@@ -21,6 +23,7 @@ var shown := true                 ## filtro delle rotte: acceso all'avvio (Feder
 var _routes: Array = []           ## TradeRoutes.Route della partita
 var _lines: Array[Line2D] = []    ## linee (e ombre) da riallargare con lo zoom
 var _shadows: Array[Line2D] = []
+var _drawn := {}                  ## id delle rotte disegnate (aperte), per route_at
 var _signature := ""
 var _zoom := -1.0
 var _zoom_show := 0.3
@@ -68,14 +71,18 @@ func _rebuild(state: GameState) -> void:
 		c.queue_free()
 	_lines.clear()
 	_shadows.clear()
+	_drawn.clear()
 	if state == null:
 		return
 	for rt in _routes:
 		if not TradeRoutes.is_open(state, rt):
 			continue
+		_drawn[rt.id] = true
 		var risky := TradeRoutes.risky_stages(state, rt)
 		var peak := TradeRoutes.in_peak(state, rt)
 		var base: Color = PEAK_COLOR if peak else COLORS.get(rt.kind, COLORS["terra"])
+		if rt.pilgrimage != "":
+			base = PILGRIM_COLORS.get(rt.pilgrimage, base)
 		for piece in rt.pieces:
 			var pts: PackedVector2Array = piece["punti"]
 			var st: PackedInt32Array = piece["tappe"]
@@ -89,6 +96,27 @@ func _rebuild(state: GameState) -> void:
 				_add_line(pts.slice(start, end + 1), RISK_COLOR if danger else base, danger, peak, rt.kind == "mare")
 				start = end
 	_zoom = -1.0
+
+
+## Rotta disegnata piu' vicina al punto `world` (coordinate della plancia) entro `tolerance`, "" se nessuna (18/12/2026:
+## clic su una rotta per la sua scheda rapida). Solo con le rotte visibili.
+func route_at(world: Vector2, tolerance: float) -> String:
+	if not visible or modulate.a < 0.2:
+		return ""
+	var best := ""
+	var best_d := tolerance
+	for rt in _routes:
+		if not _drawn.has(rt.id):
+			continue
+		for piece in rt.pieces:
+			var pts: PackedVector2Array = piece["punti"]
+			for i in range(pts.size() - 1):
+				var q := Geometry2D.get_closest_point_to_segment(world, pts[i], pts[i + 1])
+				var dist := q.distance_to(world)
+				if dist < best_d:
+					best_d = dist
+					best = rt.id
+	return best
 
 
 func _seg_risky(risky: Array[bool], st: PackedInt32Array, i: int) -> bool:

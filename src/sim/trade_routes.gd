@@ -29,6 +29,7 @@ class Route:
 	var peak := Vector2i.ZERO        ## anni dell'apogeo (0, 0 = nessuno)
 	var goods := PackedStringArray()   ## merci della scheda (testo)
 	var regions := PackedStringArray()   ## tappe in ordine, dal capolinea di partenza a quello d'arrivo
+	var pilgrimage := ""             ## via di pellegrinaggio: "cristiani" o "musulmani" (PilgrimRoutes, 18/12/2026); "" = commerciale
 	var contact: Array = []          ## oceaniche: [continenti da una parte, continenti dall'altra]
 	var pieces: Array = []           ## [{"punti": PackedVector2Array, "tappe": PackedInt32Array}] in pixel della bitmap
 
@@ -54,6 +55,9 @@ class Config:
 	var always_open := true           ## 13/12/2026 (Federico): rotte di terra aperte per tutta la partita; gli anni danno solo l'apogeo
 	var zoom_show := 0.3
 	var zoom_full := 0.5
+	var bands := RouteBands.Config.new()   ## predoni e pirati, sezioni [predoni] e [pirati] (18/12/2026)
+	var pilgrims := PilgrimRoutes.Config.new()   ## vie di pellegrinaggio, sezione [pellegrinaggi] (18/12/2026)
+	var requests := RouteRequests.Config.new()   ## carovanieri e fiducia dei mercanti, sezione [carovanieri] (18/12/2026)
 	var continents := {}             ## per i test: regione -> continente (vuoto = data/mappa_mondo/continenti.cfg)
 	var errors := PackedStringArray()
 
@@ -83,6 +87,9 @@ static func load_file(path: String = DEFAULT_PATH) -> Config:
 	r.always_open = bool(cfg.get_value("rotte", "sempre_aperte", r.always_open))
 	r.zoom_show = float(cfg.get_value("mappa", "zoom_comparsa", r.zoom_show))
 	r.zoom_full = float(cfg.get_value("mappa", "zoom_piena", r.zoom_full))
+	r.bands = RouteBands.Config.parse(cfg)
+	r.requests = RouteRequests.Config.parse(cfg)
+	r.pilgrims = PilgrimRoutes.Config.parse(cfg)
 	var file := str(cfg.get_value("rotte", "file", "res://data/mappa_mondo/rotte.json"))
 	r.routes = parse_routes(FileAccess.get_file_as_string(file) if FileAccess.file_exists(file) else "")
 	if r.routes.is_empty():
@@ -111,6 +118,7 @@ static func parse_routes(text: String) -> Array[Route]:
 		for reg in d.get("regioni", []):
 			rt.regions.append(SimUtil.norm(str(reg)))
 		rt.contact = d.get("contatto", [])
+		rt.pilgrimage = str(d.get("pellegrinaggio", ""))
 		for t in d.get("tratti", []):
 			var pts := PackedVector2Array()
 			for p in t.get("punti", []):
@@ -259,7 +267,7 @@ static func risk_points(state: GameState, rt: Route) -> PackedInt32Array:
 	if not is_open(state, rt):
 		return out
 	for i in n:
-		out[i] = (1 if _stage_bad(state, rt, i) else 0) + (1 if _war_link(state, rt, i) else 0)
+		out[i] = (1 if _stage_bad(state, rt, i) else 0) + (1 if _war_link(state, rt, i) else 0) + RouteBands.stage_risk(state, rt.regions[i])
 	return out
 
 
@@ -302,6 +310,8 @@ static func risk_factor(state: GameState, rt: Route) -> float:
 
 ## Valore annuo della rotta: merci dei due capolinea x scala annua x fattore del commercio.
 static func value_of(state: GameState, rt: Route) -> float:
+	if rt.pilgrimage != "":
+		return PilgrimRoutes.value_of(state, rt) * RouteRequests.detour_factor(state, rt.id)   # flusso dei pellegrini
 	var total := 0.0
 	for reg in [rt.regions[0], rt.regions[-1]]:
 		var p := state.province(reg)
@@ -310,7 +320,7 @@ static func value_of(state: GameState, rt: Route) -> float:
 			continue
 		for g in Economy.goods_of(state, p, region).values():
 			total += float(g)
-	return total * state.rules.annual_scale * state.rules.trade_factor
+	return total * state.rules.annual_scale * state.rules.trade_factor * RouteRequests.detour_factor(state, rt.id)
 
 
 ## Transito annuo della provincia (denari, prima di acume e tratti, come le altre voci del commercio): somma sulle rotte
@@ -335,11 +345,19 @@ static func transit_parts(state: GameState, province: ProvinceState) -> Array[Di
 	var level := 0
 	for family_id in rules.trade_families:
 		level = maxi(level, province.level_of(family_id))
-	if level <= 0:
-		return out
 	for rt in routes_of(state):
 		var idx := rt.regions.find(province.id)
 		if idx < 0 or not is_open(state, rt):
+			continue
+		if rt.pilgrimage != "":
+			# vie di pellegrinaggio (18/12/2026): ospizi della stessa fede o pedaggio, niente mercato richiesto
+			var pshare := PilgrimRoutes.stage_share(state, province, rt)
+			if pshare <= 0.0:
+				continue
+			var pv := value_of(state, rt) * pshare * RouteRequests.transit_factor(state, province.owner, rt.id)
+			out.append({"rotta": rt, "valore": pv * risk_factor(state, rt)})
+			continue
+		if level <= 0:
 			continue
 		if rt.is_ocean():
 			var region := state.campaign.region(province.id)
@@ -351,6 +369,7 @@ static func transit_parts(state: GameState, province: ProvinceState) -> Array[Di
 			v *= rr.peak_factor
 		if _run_length(state, rt, idx) >= rr.monopoly_stages:
 			v *= rr.monopoly_factor
+		v *= RouteRequests.transit_factor(state, province.owner, rt.id)   # fiducia dei mercanti e scorte (18/12/2026)
 		out.append({"rotta": rt, "valore": v * risk_factor(state, rt)})
 	return out
 
@@ -386,7 +405,9 @@ static func province_lines(state: GameState, province: ProvinceState) -> Array[D
 			note = Lang.t("si apre al contatto tra i due continenti") if rt.is_ocean() else Lang.t("attiva dal %d al %d") % [rt.year_from, rt.year_to]
 		elif province.owner == "" or province.owner == GameState.REBEL:
 			note = Lang.t("in mano ai ribelli: niente transito e la rotta e' piu' rischiosa")
-		elif not has_trade:
+		elif rt.pilgrimage != "" and not parts.has(rt.id):
+			note = Lang.t("serve un edificio religioso della fede dei pellegrini (ospizio)")
+		elif not has_trade and rt.pilgrimage == "":
 			note = Lang.t("serve un edificio commerciale per incassare il transito")
 		elif not parts.has(rt.id):
 			note = Lang.t("serve il porto per la rotta oceanica")
@@ -458,6 +479,11 @@ static func faction_lines(state: GameState, faction_id: String) -> Array[Diction
 			var p := state.province(reg)
 			if p != null and p.owner == faction_id:
 				transit += transit_of(state, p)
+		var pacts: Array = []
+		for p in state.route_pacts:
+			if str(p["rotta"]) == rt.id and str(p["fazione"]) == SimUtil.norm(faction_id):
+				pacts.append({"tipo": str(p["tipo"]), "fino_a": int(p["fino_a"])})
 		out.append({"rotta": rt.id, "nome": rt.label(), "tappe_proprie": mine, "tappe": rt.regions.size(),
-			"stato": status, "rischio": risk, "transito": transit})
+			"stato": status, "rischio": risk, "transito": transit,
+			"fiducia": RouteRequests.trust(state, faction_id, rt.id), "patti": pacts, "pellegrinaggio": rt.pilgrimage})
 	return out

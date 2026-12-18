@@ -12,6 +12,12 @@ extends RefCounted
 static func visible_regions(state: GameState, faction_id: String) -> Dictionary:
 	var key := SimUtil.norm(faction_id)
 	var seen := {}
+	# editor del Dio Imperatore (17/12/2026): «Svela la mappa» mostra tutto al giocatore
+	var f := state.faction(key)
+	if f != null and f.is_player and GodEditor.reveals(state):
+		for region in state.campaign.regions:
+			seen[region.id] = true
+		return seen
 	var sources := {}
 	for p in state.provinces:
 		if p.owner == key:

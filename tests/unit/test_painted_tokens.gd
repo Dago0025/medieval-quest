@@ -192,3 +192,15 @@ func test_le_navi_con_carta_in_prestito_hanno_la_carta_intera(t: TestContext) ->
 		t.assert_true(card != null, "%s senza carta intera" % id)
 	t.assert_true(AssetLibrary.unit_full_card("MayCanoa").resource_path.ends_with("aztacalli.webp"), "i Maya usano le canoe azteche")
 	t.assert_true(AssetLibrary.unit_full_card("") == null)
+
+
+## Rotte vive (18/12/2026): capo dei predoni nella cornice ad arco e galea dei pirati nella cima di corda.
+func test_predoni_e_pirati_hanno_la_loro_immagine(t: TestContext) -> void:
+	var face := PaintedTokens.raider_portrait()
+	var ship := PaintedTokens.pirate_card()
+	t.assert_true(face != null and ship != null, "immagini in data/segnalini")
+	t.assert_true(face.get_height() > face.get_width(), "ritratto verticale come quelli dei comandanti")
+	var army := PaintedTokens.army_token(Color.GRAY, 1.0, face, null, 300, 0, false)
+	t.assert_true(army.portrait != null, "il ritratto entra nella cornice ad arco")
+	var fleet := PaintedTokens.fleet_token(Color.GRAY, 2, ship, null, 0, false)
+	t.assert_true(fleet.body != null, "la galea entra nella cima di corda")

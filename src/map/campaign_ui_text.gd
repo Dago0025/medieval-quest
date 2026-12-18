@@ -666,6 +666,12 @@ static func admiral_stars_text(stars: int) -> String:
 ## Nome di un'armata o di una flotta senza numero (richiesta di Federico dell'08/12/2026): «Armata dei Bizantini», «Flotta
 ## degli Inglesi»; le proprie, se `viewer` e' impostato, col nome del comandante o dell'ammiraglio: «Armata di Harald».
 static func army_title(army: Army, state: GameState = null) -> String:
+	if army != null and army.faction == GameState.REBEL:
+		# 18/12/2026 (Federico): le flotte ribelli sono pirati; le bande sulle rotte sono predoni (RouteBands)
+		if army.is_fleet:
+			return Lang.t("Flotta dei pirati")
+		if RouteBands.is_raider(state, army):
+			return Lang.t("Banda di predoni")
 	var who := _own_leader(army, state)
 	var noun := Lang.t("Flotta") if army.is_fleet else Lang.t("Armata")
 	if who != "":
@@ -689,10 +695,16 @@ static func _own_leader(army: Army, state: GameState) -> String:
 ## Armata o flotta con l'articolo, dentro la frase: «l'armata dei Bizantini», «la flotta degli Inglesi»; con `prep` la
 ## preposizione articolata («dell'armata dei Bizantini», «alla flotta degli Inglesi»). In inglese «the army of the
 ## Byzantines». `faction_id` vuoto: solo «l'armata».
-static func force_of(faction_id: String, fleet: bool, prep: String = "", leader: String = "") -> String:
+static func force_of(faction_id: String, fleet: bool, prep: String = "", leader: String = "", raiders := false) -> String:
 	var noun := Lang.t("flotta") if fleet else Lang.t("armata")
 	var owner := ""
-	if leader != "":
+	if raiders:
+		noun = Lang.t("banda")
+		owner = Lang.t("di predoni")
+		fleet = true   # femminile come «flotta»: «la banda», «della banda»
+	elif faction_id == GameState.REBEL and fleet:
+		owner = Lang.t("dei pirati")   # 18/12/2026: le flotte ribelli sono pirati
+	elif leader != "":
 		owner = (Lang.t("di %s") % leader)
 	elif faction_id != "":
 		owner = fprep("di", faction_id)
@@ -714,7 +726,7 @@ static func force_of(faction_id: String, fleet: bool, prep: String = "", leader:
 static func force(army: Army, state: GameState = null, prep: String = "") -> String:
 	if army == null:
 		return force_of("", false, prep)
-	return force_of(army.faction, army.is_fleet, prep, _own_leader(army, state))
+	return force_of(army.faction, army.is_fleet, prep, _own_leader(army, state), RouteBands.is_raider(state, army))
 
 
 ## Armata dell'evento dal suo numero (se non esiste piu': «l'armata» e la fazione dell'evento, se c'e').

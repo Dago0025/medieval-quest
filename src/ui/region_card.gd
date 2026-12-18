@@ -175,9 +175,10 @@ func show_for(d: Dictionary) -> void:
 		var b2 := _action(Lang.t("Arruola"), str(d.get("suggerimento_arruola", "")), false)
 		b2.pressed.connect(func() -> void: train_pressed.emit())
 		buttons.add_child(b2)
-	var b3 := _action(Lang.t("Dettagli"), Lang.t("La pergamena completa della provincia (doppio clic o clic destro sulla provincia)"), false)
-	b3.pressed.connect(func() -> void: details_pressed.emit())
-	buttons.add_child(b3)
+	if bool(d.get("dettagli", true)):   # la scheda di una rotta (18/12/2026) non ha la pergamena
+		var b3 := _action(Lang.t("Dettagli"), Lang.t("La pergamena completa della provincia (doppio clic o clic destro sulla provincia)"), false)
+		b3.pressed.connect(func() -> void: details_pressed.emit())
+		buttons.add_child(b3)
 	visible = true
 	reset_size()
 

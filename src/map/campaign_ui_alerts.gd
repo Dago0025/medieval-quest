@@ -20,6 +20,9 @@ const THEMES := [
 	"assalto_vittoria", "assalto_sconfitta", "sortita", "assedio", "conquista", "provincia_persa", "guerra", "alleanza",
 	"alleanza_rotta", "tregua", "matrimonio", "nascita", "morte", "incoronazione", "assassinio", "rivolta", "scomunica",
 	"scomunica_revocata", "fazione_distrutta", "fazione_riemersa", "tradimento", "commercio", "inondazione", "carestia", "terremoto", "tempesta", "peste", "peste_nera", "orda",
+	# rotte vive (18/12/2026): predoni, pirati, carovanieri e pellegrinaggi
+	"predoni", "pellegrini_assaliti", "hajj", "pirati", "bottino", "carovanieri", "carovana_oro", "sepolcro_distrutto",
+	"grande_peregrinazione",
 ]
 
 ## Ruoli della famiglia la cui morte merita una finestra (i generali restano nel resoconto).
@@ -300,7 +303,58 @@ static func _other(state: GameState, kind: String, e: Dictionary, key: String) -
 			if actor != key:
 				return {}
 			return _w(Lang.t("Corte"), Lang.t("L'Orda si scioglie"), text, "", "orda", "", ESITO_NONE)
+		GameState.EV_RAIDERS_APPEAR, GameState.EV_PIRATES_APPEAR, GameState.EV_BAND_DEFEATED, GameState.EV_CARAVAN_PACT, \
+				GameState.EV_GOLDEN_CARAVAN, GameState.EV_PILGRIMAGE:
+			return _route_window(state, kind, e, key, actor, region, text)
 	return {}
+
+
+## Rotte vive (richiesta di Federico del 18/12/2026, tavole RV01-RV09): predoni comparsi su una tappa del giocatore, pirati
+## davanti ai suoi porti, bottino recuperato, patti con i carovanieri, carovana d'oro e i due eventi storici della Via dei
+## Pellegrini (per tutti). Le razzie di ogni anno restano nel resoconto, per non riaprire una finestra a ogni turno; la richiesta
+## d'aiuto ha la sua finestra con le scelte (CampaignUiRoutes.request_window).
+static func _route_window(state: GameState, kind: String, e: Dictionary, key: String, actor: String, region: String, text: String) -> Dictionary:
+	var route_id := CampaignUiText.text_of(e.get("rotta"))
+	var routes := Lang.t("Rotte commerciali")
+	match kind:
+		GameState.EV_RAIDERS_APPEAR:
+			if SimUtil.norm(CampaignUiText.text_of(e.get("padrone"))) != key:
+				return {}
+			var theme := CampaignUiRoutes.raid_theme(state, route_id)
+			return _w(Lang.t("Pellegrinaggi") if theme != "predoni" else routes, Lang.t("Predoni a %s") % CampaignUiText.region_name(state, region), text,
+				Lang.t("Finché la banda resta sulla tappa le carovane perdono parte del bottino e la rotta rende meno."), theme, region, ESITO_BAD)
+		GameState.EV_PIRATES_APPEAR:
+			if not _names(e.get("vittime"), key):
+				return {}
+			return _w(routes, Lang.t("Pirati: %s") % CampaignUiText.region_name(state, region), text,
+				Lang.t("Ogni anno depredano le navi dei porti vicini, finché una flotta non li caccia."), "pirati", region, ESITO_BAD)
+		GameState.EV_BAND_DEFEATED:
+			if actor != key or CampaignUiText.int_of(e.get("bottino")) <= 0:
+				return {}
+			return _w(routes, Lang.t("Bottino recuperato"), text, "", "bottino", region, ESITO_GOOD)
+		GameState.EV_CARAVAN_PACT:
+			if actor != key:
+				return {}
+			var ok := bool(e.get("riuscito", false))
+			return _w(routes, Lang.t("Patto con i carovanieri") if ok else Lang.t("Patto mancato"), text, "",
+				CampaignUiRoutes.caravan_theme(state, route_id), region, ESITO_GOOD if ok else ESITO_BAD)
+		GameState.EV_GOLDEN_CARAVAN:
+			if actor != key:
+				return {}
+			return _w(routes, Lang.t("La carovana d'oro"), text, "", "carovana_oro", region, ESITO_GOOD)
+		GameState.EV_PILGRIMAGE:
+			var title := CampaignUiText.text_of(e.get("titolo"))
+			return _w(Lang.t("Pellegrinaggi"), title if title != "" else Lang.t("Pellegrinaggio"), text, "",
+				CampaignUiText.text_of(e.get("tema")), region, ESITO_NONE)
+	return {}
+
+
+## Vero se la lista di fazioni `v` contiene il giocatore.
+static func _names(v: Variant, key: String) -> bool:
+	for id in CampaignUiText.list_of(v):
+		if SimUtil.norm(str(id)) == key:
+			return true
+	return false
 
 
 ## Corruzione (richiesta di Federico del 09/12/2026): un'armata o una flotta del giocatore comprata da un'altra fazione apre

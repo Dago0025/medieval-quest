@@ -130,6 +130,18 @@ const EV_MISSION_FAILED := "missione_fallita"
 const EV_SPY_REPORT := "spionaggio"
 const EV_UNREST := "malcontento"
 const EV_SABOTAGE := "sabotaggio"
+## Predoni e pirati (RouteBands, 18/12/2026): "regione", "rotta", "bottino", "vittime" (fazioni colpite), "tipo_banda".
+const EV_RAIDERS_APPEAR := "predoni_comparsi"
+const EV_CARAVAN_RAIDED := "carovana_depredata"
+const EV_PIRATES_APPEAR := "pirati_comparsi"
+const EV_PIRATE_RAID := "pirati_razzia"
+const EV_BAND_DEFEATED := "banda_sconfitta"
+## Carovanieri (RouteRequests, 18/12/2026): richiesta d'aiuto, esito di un patto, carovana d'oro.
+const EV_CARAVAN_REQUEST := "carovanieri_chiedono"
+const EV_CARAVAN_PACT := "patto_carovanieri"
+const EV_GOLDEN_CARAVAN := "carovana_oro"
+## Vie di pellegrinaggio (PilgrimRoutes, 18/12/2026): eventi storici della Via dei Pellegrini ("titolo", "rotta").
+const EV_PILGRIMAGE := "pellegrinaggio"
 
 ## Eventi della fase 5b (spec. fase 5 §5b). Hanno "tipo", "anno", "fazione", "regione" e "testo" (italiano, leggibile).
 ## EV_HERETIC_REVOLT (si aggiunge a EV_REBELLION nello stesso anno): "provincia", "eretici" (% nella provincia), "esercito",
@@ -316,6 +328,22 @@ var black_death := {}
 var horde := {}
 ## Fase 6b: esito della partita (vittoria per dominio, sconfitta, fine della campagna), anno, classifica e scelta di continuare.
 var victory := VictoryState.new()
+## Editor del Dio Imperatore (17/12/2026, GodEditor): impostazioni della modalita' Auror che durano nella partita, per
+## ora `svela_mappa` (vero = tutta la mappa visibile al giocatore). Salvato come «dio».
+var god := {}
+## Bande di predoni e flotte di pirati (RouteBands, 18/12/2026): id esercito (testo) -> {"tipo" (predoni, pirati), "rotta",
+## "bottino", "anno", "crescita", "regione"}. Salvato come «bande».
+var bands := {}
+## Carovanieri (RouteRequests, 18/12/2026): richieste in attesa del giocatore, patti in corso, fiducia dei mercanti
+## ("FAZIONE|rotta" -> 0-100), deviazioni dopo un pedaggio (rotta -> anno di fine). Salvati come «carovanieri».
+var route_requests: Array[Dictionary] = []
+var next_route_request_id := 1
+var route_pacts: Array[Dictionary] = []
+var route_trust := {}
+var route_detours := {}
+## Favore del Papa per chi protegge i pellegrini (PilgrimRoutes, 18/12/2026): fazione -> anno di fine. Niente nuovi
+## ammonimenti papali finche' dura (PapacyProcessor.on_attack). Salvato dentro «carovanieri».
+var papal_favor := {}
 ## Riaddestramento: ordini in attesa del fine anno, in ordine di emissione. Ogni voce: {"esercito" (id), "fazione", "provincia",
 ## "pila" (indice nell'esercito alla data dell'ordine), "unita" (id), "uomini" (della pila alla data dell'ordine), "costo" (pagato),
 ## "anno" (dell'ordine)}. Salvati (versione 11).

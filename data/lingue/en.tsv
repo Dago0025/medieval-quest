@@ -1964,6 +1964,7 @@ Unione non possibile.	Merge not possible.
 Unisce tutto questo esercito in quello scelto qui accanto (entro il massimo di pile per esercito).	Merges this whole army into the one chosen beside it (up to the maximum number of units per army).
 Unisci tutto	Merge all
 Unita' sconosciuta: %s	Unknown unit: %s
+Unità sconosciuta: %s	Unknown unit: %s
 Unità %s %s	Unit %s %s
 Unità %s catturate	Captured units %s
 Unità iniziali: %d	Starting units: %d
@@ -3143,3 +3144,235 @@ Mostra le rotte commerciali (T)	Show trade routes (T)
 Nascondi le rotte commerciali (T)	Hide trade routes (T)
 Rotte commerciali: avvicina la mappa per vederle	Trade routes: zoom in to see them
 Questo porto si affaccia solo sull'oceano: %s non può ancora prendere il largo	This port only faces the ocean: %s cannot put to sea yet
+L'editor del Dio Imperatore esiste solo nella modalità Auror.	The God-Emperor's editor exists only in Auror mode.
+Tesoro di %s: %d denari.	Treasury of %s: %d denarii.
+%s scomunicata.	%s excommunicated.
+Scomunica di %s tolta.	Excommunication of %s lifted.
+Tutta la mappa è visibile.	The whole map is visible.
+Nebbia di guerra ripristinata.	Fog of war restored.
+Questa fazione non si può cancellare.	This faction cannot be erased.
+Non puoi cancellare la tua fazione.	You cannot erase your own faction.
+%s è stata cancellata dalla storia.	%s has been erased from history.
+%s è già di %s.	%s already belongs to %s.
+%s passa a %s.	%s passes to %s.
+%s demolito a %s.	%s demolished in %s.
+%s al livello %d a %s.	%s at level %d in %s.
+Provincia senza proprietario.	Province without an owner.
+Costruiti %d livelli a %s.	%d levels built in %s.
+Tassa di %s: %s.	Tax of %s: %s.
+Lealtà di %s: %d.	Loyalty of %s: %d.
+Religione sconosciuta: %s	Unknown religion: %s
+%s: %d%% %s.	%s: %d%% %s.
+Zelo di %s: %d.	Zeal of %s: %d.
+Merce non valida.	Invalid good.
+Merci di %s aggiornate.	Goods of %s updated.
+Nessun assedio da togliere.	No siege to lift.
+Assedio di %s tolto.	Siege of %s lifted.
+Scegli due fazioni diverse.	Choose two different factions.
+Rapporto sconosciuto: %s	Unknown relation: %s
+%s e %s: %s.	%s and %s: %s.
+Pace universale: %d guerre concluse.	Universal peace: %d wars ended.
+%s: %d × %s a %s.	%s: %d × %s in %s.
+Esercito sconosciuto.	Unknown army.
+Unità non adatta a questo esercito.	Unit not suited to this army.
+L'esercito ha già %d unità.	The army already has %d units.
+Aggiunte %d unità (%s).	%d units added (%s).
+Unità sconosciuta.	Unknown unit.
+%s aggiornata.	%s updated.
+È l'unità del generale: togli l'intero esercito o cambia comandante.	It is the general's unit: remove the whole army or change commander.
+Unità tolta.	Unit removed.
+Esercito al massimo della forza.	Army at full strength.
+Esercito dissolto.	Army dissolved.
+Esercito o regione sconosciuti.	Unknown army or region.
+Le flotte vanno in mare, gli eserciti a terra.	Fleets go to sea, armies on land.
+Esercito trasportato a %s.	Army transported to %s.
+Esercito o fazione sconosciuti.	Unknown army or faction.
+Il sovrano non cambia bandiera.	The sovereign does not change banner.
+L'esercito ora serve %s.	The army now serves %s.
+Personaggio sconosciuto.	Unknown character.
+Attributo sconosciuto: %s	Unknown attribute: %s
+%s aggiornato.	%s updated.
+%s al massimo in ogni dote.	%s at the maximum in every trait.
+%s ha ora %d anni.	%s is now %d years old.
+%s non morirà di vecchiaia.	%s will not die of old age.
+%s torna mortale.	%s is mortal again.
+Nome non valido.	Invalid name.
+Ora si chiama %s.	Now called %s.
+Vizio o virtù sconosciuto: %s	Unknown vice or virtue: %s
+Serve una fazione e una provincia di terra.	A faction and a land province are needed.
+Generale non creato.	General not created.
+%s entra al servizio di %s.	%s enters the service of %s.
+Il sovrano non si tocca da qui.	The sovereign cannot be touched from here.
+%s non c'è più.	%s is no more.
+Tipo di agente sconosciuto: %s	Unknown agent type: %s
+%s (%s) a %s.	%s (%s) in %s.
+Agente sconosciuto.	Unknown agent.
+%s: valore %d.	%s: valour %d.
+Agente o provincia sconosciuti.	Unknown agent or province.
+%s è a %s.	%s is in %s.
+%s congedato per sempre.	%s dismissed forever.
+Conferma: %s	Confirm: %s
+Editor del Dio Imperatore	God-Emperor's Editor
+A.D. %d · ogni modifica vale subito e resta nei salvataggi.	A.D. %d · every change applies at once and stays in the saves.
+Chiudi (F10)	Close (F10)
+Regno	Realm
+In vita	Alive
+Scomparse	Vanished
+Tesoro: %d denari · province: %d · eserciti: %d · agenti: %d	Treasury: %d denarii · provinces: %d · armies: %d · agents: %d
+Imposta il tesoro	Set the treasury
++10.000	+10,000
++100.000	+100,000
+Cancella %s dalla storia	Erase %s from history
+Il mondo	The world
+Svela tutta la mappa	Reveal the whole map
+Pace universale	Universal peace
+Guerre in corso: %d · alleanze: %d · tregue: %d	Ongoing wars: %d · alliances: %d · truces: %d
+Centra sulla mappa	Centre on the map
+Padrone e governo	Owner and government
+Padrone: %s	Owner: %s
+Assegna la provincia	Assign the province
+Applica	Apply
+Togli l'assedio	Lift the siege
+Oggi: %s %d%%	Today: %s %d%%
+Converti	Convert
+Merci e giacimenti	Goods and deposits
+Della regione: %s	Of the region: %s
+es. GOLD, SILK, IRON	e.g. GOLD, SILK, IRON
+Aggiungi	Add
+Costruisci gratis tutto il costruibile	Build everything buildable for free
+Applica i livelli	Apply the levels
+Nessun livello cambiato.	No level changed.
+Aggiungi l'edificio	Add the building
+Rapporti tra due fazioni	Relations between two factions
+e	and
+Oggi: %s	Today: %s
+Guerre in corso	Ongoing wars
+Pace	Peace
+Nessuna guerra: il mondo è in pace.	No wars: the world is at peace.
+Scegli un esercito o una flotta, oppure selezionane uno sulla mappa.	Choose an army or a fleet, or select one on the map.
+%s di %s, %d uomini.	%s of %s, %d men.
+Unità	Units
+Esperienza	Experience
+Togli	Remove
+Applica le modifiche	Apply the changes
+Unità aggiornate.	Units updated.
+Potenzia al massimo	Empower to the maximum
+Dissolvi	Dissolve
+Aggiungi unità	Add units
+Posizione e bandiera	Position and banner
+Trasporta qui	Transport here
+Cambia bandiera	Change banner
+Nuovo esercito o flotta	New army or fleet
+Quante	How many
+Crea	Create
+%s · %s di %s · %d anni	%s · %s of %s · %d years old
+Doti	Traits
+Applica le doti	Apply the traits
+Doti di %s aggiornate.	Traits of %s updated.
+Tutte le doti al massimo	All traits to the maximum
+Vita e nome	Life and name
+Applica l'età	Apply the age
+Fallo morire	Let him die
+cognome	surname
+Rinomina	Rename
+Vizi e virtù	Vices and virtues
+Applica vizi e virtù	Apply vices and virtues
+Vizi e virtù di %s aggiornati.	Vices and virtues of %s updated.
+Nuovo generale	New general
+Crea il generale	Create the general
+%s di %s, valore %d.	%s of %s, valour %d.
+Sposta qui	Move here
+Congeda per sempre	Dismiss forever
+Nuovo agente	New agent
+Crea l'agente	Create the agent
+Mari	Seas
+%s a %s · %s	%s in %s · %s
+Artiglieria	Artillery
+Altre	Others
+Scegli…	Choose…
+Cerca…	Search…
+Editor del Dio Imperatore (F10)	God-Emperor's Editor (F10)
+Regni	Realms
+Personaggi	Characters
+pace	peace
+%s sconfigge i pirati e recupera un bottino di %d denari.	%s defeats the pirates and recovers a plunder of %d denarii.
+%s sconfigge una banda di predoni e recupera un bottino di %d denari.	%s defeats a band of raiders and recovers a plunder of %d denarii.
+I pirati di %s depredano le navi dei porti vicini (%d denari).	The pirates of %s prey on the ships of the nearby ports (%d denarii).
+Una banda di predoni assale le carovane a %s (%d denari di bottino).	A band of raiders attacks the caravans in %s (%d denarii of plunder).
+Una banda di predoni infesta %s, sulla %s.	A band of raiders infests %s, on the %s.
+I pirati infestano %s.	Pirates infest %s.
+Flotta dei pirati	Pirate fleet
+Banda di predoni	Band of raiders
+banda	band
+di predoni	of raiders
+dei pirati	of the pirates
+I carovanieri della %s chiedono aiuto contro i predoni di %s.	The caravan masters of the %s ask for help against the raiders in %s.
+Serve un tuo esercito sulla tappa o in una provincia vicina	You need one of your armies on the stage or in a nearby province
+I predoni non ci sono più	The raiders are gone
+Richiesta inesistente: %d	No such request: %d
+La richiesta non spetta a questa fazione	The request is not for this faction
+Patto: sconfiggi i predoni entro il %d. Premio: %d denari.	Pact: defeat the raiders by %d. Reward: %d denarii.
+Patto: tieni un esercito a %s fino al %d. Transito +%d%% sulla rotta.	Pact: keep an army in %s until %d. Transit +%d%% on the route.
+Incassi %d denari di pedaggio. I mercanti si fidano meno e in parte deviano.	You collect %d denarii in tolls. The merchants trust you less and some take other roads.
+I carovanieri se ne vanno delusi.	The caravan masters leave disappointed.
+I carovanieri della %s pagano %d denari: i predoni sono stati sconfitti.	The caravan masters of the %s pay %d denarii: the raiders have been defeated.
+Il patto con i carovanieri della %s è scaduto: i predoni sono ancora lì.	The pact with the caravan masters of the %s has expired: the raiders are still there.
+La scorta ha lasciato %s: i carovanieri della %s non si fidano più.	The escort has left %s: the caravan masters of the %s no longer trust you.
+La scorta sulla %s è compiuta: i carovanieri ringraziano.	The escort on the %s is complete: the caravan masters thank you.
+Una carovana d'oro attraversa la %s e lascia %d denari ai mercanti di %s.	A golden caravan crosses the %s and leaves %d denarii to the merchants of %s.
+Una banda di predoni di circa %d uomini assale le carovane a %s, sulla %s. I capi carovana si presentano alla tua corte: chiedono protezione, e sono pronti a pagarla.	A band of about %d raiders attacks the caravans in %s, on the %s. The caravan masters come to your court: they ask for protection, and they are ready to pay for it.
+Fiducia dei mercanti della %s verso di te: %d su 100.	Trust of the merchants of the %s in you: %d out of 100.
+Patto: sconfiggi i predoni entro %d anni. Premio %d denari, fiducia +%d; se fallisci, fiducia %d.	Pact: defeat the raiders within %d years. Reward %d denarii, trust +%d; if you fail, trust %d.
+Patto: tieni un esercito sulla tappa per %d anni. Transito +%d%% sulla rotta e fiducia +%d l'anno; se lo sposti prima, fiducia %d.	Pact: keep an army on the stage for %d years. Transit +%d%% on the route and trust +%d a year; if you move it earlier, trust %d.
+Subito %d denari. Fiducia %d e i mercanti deviano per %d anni (valore della rotta -%d%%).	%d denarii now. Trust %d and the merchants take other roads for %d years (route value -%d%%).
+Fiducia %d.	Trust %d.
+Darò la caccia ai predoni	I will hunt the raiders down
+Le carovane avranno scorta	The caravans will have an escort
+Pagate un pedaggio per passare	Pay a toll to pass
+Non è affar mio	It is not my business
+I carovanieri chiedono aiuto	The caravan masters ask for help
+Il califfo al-Hakim fa abbattere la chiesa del Santo Sepolcro: per anni i pellegrini cristiani non partono più per Gerusalemme.	Caliph al-Hakim has the church of the Holy Sepulchre torn down: for years Christian pilgrims no longer set out for Jerusalem.
+Migliaia di pellegrini tedeschi, guidati da vescovi e signori, partono insieme per Gerusalemme: la Via dei Pellegrini non è mai stata così affollata, e così esposta ai predoni.	Thousands of German pilgrims, led by bishops and lords, set out together for Jerusalem: the Pilgrims' Road has never been so crowded, nor so exposed to raiders.
+Il Santo Sepolcro distrutto	The Holy Sepulchre destroyed
+La grande peregrinazione	The great pilgrimage
+I pellegrini benedicono %s: +1 pietà.	The pilgrims bless %s: +1 piety.
+serve un edificio religioso della fede dei pellegrini (ospizio)	needs a religious building of the pilgrims' faith (hostel)
+I pirati di %s si disperdono.	The pirates of %s scatter.
+Il Papa perdona chi protegge i pellegrini: la scomunica è revocata.	The Pope forgives those who protect the pilgrims: the excommunication is lifted.
+Il Papa accorda il suo favore fino al %d.	The Pope grants his favour until %d.
+La protezione dei pellegrini accresce il prestigio di %s: +1 influenza.	Protecting the pilgrims raises the prestige of %s: +1 influence.
+Via di pellegrinaggio	Pilgrimage road
+Rotta oceanica	Ocean route
+Rotta commerciale	Trade route
+cristiana	Christian
+musulmana	Muslim
+Chiusa	Closed
+Apogeo	Heyday
+Attiva	Active
+A rischio: -%d%%	At risk: -%d%%
+Da %s a %s, %d tappe.	From %s to %s, %d stages.
+Si apre al contatto tra i due continenti.	It opens when the two continents come into contact.
+Valore annuo della rotta in denari: merci dei capolinea, o flusso dei pellegrini	Yearly value of the route in denarii: goods at the two ends, or the flow of pilgrims
+Tappe tue	Your stages
+Province della rotta che possiedi	Provinces of the route that you own
+Fiducia	Trust
+Fiducia dei mercanti verso di te (0-100): cambia il transito che incassi	Merchants' trust in you (0-100): it changes the transit you collect
+Transito per te: %d denari l'anno.	Transit for you: %d denarii a year.
+Merci: %s.	Goods: %s.
+Predoni a: %s.	Raiders in: %s.
+Patto in corso: caccia ai predoni fino al %d.	Pact in force: hunting the raiders until %d.
+Patto in corso: scorta fino al %d.	Pact in force: escort until %d.
+fiducia dei mercanti %d su 100	merchants' trust %d out of 100
+caccia ai predoni fino al %d	hunting the raiders until %d
+scorta fino al %d	escort until %d
+protezione dei pellegrini	protection of the pilgrims
+Pellegrinaggi	Pilgrimages
+Predoni a %s	Raiders at %s
+Pirati: %s	Pirates: %s
+Bottino recuperato	Spoils recovered
+Patto con i carovanieri	Pact with the caravan masters
+Patto mancato	Pact failed
+La carovana d'oro	The golden caravan
+Pellegrinaggio	Pilgrimage
+Finché la banda resta sulla tappa le carovane perdono parte del bottino e la rotta rende meno.	While the band holds the stage the caravans lose part of their goods and the route yields less.
+Ogni anno depredano le navi dei porti vicini, finché una flotta non li caccia.	Every year they plunder the ships of the nearby ports, until a fleet drives them off.

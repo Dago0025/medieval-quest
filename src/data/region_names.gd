@@ -32,7 +32,7 @@ static func italian(region_id: String) -> String:
 ## nome dei dati ricondotto al nome italiano). Un titolo che non segue lo schema resta com'e'.
 static func translate_title(campaign: CampaignData, text: String) -> String:
 	if Lang.is_english():
-		return text   # in inglese il titolo dei dati com'e' («Duke of Scotland»)
+		return _english_place(campaign, text)   # in inglese il titolo dei dati («Duke of Scotland»), col nome storico se c'e'
 	_ensure()
 	var cut := text.find(" of ")
 	var rank_key := text.substr(0, cut).replace(" ", "_") if cut >= 0 else ""
@@ -55,7 +55,7 @@ static func translate_title(campaign: CampaignData, text: String) -> String:
 ## Flotta» (data/cariche.cfg); senza luogo si traduce la sola carica. Le parti sconosciute restano come sono.
 static func translate_office(campaign: CampaignData, text: String) -> String:
 	if Lang.is_english():
-		return text   # in inglese la carica dei dati com'e' («Archbishop of Lund»)
+		return _english_place(campaign, text)   # in inglese la carica dei dati («Archbishop of Lund»), col nome storico
 	_ensure()
 	var cut := text.findn(" of ")
 	var base := text if cut < 0 else text.substr(0, cut)
@@ -86,6 +86,20 @@ static func shown(campaign: CampaignData, region_id: String) -> String:
 	if r != null and r.display_name != "":
 		return r.display_name
 	return region_id
+
+
+## Titolo o carica in inglese: il luogo dopo « of » prende il nome storico della tabella inglese [terra] (18/12/2026:
+## «Governor of Ceylon» -> «Governor of Lanka»); senza voce resta il testo dei dati.
+static func _english_place(campaign: CampaignData, text: String) -> String:
+	var cut := text.find(" of ")
+	if cut < 0 or campaign == null:
+		return text
+	var place := text.substr(cut + 4)
+	for r in campaign.regions:
+		if r.display_name == place:
+			var en := italian(r.id)
+			return text if en == "" else text.substr(0, cut + 4) + en
+	return text
 
 
 ## Chiave della tabella: spazi -> _, senza apostrofi.

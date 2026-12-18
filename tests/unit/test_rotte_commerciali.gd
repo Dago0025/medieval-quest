@@ -29,16 +29,20 @@ func _route(regions: Array, ocean: bool = false) -> TradeRoutes.Route:
 func test_i_dati_hanno_sette_rotte_di_terra_e_due_oceaniche(t: TestContext) -> void:
 	var cfg := TradeRoutes.load_file()
 	t.assert_true(cfg.errors.is_empty(), ", ".join(cfg.errors))
-	t.assert_eq(cfg.routes.size(), 9)
+	t.assert_eq(cfg.routes.size(), 11, "7 di terra, 2 oceaniche e, dal 18/12/2026, 2 vie di pellegrinaggio")
 	var ocean := 0
+	var pilgrims := 0
 	for rt in cfg.routes:
 		if rt.is_ocean():
 			ocean += 1
 			t.assert_eq(rt.regions.size(), 2, "%s: due porti" % rt.id)
+		if rt.pilgrimage != "":
+			pilgrims += 1
 		t.assert_false(rt.pieces.is_empty(), "%s ha una linea" % rt.id)
 		for piece in rt.pieces:
 			t.assert_eq((piece["punti"] as PackedVector2Array).size(), (piece["tappe"] as PackedInt32Array).size(), rt.id)
 	t.assert_eq(ocean, 2)
+	t.assert_eq(pilgrims, 2)
 	t.assert_true(cfg.zoom_show > 0.0 and cfg.zoom_full > cfg.zoom_show, "soglie di zoom")
 
 

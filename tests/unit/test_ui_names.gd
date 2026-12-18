@@ -29,10 +29,13 @@ DeclareLandRegion:: "ID_SCOTLAND"
 SetAttributes:: ID_SCOTLAND "Scotland" 0 x x x 0 0 0
 DeclareLandRegion:: "ID_ILE_DE_FRANCE"
 SetAttributes:: ID_ILE_DE_FRANCE "Ile" 0 x x x 0 0 0
+DeclareLandRegion:: "ID_AQUITAINE"
+SetAttributes:: ID_AQUITAINE "Aq" 0 x x x 0 0 0
 """)
 	t.assert_eq(RegionNames.translate_title(campaign, "Duke of Scotland"), "Duca di Scozia")
 	t.assert_eq(RegionNames.translate_title(campaign, "Title Count of Scotland"), "Conte di Scozia", "rango di due parole")
-	t.assert_eq(RegionNames.translate_title(campaign, "Count of Ile de France"), "Conte d'Île-de-France", "nome dall'id e «d'» davanti a vocale")
+	t.assert_eq(RegionNames.translate_title(campaign, "Count of Aquitaine"), "Conte d'Aquitania", "nome dall'id e «d'» davanti a vocale")
+	t.assert_eq(RegionNames.translate_title(campaign, "Count of Ile de France"), "Conte di Francia", "nome storico del 1000 (18/12/2026)")
 	t.assert_eq(RegionNames.translate_title(campaign, "Duca di Bassa"), "Duca di Bassa", "gia' in italiano: invariato")
 	t.assert_eq(RegionNames.translate_title(campaign, "Bailiff of Nowhere"), "Bailiff of Nowhere", "rango sconosciuto: invariato")
 

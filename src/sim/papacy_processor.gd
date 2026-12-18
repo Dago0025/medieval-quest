@@ -149,6 +149,8 @@ static func on_attack(state: GameState, attacker: String, enemy: String, region_
 		return ""
 	if state.provinces_of(a).size() <= state.provinces_of(e).size():
 		return ""
+	if PilgrimRoutes.has_papal_favor(state, a):
+		return ""   # 18/12/2026: chi protegge i pellegrini ha il favore del Papa, niente nuovi ammonimenti
 	var until := state.year + state.rules.papacy.warning_years
 	state.papal_warnings[GameState.warning_key(a, e)] = {"anno": state.year, "scadenza": until}
 	state.add_event(GameState.EV_PAPAL_WARNING, {

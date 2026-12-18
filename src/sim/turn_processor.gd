@@ -104,6 +104,9 @@ static func rest_of_year(state: GameState, ctx: Dictionary) -> Dictionary:
 	_advance_recruitment(state, errors)
 	SteppeHorde.process_year(state)   # 12/12/2026: Orde della steppa scadute
 	RebelForces.grow(state)   # specifica «IA competitiva» §4: leva annua delle guarnigioni ribelli (ribelli.cfg)
+	RouteBands.process_year(state)   # 18/12/2026: predoni sulle rotte e pirati nei mari (rotte.cfg [predoni], [pirati])
+	PilgrimRoutes.process_year(state)   # 18/12/2026: vie di pellegrinaggio (zelo, pieta', eventi storici)
+	RouteRequests.process_year(state)   # 18/12/2026: carovanieri, patti e fiducia dei mercanti (rotte.cfg [carovanieri])
 	MercenaryProcessor.process_year(state)   # fase 8d: compagnie di mercenari (invecchiano, si spostano, compaiono)
 	DynastyProcessor.ensure_commanders(state, state.rng, state.year + 1)
 	DiplomacyProcessor.expire_truces(state, state.year + 1)

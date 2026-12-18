@@ -1,0 +1,203 @@
+{
+ "nota": "Rotte di pellegrinaggio (18/12/2026, richiesta di Federico; doc di progetto specifiche/rotte_vive_pellegrinaggi_nomi.md §3). Lette da rotte.py insieme a rotte_storiche.json. Coordinate dei luoghi storici; tracciato indicativo.",
+ "rotte": [
+  {
+   "id": "pellegrini_gerusalemme",
+   "nome": "Via dei Pellegrini (Ratisbona - Costantinopoli - Gerusalemme)",
+   "nome_en": "Pilgrims' Road (Regensburg - Constantinople - Jerusalem)",
+   "tipo": "terra",
+   "attiva_da": 1000,
+   "attiva_a": 1700,
+   "apogeo": "1099-1187",
+   "merci": [
+    "pellegrini",
+    "reliquie",
+    "cera e candele",
+    "olio santo"
+   ],
+   "waypoint": [
+    {
+     "nome": "Ratisbona",
+     "lat": 49.01,
+     "lon": 12.1,
+     "tipo": "terra"
+    },
+    {
+     "nome": "Vienna",
+     "lat": 48.21,
+     "lon": 16.37,
+     "tipo": "terra"
+    },
+    {
+     "nome": "Esztergom",
+     "lat": 47.79,
+     "lon": 18.74,
+     "tipo": "terra"
+    },
+    {
+     "nome": "Belgrado",
+     "lat": 44.82,
+     "lon": 20.46,
+     "tipo": "terra"
+    },
+    {
+     "nome": "Niš",
+     "lat": 43.32,
+     "lon": 21.9,
+     "tipo": "terra"
+    },
+    {
+     "nome": "Serdica",
+     "lat": 42.7,
+     "lon": 23.32,
+     "tipo": "terra"
+    },
+    {
+     "nome": "Filippopoli",
+     "lat": 42.15,
+     "lon": 24.75,
+     "tipo": "terra"
+    },
+    {
+     "nome": "Adrianopoli",
+     "lat": 41.68,
+     "lon": 26.56,
+     "tipo": "terra"
+    },
+    {
+     "nome": "Costantinopoli",
+     "lat": 41.01,
+     "lon": 28.98,
+     "tipo": "terra"
+    },
+    {
+     "nome": "Nicomedia",
+     "lat": 40.77,
+     "lon": 29.92,
+     "tipo": "terra"
+    },
+    {
+     "nome": "Nicea",
+     "lat": 40.43,
+     "lon": 29.72,
+     "tipo": "terra"
+    },
+    {
+     "nome": "Dorileo",
+     "lat": 39.78,
+     "lon": 30.52,
+     "tipo": "terra"
+    },
+    {
+     "nome": "Iconio",
+     "lat": 37.87,
+     "lon": 32.48,
+     "tipo": "terra"
+    },
+    {
+     "nome": "Tarso",
+     "lat": 36.92,
+     "lon": 34.89,
+     "tipo": "terra"
+    },
+    {
+     "nome": "Antiochia",
+     "lat": 36.2,
+     "lon": 36.16,
+     "tipo": "terra"
+    },
+    {
+     "nome": "Laodicea",
+     "lat": 35.52,
+     "lon": 35.79,
+     "tipo": "terra"
+    },
+    {
+     "nome": "Tripoli",
+     "lat": 34.44,
+     "lon": 35.85,
+     "tipo": "terra"
+    },
+    {
+     "nome": "Beirut",
+     "lat": 33.89,
+     "lon": 35.5,
+     "tipo": "terra"
+    },
+    {
+     "nome": "Acri",
+     "lat": 32.93,
+     "lon": 35.08,
+     "tipo": "terra"
+    },
+    {
+     "nome": "Gerusalemme",
+     "lat": 31.78,
+     "lon": 35.23,
+     "tipo": "terra"
+    }
+   ],
+   "fonti": [
+    "https://en.wikipedia.org/wiki/Christian_pilgrimage",
+    "https://en.wikipedia.org/wiki/Great_German_Pilgrimage_of_1064%E2%80%9365"
+   ]
+  },
+  {
+   "id": "darb_zubayda",
+   "nome": "Darb Zubayda (Baghdad - Kufa - La Mecca)",
+   "nome_en": "Darb Zubaydah (Baghdad - Kufa - Mecca)",
+   "tipo": "terra",
+   "attiva_da": 1000,
+   "attiva_a": 1700,
+   "apogeo": "1000-1258",
+   "merci": [
+    "pellegrini",
+    "datteri",
+    "tessuti",
+    "incenso"
+   ],
+   "waypoint": [
+    {
+     "nome": "Baghdad",
+     "lat": 33.31,
+     "lon": 44.36,
+     "tipo": "terra"
+    },
+    {
+     "nome": "Kufa",
+     "lat": 32.03,
+     "lon": 44.4,
+     "tipo": "terra"
+    },
+    {
+     "nome": "Nafud settentrionale",
+     "lat": 29.8,
+     "lon": 43.0,
+     "tipo": "terra"
+    },
+    {
+     "nome": "Hail (presso Fayd)",
+     "lat": 27.52,
+     "lon": 41.7,
+     "tipo": "terra"
+    },
+    {
+     "nome": "Najd",
+     "lat": 24.8,
+     "lon": 41.0,
+     "tipo": "terra"
+    },
+    {
+     "nome": "La Mecca",
+     "lat": 21.42,
+     "lon": 39.83,
+     "tipo": "terra"
+    }
+   ],
+   "fonti": [
+    "https://en.wikipedia.org/wiki/Darb_Zubaydah",
+    "https://whc.unesco.org/en/list/1130/"
+   ]
+  }
+ ]
+}

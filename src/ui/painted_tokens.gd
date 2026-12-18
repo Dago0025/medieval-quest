@@ -382,6 +382,17 @@ static func agent_oval(portrait: Texture2D) -> Texture2D:
 	return _framed("agente|" + _key_of(portrait), portrait, "cornice_agente", hole, "disco", 0.82, 0.02)
 
 
+## Rotte vive (richiesta di Federico del 18/12/2026): il capo dei predoni (data/segnalini/predoni.webp, AI Playground PP04)
+## nella cornice ad arco delle bande senza comandante, e la galea dei pirati (pirati.webp, PG01) nella cima di corda delle
+## flotte ribelli. Null senza le immagini: si torna allo stendardo e alla carta della nave.
+static func raider_portrait() -> Texture2D:
+	return texture("predoni")
+
+
+static func pirate_card() -> Texture2D:
+	return texture("pirati")
+
+
 ## Nave dipinta (carta dell'ammiraglia) nella cima di corda.
 static func ship_disc(card: Texture2D) -> Texture2D:
 	if card == null:

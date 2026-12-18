@@ -40,7 +40,7 @@ static func _free_armies(ctx: AiContext, region_id: String) -> Array[Army]:
 	var out: Array[Army] = []
 	for item in ctx.armies_at(region_id):
 		var a: Army = item
-		if a.faction != GameState.REBEL or a.is_fleet or a.stacks.is_empty() or not a.path.is_empty() or ctx.busy.has(a.id):
+		if a.faction != GameState.REBEL or a.is_fleet or a.stacks.is_empty() or not a.path.is_empty() or ctx.busy.has(a.id) or RouteBands.is_band(ctx.state, a):
 			continue
 		if a.in_castle and ctx.state.is_besieged(region_id):
 			continue

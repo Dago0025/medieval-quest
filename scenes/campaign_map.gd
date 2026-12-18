@@ -149,6 +149,9 @@ var _drag_target_group := -1      ## provincia evidenziata sotto la pedina trasc
 var _piece_drag_kind := ""
 var _hud: OriginalHud                ## barra in basso e minimappa dell'originale (src/ui/original_hud.gd)
 var _region_card: RegionCard
+var _route_card: RegionCard = null    ## scheda rapida di una rotta cliccata (18/12/2026), stessa veste della scheda della regione
+var _route_card_world := Vector2.ZERO  ## punto della plancia dove si e' cliccata la rotta
+const ROUTE_PICK_PX := 7.0             ## distanza massima sullo schermo tra il clic e la linea della rotta
 var _region_card_dismissed := ""        ## provincia la cui scheda rapida e' stata chiusa da un suo comando        ## veste moderna (ADR-162): scheda rapida accanto alla regione scelta
 var _details := false               ## pergamena informativa della pedina selezionata aperta (secondo clic, Dettagli)
 var _province_details := false      ## pergamena della provincia aperta (clic destro sulla provincia, Dettagli)
@@ -165,6 +168,8 @@ var _site_choice_text: Label
 var _site_choice_list: VBoxContainer
 var _site_choice_queue: Array[int] = []
 var _site_choice_current := 0
+var _route_request_current := 0   ## richiesta dei carovanieri aperta nella finestra delle scelte (RouteRequests, 18/12/2026)
+var _route_request_shown := {}     ## richieste gia' proposte in questa sessione (id -> true)
 ## Guerra civile del giocatore: scelta del lato (10/12/2026, come nell'originale)
 var _civil_panel: PanelContainer
 var _civil_text: Label
@@ -197,6 +202,7 @@ var _summary_panel: PanelContainer
 var _summary_button: Button
 var _mode_label: Label                ## stato della mappa nel menu delle opzioni (clic sullo stemma della barra in basso)
 var _economy_panel: PanelContainer   ## proventi delle province nel dettaglio (pulsante Economia, F1)
+var _god_editor: GodEditorWindow = null   ## editor del Dio Imperatore (modalita' Auror, F10; 17/12/2026)
 var _economy_box: VBoxContainer
 var _economy_open := ""   ## provincia della finestra Economia con il dettaglio dei porti aperto ("" = nessuna)
 var _economy_tab := "riepilogo"   # veste moderna (ADR-168): riepilogo, province, commercio, tasse
@@ -575,6 +581,8 @@ func _process(delta: float) -> void:
 		_update_minimap_view()
 	if _region_card != null and _region_card.visible and _anchors.has(_region_card.anchor_region):
 		_place_region_card()
+	if _route_card != null and _route_card.visible:
+		_route_card.place_near(_world_to_screen(_route_card_world), get_viewport().get_visible_rect().size, _hud.blocked_rects() if _hud != null else [])
 	if _alert_marker != null and _alert_marker.visible and _anchors.has(_alert_place):
 		_alert_marker.position = _world_to_screen(_anchors[_alert_place]).round()
 	if _hover_panel != null and _hover_panel.visible and (_motion_map != _motion_all or _confirm_is_open()):
@@ -713,7 +721,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 				return
 			if key.keycode == KEY_ESCAPE:
-				if _history_panel.visible:
+				if _god_editor != null and _god_editor.visible:
+					_close_god_editor()
+				elif _route_card != null and _route_card.visible:
+					_hide_route_card()
+				elif _history_panel.visible:
 					_on_history_close()
 				elif _prisoner_panel.visible or _battle_running():
 					pass   # sui prigionieri e sulle battaglie si decide con i pulsanti (ADR-073, ADR-177)
@@ -792,6 +804,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				_quick_save()
 			elif key.keycode == KEY_F9:
 				_quick_load()
+			elif key.keycode == KEY_F10:
+				_toggle_god_editor()
 			elif key.keycode == KEY_F1:
 				_toggle_economy()
 			elif key.keycode == KEY_C:
@@ -2417,9 +2431,13 @@ func _army_token(army: Army, fill: float) -> PaintedTokens.Token:
 				if found != null:
 					return found
 			return null)
+		if RouteBands.is_pirate(army) and PaintedTokens.pirate_card() != null:
+			card = PaintedTokens.pirate_card()   # rotte vive (18/12/2026): la galea dei pirati
 		return PaintedTokens.fleet_token(color, army.stack_count(), card, shield, stars, moving, owner)
 	var commander := _state.commander_of(army.id)
 	var portrait: Texture2D = PaintedTokens.memo("ritratto|%d|%s" % [commander.id, commander.role], func() -> Texture2D: return PortraitArt.portrait(_data, commander)) if commander != null else null
+	if portrait == null and RouteBands.is_raider(_state, army):
+		portrait = PaintedTokens.raider_portrait()   # rotte vive (18/12/2026): il capo dei predoni nella cornice ad arco
 	var king := commander != null and commander.role == Character.ROLE_LEADER   # corona sopra lo stendardo (12/12/2026)
 	return PaintedTokens.army_token(color, fill, portrait, shield, army.men_total(), stars, moving, king)
 
@@ -3648,7 +3666,14 @@ func _on_left_click(screen: Vector2) -> void:
 	if castle_region != "":
 		_select_castle(castle_region)
 		return
-	_select_at(_screen_to_world(screen))
+	# 18/12/2026 (Federico): clic su una rotta commerciale o di pellegrinaggio: scheda rapida con la sua descrizione
+	var world := _screen_to_world(screen)
+	var route_id := _route_layer.route_at(world, ROUTE_PICK_PX / _zoom) if _route_layer != null else ""
+	if route_id != "":
+		_show_route_card(route_id, world)
+		return
+	_hide_route_card()
+	_select_at(world)
 
 
 ## Clic sul castello (richiesta di Federico): il pannello di rassegna mostra la guarnigione (tutte le unita' degli eserciti
@@ -3664,6 +3689,7 @@ func _select_castle(region_id: String) -> void:
 	_selected_agent = 0
 	_details = false
 	_selected_castle = region_id
+	_hide_route_card()
 	_fold["castello"] = false
 	_province_details = again
 	_rebuild_markers()
@@ -4434,8 +4460,11 @@ func _build_game_menu() -> void:
 		[Lang.t("Salva la partita (F5 rapido)"), func() -> void: _game_menu.visible = false; _on_save_button()],
 		[Lang.t("Carica una partita (F9 rapido)"), func() -> void: _game_menu.visible = false; _saves_panel.open_load()],
 		[Lang.t("Comandi e tasti (H)"), func() -> void: _game_menu.visible = false; _help_panel.visible = true],
+		[Lang.t("Editor del Dio Imperatore (F10)"), func() -> void: _game_menu.visible = false; _toggle_god_editor()],
 		[Lang.t("Torna al menu iniziale"), func() -> void: _game_menu.visible = false; _on_menu_button()],
 		[Lang.t("Esci dal gioco"), func() -> void: _game_menu.visible = false; _on_quit_button()]]
+	if not Scenario.auror:
+		entries.remove_at(4)   # l'editor del Dio Imperatore esiste solo nella modalita' Auror
 	for e in entries:
 		var b := _make_button(str(e[0]))
 		b.pressed.connect(e[1])
@@ -7878,7 +7907,7 @@ func _show_next_popup() -> void:
 		return
 	_end_alerts()
 	# una finestra alla volta: ognuna, chiudendosi, richiama questa funzione per la successiva
-	if _show_next_civil_war() or _show_next_prisoners() or _show_next_site_choice() or _show_next_proposal():
+	if _show_next_civil_war() or _show_next_prisoners() or _show_next_site_choice() or _show_next_route_request() or _show_next_proposal():
 		return
 	if not _report_pending.is_empty():
 		var r := _report_pending
@@ -10734,6 +10763,69 @@ func _show_message(text: String) -> void:
 	_message.visible = true
 
 
+## Scheda rapida di una rotta (18/12/2026, richiesta di Federico: «cliccando su una rotta, commerciale o pellegrinaggio,
+## una modale tipo quella rapida delle regioni, che spiega cos'e' quella rotta»): stessa RegionCard, dati da
+## CampaignUiRoutes.route_card, accanto al punto cliccato; la regione scelta resta com'era.
+func _show_route_card(route_id: String, world: Vector2) -> void:
+	var d := CampaignUiRoutes.route_card(_state, _player_id, route_id)
+	if d.is_empty():
+		return
+	if _route_card == null:
+		_route_card = RegionCard.new()
+		_route_card.name = "SchedaRotta"
+		_route_card.z_index = 4
+		_ui.add_child(_route_card)
+		_route_card.close_pressed.connect(_hide_route_card)
+	if _region_card != null:
+		_region_card.visible = false
+	_route_card_world = world
+	_route_card.show_for(d)
+	_route_card.visible = true
+	_route_card.place_near(_world_to_screen(world), get_viewport().get_visible_rect().size, _hud.blocked_rects() if _hud != null else [])
+	GameAudio.play_sfx("pergamena")
+
+
+func _hide_route_card() -> void:
+	if _route_card != null:
+		_route_card.visible = false
+
+
+## Editor del Dio Imperatore (richiesta di Federico del 17/12/2026, sul modello della console god di ENDLESS STAR): solo
+## nella modalita' Auror, F10 o «Menu». Parte dalla selezione della mappa (provincia, esercito con il suo comandante,
+## agente); ogni modifica ridisegna tutta la mappa. Regole in GodEditor / GodEditorForces, finestra in GodEditorWindow.
+func _toggle_god_editor() -> void:
+	if _state == null or not _ready_to_navigate or not GodEditor.available(_state):
+		return
+	if _god_editor != null and _god_editor.visible:
+		_close_god_editor()
+		return
+	if _god_editor == null:
+		var holder := CenterContainer.new()
+		holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_ui.add_child(holder)
+		_god_editor = GodEditorWindow.new()
+		holder.add_child(_god_editor)
+		_stack_sheet(holder, _god_editor)
+		_god_editor.changed.connect(_refresh_all)
+		_god_editor.focus_region.connect(_focus_region_if_known)
+		_god_editor.closed.connect(_close_god_editor)
+	_god_editor.visible = true
+	_god_editor.open(_state, _player_id, _god_context())
+	GameAudio.play_sfx("pergamena")
+
+
+## Selezione della mappa per l'editor del Dio Imperatore.
+func _god_context() -> Dictionary:
+	return {"provincia": _selected.id if _selected != null and not _selected.is_sea else "",
+		"esercito": _selected_army, "agente": _selected_agent}
+
+
+func _close_god_editor() -> void:
+	if _god_editor != null:
+		_god_editor.visible = false
+
+
 ## Proventi delle province (richiesta di Federico, 2026-11-10): tabella delle province proprie con le voci del reddito
 ## previsto quest'anno, tassa e motivo dei redditi nulli; in fondo totali, mantenimento e saldo (CampaignUiEconomy).
 func _toggle_economy() -> void:
@@ -11455,6 +11547,7 @@ func _open_site_choice(choice_id: int) -> bool:
 	if w.is_empty():
 		return false
 	_site_choice_current = choice_id
+	_route_request_current = 0
 	_site_choice_title.text = str(w["titolo"])
 	# veste Galleria: il titolo dell'evento sta sul nastro d'oro sotto l'immagine (Federico, 09/12/2026: restava vuoto)
 	(_site_choice_panel as IllustratedModal).set_title(str(w["titolo"]) if UiTheme.modern else "")
@@ -11484,6 +11577,7 @@ func _open_site_choice(choice_id: int) -> bool:
 	var later := _make_button(Lang.t("Decidi dopo"))
 	later.pressed.connect(func() -> void:
 		_site_choice_current = 0
+		_route_request_current = 0
 		_site_choice_panel.visible = false
 		_show_next_popup())
 	_site_choice_list.add_child(later)
@@ -11495,7 +11589,75 @@ func _open_site_choice(choice_id: int) -> bool:
 	return true
 
 
+## Carovanieri (RouteRequests, 18/12/2026): la prossima richiesta non ancora proposta, nella finestra delle scelte dei luoghi.
+func _show_next_route_request() -> bool:
+	for req in RouteRequests.requests_for(_state, _player_id):
+		var rid := int(req["id"])
+		if _route_request_shown.has(rid):
+			continue
+		_route_request_shown[rid] = true
+		var w := CampaignUiRoutes.request_window(_state, _player_id, rid)
+		if w.is_empty():
+			continue
+		_site_choice_current = 0
+		_route_request_current = rid
+		_fill_choice_window(w, null)
+		return true
+	return false
+
+
+## Riempie la finestra delle scelte (luoghi leggendari, carovanieri) con una finestra {titolo, testo, categoria, opzioni}.
+func _fill_choice_window(w: Dictionary, pic: Texture2D) -> void:
+	_site_choice_title.text = str(w["titolo"])
+	(_site_choice_panel as IllustratedModal).set_title(str(w["titolo"]) if UiTheme.modern else "")
+	_site_choice_title.visible = not UiTheme.modern
+	_site_choice_text.text = str(w["testo"])
+	_clear_children(_site_choice_list)
+	var options: Array = w["opzioni"]
+	for i in options.size():
+		var o: Dictionary = options[i]
+		var row := VBoxContainer.new()
+		row.add_theme_constant_override("separation", 1)
+		_site_choice_list.add_child(row)
+		var b := _make_button(str(o["testo"]))
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var problem := str(o["problema"])
+		b.disabled = problem != ""
+		b.tooltip_text = problem if problem != "" else str(o["nota"])
+		b.pressed.connect(_on_site_choice.bind(i))
+		row.add_child(b)
+		var note := Label.new()
+		note.text = ("%s (%s)" % [str(o["nota"]), problem]) if problem != "" else str(o["nota"])
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		note.custom_minimum_size = Vector2(560.0, 0.0)
+		note.add_theme_font_size_override("font_size", 13)
+		note.add_theme_color_override("font_color", UiTheme.INK_FAINT)
+		row.add_child(note)
+	var later := _make_button(Lang.t("Decidi dopo"))
+	later.pressed.connect(func() -> void:
+		_site_choice_current = 0
+		_route_request_current = 0
+		_site_choice_panel.visible = false
+		_show_next_popup())
+	_site_choice_list.add_child(later)
+	var modal := _site_choice_panel as IllustratedModal
+	modal.set_category(str(w["categoria"]))
+	modal.set_picture(pic if pic != null else EventArt.theme_texture(str(w.get("tema", "carovanieri")), str(w.get("titolo", ""))))
+	_site_choice_panel.visible = true
+
+
 func _on_site_choice(index: int) -> void:
+	if _route_request_current != 0:
+		var answer := RouteRequests.choose(_state, _player_id, _route_request_current, index)
+		if not bool(answer["ok"]):
+			_toast_show(str(answer["errore"]))
+			return
+		_toast_show("\n".join(answer["righe"] as PackedStringArray))
+		_route_request_current = 0
+		_site_choice_panel.visible = false
+		_refresh_all()
+		_show_next_popup()
+		return
 	if _site_choice_current == 0:
 		return
 	var result := GameCommands.choose_site_option(_state, _player_id, _site_choice_current, index)

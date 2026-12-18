@@ -550,6 +550,11 @@ static func trade_tab(r: Dictionary, on_province: Callable) -> Control:
 			var word := Lang.t("a rischio (-%d%%)") % int(tr.get("rischio", 0)) if risky else str(words.get(str(tr["stato"]), str(tr["stato"])))
 			rcol.add_child(label(Lang.t("%s · tappe tue %d su %d · %s · %d") % [str(tr["nome"]), int(tr["tappe_proprie"]), int(tr["tappe"]),
 				word, int(tr["transito"])], 14, UiTheme.INK_BAD if risky else UiTheme.INK))
+			# 18/12/2026: fiducia dei mercanti e patti con i carovanieri (RouteRequests)
+			var extra := Lang.t("fiducia dei mercanti %d su 100") % int(tr.get("fiducia", 50))
+			for pact in tr.get("patti", []):
+				extra += " · " + ((Lang.t("caccia ai predoni fino al %d") if str(pact["tipo"]) == "caccia" else Lang.t("scorta fino al %d")) % int(pact["fino_a"]))
+			rcol.add_child(label("    " + extra, 13, UiTheme.INK_FAINT))
 	box.add_child(right)
 	return box
 

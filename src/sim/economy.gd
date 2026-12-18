@@ -59,7 +59,7 @@ static func is_contested(state: GameState, province: ProvinceState) -> bool:
 	if state.is_besieged(province.id):
 		return true
 	for a in state.armies_in(province.id):
-		if a.faction != province.owner and not a.stacks.is_empty():
+		if a.faction != province.owner and not a.stacks.is_empty() and not RouteBands.is_band(state, a):   # i predoni non bloccano la provincia
 			return true
 	return false
 

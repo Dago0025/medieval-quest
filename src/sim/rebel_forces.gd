@@ -32,7 +32,7 @@ static func target_men(state: GameState, p: ProvinceState) -> int:
 static func rebel_men(state: GameState, region_id: String) -> int:
 	var total := 0
 	for a in state.armies:
-		if a.faction == GameState.REBEL and not a.is_fleet and a.region == region_id:
+		if a.faction == GameState.REBEL and not a.is_fleet and a.region == region_id and not RouteBands.is_band(state, a):
 			total += a.men_total()
 	return total
 
@@ -200,7 +200,7 @@ static func _add_men(state: GameState, p: ProvinceState, men: int) -> int:
 	var army: Army = null
 	var index := 0
 	for a in state.armies:
-		if a.faction == GameState.REBEL and not a.is_fleet and a.region == p.id:
+		if a.faction == GameState.REBEL and not a.is_fleet and a.region == p.id and not RouteBands.is_band(state, a):
 			index += a.stacks.size()
 			if army == null and a.stacks.size() < max_stacks and not a.in_castle:
 				army = a
