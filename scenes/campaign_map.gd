@@ -3204,6 +3204,12 @@ func _drop_army(army: Army, screen: Vector2, foot: Vector2) -> void:
 			# conferma se non c'e' gia' la guerra, come nell'originale
 			_attack_fleet(army, target)
 			return
+		# ADR-236: banda di predoni nella provincia di chi non e' in guerra con noi: caccia senza guerra al padrone
+		if not army.is_fleet and RouteBands.is_raider(_state, target):
+			var owner := _state.province(target.region).owner if _state.province(target.region) != null else ""
+			if owner != "" and owner != GameState.REBEL and owner != _player_id and not _state.at_war(_player_id, owner):
+				_hunt_band(army, target)
+				return
 		# esercito straniero: si va nella sua regione (attacco se ostile), anche se la figura sporge su un'altra provincia
 		_order_army_to(army, target.region)
 		return
@@ -3232,6 +3238,20 @@ func _drop_army(army: Army, screen: Vector2, foot: Vector2) -> void:
 		_set_crusade_target(army, region.id)
 		return
 	_order_army_to(army, region.id)
+
+
+## Caccia ai predoni (ADR-236): l'esercito va nella provincia della banda, combatte solo lei e a fine anno torna a casa.
+func _hunt_band(army: Army, band: Army) -> void:
+	var r := _call_command("order_band_hunt", [_state, _player_id, army.id, band.id])
+	if bool(r.get("ok", false)):
+		var owner := _state.province(band.region).owner
+		_toast_show(Lang.t("%s va a caccia dei predoni di %s senza guerra a %s; a fine anno torna a %s.") % [
+			CampaignUiText.cap(CampaignUiText.force(army, _state)), CampaignUiText.region_name(_state, band.region),
+			CampaignUiText.faction_name(owner), CampaignUiText.region_name(_state, army.region)])
+	else:
+		_toast_show(CampaignUiText.order_error_text(_state, str(r.get("errore", Lang.t("Ordine non possibile.")))))
+	_rebuild_markers()
+	_refresh_army_panel()
 
 
 ## Esercito lasciato sul castello di `region_id` (richiesta di Federico, 2026-11-10): sul proprio si barricano le unita'
@@ -3833,13 +3853,11 @@ func _cycle_province(step: int, only_busy: bool = false) -> void:
 	_province_details = false
 	_refresh_army_panel()
 	_refresh_agent_panel()
-	_select(region)
+	_select(region)   # con la finestra della provincia aperta la rinfresca gia' (_refresh_province_panel): non due volte (18/12/2026)
 	if _anchors.has(region.id):
 		_camera.position = _anchors[region.id]
 		_clamp_camera()
-	if _province_modal.visible:
-		_refresh_province_modal()
-	if _queues_panel != null and _queues_panel.visible:
+	if not _province_modal.visible and _queues_panel != null and _queues_panel.visible:
 		_refresh_queues_panel()
 
 
@@ -4046,7 +4064,24 @@ func _fill_from_cards(army: Army, to_index: int) -> void:
 
 ## Pannello di rassegna (manuale p11): unita' dell'esercito o della flotta scelta, l'agente scelto, gli edifici della provincia
 ## scelta, altrimenti i messaggi del regno. Con la nebbia di guerra delle province fuori vista non si vede nulla.
+## 18/12/2026 (lentezza segnalata da Federico): la striscia in basso costa ~45 ms con un impero grande e la chiedevano tre
+## pannelli di fila a ogni cambio di provincia; ora le richieste dello stesso fotogramma diventano un solo rinfresco.
+var _review_pending := false
+
+
 func _refresh_review() -> void:
+	if _review_pending:
+		return
+	_review_pending = true
+	_flush_review.call_deferred()
+
+
+func _flush_review() -> void:
+	_review_pending = false
+	_refresh_review_now()
+
+
+func _refresh_review_now() -> void:
 	if _hud == null or _state == null:
 		return
 	var army := _state.army(_selected_army)
@@ -4579,6 +4614,9 @@ func _show_admiral_sheet_modern(army: Army) -> void:
 	var sub := Label.new()
 	sub.text = "%s · %d %s · %s" % [CampaignUiText.army_title(army, _state), army.stack_count(), Lang.t("nave") if army.stack_count() == 1 else Lang.t("navi"),
 		CampaignUiText.region_name(_state, army.region)]
+	var admiral_age := Admirals.age_of(_state, army)   # 18/12/2026 (Federico): l'eta' mancava nella scheda moderna
+	if admiral_age >= 0:
+		sub.text = "%s · %s" % [Lang.t("Età: %d anni") % admiral_age, sub.text]
 	sub.add_theme_font_size_override("font_size", 15)
 	sub.add_theme_color_override("font_color", UiTheme.INK_FAINT)
 	names.add_child(sub)
@@ -8631,8 +8669,15 @@ func _open_province_modal(tab: int) -> void:
 
 ## Immagine da sfocare sotto la finestra della provincia: il paesaggio della scheda, altrimenti il castello.
 func _province_backdrop(region_id: String, fallback: Texture2D) -> Texture2D:
-	var land := DetailViews.landscape(CampaignUiDetails.landscape_keys(_state, region_id))
+	var keys := CampaignUiDetails.landscape_keys(_state, region_id)
+	var key := ",".join(keys)
+	if not _landscape_cache.has(key):   # 18/12/2026: la ricerca del file costava ~20 ms a ogni rinfresco
+		_landscape_cache[key] = DetailViews.landscape(keys)
+	var land: Texture2D = _landscape_cache[key]
 	return land if land != null else fallback
+
+
+var _landscape_cache := {}
 
 
 func _refresh_province_modal() -> void:
@@ -12135,7 +12180,9 @@ func _fill_recruit_tab_modern(province: ProvinceState) -> void:
 		if _troop_category != "" and not tcounts.has(_troop_category):
 			_troop_category = ""
 	# vista tenuta (lag, 07/12/2026): stessa provincia, gruppo, categoria e larghezza = si aggiorna sul posto
-	var view_key := "%s|%d|%s|%d" % [province.id, _recruit_group, _troop_category if _recruit_group == 0 else "", int(_province_tabs.custom_minimum_size.x)]
+	# 18/12/2026: senza la provincia nella chiave, passando da una provincia all'altra le tessere uguali (stessa unita',
+	# didascalia e carta) restano e si aggiornano sul posto: prima si rifacevano tutte (456 per gli Auror, ~160 ms)
+	var view_key := "%d|%s|%d" % [_recruit_group, _troop_category if _recruit_group == 0 else "", int(_province_tabs.custom_minimum_size.x)]
 	var grid_old: Variant = _recruit_view.get("griglia")
 	var keep := str(_recruit_view.get("chiave", "")) == view_key and grid_old != null and is_instance_valid(grid_old) \
 		and _modal_recruit_box.is_ancestor_of(grid_old)
@@ -12639,6 +12686,9 @@ func _hide_province_sheet() -> void:
 
 ## Finestra della provincia nella veste moderna: testata dipinta, schede, Panoramica a riquadri; le altre schede usano le
 ## sezioni di sempre dentro la stessa finestra.
+var _sheet_overview := {}
+
+
 func _show_province_sheet() -> void:
 	_ensure_province_sheet()
 	var province := _state.province(_selected.id)
@@ -12653,6 +12703,7 @@ func _show_province_sheet() -> void:
 		_province_sheet.remove_child(c)
 		c.queue_free()
 	var d := CampaignUiDetails.province_overview(_state, _player_id, region_id)
+	_sheet_overview = d   # la scheda Governo la riusa (prima la ricalcolava)
 	var sites: Array = []
 	var found: PackedStringArray = _state.sites_discovered.get(_player_id, PackedStringArray())
 	if _state.rules.sites != null:
@@ -13520,7 +13571,7 @@ func _province_tab_government(holder: Control, province: ProvinceState) -> void:
 	# cariche di Stato: non piu' qui (richiesta di Federico dell'08/12/2026): si concedono dalla sala del consiglio della Corte
 	# lealta'
 	var st := CampaignUiText.loyalty_status(_state, province)
-	var d := CampaignUiDetails.province_overview(_state, _player_id, province.id)
+	var d: Dictionary = _sheet_overview if str(_sheet_overview.get("regione", "")) == province.id else CampaignUiDetails.province_overview(_state, _player_id, province.id)
 	var lcol := _box_column(right, Lang.t("Lealtà e rischio di rivolta"))
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 10)

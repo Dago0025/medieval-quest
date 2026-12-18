@@ -4,7 +4,7 @@ Medieval Quest è un progetto di fan **non ufficiale e senza scopo di lucro**. N
 
 ## Progetto aperto, senza supporto
 
-- Il **codice** di Medieval Quest (cartelle `src`, `scenes`, `tests`, `tools`, file di progetto Godot) è distribuito con licenza **MIT**: vedi [LICENSE](LICENSE).
+- Il **codice** di Medieval Quest (cartelle `src`, `scenes`, `tests`, `tools`, file di progetto Godot) e, dal 18/12/2026, le **immagini create per il progetto** (cartella `assets`, vedi «Immagini nuove») sono distribuiti con licenza **MIT**: vedi [LICENSE](LICENSE).
 - Il progetto è fornito **così com'è**: nessuna garanzia, nessuna assistenza, nessun impegno di aggiornamento o di risposta a segnalazioni e richieste. Chi lo usa lo fa a proprio rischio.
 - Si possono creare copie e versioni modificate del codice nel rispetto della licenza MIT, ma **non** dei contenuti di terzi elencati sotto, che seguono le loro regole.
 
@@ -42,6 +42,8 @@ Con licenza [SIL Open Font License 1.1](https://openfontlicense.org) (testi comp
 ## Immagini nuove
 
 Ritratti, scene degli eventi, stemmi, cornici e gran parte delle icone sono stati generati in locale con **Intel AI Playground** (modelli di diffusione aperti, tra cui la famiglia Flux) e rifiniti con gli script in `tools/`.
+
+Dal 18/12/2026 queste immagini sono distribuite con la stessa licenza **MIT** del codice ([LICENSE](LICENSE)): si possono usare, modificare e ridistribuire mantenendo l'avviso di copyright e di licenza. Per le icone che rielaborano un'icona del gioco originale la licenza vale solo per il contributo di Medieval Quest: non concede diritti sull'originale, che restano dei suoi titolari. Caratteri, audio e dati di Natural Earth mantengono le loro licenze, indicate qui sopra e sotto.
 
 ## Dati geografici
 

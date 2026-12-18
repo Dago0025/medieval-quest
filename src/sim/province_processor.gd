@@ -1271,7 +1271,7 @@ static func _reemerge(state: GameState, f: FactionState, site: ProvinceState, ne
 			a.faction = f.id
 			a.loyal_to = ""
 			army_ids.append(a.id)
-	if army_ids.is_empty():
+	if army_ids.is_empty() and pr.reemerge_armies <= 0:
 		var unit := rebel_unit(state, state.campaign.region(site.id))
 		if unit != null:
 			var army := state.create_army(f.id, site.id, false)
@@ -1279,6 +1279,7 @@ static func _reemerge(state: GameState, f: FactionState, site: ProvinceState, ne
 				army.stacks.append(state.new_stack(f.id, unit.id, unit.men))
 			created = army.men_total()
 			army_ids.append(army.id)
+	created += reemergence_forces(state, f, site.id, army_ids)   # ADR-238: almeno `armate_complete` armate piene
 	_fix_castle_flags(state)
 	WarProcessor.refresh_sieges(state)
 	state.add_event(GameState.EV_FACTION_REEMERGED, {
@@ -1292,6 +1293,95 @@ static func _reemerge(state: GameState, f: FactionState, site: ProvinceState, ne
 		"testo": Lang.t("%s riemerge a %s con %s e %d eserciti.") % [
 			SimUtil.faction_label(f.id), WarProcessor.region_label(state, site.id), leader.full_name(), army_ids.size()],
 	})
+
+
+## Armate di una fazione che riemerge (ADR-238, richiesta di Federico del 18/12/2026: «le fazioni che riemergono hanno armate
+## sempre troppo deboli per sopravvivere, dovrebbero avere almeno 2 o 3 armate complete»): gli eserciti gia' suoi nella
+## provincia (`army_ids`, lealisti o ribelli passati a lei) si riempiono fino a `max_pile` e se ne aggiungono finche' sono
+## `armate_complete`, con truppe della sua cultura (`reemergence_units`: fanteria, tiratori, fanteria, cavalleria). Il tesoro
+## copre almeno `anni_mantenimento` anni del loro mantenimento. Restituisce gli uomini creati; aggiunge gli id nuovi a
+## `army_ids`. Con `armate_complete` 0 non fa nulla.
+static func reemergence_forces(state: GameState, f: FactionState, site_id: String, army_ids: Array) -> int:
+	var pr := state.rules.province
+	if pr.reemerge_armies <= 0 or state.units == null:
+		return 0
+	var mix := reemergence_units(state, f.id, state.campaign.region(site_id))
+	if mix.is_empty():
+		return 0
+	var full := maxi(1, state.rules.max_stacks)
+	var armies: Array[Army] = []
+	for id in army_ids:
+		var a := state.army(int(id))
+		if a != null and not a.is_fleet and a.faction == f.id:
+			armies.append(a)
+	while armies.size() < pr.reemerge_armies:
+		var a := state.create_army(f.id, site_id, false)
+		armies.append(a)
+		army_ids.append(a.id)
+	var created := 0
+	var upkeep := 0.0
+	for k in pr.reemerge_armies:
+		var a := armies[k]
+		var i := a.stacks.size()
+		while a.stacks.size() < full:
+			var u: UnitType = mix[i % mix.size()]
+			var st := state.new_stack(f.id, u.id, u.men)
+			a.stacks.append(st)
+			created += st.men
+			i += 1
+	for a in armies:
+		for st in a.stacks:
+			var u := state.units.get_unit(st.unit_id)
+			if u != null:
+				upkeep += float(u.support_cost) * state.rules.upkeep_multiplier
+	f.treasury = maxi(f.treasury, roundi(upkeep * float(pr.reemerge_upkeep_years)))
+	return created
+
+
+## Truppe delle armate di una fazione che riemerge: per fanteria, tiratori e cavalleria della sua cultura e della sua epoca
+## (stessi filtri di `loyalist_units`) quella di costo mediano, ripetute nello schema fanteria, tiratori, fanteria, cavalleria
+## (i ruoli che mancano si saltano). Se non c'e' nulla, la truppa dei ribelli della regione.
+static func reemergence_units(state: GameState, faction_id: String, region: CampaignData.Region) -> Array[UnitType]:
+	var out: Array[UnitType] = []
+	if state.units == null or region == null:
+		return out
+	var culture := region.culture
+	var cf := state.campaign.faction(faction_id)
+	if cf != null and cf.culture != "":
+		culture = cf.culture
+	var culture_key := GameCommands.culture_key(culture)
+	var order_building := state.rules.papacy.order_building
+	var groups := {"fanteria": [], "tiratori": [], "cavalleria": []}
+	for u in state.units.military():
+		if u.men <= 0 or not (u.is_infantry() or u.is_cavalry()) or u.mercenary or u.unique or u.elite:
+			continue
+		if not u.allows_faction(faction_id) or not u.allows_culture(culture_key) or not u.available_in_period(state.era):
+			continue
+		if not u.allows_region(region.id) or u.required_tokens().has(order_building) or not u.leader_of.is_empty():
+			continue
+		if not HistoricalLimits.unit_allowed(state, faction_id, u, region.id):
+			continue
+		var key := "fanteria"
+		if u.is_cavalry():
+			key = "cavalleria"
+		elif u.projectile != "" and u.projectile.to_upper() != "NONE":
+			key = "tiratori"
+		(groups[key] as Array).append(u)
+	var pick := {}
+	for key in groups:
+		var list: Array = groups[key]
+		if list.is_empty():
+			continue
+		list.sort_custom(func(a: UnitType, b: UnitType) -> bool: return a.cost < b.cost or (a.cost == b.cost and a.index < b.index))
+		pick[key] = list[list.size() / 2]
+	for key in ["fanteria", "tiratori", "fanteria", "cavalleria"]:
+		if pick.has(key):
+			out.append(pick[key])
+	if out.is_empty():
+		var unit := rebel_unit(state, region)
+		if unit != null:
+			out.append(unit)
+	return out
 
 
 # --- 7. insurrezioni lealiste (ADR-114) -----------------------------------------------------------

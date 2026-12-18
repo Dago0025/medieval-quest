@@ -174,6 +174,13 @@ var difficulty_table := {
 var campaign := {"attiva": true, "raggio_raccolta": 5, "durata_max": 10, "fattore_soglia": 0.8, "quota_disponibile": 0.6,
 		"margine_raccolta": 1.2, "candidati_max": 12, "bonus_rivale": 1.5, "bonus_continuita": 1.2, "rancore_rivale": 20.0,
 		"fattore_coalizione": 0.85, "priorita_raccolta": 900.0, "peso_efficienza": 0.5}
+# --- [caccia] (ADR-236, PROVVISORIA) ---
+## Caccia ai predoni dell'IA (`AiBands`): forza minima dell'esercito rispetto alla banda.
+var hunt := {"soglia": 1.5}
+# --- [composizione] (ADR-235, richiesta di Federico del 18/12/2026, PROVVISORIA) ---
+## Quote di pile per ruolo negli eserciti dell'IA (`AiEconomy.role_factor`). Chiavi come in ia.cfg.
+var composition := {"attiva": true, "fanteria": 0.5, "tiro": 0.25, "cavalleria": 0.2, "macchine": 0.05, "fattore_min": 0.25,
+		"fattore_max": 3.0, "forza": 1.0, "macchine_per_campagna": 2, "bisogno_ruolo": 0.6}
 # --- [ribelli_ia] (specifica «IA competitiva» §4, PROVVISORIA) ---
 ## IA dei ribelli (`AiRebels`): razzie e barricata. Chiavi come in ia.cfg.
 var rebel_ai := {"razzie": true, "quota_razzie": 0.03, "prob_razzia": 0.3, "rapporto_razzia": 1.4, "quota_pronti": 0.8, "quota_presidio": 0.5,
@@ -365,6 +372,8 @@ static func load_file(path: String = DEFAULT_PATH) -> AiRules:
 		r.difficulty_table[name] = row
 	_read_table(cfg, "ribelli_ia", r.rebel_ai)
 	_read_table(cfg, "campagne", r.campaign)
+	_read_table(cfg, "composizione", r.composition)
+	_read_table(cfg, "caccia", r.hunt)
 	_read_table(cfg, "oltremare", r.overseas)
 	_read_table(cfg, "fedelta", r.loyalty)
 	for section in cfg.get_sections():
@@ -457,7 +466,7 @@ func to_dict() -> Dictionary:
 		"trade_build_threshold": trade_build_threshold, "trade_reach_years": trade_reach_years,
 		"trade_peace_weight": trade_peace_weight, "trade_building_priority": trade_building_priority,
 		"difficulty_table": difficulty_table.duplicate(true), "profiles": profiles.duplicate(true),
-		"rebel_ai": rebel_ai.duplicate(true), "campaign": campaign.duplicate(true),
+		"rebel_ai": rebel_ai.duplicate(true), "campaign": campaign.duplicate(true), "composition": composition.duplicate(true), "hunt": hunt.duplicate(true),
 		"overseas": overseas.duplicate(true),
 		"loyalty": loyalty.duplicate(true),
 	}

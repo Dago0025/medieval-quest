@@ -481,6 +481,14 @@ static func _reemerge_papacy(state: GameState, f: FactionState, site: ProvinceSt
 			made = stacks
 			created_men = army.men_total()
 		state.papacy_reemergences += 1
+	if army_id != 0:   # ADR-238: anche il Papato riemerge con almeno `armate_complete` armate piene
+		var ids: Array = [army_id]
+		created_men += ProvinceProcessor.reemergence_forces(state, f, site.id, ids)
+		made = 0
+		for id in ids:
+			var a := state.army(int(id))
+			if a != null:
+				made += a.stacks.size()
 	for a in state.armies:
 		if a.region == site.id and not a.is_fleet and a.in_castle and a.faction != site.owner:
 			a.in_castle = false

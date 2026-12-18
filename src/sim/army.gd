@@ -49,6 +49,10 @@ var attack_target := 0
 var admiral := {}
 ## Posizione scelta dal giocatore per la pedina nella sua regione (coordinate della mappa, richiesta di Federico: riordinare
 ## le pedine trascinandole). Vale solo finche' la pedina resta in `map_spot_region`; Vector2.INF = posizione automatica.
+## Caccia ai predoni (ADR-236, richiesta di Federico del 18/12/2026): {"banda": id dell'esercito dei predoni, "casa": regione
+## di partenza}. L'esercito entra nella provincia della banda senza guerra al padrone, combatte solo i ribelli e a fine anno
+## torna a casa (`TurnProcessor._return_hunters`). Vuoto = nessuna caccia. Vedi `GameCommands.order_band_hunt`.
+var hunt := {}
 ## Ribelli lealisti (ADR-070): fazione a cui l'esercito ribelle consegna la provincia se la prende ("" = ribelli comuni).
 var loyal_to := ""
 var map_spot := Vector2.INF
@@ -142,6 +146,8 @@ func to_dict() -> Dictionary:
 		d["ammiraglio"] = admiral.duplicate()
 	if loyal_to != "":
 		d["lealisti"] = loyal_to
+	if not hunt.is_empty():
+		d["caccia"] = hunt.duplicate()
 	if map_spot != Vector2.INF and map_spot_region != "":
 		d["posizione_mappa"] = {"regione": map_spot_region, "x": map_spot.x, "y": map_spot.y}
 	return d
@@ -173,6 +179,9 @@ static func from_dict(d: Dictionary) -> Army:
 	a.garrison_on_arrival = bool(d.get("barrica_all_arrivo", false))
 	a.attack_target = int(d.get("attacca_flotta", 0))
 	a.loyal_to = str(d.get("lealisti", ""))
+	var hd: Variant = d.get("caccia", {})
+	if typeof(hd) == TYPE_DICTIONARY and not (hd as Dictionary).is_empty():
+		a.hunt = {"banda": int((hd as Dictionary).get("banda", 0)), "casa": str((hd as Dictionary).get("casa", ""))}
 	var spot: Variant = d.get("posizione_mappa", null)
 	if typeof(spot) == TYPE_DICTIONARY:
 		var sd: Dictionary = spot

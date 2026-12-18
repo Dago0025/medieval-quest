@@ -24,15 +24,30 @@ SOFTWARE.
 Scope / Ambito
 
 This license covers the source code of Medieval Quest written for this
-project. It does NOT cover third-party content distributed with it: files of
-the original game Medieval: Total War (folder "originale" in the installed
-game) and data or images derived from it or from the XL mod, which remain
-the property of their respective owners; fonts (SIL Open Font License 1.1);
-Godot Engine (MIT, see https://godotengine.org/license). See
+project and, from 18 December 2026, also the images made for it (portraits,
+event scenes, coats of arms, unit and building icons, map pieces, frames and
+interface art in the "assets" folder, generated locally with Intel AI
+Playground and refined with the scripts in "tools"). For images that rework
+an icon of the original game, the license grants only the rights of the
+author of Medieval Quest, not those of the owners of the original. It does
+NOT cover third-party content distributed with it: files of the original
+game Medieval: Total War (folder "originale" in the installed game) and data
+derived from it or from the XL mod, which remain the property of their
+respective owners; fonts (SIL Open Font License 1.1); audio from free
+libraries (CC0, see CREDITI_E_DIRITTI.md); Natural Earth map data (public
+domain); Godot Engine (MIT, see https://godotengine.org/license). See
 CREDITI_E_DIRITTI.md.
 
-La licenza copre il codice sorgente di Medieval Quest. NON copre i contenuti
-di terzi distribuiti con esso: i file del gioco originale (cartella
-"originale" del gioco installato), i dati e le immagini derivati dal gioco
-originale o dalla mod XL, che restano dei loro titolari; i caratteri (SIL
-Open Font License 1.1); Godot Engine. Vedi CREDITI_E_DIRITTI.md.
+La licenza copre il codice sorgente di Medieval Quest e, dal 18 dicembre
+2026, anche le immagini create per il progetto (ritratti, scene degli
+eventi, stemmi, icone di unita' ed edifici, pedine della mappa, cornici e
+grafica dell'interfaccia nella cartella "assets", generate in locale con
+Intel AI Playground e rifinite con gli script di "tools"). Per le immagini
+che rielaborano un'icona del gioco originale la licenza concede solo i
+diritti dell'autore di Medieval Quest, non quelli dei titolari
+dell'originale. NON copre i contenuti di terzi distribuiti con esso: i file
+del gioco originale (cartella "originale" del gioco installato) e i dati
+derivati dal gioco originale o dalla mod XL, che restano dei loro titolari;
+i caratteri (SIL Open Font License 1.1); l'audio da librerie libere (CC0,
+vedi CREDITI_E_DIRITTI.md); i dati della mappa di Natural Earth (pubblico
+dominio); Godot Engine. Vedi CREDITI_E_DIRITTI.md.

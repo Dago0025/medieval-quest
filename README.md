@@ -8,7 +8,7 @@ Il gioco è scritto da zero con [Godot Engine 4.7](https://godotengine.org) (GDS
 
 Presentazione, ritratti, luoghi leggendari, schermate e istruzioni di installazione sul sito ufficiale: **[medievalquest.site](https://medievalquest.site/)** (in inglese).
 
-> **Progetto amatoriale e open, senza supporto.** Il codice è sotto licenza MIT (vedi [LICENSE](LICENSE)). Non ci sono garanzie, assistenza, aggiornamenti programmati né tempi di risposta: issue e richieste possono restare senza risposta. Usalo così com'è.
+> **Progetto amatoriale e open, senza supporto.** Il codice e le immagini create per il progetto sono sotto licenza MIT (vedi [LICENSE](LICENSE)). Non ci sono garanzie, assistenza, aggiornamenti programmati né tempi di risposta: issue e richieste possono restare senza risposta. Usalo così com'è.
 
 ## Schermate
 
@@ -59,7 +59,7 @@ It is written from scratch with [Godot Engine 4.7](https://godotengine.org) (GDS
 
 Overview, portraits, legendary places, screenshots and installation steps on the official website: **[medievalquest.site](https://medievalquest.site/)**.
 
-> **Hobby project, open source, no support.** The code is MIT-licensed (see [LICENSE](LICENSE)). There are no warranties, no support, no update schedule and no response times: issues and requests may stay unanswered. Use it as is.
+> **Hobby project, open source, no support.** The code and the images made for the project are MIT-licensed (see [LICENSE](LICENSE)). There are no warranties, no support, no update schedule and no response times: issues and requests may stay unanswered. Use it as is.
 
 ### Screenshots
 

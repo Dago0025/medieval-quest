@@ -388,6 +388,33 @@ static func is_invulnerable(units: UnitProdLoader.UnitTable, stack: UnitStack) -
 # --- battaglia ---------------------------------------------------------------------------
 
 
+## Forze, moltiplicatore e probabilita' della battaglia nel risultato, con i ruoli (CombatRoles, ADR-234).
+static func _set_forces(state: GameState, r: BattleResult, attackers: Array[Army], defenders: Array[Army], kind: String, defender_mult: float) -> void:
+	var f := CombatRoles.forces(state, attackers, defenders, kind, defender_mult)
+	r.attacker_strength = float(f["attaccante"])
+	r.defender_base_strength = float(f["difensore_base"])
+	r.defender_multiplier = float(f["moltiplicatore"])
+	r.defender_strength = float(f["difensore"])
+	r.attacker_volley = float(f["tiro_attaccante"])
+	r.defender_volley = float(f["tiro_difensore"])
+	r.attacker_fear = float(f["paura_attaccante"])
+	r.defender_fear = float(f["paura_difensore"])
+	r.attacker_win_probability = win_probability(r.attacker_strength, r.defender_strength)
+
+
+## Frazione di perdite con il tiro subito prima della mischia: tiro + resto x frazione della battaglia (annientamento = 1).
+static func _with_volley(fraction: float, volley: float) -> float:
+	if volley <= 0.0 or fraction >= 1.0:
+		return fraction
+	return minf(1.0, volley + (1.0 - volley) * fraction)
+
+
+## Probabilita' che vinca l'attaccante con forze, ruoli e moltiplicatore del difensore (quella del sorteggio di `resolve`).
+static func attacker_chance(state: GameState, attackers: Array[Army], defenders: Array[Army], kind: String, defender_mult: float) -> float:
+	var f := CombatRoles.forces(state, attackers, defenders, kind, defender_mult)
+	return win_probability(float(f["attaccante"]), float(f["difensore"]))
+
+
 ## Risolve uno scontro tra due parti (ognuna di una sola fazione). `kind` e' una BattleResult.KIND_*.
 ## `defender_mult` e' il moltiplicatore della forza del difensore (vedi `defender_multiplier`).
 ## Modifica lo stato: perdite, valore dei vincitori, eserciti rimasti senza pile tolti da `state.armies`.
@@ -409,11 +436,7 @@ static func resolve(state: GameState, region_id: String, attackers: Array[Army],
 		r.defender_army_ids.append(a.id)
 	r.attacker_men_before = men_of(attackers)
 	r.defender_men_before = men_of(defenders)
-	r.attacker_strength = side_strength(state, attackers)
-	r.defender_base_strength = side_strength(state, defenders)
-	r.defender_multiplier = defender_mult
-	r.defender_strength = r.defender_base_strength * defender_mult
-	r.attacker_win_probability = win_probability(r.attacker_strength, r.defender_strength)
+	_set_forces(state, r, attackers, defenders, kind, defender_mult)
 	r.roll = state.rng.randf()
 	r.attacker_won = r.roll < r.attacker_win_probability
 	if c.forced_outcome > 0:
@@ -441,6 +464,9 @@ static func resolve(state: GameState, region_id: String, attackers: Array[Army],
 	else:
 		r.attacker_loss_fraction = loser_fraction
 		r.defender_loss_fraction = winner_fraction
+	# ADR-234: chi e' stato colpito dal tiro prima della mischia perde quegli uomini anche se vince
+	r.attacker_loss_fraction = _with_volley(r.attacker_loss_fraction, r.attacker_volley)
+	r.defender_loss_fraction = _with_volley(r.defender_loss_fraction, r.defender_volley)
 	r.attacker_losses = apply_losses(attackers, r.attacker_loss_fraction, state.units)
 	r.defender_losses = apply_losses(defenders, r.defender_loss_fraction, state.units)
 	# valore: un tiro per ogni pila sopravvissuta del vincitore, sempre (anche al massimo)
@@ -479,11 +505,7 @@ static func apply_tactical(state: GameState, region_id: String, attackers: Array
 		r.defender_army_ids.append(a.id)
 	r.attacker_men_before = men_of(attackers)
 	r.defender_men_before = men_of(defenders)
-	r.attacker_strength = side_strength(state, attackers)
-	r.defender_base_strength = side_strength(state, defenders)
-	r.defender_multiplier = defender_mult
-	r.defender_strength = r.defender_base_strength * defender_mult
-	r.attacker_win_probability = win_probability(r.attacker_strength, r.defender_strength)
+	_set_forces(state, r, attackers, defenders, kind, defender_mult)
 	r.attacker_won = battle.attacker_won()
 	r.roll = -1.0   # nessun sorteggio: ha deciso la tavola
 	for u in battle.units:

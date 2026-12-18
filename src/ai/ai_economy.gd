@@ -216,6 +216,13 @@ static func building_score(plan: AiPlan, p: ProvinceState, region: CampaignData.
 		numerator += r.need_port
 	if r.need_barracks > 0.0 and unit_families(plan).has(family.id) and recruit_options(plan, p, false).size() < 3:
 		numerator += r.need_barracks   # 12/12/2026: provincia che arruola poco o niente: prima le caserme
+	if r.need_barracks > 0.0 and role_families(plan).has(family.id) and not missing_roles(plan).is_empty():
+		# ADR-235: edifici che sbloccano un ruolo sotto quota (arcieri, scuderie, macchine) dove ancora non si arruola
+		var missing := missing_roles(plan)
+		for role in (role_families(plan)[family.id] as Dictionary):
+			if missing.has(role) and not _province_has_role(plan, p, str(role)):
+				numerator += r.need_barracks * float(r.composition.get("bisogno_ruolo", 0.6))
+				break
 	if r.need_agents > 0.0 and missing_agent_families(plan).has(family.id):
 		numerator += r.need_agents   # 13/12/2026: senza bordello o taverna l'IA non aveva mai spie ne' assassini
 	if numerator <= 0.0:
@@ -332,6 +339,7 @@ static func plan_recruitment(plan: AiPlan) -> int:
 			if not plan.record(GameCommands.queue_unit(state, plan.id, province.id, unit.id), "recluta %s %s" % [province.id, unit.id]):
 				break
 			spent += state.rules.traits.unit_cost(plan.id, unit)   # ADR-089
+			count_role(plan, unit)
 			var unit_upkeep := float(unit.support_cost) * multiplier * state.rules.traits.upkeep_factor(plan.id, unit)
 			support_room -= unit_upkeep
 			plan.upkeep += roundi(unit_upkeep)
@@ -644,6 +652,8 @@ static func pick_unit(plan: AiPlan, p: ProvinceState, budget: float, support_roo
 		var u: UnitType = row["u"]
 		var base := pow(float(row["w"]) / maxf(max_w, 0.0001), 1.0 - e) * pow(float(row["eff"]) / maxf(max_eff, 0.0001), e)
 		var score := base * (1.0 + (plan.rng.randf() * 2.0 - 1.0) * plan.rules.recruit_noise)
+		if not ships:
+			score *= role_factor(plan, u)   # ADR-235: quote di fanteria, tiro, cavalleria e macchine
 		if score > best_score:
 			best_score = score
 			best = u
@@ -656,11 +666,10 @@ static var _efficiency_cache := {}
 ## Forza per denaro di un'unita' per la fazione: forza della pila piena (formula di `Combat`, tratti compresi) / (costo +
 ## 4 anni di mantenimento). Memorizzata per tabella, fazione e unita'.
 static func unit_efficiency(state: GameState, faction_id: String, u: UnitType) -> float:
-	var key := "%d|%s|%s" % [state.units.get_instance_id(), faction_id, u.id]
+	var key := "%d|%s|%s|%s" % [state.units.get_instance_id(), faction_id, u.id, state.rules.combat.roles.on]
 	if _efficiency_cache.has(key):
 		return float(_efficiency_cache[key])
-	var stack := UnitStack.new(u.id, u.men, 0)
-	var strength := Combat.stack_strength(state, stack) * state.rules.traits.strength_factor(faction_id, u)
+	var strength := CombatRoles.recruit_value(state, faction_id, u)   # ADR-235: urto, tiro e paura contano come in battaglia
 	var cost := float(state.rules.traits.unit_cost(faction_id, u)) + 4.0 * float(u.support_cost) * state.rules.upkeep_multiplier
 	var eff := strength / maxf(1.0, cost)
 	if _efficiency_cache.size() > 20000:
@@ -695,3 +704,143 @@ static func recruit_options(plan: AiPlan, p: ProvinceState, ships: bool) -> Arra
 		_option_cache.clear()
 	_option_cache[key] = out
 	return out
+
+
+# --- composizione degli eserciti (ADR-235) ---------------------------------------------------------------------------
+
+
+## Pile di terra della fazione per ruolo (CombatRoles.ROLES): eserciti propri (crociate escluse) e reclute in coda nelle sue
+## province. Calcolate una volta per piano; `count_role` le aggiorna a ogni recluta messa in coda.
+static func role_counts(plan: AiPlan) -> Dictionary:
+	if not plan.role_counts.is_empty():
+		return plan.role_counts
+	var out := {}
+	for r in CombatRoles.ROLES:
+		out[r] = 0
+	var state := plan.state
+	for a in state.armies:
+		if a.faction != plan.id or a.is_fleet or a.is_crusade():
+			continue
+		for st in a.stacks:
+			var role := CombatRoles.role_of(state.units.get_unit(st.unit_id))
+			if out.has(role):
+				out[role] = int(out[role]) + 1
+	for p in plan.provinces:
+		for item in p.unit_queue:
+			var role := CombatRoles.role_of(state.units.get_unit(item.key))
+			if out.has(role):
+				out[role] = int(out[role]) + 1
+	plan.role_counts = out
+	return out
+
+
+static func count_role(plan: AiPlan, unit: UnitType) -> void:
+	var counts := role_counts(plan)
+	var role := CombatRoles.role_of(unit)
+	if counts.has(role):
+		counts[role] = int(counts[role]) + 1
+	plan.missing_roles_cache = null
+
+
+## Vero se la fazione ha bisogno di macchine d'assedio: una campagna in corso contro una provincia con castello, o un
+## assedio suo in corso.
+static func wants_engines(plan: AiPlan) -> bool:
+	var state := plan.state
+	for camp in plan.faction.ai_campaigns:
+		if Combat.castle_level(state, str(camp.get("bersaglio", ""))) > 0:
+			return true
+	for key in state.sieges:
+		var siege: SiegeState = state.sieges[key]
+		if siege.faction == plan.id:
+			return true
+	return false
+
+
+## Quanti eserciti in campagna (o assedi) contano per il tetto delle macchine.
+static func _engine_slots(plan: AiPlan) -> int:
+	var n := plan.faction.ai_campaigns.size()
+	for key in plan.state.sieges:
+		var siege: SiegeState = plan.state.sieges[key]
+		if siege.faction == plan.id:
+			n += 1
+	return maxi(1, n)
+
+
+## Moltiplicatore del punteggio di una truppa per la composizione: (quota del ruolo / quota attuale), tra fattore_min e
+## fattore_max, alla potenza `forza`. Ruolo con quota 0 = escluso. Macchine solo se servono (`wants_engines`) e non oltre
+## `macchine_per_campagna` pile per campagna o assedio. Con la composizione spenta vale 1.
+static func role_factor(plan: AiPlan, unit: UnitType) -> float:
+	var comp: Dictionary = plan.rules.composition
+	if not bool(comp.get("attiva", true)):
+		return 1.0
+	var role := CombatRoles.role_of(unit)
+	if role == "":
+		return 1.0
+	var counts := role_counts(plan)
+	if role == CombatRoles.ROLE_ENGINE:
+		if not wants_engines(plan) or int(counts[role]) >= int(comp.get("macchine_per_campagna", 2)) * _engine_slots(plan):
+			return 0.0
+	var quota := float(comp.get(role, 0.0))
+	if quota <= 0.0:
+		return 0.0
+	var total := 0
+	for r in counts:
+		total += int(counts[r])
+	var share := float(counts[role]) / float(maxi(1, total))
+	var f := clampf(quota / maxf(share, 0.01), float(comp.get("fattore_min", 0.25)), float(comp.get("fattore_max", 3.0)))
+	return pow(f, float(comp.get("forza", 1.0)))
+
+
+## Ruoli sotto quota (quota attuale < quota x 0,7), per gli edifici che li sbloccano. Macchine solo se servono.
+static func missing_roles(plan: AiPlan) -> Dictionary:
+	if plan.missing_roles_cache != null:
+		return plan.missing_roles_cache
+	var comp: Dictionary = plan.rules.composition
+	var out := {}
+	plan.missing_roles_cache = out
+	if not bool(comp.get("attiva", true)):
+		return out
+	var counts := role_counts(plan)
+	var total := 0
+	for r in counts:
+		total += int(counts[r])
+	for r in CombatRoles.ROLES:
+		var quota := float(comp.get(r, 0.0))
+		if quota <= 0.0 or (r == CombatRoles.ROLE_ENGINE and not wants_engines(plan)):
+			continue
+		if float(counts[r]) / float(maxi(1, total)) < quota * 0.7:
+			out[r] = true
+	return out
+
+
+static var _role_family_cache := {}
+
+
+## Famiglie di edifici -> ruoli delle truppe della fazione che le richiedono.
+static func role_families(plan: AiPlan) -> Dictionary:
+	var state := plan.state
+	var key := "%d|%d|%s" % [state.units.get_instance_id(), state.buildings.get_instance_id(), plan.id]
+	if _role_family_cache.has(key):
+		return _role_family_cache[key]
+	var out := {}
+	for u in state.units.land_for(plan.id):
+		var role := CombatRoles.role_of(u)
+		if role == "":
+			continue
+		for group in u.requires:
+			for token in group:
+				var lv := state.buildings.resolve(token)
+				if lv != null:
+					if not out.has(lv.family):
+						out[lv.family] = {}
+					(out[lv.family] as Dictionary)[role] = true
+	_role_family_cache[key] = out
+	return out
+
+
+## Vero se nella provincia si arruola gia' almeno una truppa del ruolo.
+static func _province_has_role(plan: AiPlan, p: ProvinceState, role: String) -> bool:
+	for u in recruit_options(plan, p, false):
+		if CombatRoles.role_of(u) == role:
+			return true
+	return false

@@ -48,7 +48,7 @@ func test_i_valori_predefiniti_sono_uguali_al_file(t: TestContext) -> void:
 	var rules := Rules.load_file()
 	t.assert_eq(rules.errors, PackedStringArray(), "tutti i file delle regole")
 	t.assert_eq(rules.papacy.to_dict(), PapacyRules.new().to_dict(), "Rules espone il Papato")
-	t.assert_eq(rules.to_dict(), Rules.new().to_dict(), "Rules.to_dict comprende il Papato")
+	t.assert_eq(rules.to_dict(), Rules.file_defaults_dict(), "Rules.to_dict comprende il Papato")
 	t.assert_eq(Rules.new().to_dict()["papacy"], PapacyRules.new().to_dict())
 
 
@@ -486,6 +486,7 @@ func test_la_scomunica_resta_finche_nessuno_muore(t: TestContext) -> void:
 
 func test_il_papato_distrutto_riemerge_con_un_esercito_che_cresce(t: TestContext) -> void:
 	var s := W.world()
+	s.rules.province.reemerge_armies = 0   # regola di prima (ADR-238 ha il suo test)
 	s.rules.papacy.reemerge_years_min = 3
 	s.rules.papacy.reemerge_years_max = 3
 	_destroy_papacy(s)
@@ -526,6 +527,7 @@ func test_il_papato_distrutto_riemerge_con_un_esercito_che_cresce(t: TestContext
 func test_nelle_sue_terre_in_mano_ad_altri_il_papato_insorge(t: TestContext) -> void:
 	# ADR-072: gli Stati Pontifici sono di un'altra fazione: l'armata compare li' come lealisti e la deve conquistare
 	var s := W.world()
+	s.rules.province.reemerge_armies = 0   # regola di prima (ADR-238 ha il suo test)
 	s.rules.papacy.reemerge_years_min = 2
 	s.rules.papacy.reemerge_years_max = 2
 	_destroy_papacy(s)
@@ -829,3 +831,26 @@ func test_il_formato_del_salvataggio(t: TestContext) -> void:
 		if (ad as Dictionary).has("crociata"):
 			crusaders += 1
 	t.assert_eq(crusaders, 1)
+
+
+## ADR-238: anche il Papato riemerge con almeno `armate_complete` armate piene.
+func test_il_papato_riemerge_con_armate_complete(t: TestContext) -> void:
+	var s := W.world()
+	s.rules.province.reemerge_armies = 2
+	s.rules.papacy.reemerge_years_min = 1
+	s.rules.papacy.reemerge_years_max = 1
+	_destroy_papacy(s)
+	for i in 3:
+		if s.faction(W.P).alive:
+			break
+		TurnProcessor.end_year(s)
+	var events := W.events_of(s, GameState.EV_PAPACY_REEMERGED)
+	t.assert_eq(events.size(), 1)
+	if events.size() != 1:
+		return
+	t.assert_eq(int(events[0]["pile"]), 2 * s.rules.max_stacks, "due armate piene")
+	var full := 0
+	for a in s.armies:
+		if a.faction == W.P and not a.is_fleet and a.stacks.size() == s.rules.max_stacks:
+			full += 1
+	t.assert_true(full >= 2, "armate piene del Papato: %d" % full)

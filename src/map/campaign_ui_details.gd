@@ -111,7 +111,7 @@ static func province_overview(state: GameState, player_id: String, region_id: St
 		var pct := roundi(100.0 * float(int(d["rendita"]) - before) / float(before))
 		d["rendita_nota"] = Lang.t("come l'anno scorso") if pct == 0 else Lang.t("%s%% sull'anno scorso") % CampaignUiText.signed(pct)
 		d["rendita_su"] = pct >= 0
-	d["porti"] = ports_reached(state, p)
+	d["porti"] = ports_reached(state, p, income)
 	d["rotte_commerciali"] = TradeRoutes.province_lines(state, p)   # 13/12/2026: rotte che attraversano la regione
 	# merci, giacimenti, fede, confinanti
 	d["merci"] = r.trade_goods
@@ -185,12 +185,13 @@ static func owner_line(state: GameState, p: ProvinceState) -> String:
 
 
 ## Porti stranieri raggiunti dal commercio della provincia (0 senza porto).
-static func ports_reached(state: GameState, p: ProvinceState) -> int:
-	var r := CampaignUiEconomy.report(state, p.owner)
-	for row in r.get("righe", []):
-		if str((row as Dictionary).get("provincia", "")) == p.id:
-			return ((row as Dictionary).get("porti", []) as Array).size()
-	return 0
+## 18/12/2026: solo la provincia chiesta, come la sua riga del resoconto (CampaignUiEconomy.report): prima si calcolava il
+## resoconto di tutte le province (~1,1 s con 67 province) a ogni apertura della scheda.
+static func ports_reached(state: GameState, p: ProvinceState, income: Dictionary = {}) -> int:
+	var inc := income if not income.is_empty() else Economy.province_income(state, p)
+	if bool(inc.get("conteso", false)):
+		return 0
+	return CampaignUiEconomy.port_lines(state, p, Economy.acumen_multiplier(state, p, Economy.acumen_table(state))).size()
 
 
 ## Nota della fede: la religione del padrone e se cresce (zelo), «Religione del padrone in crescita».

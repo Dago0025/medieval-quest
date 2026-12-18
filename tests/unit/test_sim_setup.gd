@@ -40,7 +40,7 @@ func test_i_dati_di_prova_si_leggono_senza_errori(t: TestContext) -> void:
 func test_regole_predefinite_uguali_al_file(t: TestContext) -> void:
 	var from_file := Rules.load_file()
 	t.assert_eq(from_file.errors, PackedStringArray(), "errori di lettura di economia.cfg")
-	t.assert_eq(from_file.to_dict(), Rules.new().to_dict(), "il file e i valori predefiniti devono coincidere")
+	t.assert_eq(from_file.to_dict(), Rules.file_defaults_dict(), "il file e i valori predefiniti devono coincidere")
 
 
 func test_regole_valori_della_specifica(t: TestContext) -> void:

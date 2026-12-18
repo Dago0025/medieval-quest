@@ -430,6 +430,7 @@ func _extinguish_alpha(s: GameState) -> void:
 func test_una_fazione_estinta_riemerge_in_una_provincia_ribelle(t: TestContext) -> void:
 	var s := _world()
 	s.rules.province.reemerge_chance = 1.0
+	s.rules.province.reemerge_armies = 0   # regola di prima (ADR-238 ha il suo test)
 	_extinguish_alpha(s)
 	var alpha := s.faction("FN_ALPHA")
 	t.assert_false(alpha.alive, "estinta")
@@ -484,6 +485,7 @@ func test_una_fazione_estinta_riemerge_in_una_provincia_ribelle(t: TestContext) 
 func test_la_riemersione_arruola_i_ribelli_presenti(t: TestContext) -> void:
 	var s := _world()
 	s.rules.province.reemerge_chance = 1.0
+	s.rules.province.reemerge_armies = 0   # regola di prima (ADR-238 ha il suo test)
 	_extinguish_alpha(s)
 	var spearmen := s.units.get_unit("Spearmen")
 	var local := s.create_army(GameState.REBEL, "ID_ALTA", false)
@@ -562,3 +564,40 @@ func test_riemersione_e_estinzione_sono_coerenti_su_piu_anni(t: TestContext) -> 
 			if a.faction != GameState.REBEL:
 				var army_faction := s.faction(a.faction)
 				t.assert_true(army_faction != null and army_faction.alive, "esercito %d di una fazione non viva" % a.id)
+
+
+## ADR-238: la fazione che riemerge ha almeno `armate_complete` armate piene, con truppe della sua cultura di ruoli diversi,
+## e un tesoro che ne copre il mantenimento per `anni_mantenimento` anni; i ribelli presenti passano a lei e si completano.
+func test_la_riemersione_porta_armate_complete(t: TestContext) -> void:
+	var s := _world()
+	s.rules.province.reemerge_chance = 1.0
+	s.rules.province.reemerge_armies = 2
+	s.rules.province.reemerge_upkeep_years = 5
+	_extinguish_alpha(s)
+	var spearmen := s.units.get_unit("Spearmen")
+	var local := s.create_army(GameState.REBEL, "ID_ALTA", false)
+	local.stacks.append(UnitStack.new(spearmen.id, 70, 0))
+	TurnProcessor.end_year(s)
+	var events := _events_of(s, GameState.EV_FACTION_REEMERGED)
+	t.assert_eq(events.size(), 1)
+	if events.size() != 1:
+		return
+	var ids: Array = events[0]["eserciti"]
+	t.assert_eq(ids.size(), 2, "due armate")
+	t.assert_true(ids.has(local.id), "i ribelli della provincia sono la prima")
+	var created := 0
+	var upkeep := 0.0
+	for id in ids:
+		var a := s.army(int(id))
+		t.assert_true(a != null and a.faction == "FN_ALPHA", "armata della fazione")
+		if a == null:
+			continue
+		t.assert_eq(a.stacks.size(), s.rules.max_stacks, "armata piena")
+		for st in a.stacks:
+			upkeep += float(s.units.get_unit(st.unit_id).support_cost) * s.rules.upkeep_multiplier
+	for st in s.army(int(ids[1])).stacks:
+		created += st.men
+	t.assert_true(int(events[0]["uomini"]) > created, "uomini creati contati nell'evento: %s" % str(events[0]["uomini"]))
+	t.assert_true(s.faction("FN_ALPHA").treasury >= roundi(upkeep * 5.0) - 1, "tesoro per 5 anni di mantenimento")
+	var mix := ProvinceProcessor.reemergence_units(s, "FN_ALPHA", s.campaign.region("ID_ALTA"))
+	t.assert_false(mix.is_empty(), "truppe della cultura")

@@ -42,7 +42,7 @@ var trade_families := PackedStringArray(["MERCHANT"])
 ## PROVVISORIA (catalogo r.39): indice = livello dell'edificio commerciale - 1.
 var trade_multipliers := PackedFloat64Array([1.0, 1.2, 1.4, 1.6])
 ## PROVVISORIA (catalogo r.38 e r.41): fattore sulla somma dei valori delle merci.
-var trade_factor := 1.0
+var trade_factor := 1.0   ## ADR-240: il gioco lo legge da economia.cfg [commercio] fattore (0,5); i mondi di prova restano a 1
 var port_family := "PORT"
 ## Commercio marittimo (manuale p22, catalogo r.38; richiesta di Federico del 2026-11-13): rotte verso i porti stranieri
 ## raggiunti da catene di flotte proprie. PROVVISORIE le quote (la wiki dice «per ogni provincia straniera con porto»).
@@ -502,3 +502,14 @@ static func _texts(cfg: ConfigFile, section: String, key: String, fallback: Pack
 ## Quota di reddito in piu' delle fazioni del computer alla difficolta' `difficulty_name` (0 se sconosciuta o vuota).
 func difficulty_income_bonus(difficulty_name: String) -> float:
 	return float(difficulty_income.get(difficulty_name, 0.0))
+
+
+## Valori dei file delle regole che differiscono di proposito dai predefiniti del codice, che restano quelli dei mondi di prova
+## (ADR-240: commercio dimezzato nel gioco, numeri dei test invariati). I test «predefiniti = file» confrontano con questi.
+const FILE_OVERRIDES := {"trade_factor": 0.5}
+
+
+static func file_defaults_dict() -> Dictionary:
+	var d := Rules.new().to_dict()
+	d.merge(FILE_OVERRIDES, true)
+	return d

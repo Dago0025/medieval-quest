@@ -118,6 +118,7 @@ var events := {}               ## id -> SiteEvent
 ## Frequenza degli eventi (sezione [generale], richiesta di Federico del 27/11/2026: «un po' troppo frequenti»).
 var interval_scale := 1.0      ## moltiplica gli intervalli `ogni` degli eventi ricorrenti
 var chance_scale := 1.0        ## moltiplica la `probabilita` degli eventi condizionati sotto il 100%
+var fleet_chance_scale := 1.0  ## ADR-239: in piu' per gli eventi condizionati delle flotte (gorghi, mostri marini, tempeste dei luoghi)
 var max_per_faction := 0       ## eventi ricorrenti e condizionati al massimo per fazione e anno (0 = senza limite)
 var errors := PackedStringArray()
 var _by_id := {}
@@ -155,6 +156,7 @@ func _read_all(cfg: ConfigFile, positions: ConfigFile) -> void:
 		if section == GENERAL_SECTION:
 			interval_scale = maxf(0.1, float(cfg.get_value(section, "scala_intervalli", 1.0)))
 			chance_scale = maxf(0.0, float(cfg.get_value(section, "scala_probabilita", 1.0)))
+			fleet_chance_scale = maxf(0.0, float(cfg.get_value(section, "scala_probabilita_flotte", 1.0)))
 			max_per_faction = maxi(0, int(cfg.get_value(section, "max_eventi_fazione_anno", 0)))
 			continue
 		if section.begins_with("evento."):
@@ -319,7 +321,8 @@ func interval_of(e: SiteEvent) -> Vector2i:
 func chance_of(e: SiteEvent) -> int:
 	if e.chance >= 100:
 		return e.chance
-	return clampi(roundi(float(e.chance) * chance_scale), 0, 100)
+	var scale := chance_scale * (fleet_chance_scale if e.who == "flotta" else 1.0)
+	return clampi(roundi(float(e.chance) * scale), 0, 100)
 
 
 func site(site_id: String) -> Site:

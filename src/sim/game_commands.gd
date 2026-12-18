@@ -359,6 +359,7 @@ static func order_move(state: GameState, faction_id: String, army_id: int, path:
 		previous = next
 	army.path = clean
 	army.sea_route = chain
+	army.hunt = {}
 	army.pending_conflict = ""
 	army.assault_ordered = false
 	army.merge_target = 0
@@ -371,6 +372,64 @@ static func order_move(state: GameState, faction_id: String, army_id: int, path:
 	# un esercito che parte non si riaddestra: gli ordini di riaddestramento sono rimborsati
 	_with_retrain_refund(result, RetrainProcessor.cancel_army_orders(state, army.id))
 	return success(result)
+
+
+## Caccia ai predoni (ADR-236, richiesta di Federico del 18/12/2026): l'esercito di terra `army_id` entra nella provincia
+## confinante dove sta la banda di predoni `band_id` e combatte solo lei: nessuna guerra al padrone della provincia (che non
+## deve essere in guerra con la fazione: allora si attacca normalmente), nessun assedio ne' conquista; a fine anno l'esercito
+## torna da solo nella regione da cui e' partito (`TurnProcessor._return_hunters`). Vale per giocatore e IA.
+static func order_band_hunt(state: GameState, faction_id: String, army_id: int, band_id: int) -> Dictionary:
+	var army := state.army(army_id)
+	var band := state.army(band_id)
+	var problem := hunt_problem(state, faction_id, army, band)
+	if problem != "":
+		return failure(problem)
+	army.path = PackedStringArray([band.region])
+	army.sea_route = PackedStringArray()
+	army.pending_conflict = ""
+	army.assault_ordered = false
+	army.merge_target = 0
+	army.garrison_on_arrival = false
+	army.attack_target = 0
+	army.hunt = {"banda": band.id, "casa": army.region}
+	var result := {"passi": 1, "attacco": true, "caccia": true, "bersaglio": band.region}
+	_with_retrain_refund(result, RetrainProcessor.cancel_army_orders(state, army.id))
+	return success(result)
+
+
+## Perche' l'esercito non puo' andare a caccia della banda ("" se puo').
+static func hunt_problem(state: GameState, faction_id: String, army: Army, band: Army) -> String:
+	var key := SimUtil.norm(faction_id)
+	if army == null:
+		return Lang.t("Esercito sconosciuto")
+	if army.faction != key:
+		return Lang.t("L'armata non appartiene a %s") % SimUtil.faction_label(faction_id)
+	if army.is_fleet or army.stacks.is_empty() or army.is_crusade():
+		return Lang.t("Solo un esercito di terra può dare la caccia ai predoni")
+	if band == null or band.stacks.is_empty() or not RouteBands.is_raider(state, band):
+		return Lang.t("Qui non c'è una banda di predoni")
+	if army.in_castle and state.is_besieged(army.region):
+		return Lang.t("L'armata è assediata nel castello di %s e non può muoversi") % WarProcessor.region_label(state, army.region)
+	var region := state.campaign.region(army.region)
+	if region == null or not region.neighbours.has(band.region):
+		return Lang.t("I predoni di %s sono troppo lontani: serve una provincia confinante") % WarProcessor.region_label(state, band.region)
+	var p := state.province(band.region)
+	var owner := p.owner if p != null else ""
+	if owner != "" and owner != GameState.REBEL and owner != key and state.at_war(key, owner):
+		return Lang.t("Siete in guerra con %s: attaccate normalmente") % SimUtil.faction_label(owner)
+	return ""
+
+
+## Banda di predoni nella regione su cui e' stato lasciato l'esercito, se la caccia e' possibile (null altrimenti): per
+## l'interfaccia, che sceglie la caccia invece dell'attacco quando la provincia e' di una fazione non in guerra.
+static func huntable_band(state: GameState, faction_id: String, army_id: int, region_id: String) -> Army:
+	var army := state.army(army_id)
+	for band in RouteBands.raiders_in(state, SimUtil.norm(region_id)):
+		if hunt_problem(state, faction_id, army, band) == "":
+			var p := state.province(band.region)
+			if p != null and p.owner != "" and p.owner != GameState.REBEL and p.owner != army.faction:
+				return band
+	return null
 
 
 ## Vero se l'esercito e' l'armata del capo di una fazione con `armata_del_re_ovunque` (Darkos degli Auror, richiesta di

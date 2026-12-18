@@ -89,6 +89,7 @@ static func rest_of_year(state: GameState, ctx: Dictionary) -> Dictionary:
 	var errors: Array[String] = ctx["errori"]
 	var warnings: Array[String] = ctx["avvisi"]
 	WarProcessor.conquests(state)
+	_return_hunters(state)   # ADR-236: chi era a caccia di predoni torna a casa
 	WarProcessor.destroyed_factions(state)
 	PrisonerProcessor.process_year(state)   # ADR-073: prigionieri dell'anno (decisioni dell'IA)
 	DynastyProcessor.process_year(state)
@@ -223,6 +224,8 @@ static func _move_step(state: GameState, a: Army, broken: Dictionary, errors: Ar
 	var enemies: Array[String] = []
 	if a.is_crusade():
 		enemies = PapacyProcessor.crusade_enemies(state, a, target)
+	elif not a.hunt.is_empty():
+		enemies = _hunt_enemies(state, a, target)   # ADR-236: caccia ai predoni, solo i ribelli
 	else:
 		enemies = WarProcessor.hostile_factions(state, a.faction, a.is_fleet, target)
 		_drop_newcomers(state, a, enemies, target)
@@ -250,6 +253,37 @@ static func _move_step(state: GameState, a: Army, broken: Dictionary, errors: Ar
 	_arrived_now[a.id] = true
 	state.add_event(GameState.EV_MOVED, moved)
 	return enemies.is_empty()
+
+
+## Nemici di un esercito a caccia di predoni che entra in `target`: i ribelli se la banda e' ancora li', nessuno altrimenti
+## (il padrone della provincia non e' attaccato).
+static func _hunt_enemies(state: GameState, a: Army, target: String) -> Array[String]:
+	var out: Array[String] = []
+	var band := state.army(int(a.hunt.get("banda", 0)))
+	if band != null and not band.stacks.is_empty() and band.region == target:
+		out.append(GameState.REBEL)
+	return out
+
+
+## Fine della caccia ai predoni (ADR-236), dopo battaglie e assedi: ogni esercito a caccia torna nella regione da cui era
+## partito se e' ancora della sua fazione (altrimenti resta dov'e'), senza combattere; l'ordine si chiude.
+static func _return_hunters(state: GameState) -> void:
+	for a in state.armies:
+		if a.hunt.is_empty():
+			continue
+		var home := str(a.hunt.get("casa", ""))
+		a.hunt = {}
+		a.path = PackedStringArray()
+		if a.stacks.is_empty() or home == "" or home == a.region:
+			continue
+		var p := state.province(home)
+		if p == null or p.owner != a.faction:
+			continue
+		state.add_event(GameState.EV_MOVED, {"esercito": a.id, "fazione": a.faction, "da": a.region, "a": home, "rientro_caccia": true})
+		a.from_region = a.region
+		a.region = home
+		a.in_castle = false
+		a.assault_ordered = false
 
 
 ## Eserciti arrivati nel movimento di quest'anno (id -> true), azzerati all'inizio di `_move_armies`.

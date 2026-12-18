@@ -62,6 +62,8 @@ var reemerge_threshold := 120        ## una fazione estinta puo' riemergere sott
 var reemerge_chance := 0.1           ## PROVVISORIA: probabilita' annua per fazione estinta (0,02 fino al 15/11)
 var reemerge_stacks := 3             ## PROVVISORIA: pile dell'esercito nuovo se non ci sono ribelli da arruolare
 var reemerge_treasury := 1000        ## PROVVISORIA: tesoro minimo della fazione riemersa
+var reemerge_armies := 2             ## ADR-238: armate complete (max_pile) della fazione riemersa; 0 = solo `pile`
+var reemerge_upkeep_years := 5       ## ADR-238: il tesoro copre almeno questi anni di mantenimento delle armate riemerse
 ## ADR-114, insurrezioni lealiste (PROVVISORIE): una fazione estinta (non del giocatore) ritenta di tornare dopo un numero di
 ## anni a caso tra `uprising_years_min` e `uprising_years_max` (come il Papato, ADR-072), con un'armata di
 ## `uprising_stacks` pile + `uprising_growth` per ogni insurrezione gia' tentata. 0 anni massimi = spente.
@@ -149,6 +151,8 @@ static func load_file(path: String = DEFAULT_PATH) -> ProvinceRules:
 	r.reemerge_chance = _float(cfg, "riemersione", "p_riemersione", r.reemerge_chance)
 	r.reemerge_stacks = _int(cfg, "riemersione", "pile", r.reemerge_stacks)
 	r.reemerge_treasury = _int(cfg, "riemersione", "tesoro", r.reemerge_treasury)
+	r.reemerge_armies = _int(cfg, "riemersione", "armate_complete", r.reemerge_armies)
+	r.reemerge_upkeep_years = _int(cfg, "riemersione", "anni_mantenimento", r.reemerge_upkeep_years)
 	r.uprising_years_min = _int(cfg, "insurrezioni", "anni_min", r.uprising_years_min)
 	r.uprising_years_max = _int(cfg, "insurrezioni", "anni_max", r.uprising_years_max)
 	r.uprising_stacks = _int(cfg, "insurrezioni", "pile", r.uprising_stacks)
@@ -272,6 +276,8 @@ func to_dict() -> Dictionary:
 		"reemerge_chance": reemerge_chance,
 		"reemerge_stacks": reemerge_stacks,
 		"reemerge_treasury": reemerge_treasury,
+		"reemerge_armies": reemerge_armies,
+		"reemerge_upkeep_years": reemerge_upkeep_years,
 		"uprising_years_min": uprising_years_min,
 		"uprising_years_max": uprising_years_max,
 		"uprising_stacks": uprising_stacks,

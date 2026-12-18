@@ -11,7 +11,7 @@ func test_regole_dei_personaggi_predefinite_uguali_al_file(t: TestContext) -> vo
 	var rules := Rules.load_file()
 	t.assert_eq(rules.errors, PackedStringArray())
 	t.assert_eq(rules.dynasty.to_dict(), DynastyRules.new().to_dict())
-	t.assert_eq(rules.to_dict(), Rules.new().to_dict(), "Rules.to_dict comprende personaggi e vizi")
+	t.assert_eq(rules.to_dict(), Rules.file_defaults_dict(), "Rules.to_dict comprende personaggi e vizi")
 
 
 func test_regole_dei_vizi_predefinite_uguali_al_file(t: TestContext) -> void:

@@ -49,7 +49,7 @@ func test_i_valori_predefiniti_sono_uguali_al_file(t: TestContext) -> void:
 	var rules := Rules.load_file()
 	t.assert_eq(rules.errors, PackedStringArray(), "tutti i file delle regole senza errori")
 	t.assert_eq(rules.victory.to_dict(), VictoryRules.new().to_dict(), "Rules legge vittoria.cfg")
-	t.assert_eq(rules.to_dict(), Rules.new().to_dict(), "Rules.to_dict comprende la vittoria")
+	t.assert_eq(rules.to_dict(), Rules.file_defaults_dict(), "Rules.to_dict comprende la vittoria")
 	t.assert_true(Rules.new().to_dict().has("victory"))
 
 

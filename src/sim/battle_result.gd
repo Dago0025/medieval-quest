@@ -21,6 +21,11 @@ var defender_strength := 0.0
 ## Forza del difensore senza bonus.
 var defender_base_strength := 0.0
 var defender_multiplier := 1.0
+## Ruoli (ADR-234): quota di uomini uccisa dal tiro nemico prima della mischia e forza tolta dalla paura delle macchine.
+var attacker_volley := 0.0
+var defender_volley := 0.0
+var attacker_fear := 0.0
+var defender_fear := 0.0
 var attacker_win_probability := 0.0
 ## Numero casuale estratto: l'attaccante vince se e' sotto la probabilita' (salvo esito forzato nei test).
 var roll := 0.0
@@ -74,6 +79,10 @@ func to_dict() -> Dictionary:
 		"forza_difensore": defender_strength,
 		"forza_difensore_base": defender_base_strength,
 		"moltiplicatore_difensore": defender_multiplier,
+		"tiro_subito_attaccante": attacker_volley,
+		"tiro_subito_difensore": defender_volley,
+		"paura_attaccante": attacker_fear,
+		"paura_difensore": defender_fear,
 		"prob_attaccante": attacker_win_probability,
 		"tiro": roll,
 		"vittoria_attaccante": attacker_won,

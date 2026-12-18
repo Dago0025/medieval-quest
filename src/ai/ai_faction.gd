@@ -28,6 +28,7 @@ static func plan(ctx: AiContext, faction_id: String) -> String:
 	AiDiplomacy.plan(data)
 	AiOverseas.plan(data)   # 10/12/2026: ponte di navi e corpo di spedizione prima che la guerra impegni flotte ed eserciti
 	AiWar.plan(data)
+	AiBands.plan(data)   # ADR-236: caccia ai predoni dei patti con i carovanieri
 	AiNavy.plan(data)
 	AiTrade.plan(data)
 	AiWar.concentrate(data)

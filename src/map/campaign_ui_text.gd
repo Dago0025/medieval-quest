@@ -1011,7 +1011,8 @@ static func world_news_kinds() -> PackedStringArray:
 		event_kind("EV_WAR_DECLARED"), event_kind("EV_ALLIANCE_FORMED"), event_kind("EV_ALLIANCE_BROKEN"), event_kind("EV_TRUCE"),
 		event_kind("EV_TRUCE_BROKEN"), event_kind("EV_MARRIAGE"), event_kind("EV_CRUSADE_LAUNCHED"), event_kind("EV_CRUSADE_TARGET"),
 		event_kind("EV_CRUSADE_SUCCEEDED"), event_kind("EV_CRUSADE_FAILED"), event_kind("EV_EXCOMMUNICATION"),
-		event_kind("EV_EXCOMMUNICATION_LIFTED"), event_kind("EV_SUCCESSION")])
+		event_kind("EV_EXCOMMUNICATION_LIFTED"), event_kind("EV_SUCCESSION"),
+		event_kind("EV_CIVIL_WAR"), event_kind("EV_LOYALISTS_RETURN")])   # 18/12/2026 (Federico): guerre civili degli altri
 
 
 ## Tipi di evento riportati a ogni giocatore anche se non nominano la sua fazione.

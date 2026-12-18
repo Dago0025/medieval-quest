@@ -472,8 +472,13 @@ static func window_backdrop(panel: Control, tex: Texture2D) -> void:
 	if plain.backdrop != null and plain.has_meta("pieno"):
 		plain = plain.get_meta("pieno") as GalleriaBox
 	if tex == null:
+		panel.remove_meta("fondo")
 		panel.add_theme_stylebox_override("panel", plain)
 		return
+	# 18/12/2026: stesso fondo di prima = niente da rifare (ogni rinfresco della finestra della provincia ricreava lo stile)
+	if panel.has_meta("fondo") and int(panel.get_meta("fondo")) == tex.get_instance_id() and current != plain:
+		return
+	panel.set_meta("fondo", tex.get_instance_id())
 	var box := plain.with_backdrop(blurred(tex))
 	box.set_meta("pieno", plain)
 	panel.add_theme_stylebox_override("panel", box)

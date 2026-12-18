@@ -87,3 +87,17 @@ func test_le_unita_arruolate_non_compaiono_nel_resoconto(t: TestContext) -> void
 	var secs := CampaignUiText.year_report_sections(s, "FN_ALPHA", {})
 	t.assert_eq((secs[0]["righe"] as PackedStringArray).size(), 1, "la costruzione resta")
 
+
+
+## 18/12/2026 (Federico: «nel resoconto vedo quando in altre fazioni scoppiano guerre civili?»): ora si'.
+func test_la_guerra_civile_di_un_altra_fazione_arriva_nelle_notizie(t: TestContext) -> void:
+	var s := _world()
+	s.add_event(GameState.EV_CIVIL_WAR, {"fazione": "FN_BETA", "generali": [1, 2], "testo": "Guerra civile dei BETA."})
+	var secs := CampaignUiText.year_report_sections(s, "FN_ALPHA", {})
+	var news := _section(secs, CampaignUiText.NEWS_TITLE)
+	t.assert_eq(news.size(), 1, "la guerra civile dei BETA tra le notizie: %s" % str(secs))
+	t.assert_true(news.size() == 1 and news[0].contains("Guerra civile"), "testo della guerra civile: %s" % str(news))
+	var mine := _world()
+	mine.add_event(GameState.EV_CIVIL_WAR, {"fazione": "FN_ALPHA", "generali": [1], "testo": "Guerra civile degli ALPHA."})
+	var own := CampaignUiText.year_report_sections(mine, "FN_ALPHA", {})
+	t.assert_true(_section(own, CampaignUiText.NEWS_TITLE).is_empty(), "quella del giocatore resta nella sua sezione")

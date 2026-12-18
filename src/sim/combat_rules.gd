@@ -114,6 +114,8 @@ var ocean_range := 2
 
 ## Solo per i test: 0 casuale, 1 vince l'attaccante, -1 vince il difensore.
 var forced_outcome := 0
+## Ruoli in combattimento (ADR-234): urto della cavalleria, tiro, paura delle macchine. Spenti nei mondi di prova.
+var roles := CombatRoles.Config.new()
 
 ## Errori di lettura del file (chiave con tipo sbagliato e simili).
 var errors := PackedStringArray()
@@ -196,6 +198,7 @@ static func load_file(path: String = DEFAULT_PATH, auror_path: String = AUROR_PA
 	rules.ransom_leader = _int(cfg, "prigionieri", "riscatto_re", rules.ransom_leader)
 	rules.ai_execute_dread = _int(cfg, "prigionieri", "terrore_esecuzione_ia", rules.ai_execute_dread)
 	rules.forced_outcome = _int(cfg, "prova", "esito_forzato", rules.forced_outcome)
+	rules.roles = CombatRoles.Config.parse(cfg)
 	rules._read_command(auror_path)
 	rules._check_consistency()
 	return rules

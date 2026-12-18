@@ -358,3 +358,14 @@ func test_ogni_luogo_ha_il_suo_medaglione(t: TestContext) -> void:
 	for s in LegendarySites.load_file().sites:
 		t.assert_false(seen.has(s.symbol), "%s: simbolo %s gia' usato da %s" % [s.id, s.symbol, seen.get(s.symbol, "")])
 		seen[s.symbol] = s.id
+
+
+## ADR-239 (18/12/2026, «troppe tempeste»): gli eventi condizionati delle flotte hanno una scala di probabilita' in piu'.
+func test_eventi_delle_flotte_piu_rari(t: TestContext) -> void:
+	var cat := LegendarySites.load_file()
+	t.assert_true(cat.fleet_chance_scale < 1.0, "scala_probabilita_flotte sotto 1: %s" % cat.fleet_chance_scale)
+	var e: LegendarySites.SiteEvent = cat.events.get("scilla_gorgo")
+	t.assert_true(e != null and e.who == "flotta", "il gorgo di Scilla e' un evento delle flotte")
+	if e != null:
+		t.assert_eq(cat.chance_of(e), clampi(roundi(float(e.chance) * cat.chance_scale * cat.fleet_chance_scale), 0, 100))
+		t.assert_true(cat.chance_of(e) < roundi(float(e.chance) * cat.chance_scale), "piu' raro degli altri eventi")

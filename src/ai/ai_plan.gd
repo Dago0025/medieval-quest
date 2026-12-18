@@ -49,6 +49,8 @@ var agents_used := {}
 ## Agenti della fazione (`AiAgents.own_agents`, calcolati alla prima richiesta).
 var own_agents: Array[AgentState] = []
 var own_agents_ready := false
+var role_counts: Dictionary = {}   ## ADR-235: pile di terra per ruolo (AiEconomy.role_counts), calcolate alla prima richiesta
+var missing_roles_cache: Variant = null   ## ADR-235: AiEconomy.missing_roles, calcolati una volta per piano
 var loyalty_crisis := -1       ## AiLoyalty.crisis: -1 non calcolata, 0 no, 1 si' (14/12/2026)
 
 

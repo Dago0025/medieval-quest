@@ -167,7 +167,8 @@ SetFactionCol:: FN_DANISH 255 255 255 255 0 0
 	var big := AssetLibrary.faction_shield("FN_DANISH")
 	t.assert_eq(big.get_size(), Vector2(34, 40) * float(AssetLibrary.SHIELD_DETAIL), "stemma grande in alta definizione")
 	t.assert_true(big.get_image().has_mipmaps(), "riduzioni intermedie")
-	t.assert_eq(AssetLibrary.faction_shield("FN_DANISH", false).get_size(), Vector2(17, 20), "quello piccolo resta alla sua misura")
+	# 18/12/2026: anche chi chiede lo scudo piccolo riceve quello dettagliato (a 17x20 usciva sgranato nel resoconto e nell'editor)
+	t.assert_eq(AssetLibrary.faction_shield("FN_DANISH", false), big, "lo stemma dipinto piccolo e' lo stesso dettagliato")
 
 
 func test_esportazione_assente(t: TestContext) -> void:

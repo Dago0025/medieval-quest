@@ -381,7 +381,7 @@ func test_regole_degli_scontri_predefinite_uguali_al_file(t: TestContext) -> voi
 	var rules := Rules.load_file()
 	t.assert_eq(rules.errors, PackedStringArray())
 	t.assert_eq(rules.combat.to_dict(), CombatRules.new().to_dict(), "Rules espone le regole degli scontri")
-	t.assert_eq(rules.to_dict(), Rules.new().to_dict(), "Rules.to_dict comprende gli scontri")
+	t.assert_eq(rules.to_dict(), Rules.file_defaults_dict(), "Rules.to_dict comprende gli scontri")
 
 
 func test_regole_degli_scontri_valori_iniziali(t: TestContext) -> void:

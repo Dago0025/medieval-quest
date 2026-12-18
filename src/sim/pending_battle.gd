@@ -44,7 +44,7 @@ func men_total() -> int:
 
 ## Probabilita' di vittoria dell'attaccante con la risoluzione automatica (stessa formula di `Combat.resolve`).
 func attacker_win_probability(state: GameState) -> float:
-	return Combat.win_probability(Combat.side_strength(state, attackers), Combat.side_strength(state, defenders) * defender_mult)
+	return Combat.attacker_chance(state, attackers, defenders, kind, defender_mult)
 
 
 ## Probabilita' di vittoria in automatico per la fazione indicata.
