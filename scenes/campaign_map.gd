@@ -9872,8 +9872,8 @@ func _recenter(panel: Control) -> void:
 			await get_tree().process_frame
 
 
-## «Demolisci» solo sulla scheda del livello piu' alto di un edificio costruito nella provincia propria scelta; spento con il
-## motivo se non si puo' (in coda di costruzione, serve a un altro edificio).
+## «Demolisci» solo sulla scheda del livello piu' alto di un edificio costruito nella provincia propria scelta. Dall'ADR-242
+## non e' mai spento per gli altri edifici: quelli che ne dipendono scendono a cascata, elencati nella conferma.
 func _refresh_demolish_button(data: Dictionary) -> void:
 	_unit_info_demolish.visible = false
 	if data.is_empty() or _selected == null or _state == null:
@@ -9885,7 +9885,9 @@ func _refresh_demolish_button(data: Dictionary) -> void:
 	var check := GameCommands.can_demolish_building(_state, _player_id, province.id, family)
 	_unit_info_demolish.visible = true
 	_unit_info_demolish.disabled = not bool(check["ok"])
-	if bool(check["ok"]):
+	if bool(check["ok"]) and CampaignUiText.demolish_cascade_text(_state, check) != "":
+		_unit_info_demolish.tooltip_text = Lang.t("Demolisci l'edificio e quanto ne dipende: tornano %d denari. Chiede conferma.") % int(check["rimborso"])
+	elif bool(check["ok"]):
 		_unit_info_demolish.tooltip_text = Lang.t("Demolisci l'edificio: tornano %d denari (la metà del costo). Chiede conferma.") % int(check["rimborso"])
 	else:
 		_unit_info_demolish.tooltip_text = CampaignUiText.order_error_text(_state, str(check["errore"]))
@@ -9901,8 +9903,12 @@ func _ask_demolish() -> void:
 		_toast_show(CampaignUiText.order_error_text(_state, str(check["errore"])))
 		return
 	var name_text := CampaignUiText.building_name(_state, family, int(check["livello"]))
-	_confirm_ask(Lang.t("Demolire %s?") % name_text,
-		Lang.t("L'edificio scende di un livello e tornano nel tesoro %d denari. Non si annulla.") % int(check["rimborso"]),
+	var body := Lang.t("L'edificio scende di un livello e tornano nel tesoro %d denari. Non si annulla.") % int(check["rimborso"])
+	var cascade := CampaignUiText.demolish_cascade_text(_state, check)   # ADR-242: demolizione a cascata
+	if cascade != "":
+		body = Lang.t("L'edificio scende di un livello.") + "\n" + cascade + "\n" \
+			+ Lang.t("Tornano nel tesoro %d denari in tutto. Non si annulla.") % int(check["rimborso"])
+	_confirm_ask(Lang.t("Demolire %s?") % name_text, body,
 		Lang.t("Demolisci"), Lang.t("Annulla"), func() -> void:
 			var r := GameCommands.demolish_building(_state, _player_id, province_id, family)
 			_unit_info_panel.visible = false

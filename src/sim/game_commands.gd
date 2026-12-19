@@ -119,8 +119,14 @@ static func queue_building(state: GameState, faction_id: String, province_id: St
 ## Demolizione (richiesta di Federico del 15/11; manuale p37 «Distruggere strutture»: pulsante Distruggi nella scheda
 ## dell'edificio, «ti verra' restituita una parte del prezzo di costruzione»). Toglie il livello piu' alto della famiglia e
 ## restituisce `Rules.demolish_refund` del suo costo (PROVVISORIA, 0,5: la campagna vichinga parla della meta' del valore).
-## Non si demolisce: un edificio in coda di costruzione (va prima annullato), un livello che serve a un altro edificio della
-## provincia, costruito o in coda. Se si': "livello" (quello tolto), "token", "rimborso".
+## ADR-242 (Federico 19/12: «per demolire vorrei ci fosse piu' liberta', in certi casi non si riesce a demolire nulla per
+## incastri e dipendenze»): la demolizione non e' mai bloccata da altri edifici. Va a cascata: gli edifici che avevano i
+## requisiti e senza questo livello non li avrebbero piu' scendono di livello (anche a 0) finche' tornano in regola, con lo
+## stesso rimborso; i lavori in coda che non potrebbero piu' finire (compreso il livello successivo della stessa famiglia)
+## si annullano col rimborso pieno, come `cancel_queue_item`. Gli edifici gia' fuori regola prima (posizione di partenza,
+## danni della conquista) non si toccano e non bloccano piu' nulla: era l'«incastro». Se si': "livello" (quello tolto),
+## "token", "rimborso" (totale: demolizioni + lavori annullati), "abbassati" (altri edifici: Array di {"famiglia", "da",
+## "a"}), "annullati" (lavori: Array di {"famiglia", "livello", "rimborso"}, in ordine di coda).
 static func can_demolish_building(state: GameState, faction_id: String, province_id: String, family_id: String) -> Dictionary:
 	var problem := _check_owned_province(state, faction_id, province_id)
 	if problem != "":
@@ -133,13 +139,10 @@ static func can_demolish_building(state: GameState, faction_id: String, province
 	var lv := family.get_level(level)
 	if level <= 0 or lv == null:
 		return failure(Lang.t("%s non c'e' in questa provincia") % family.id)
-	for q in province.building_queue:
-		if q.key == family.id:
-			return failure(Lang.t("%s e' in coda di costruzione: annulla prima i lavori") % family.id)
-	var blocker := _demolish_blocker(state, province, family.id, level)
-	if blocker != "":
-		return failure(Lang.t("Serve a %s: non si puo' demolire") % blocker)
-	return success({"livello": level, "token": lv.token, "rimborso": roundi(state.rules.traits.building_cost(faction_id, lv) * state.rules.demolish_refund)})
+	var plan := _demolish_plan(state, faction_id, province, family.id, level)
+	plan["livello"] = level
+	plan["token"] = lv.token
+	return success(plan)
 
 
 static func demolish_building(state: GameState, faction_id: String, province_id: String, family_id: String) -> Dictionary:
@@ -149,34 +152,77 @@ static func demolish_building(state: GameState, faction_id: String, province_id:
 	var province := state.province(province_id)
 	var family := state.buildings.get_family(family_id)
 	province.set_level(family.id, int(check["livello"]) - 1)
+	for d in check["abbassati"]:
+		province.set_level(str(d["famiglia"]), int(d["a"]))
+	var cancelled: Array = check["annullati"]
+	var i := cancelled.size() - 1
+	while i >= 0:   # dal fondo: gli indici di quelli prima restano validi
+		province.building_queue.remove_at(int(cancelled[i]["indice"]))
+		i -= 1
 	state.faction(faction_id).refund(int(check["rimborso"]), FactionState.SPEND_BUILDINGS)
 	return check
 
 
-## Token del primo edificio (costruito o in coda) i cui requisiti non sarebbero piu' soddisfatti senza il livello `level` di
-## `family_id`; "" se nessuno.
-static func _demolish_blocker(state: GameState, province: ProvinceState, family_id: String, level: int) -> String:
+## Calcola la cascata della demolizione del livello `level` di `family_id` senza cambiare la provincia (vedi
+## `can_demolish_building`). Un edificio scende solo se i requisiti del suo livello erano soddisfatti prima e non lo sono
+## piu'; un lavoro in coda si annulla se era valido prima e non lo e' piu' (requisiti, o il livello sotto non c'e' piu').
+static func _demolish_plan(state: GameState, faction_id: String, province: ProvinceState, family_id: String, level: int) -> Dictionary:
+	var ratio := state.rules.demolish_refund
+	var valid_before := {}
+	for key in province.buildings.keys():
+		var fid := str(key)
+		var fam := state.buildings.get_family(fid)
+		var cur_lv := fam.get_level(province.level_of(fid)) if fam != null else null
+		valid_before[fid] = cur_lv != null and requirements_met(cur_lv.requires, province, state.buildings)
+	var queue_ok_before: Array[bool] = []
+	for q in province.building_queue:
+		queue_ok_before.append(_queue_item_valid(state, province, q))
+	var originals := {family_id: level}
 	province.set_level(family_id, level - 1)
-	var blocker := ""
-	for other in province.buildings.keys():
-		var other_id := str(other)
-		var other_level := province.level_of(other_id)
-		if other_id == family_id or other_level <= 0:
-			continue
-		var fam := state.buildings.get_family(other_id)
-		var olv := fam.get_level(other_level) if fam != null else null
-		if olv != null and not requirements_met(olv.requires, province, state.buildings):
-			blocker = olv.token
-			break
-	if blocker == "":
-		for q in province.building_queue:
-			var fam := state.buildings.get_family(q.key)
-			var qlv := fam.get_level(q.level) if fam != null else null
-			if qlv != null and not requirements_met(qlv.requires, province, state.buildings):
-				blocker = qlv.token
-				break
-	province.set_level(family_id, level)
-	return blocker
+	var changed := true
+	while changed:
+		changed = false
+		for key in province.buildings.keys():
+			var fid := str(key)
+			if not bool(valid_before.get(fid, false)):
+				continue
+			var fam := state.buildings.get_family(fid)
+			var cur := province.level_of(fid)
+			var cur_lv := fam.get_level(cur) if fam != null else null
+			if cur_lv == null or requirements_met(cur_lv.requires, province, state.buildings):
+				continue
+			if not originals.has(fid):
+				originals[fid] = cur
+			province.set_level(fid, cur - 1)
+			changed = true
+	var refund := 0
+	var lowered: Array = []
+	for key in originals.keys():
+		var fid := str(key)
+		var fam := state.buildings.get_family(fid)
+		var final_level := province.level_of(fid)
+		for l in range(final_level + 1, int(originals[fid]) + 1):
+			var removed := fam.get_level(l)
+			if removed != null:
+				refund += roundi(state.rules.traits.building_cost(faction_id, removed) * ratio)
+		if fid != family_id or final_level != level - 1:
+			lowered.append({"famiglia": fid, "da": int(originals[fid]) if fid != family_id else level - 1, "a": final_level})
+	var cancelled: Array = []
+	for i in province.building_queue.size():
+		var q := province.building_queue[i]
+		if queue_ok_before[i] and not _queue_item_valid(state, province, q):
+			cancelled.append({"famiglia": q.key, "livello": q.level, "rimborso": q.cost_paid, "indice": i})
+			refund += q.cost_paid
+	for key in originals.keys():
+		province.set_level(str(key), int(originals[key]))
+	return {"rimborso": refund, "abbassati": lowered, "annullati": cancelled}
+
+
+## Vero se il lavoro in coda puo' ancora finire: e' il livello subito sopra quello costruito e ne ha i requisiti.
+static func _queue_item_valid(state: GameState, province: ProvinceState, q: QueueItem) -> bool:
+	var fam := state.buildings.get_family(q.key)
+	var qlv := fam.get_level(q.level) if fam != null else null
+	return qlv != null and q.level == province.level_of(q.key) + 1 and requirements_met(qlv.requires, province, state.buildings)
 
 
 # --- reclutamento ------------------------------------------------------------

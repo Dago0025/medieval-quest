@@ -796,9 +796,11 @@ static func chain_names(state: GameState, chain: Variant) -> String:
 ## Sostituisce gli id di regione ("ID_NORTH_SEA") di un testo con i loro nomi mostrati.
 ## Anche gli id delle fazioni (FN_...) diventano il loro nome (richiesta di Federico del 27/11/2026: «FN_DANISH» compariva
 ## nei messaggi degli Auror, per esempio negli spostamenti via mare non possibili).
+## Anche i codici degli edifici («ARMOURER3», «CASTLE») diventano il nome italiano col livello (ADR-242, Federico 19/12:
+## «Serve a ARMOURER3» nella scheda dell'edificio).
 static func humanize_ids(state: GameState, text: String) -> String:
 	if not (text.contains("ID_") or text.contains("FN_")):
-		return text
+		return humanize_buildings(state, text)
 	var pattern := RegEx.new()
 	pattern.compile("(ID|FN)_[A-Z0-9_]+")
 	var out := text
@@ -809,6 +811,56 @@ static func humanize_ids(state: GameState, text: String) -> String:
 		var token := m.get_string()
 		var shown := region_name(state, token) if token.begins_with("ID_") else faction_id_label(state, token)
 		out = out.substr(0, m.get_start()) + shown + out.substr(m.get_end())
+		i -= 1
+	return humanize_buildings(state, out)
+
+
+## Riepilogo di una demolizione per la conferma (ADR-242), dall'esito di `GameCommands.can_demolish_building`: gli altri
+## edifici che scendono («Gilda dei mercanti: livello 3 → 1», «Porto: demolito») e i lavori annullati; "" se non c'e' cascata.
+static func demolish_cascade_text(state: GameState, check: Dictionary) -> String:
+	var lines := PackedStringArray()
+	var lowered := PackedStringArray()
+	for d in check.get("abbassati", []):
+		var fid := str(d["famiglia"])
+		var from := int(d["da"])
+		var to := int(d["a"])
+		var name := building_label(fid, from)
+		if name == "":
+			name = fid.replace("_", " ").capitalize()
+		if to <= 0:
+			lowered.append(Lang.t("%s: demolito") % name)
+		else:
+			lowered.append(Lang.t("%s: livello %d → %d") % [name, from, to])
+	if not lowered.is_empty():
+		lines.append(Lang.t("Senza i requisiti scendono anche: %s.") % ", ".join(lowered))
+	var works := PackedStringArray()
+	for c in check.get("annullati", []):
+		works.append(building_name(state, str(c["famiglia"]), int(c["livello"])))
+	if not works.is_empty():
+		lines.append(Lang.t("Lavori in coda annullati, col rimborso pieno: %s.") % ", ".join(works))
+	return "\n".join(lines)
+
+
+static var _building_token_re: RegEx = null
+
+
+## Sostituisce i codici degli edifici di un testo (parole tutte maiuscole che il file edifici conosce: «ARMOURER3»,
+## «MERCHANT2», «CASTLE») con il nome mostrato, «Gilda degli armaioli (livello 3)». Le altre parole restano com'erano.
+static func humanize_buildings(state: GameState, text: String) -> String:
+	if state == null or state.buildings == null:
+		return text
+	if _building_token_re == null:
+		_building_token_re = RegEx.new()
+		_building_token_re.compile("\\b[A-Z][A-Z_]*[A-Z][0-9]*\\b")
+	var found := _building_token_re.search_all(text)
+	var out := text
+	var i := found.size() - 1
+	while i >= 0:
+		var m: RegExMatch = found[i]
+		var token := m.get_string()
+		var lv: BuildingType.Level = state.buildings.resolve(token) if token.length() >= 3 else null
+		if lv != null:
+			out = out.substr(0, m.get_start()) + building_name(state, lv.family, lv.level) + out.substr(m.get_end())
 		i -= 1
 	return out
 

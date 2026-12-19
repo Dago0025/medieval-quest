@@ -272,7 +272,6 @@
 %s e' gia' in coda di costruzione	%s is already in the building queue
 %s e' giustiziato da prigioniero a %d anni.	%s is executed in captivity at the age of %d.
 %s e' in %s, fuori dalla portata dell'agente	%s is in %s, out of the agent's reach
-%s e' in coda di costruzione: annulla prima i lavori	%s is in the construction queue: cancel the works first
 %s e' minorenne	%s is under age
 %s e' scomunicata dal Papa (%s).	%s is excommunicated by the Pope (%s).
 %s e' scomunicata e non puo' bandire una crociata	%s is excommunicated and cannot proclaim a crusade
@@ -1784,7 +1783,6 @@ Selezione	Selection
 Senza incarico	No post
 Senza nome	Unnamed
 Senza soccorsi la guarnigione resiste finché bastano le scorte.	Without relief the garrison holds out only as long as its supplies last.
-Serve a %s: non si puo' demolire	Needed by %s: it cannot be demolished
 Serve un comandante con almeno %d stelle	Needs a commander with at least %d stars
 Servono %d denari	%d denarii needed
 Si continua a giocare: la vittoria per dominio è registrata.	Play continues: the domination victory is recorded.
@@ -3382,3 +3380,10 @@ Qui non c'è una banda di predoni	There is no raider band here
 I predoni di %s sono troppo lontani: serve una provincia confinante	The raiders of %s are too far away: a neighbouring province is needed
 Siete in guerra con %s: attaccate normalmente	You are at war with %s: attack normally
 %s va a caccia dei predoni di %s senza guerra a %s; a fine anno torna a %s.	%s hunts the raiders of %s without war against %s; at year end it returns to %s.
+%s: demolito	%s: demolished
+%s: livello %d → %d	%s: level %d → %d
+Senza i requisiti scendono anche: %s.	Losing their requirements, these drop too: %s.
+Lavori in coda annullati, col rimborso pieno: %s.	Queued works cancelled, with a full refund: %s.
+Demolisci l'edificio e quanto ne dipende: tornano %d denari. Chiede conferma.	Demolish the building and what depends on it: %d denarii come back. Asks for confirmation.
+L'edificio scende di un livello.	The building drops one level.
+Tornano nel tesoro %d denari in tutto. Non si annulla.	%d denarii in all return to the treasury. It cannot be undone.
