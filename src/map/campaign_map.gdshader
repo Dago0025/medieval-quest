@@ -97,7 +97,9 @@ void fragment() {
 		if (center_selected) {
 			col = mix(col, vec3(0.93, 0.92, 0.96), selected_whiten);
 		}
-		if (owner.a > 0.0 && center_info.b > 0.9) {
+		// con i confini vettoriali le fasce le disegna BorderLayer e owner_band_alpha e' 0: saltare i 32 campioni per pixel
+		// (22/12/2026, scatti segnalati sulla issue #1)
+		if (owner_band_alpha > 0.0 && owner.a > 0.0 && center_info.b > 0.9) {
 			// fascia del proprietario: c'e' una regione di terra di un altro proprietario entro owner_band_px.
 			// 16 direzioni su due raggi a mezzo pixel dello schermo dal bordo interno: il bordo della fascia e' sfumato
 			// su un pixel invece che a scalini (23/11/2026). Sulla mappa del mondo index_tex e' regioni_vista.webp, con i

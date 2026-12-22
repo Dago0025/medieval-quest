@@ -269,6 +269,8 @@ var _card_pick_army := 0              ## esercito a cui si riferisce _card_pick
 var _card_drag_army := 0              ## esercito da cui si stanno trascinando carte (0 = nessun trascinamento)
 var _card_drag_icon: Panel
 var _review_cards: Array = []       ## carte del pannello di rassegna del castello: {"esercito", "pila"} per il clic sulla carta
+var _slots_cache := {}             ## disposizioni gia' calcolate da _fit_slots per lo zoom `_slots_factor`
+var _slots_factor := -1.0
 var _markers_zoom := 0.0           ## zoom dell'ultima disposizione delle pedine (si ridispongono se cambia molto)
 var _review_tabs: Array = []        ## pannello di rassegna della provincia: scheda della finestra della provincia per ogni voce (-1 = nessuna)
 var _queues_panel: PanelContainer   ## elenco delle code di produzione di tutte le province (tasto Q)
@@ -449,6 +451,17 @@ var _end_continue_button: Button
 var _end_close_button: Button
 var _end_pending := false           ## la schermata di fine partita aspetta che le finestre storiche siano chiuse
 
+## La vista piatta della mappa (22/12/2026, scatti segnalati sulla issue #1) si ridisegna solo quando cambia: prima lo faceva a
+## ogni fotogramma, anche a mappa ferma, a 1,6 volte lo schermo per lato, ed era il 95% del lavoro della scheda video.
+const WORLD_HEARTBEAT := 0.25     ## secondi: ridisegno di sicurezza a mappa ferma (cambi che nessuno ha annunciato)
+const WORLD_ROUTES_EVERY := 2     ## con le rotte in vista il flusso scorre: un fotogramma ogni tanti
+const MARKERS_DELAY := 0.12       ## secondi dall'ultimo scatto di zoom prima di ridisporre le pedine
+var _world_dirty := 5             ## fotogrammi in cui la vista va comunque ridisegnata
+var _world_age := 0.0             ## secondi dall'ultimo ridisegno
+var _world_frames := 0            ## fotogrammi dall'ultimo ridisegno
+var _world_seen := []             ## posizione, zoom e misura della vista all'ultimo ridisegno
+var _markers_wait := -1.0         ## secondi che mancano a ridisporre le pedine dopo uno zoom (< 0 = niente da fare)
+
 @onready var _world: SubViewport = $World
 @onready var _sprite: Sprite2D = $World/Map
 @onready var _camera: Camera2D = $World/Camera
@@ -471,6 +484,7 @@ func _ready() -> void:
 	_claude.deliberation_finished.connect(_on_claude_finished)
 	_border_layer = BorderLayer.new()
 	_border_layer.name = "Borders"
+	_border_layer.redrawn.connect(_mark_world_dirty)
 	_world.add_child(_border_layer)
 	_world.move_child(_border_layer, _sprite.get_index() + 1)   # subito sopra la mappa
 	_decor_layer = DecorLayer.new()
@@ -498,6 +512,7 @@ func _ready() -> void:
 	if not await _load_map():
 		return
 	_ready_to_navigate = true
+	_mark_world_dirty(5)
 	_claude_prefetch()
 	GameAudio.play_music(GameAudio.map_music_key(_player_religion()))
 	get_viewport().size_changed.connect(_on_viewport_resized)
@@ -551,11 +566,39 @@ func _exit_tree() -> void:
 		_border_thread.wait_to_finish()
 
 
+## La vista della mappa va ridisegnata nei prossimi `frames` fotogrammi (tinte, evidenziazioni, livelli accesi o spenti).
+func _mark_world_dirty(frames: int = 2) -> void:
+	_world_dirty = maxi(_world_dirty, frames)
+
+
+## Vero se in questo fotogramma la vista della mappa va ridisegnata; `routes` = rotte in vista (il flusso scorre).
+static func world_needs_drawing(moved: bool, dirty: int, routes: bool, frames: int, age: float) -> bool:
+	return moved or dirty > 0 or (routes and frames >= WORLD_ROUTES_EVERY) or age >= WORLD_HEARTBEAT
+
+
+func _draw_world_if_needed(delta: float) -> void:
+	_world_age += delta
+	_world_frames += 1
+	var seen := [_camera.position, _camera.zoom, _world.size]
+	if not world_needs_drawing(seen != _world_seen, _world_dirty, _route_layer != null and _route_layer.visible, _world_frames, _world_age):
+		return
+	_world_seen = seen
+	_world_dirty = maxi(0, _world_dirty - 1)
+	_world_age = 0.0
+	_world_frames = 0
+	_world.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
 func _process(delta: float) -> void:
 	if _border_thread != null and _border_thread.is_started() and not _border_thread.is_alive():
 		_finish_border_job()
 	if not _ready_to_navigate:
+		_draw_world_if_needed(delta)
 		return
+	if _markers_wait >= 0.0:
+		_markers_wait -= delta
+		if _markers_wait < 0.0:
+			_rebuild_markers()
 	var direction := Vector2.ZERO
 	# Solo le frecce: D apre il pannello della diplomazia (e C quello della corte).
 	if Input.is_key_pressed(KEY_LEFT):
@@ -569,6 +612,7 @@ func _process(delta: float) -> void:
 	if direction != Vector2.ZERO:
 		_camera.position += direction.normalized() * KEY_PAN_SPEED * delta / _zoom
 		_clamp_camera()
+	_draw_world_if_needed(delta)
 	if _army_layer != null:
 		_army_layer.set_view(_camera.position, _zoom, _view_size(), _projection)
 	if _site_layer != null:
@@ -592,6 +636,10 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		_motion_all += 1
+		if (event as InputEventMouseMotion).button_mask != 0:
+			_mark_world_dirty()   # pedina trascinata: regioni raggiungibili e provincia d'arrivo si colorano
+	else:
+		_mark_world_dirty(3)   # clic e tasti possono cambiare selezione, tinte e livelli
 	# ADR-148 (Federico: «spesso il trascinamento di un'unita' si blocca e resta sospesa, come se perdesse il focus»): la carta
 	# presa riceveva movimenti e rilascio solo finche' il suo controllo esisteva; se la barra si ridisegnava durante il
 	# trascinamento il controllo spariva, il rilascio non arrivava piu' e l'icona restava a mezz'aria. Ora movimento e
@@ -1251,8 +1299,9 @@ func _zoom_at(screen: Vector2, new_zoom: float) -> void:
 	_camera.position = anchor - (_projection.screen_to_flat(screen) - _view_size() / 2.0) / _zoom
 	_clamp_camera()
 	# le pedine si dispongono in coordinate della mappa dentro le loro regioni: con uno zoom molto diverso si ridispongono
+	# (quando la rotella si ferma: farlo a ogni scatto rendeva lo zoom stentato)
 	if _markers_zoom > 0.0 and absf(log(_zoom / _markers_zoom)) > 0.22:
-		_rebuild_markers()
+		_markers_wait = MARKERS_DELAY
 
 
 ## Tiene la vista dentro la mappa; se la mappa è più piccola della vista la centra.
@@ -1424,6 +1473,7 @@ func _refresh_all() -> void:
 
 ## Tabella dei colori: evidenziazione dalla selezione, proprietari dallo stato.
 func _apply_tint() -> void:
+	_mark_world_dirty()
 	var base := _region_map.build_table(_selected)
 	if _religion_tint:
 		_table_image = StateTint.apply_religion(base, _region_map, _state)
@@ -2174,6 +2224,13 @@ func _structure_world_factor() -> float:
 ## castello con MarkerLayout.fit_positions.
 func _fit_slots(region_id: String, anchor: Vector2, slots: PackedVector2Array, has_castle: bool) -> PackedVector2Array:
 	var f := _piece_world_factor()
+	# stessa disposizione allo stesso zoom (ogni selezione ricostruisce i segnalini): la ricerca del posto e' la parte lenta
+	var key := [region_id, anchor, slots, has_castle, f, _structure_world_factor(), _castle_factor(region_id), ArmyLayerScript.painted]
+	if f != _slots_factor:
+		_slots_factor = f
+		_slots_cache.clear()
+	elif _slots_cache.has(key):
+		return (_slots_cache[key] as PackedVector2Array).duplicate()
 	var offsets := PackedVector2Array()
 	for slot in slots:
 		offsets.append(slot * f)
@@ -2196,11 +2253,14 @@ func _fit_slots(region_id: String, anchor: Vector2, slots: PackedVector2Array, h
 		var h := ArmyLayerScript.CASTLE_HEIGHT * _structure_world_factor() * k
 		var w := h * 0.95 + ArmyLayerScript.PIECE_HALF_WIDTH * f * 2.0
 		avoid = Rect2(anchor.x - w * 0.5, anchor.y - h * 0.9, w, h + ArmyLayerScript.PIECE_HEIGHT * f * 0.55)
-	return MarkerLayout.fit_positions(anchor, offsets, inside, ArmyLayerScript.SLOT_SPACING * f, avoid, ArmyLayerScript.SLOT_SPACING * f * 9.0)
+	var found := MarkerLayout.fit_positions(anchor, offsets, inside, ArmyLayerScript.SLOT_SPACING * f, avoid, ArmyLayerScript.SLOT_SPACING * f * 9.0)
+	_slots_cache[key] = found
+	return found.duplicate()
 
 
 func _rebuild_markers() -> void:
 	_markers_zoom = _zoom
+	_markers_wait = -1.0
 	ArmyLayerScript.painted = PaintedTokens.available()   # ADR-203: segnalini dipinti se ci sono le immagini
 	_army_layer.clear_all()
 	if _state.army(_selected_army) == null:
@@ -2343,6 +2403,10 @@ func _add_castles() -> Dictionary:
 	if not AssetLibrary.is_available():
 		return out
 	var c := _state.rules.combat
+	var held := {}   ## regioni con armate nel castello: per le altre non serve contare la guarnigione
+	for a in _state.armies:
+		if a.in_castle and not a.is_fleet:
+			held[a.region] = true
 	for p in _state.provinces:
 		if not _anchors.has(p.id):
 			continue
@@ -2350,7 +2414,7 @@ func _add_castles() -> Dictionary:
 		if tier < 0:
 			continue
 		# stendardo pieno per la parte occupata della guarnigione (come le bandiere degli eserciti)
-		var fill := float(Combat.garrison_load(_state, p.id)) / float(maxi(1, Combat.garrison_capacity(_state, p.id)))
+		var fill := float(Combat.garrison_load(_state, p.id)) / float(maxi(1, Combat.garrison_capacity(_state, p.id))) if held.has(p.id) else 0.0
 		if p.owner != _player_id and not _seen.has(p.id):
 			fill = 0.0   # nebbia di guerra: la guarnigione altrui fuori vista non si conosce
 		var special := FortressArt.map_original(p.id)   # ADR-076: la fortezza bianca nella regione natia degli Auror
@@ -8055,8 +8119,9 @@ func _pan_step(t: float, from_pos: Vector2, to_pos: Vector2, from_zoom: float, t
 ## Fine dello spostamento: confini e pedine allo zoom nuovo.
 func _pan_done() -> void:
 	_border_layer.set_zoom(_zoom)
+	# (quando la rotella si ferma: farlo a ogni scatto rendeva lo zoom stentato)
 	if _markers_zoom > 0.0 and absf(log(_zoom / _markers_zoom)) > 0.22:
-		_rebuild_markers()
+		_markers_wait = MARKERS_DELAY
 
 
 func _on_viewport_resized_alerts() -> void:

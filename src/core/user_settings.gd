@@ -84,6 +84,24 @@ static func apply_screen_mode() -> void:
 		DisplayServer.window_set_position(usable.position + (usable.size - size) / 2)
 
 
+## Tetto dei fotogrammi al secondo per uno schermo a `refresh` Hz (22/12/2026, issue #1): un divisore esatto della frequenza,
+## mai sotto 60. Con 60 fissi su uno schermo a 144 o 165 Hz i fotogrammi restavano a video per tempi diversi e lo spostamento
+## della mappa andava a scatti anche con il gioco scarico. Resta un tetto (ADR-139: serve all'audio).
+static func frame_cap(refresh: float) -> int:
+	if refresh <= 0.0:
+		return 60
+	return maxi(60, ceili(refresh / maxf(1.0, floorf((refresh + 0.5) / 60.0))))
+
+
+static func apply_frame_cap() -> void:
+	if DisplayServer.get_name() == "headless" or Engine.is_editor_hint():
+		return
+	var refresh := DisplayServer.screen_get_refresh_rate(DisplayServer.window_get_current_screen())
+	Engine.max_fps = frame_cap(refresh)
+	print("Video: %s (%s), finestra %s, schermo a %.0f Hz, tetto %d fotogrammi al secondo" % [RenderingServer.get_video_adapter_name(),
+		RenderingServer.get_video_adapter_api_version(), DisplayServer.window_get_size(), refresh, Engine.max_fps])
+
+
 static func tilt() -> float:
 	return clampf(float(get_value("inclinazione")), MapProjection.MIN_TILT, MapProjection.MAX_TILT)
 

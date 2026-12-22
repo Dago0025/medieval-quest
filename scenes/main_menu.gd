@@ -55,6 +55,7 @@ var _version_label: Label
 func _ready() -> void:
 	Lang.apply_saved()   # lingua scelta nelle sessioni precedenti (ADR-066)
 	UserSettings.apply_screen_mode()   # ADR-205: schermo intero di norma, la finestra se scelta nelle Impostazioni
+	UserSettings.apply_frame_cap()
 	Scenario.begin_session()   # ADR-068: si parte dallo scenario storico; la modalita' Auror col triplo clic sul logo
 	UiTheme.install()
 	var back := TextureRect.new()
@@ -823,6 +824,7 @@ func _on_settings_save() -> void:
 	_message.text = Lang.t("Impostazioni salvate.") if UserSettings.save() else Lang.t("Impostazioni non salvate (file non scrivibile).")
 	GameAudio.apply_volumes()
 	UserSettings.apply_screen_mode()   # ADR-205: subito, senza riavviare
+	UserSettings.apply_frame_cap()
 	_show_page(_home)
 
 

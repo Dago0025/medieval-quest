@@ -70,35 +70,48 @@ void fragment() {
 	m = darken(m, stain_color, mottle_amount * smoothstep(0.45, 0.85, mid));
 	// aloni d'acqua: bordo scuro di una macchia larga
 	float st = fbm(p / 900.0 + vec2(5.0, 77.0));
-	float ring = smoothstep(0.035, 0.0, abs(st - 0.62)) * smoothstep(0.55, 0.75, fbm(p / 2600.0 + vec2(3.0, 3.0)));
+	// I rumori che servono solo in pochi pixel (aloni, ruggine, pieghe, bordi) si calcolano solo li': stesso disegno, meno
+	// della meta' del lavoro per la scheda video (22/12/2026, scatti segnalati sulla issue #1).
+	float ring = smoothstep(0.035, 0.0, abs(st - 0.62));
+	if (ring > 0.0) {
+		ring *= smoothstep(0.55, 0.75, fbm(p / 2600.0 + vec2(3.0, 3.0)));
+	}
 	m = darken(m, stain_color, ring_amount * ring);
 	// puntini di ruggine (foxing): pochi, sparsi a gruppi
 	vec2 cell = floor(p / 46.0);
 	float h = hash(cell);
-	vec2 c = (cell + 0.25 + 0.5 * vec2(hash(cell + 3.1), hash(cell + 7.7))) * 46.0;
-	float r = 3.0 + 9.0 * hash(cell + 1.9);
-	float dot_on = step(0.994, h) * smoothstep(0.5, 0.7, fbm(p / 1800.0 + vec2(11.0, 0.0)));
-	// contorno irregolare e centro piu' chiaro, come le macchie vere
-	vec2 q = p - c;
-	float wob = 1.0 + 0.6 * (vnoise(q / r * 1.3 + h * 97.0) - 0.5);
-	float dist = length(q) * wob;
-	float fox = dot_on * smoothstep(r + px, r * 0.35, dist) * (0.55 + 0.45 * smoothstep(0.0, r, dist)) * (0.6 + 0.6 * vnoise(q / 2.0));
-	m = darken(m, stain_color * 0.8, fox_amount * fox);
+	if (h >= 0.994) {
+		vec2 c = (cell + 0.25 + 0.5 * vec2(hash(cell + 3.1), hash(cell + 7.7))) * 46.0;
+		float r = 3.0 + 9.0 * hash(cell + 1.9);
+		float dot_on = smoothstep(0.5, 0.7, fbm(p / 1800.0 + vec2(11.0, 0.0)));
+		// contorno irregolare e centro piu' chiaro, come le macchie vere
+		vec2 q = p - c;
+		float wob = 1.0 + 0.6 * (vnoise(q / r * 1.3 + h * 97.0) - 0.5);
+		float dist = length(q) * wob;
+		float fox = dot_on * smoothstep(r + px, r * 0.35, dist) * (0.55 + 0.45 * smoothstep(0.0, r, dist)) * (0.6 + 0.6 * vnoise(q / 2.0));
+		m = darken(m, stain_color * 0.8, fox_amount * fox);
+	}
 	// pieghe del foglio (un terzo e due terzi in larghezza, meta' in altezza), leggere e irregolari
 	float w = 22.0 + px;
 	float cr = 0.0;
 	cr = max(cr, smoothstep(w, 0.0, abs(p.x - map_size.x / 3.0 + 40.0 * (vnoise(vec2(p.y / 300.0, 1.0)) - 0.5))));
 	cr = max(cr, smoothstep(w, 0.0, abs(p.x - 2.0 * map_size.x / 3.0 + 40.0 * (vnoise(vec2(p.y / 300.0, 5.0)) - 0.5))));
 	cr = max(cr, smoothstep(w, 0.0, abs(p.y - map_size.y / 2.0 + 40.0 * (vnoise(vec2(p.x / 300.0, 9.0)) - 0.5))));
-	m = darken(m, edge_color, crease_amount * cr * (0.6 + 0.8 * fbm(p / 200.0)));
+	if (cr > 0.0) {
+		m = darken(m, edge_color, crease_amount * cr * (0.6 + 0.8 * fbm(p / 200.0)));
+	}
 	// bordi bruniti, con il contorno consumato
 	float d = min(min(p.x, map_size.x - p.x), min(p.y, map_size.y - p.y));
-	float wear = (fbm(p / 160.0 + vec2(2.0, 40.0)) - 0.5) * edge_px * 0.6;
-	float e = 1.0 - smoothstep(0.0, edge_px, d + wear);
-	m = darken(m, edge_color, edge_amount * e * e);
+	if (d < edge_px * 1.3) {   // oltre, il consumo (al massimo 0,3 volte edge_px) non arriva
+		float wear = (fbm(p / 160.0 + vec2(2.0, 40.0)) - 0.5) * edge_px * 0.6;
+		float e = 1.0 - smoothstep(0.0, edge_px, d + wear);
+		m = darken(m, edge_color, edge_amount * e * e);
+	}
 	// grana fine della carta, spenta da lontano (niente sfarfallio)
-	float g = vnoise(p / 2.5) - 0.5;
-	m *= 1.0 - grain_amount * g * clamp(1.6 - px, 0.0, 1.0);
+	if (px < 1.6) {
+		float g = vnoise(p / 2.5) - 0.5;
+		m *= 1.0 - grain_amount * g * clamp(1.6 - px, 0.0, 1.0);
+	}
 	vec3 base = texture(screen_tex, SCREEN_UV).rgb;
 	float lum = dot(base, vec3(0.299, 0.587, 0.114));
 	vec3 aged = mix(base, clamp(lum * sepia_tone, 0.0, 1.0), sepia_amount) * m;

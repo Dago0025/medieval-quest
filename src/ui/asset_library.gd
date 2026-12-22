@@ -357,13 +357,14 @@ const SHIELD_DETAIL := 4
 static func faction_shield(faction_id: String, large: bool = true) -> Texture2D:
 	# 18/12/2026: lo stemma dipinto e' sempre quello dettagliato con le mipmap, anche quando si chiede il piccolo: la versione
 	# 17x20 mostrata a 26-56 px (resoconto, editor del Dio Imperatore, schede) usciva sgranata e la nitidezza la peggiorava
+	var key := "stemma|%s" % faction_id.to_upper()
+	if _cache.has(key):
+		return _cache[key]
 	var custom := FactionStyle.shield_image(faction_id, Vector2i(34, 40) * SHIELD_DETAIL)
 	if custom != null:
-		var key := "stemma|%s" % faction_id.to_upper()
-		if not _cache.has(key):
-			custom = custom.duplicate() as Image
-			custom.generate_mipmaps()
-			_cache[key] = ImageTexture.create_from_image(custom)
+		custom = custom.duplicate() as Image
+		custom.generate_mipmaps()
+		_cache[key] = ImageTexture.create_from_image(custom)
 		return _cache[key]
 	var tex := texture("campmap/shields/%s.BIF" % shield_name(faction_id, large))
 	if tex == null:

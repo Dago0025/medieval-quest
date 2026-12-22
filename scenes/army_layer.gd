@@ -668,15 +668,26 @@ func _draw() -> void:
 		draw_line(sc + Vector2(-k, k), sc + Vector2(k, -k), Color.WHITE, 2.0, true)
 	var font: Font = ThemeDB.fallback_font
 	# fase 8: le pedine si disegnano dall'alto in basso dello schermo, cosi' quelle davanti coprono quelle dietro
+	# (solo quelle sullo schermo, con la posizione calcolata una volta: con migliaia di pedine l'ordinamento pesava a ogni
+	# fotogramma di spostamento della mappa, 22/12/2026)
 	var order: Array[int] = []
+	var centers := {}
 	for i in _markers.size():
+		var mk := _markers[i]
+		if mk.hidden:
+			continue
+		var at := _marker_center(mk)
+		var reach := token_size(mk.token) if mk.token != null else marker_height(mk) + 60.0
+		if at.x < -reach or at.y < -reach or at.x > screen.x + reach or at.y > screen.y + reach * 1.2:
+			continue
+		centers[i] = at
 		order.append(i)
-	order.sort_custom(func(a: int, b: int) -> bool: return _marker_center(_markers[a]).y < _marker_center(_markers[b]).y)
+	order.sort_custom(func(a: int, b: int) -> bool: return centers[a].y < centers[b].y)
 	for idx in order:
 		var m := _markers[idx]
 		if m.hidden:
 			continue   # nel castello: la pedina sparisce dalla mappa (richiesta di Federico, 2026-11-10)
-		var c := _marker_center(m)
+		var c: Vector2 = centers[idx]
 		if m.token != null:
 			var ts := token_size(m.token)
 			if c.x < -ts or c.y < -ts * 0.2 or c.x > screen.x + ts or c.y > screen.y + ts * 1.2:
